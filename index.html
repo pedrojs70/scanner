@@ -926,7 +926,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 30nov 13h01</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 30nov 13h44</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -1211,7 +1211,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <div id="alTabP" class="altab" hidden></div>
   <div id="alTabI" class="altab" hidden>
   <h3 class="sethead" style="margin-top:0">🧲 Padrão ICT (sweep → quebra rápida → FVG) — ativos e timeframes vigiados</h3>
-  <p class="small muted" style="margin:4px 0 6px">Num ativo marcado, a app procura o padrão (sweep → quebra rápida → FVG) em <b>todas as tuas linhas, canais e zonas</b> e na <b>estrutura</b> de cada timeframe marcado — e o vigia avisa no Telegram: padrão formado (um por timeframe, do menor para o maior), toque no FVG e "falhou". Para tirar uma linha concreta: clica na linha → <b>ICT</b> (fica apagado). ✓ marca todos os timeframes do ativo · ✕ desliga o ativo. As janelas de velas de cada timeframe ficam em Definições → Padrão ICT. Só os favoritos são vigiados.</p>
+  <p class="small muted" style="margin:4px 0 6px">Num ativo marcado, a app procura o padrão (sweep → quebra rápida → FVG) em <b>todas as tuas linhas, canais e zonas</b> e na <b>estrutura</b> de cada timeframe marcado — e o vigia avisa no Telegram: padrão formado (um por timeframe, do menor para o maior), toque no FVG e "falhou". Para tirar uma linha concreta: clica na linha → <b>ICT</b> (fica apagado). ✓ marca todos os timeframes do ativo · ✕ desliga o ativo · desmarcar um timeframe desmarca também os de baixo. As janelas de velas de cada timeframe ficam em Definições → Padrão ICT. Só os favoritos são vigiados.</p>
   <div class="field" id="ictTbl" style="display:block"></div>
   <div class="field small" id="ictRecRow" style="display:block"></div>
   <h3 class="sethead">Liquidez extra</h3>
@@ -6335,20 +6335,23 @@ function motor_() {
     const favs = npSorted(), keys = alKeys(), box = $('#alTabA');
     const grpName = { c: 'Cripto', s: 'Ações, ETFs e futuros', r: 'Rácios (A ÷ B)' };
     let lst = '', lg = null;
-    for (const s of favs) { const g = npGroup(s); if (alView !== 'all' && g !== alView) continue; if (g !== lg) { lst += `<div class="gh">${grpName[g]}</div>`; lg = g; } lst += `<label><input type="checkbox" data-as="${s}" ${alSel.has(s) ? 'checked' : ''}> ${s}</label>`; }
-    if (!lst) lst = '<div class="muted small" style="padding:8px">Nenhum favorito desta classe.</div>';
+    // estado real de cada ativo: quantos alertas ligados, se tem escolhas próprias (diferentes das gerais) e se tem ICT
+    const noPer = Object.assign({}, alDraft, { per: {} }), stOf = (s) => { const e = alEff(alDraft, s), b = alEff(noPer, s), ks2 = keys.filter(([k]) => !alHid(k, s)); return { n: ks2.filter(([k]) => e[k]).length, own: ks2.some(([k]) => !!e[k] !== !!b[k]), ict: (((settings.ictA || {})[s]) || []).length > 0 }; };
+    for (const s of favs) { const g = npGroup(s), S0 = stOf(s); if (alView === 'off' ? S0.n > 0 : alView !== 'all' && g !== alView) continue; if (g !== lg) { lst += `<div class="gh">${grpName[g]}</div>`; lg = g; }
+      lst += `<label${S0.n ? '' : ' style="opacity:.55"'}><input type="checkbox" data-as="${s}" ${alSel.has(s) ? 'checked' : ''}> ${s} <span class="small muted">· ${S0.n ? S0.n + ' alerta' + (S0.n > 1 ? 's' : '') : 'sem alertas'}${S0.own ? ' · <span title="tem escolhas próprias, diferentes das gerais">personalizado</span>' : ''}${S0.ict ? ' · 🧲 ICT' : ''}</span></label>`; }
+    if (!lst) lst = `<div class="muted small" style="padding:8px">${alView === 'off' ? 'Todos os favoritos têm alertas ligados.' : 'Nenhum favorito desta classe.'}</div>`;
     const sel = [...alSel].filter((s) => favs.includes(s)), effs = sel.map((s) => alEff(alDraft, s));
     const ks = keys.map(([k, t]) => { const on = effs.filter((e) => e[k]).length, st = !sel.length ? '' : on === sel.length ? 'checked' : on ? 'data-mixed="1"' : '';
       const hid = sel.length && sel.every((x) => alHid(k, x));
       return `<label${hid ? ` style="opacity:.45" title="${AL_HID_TIP}"` : ''}><input type="checkbox" data-ak="${k}" ${st} ${sel.length && !hid ? '' : 'disabled'}> ${t}${hid ? ' <span class="muted small">(só ativos com intraday)</span>' : ''}</label>`; }).join('');
-    box.innerHTML = `<div class="alpa"><div><div class="qk"><button class="lyr${alView === 'all' ? ' on' : ''}" data-q="all">Todos</button><button class="lyr${alView === 'c' ? ' on' : ''}" data-q="c">Cripto</button><button class="lyr${alView === 's' ? ' on' : ''}" data-q="s">Ações/futuros</button><button class="lyr${alView === 'r' ? ' on' : ''}" data-q="r">Rácios</button><button class="lyr" data-q="none">Nenhum</button></div><div class="lst">${lst || '<span class="muted small">sem favoritos</span>'}</div></div>
+    box.innerHTML = `<div class="alpa"><div><div class="qk"><button class="lyr${alView === 'all' ? ' on' : ''}" data-q="all">Todos</button><button class="lyr${alView === 'c' ? ' on' : ''}" data-q="c">Cripto</button><button class="lyr${alView === 's' ? ' on' : ''}" data-q="s">Ações/futuros</button><button class="lyr${alView === 'r' ? ' on' : ''}" data-q="r">Rácios</button><button class="lyr" data-q="none">Nenhum</button><button class="lyr${alView === 'off' ? ' on' : ''}" data-q="off" title="Mostra só os favoritos sem nenhum alerta ligado">Só os sem alertas</button></div><div class="small muted" style="margin:6px 0 2px"><b>Ativos a editar</b> — o visto só escolhe a quem se aplicam as caixas da direita (não liga nem desliga o ativo). Ao lado: o estado real de cada um.</div><div class="lst">${lst || '<span class="muted small">sem favoritos</span>'}</div></div>
       <div><div class="small muted" style="margin-bottom:6px">${sel.length ? `${sel.length} selecionado${sel.length > 1 ? 's' : ''}: ${sel.slice(0, 6).join(', ')}${sel.length > 6 ? '…' : ''}${sel.length > 1 ? ' · caixa a meio (—) = escolhas diferentes entre eles' : ''}` : 'Seleciona um ou mais ativos à esquerda.'}</div>
       <div class="ks">${ks}</div>
       <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button id="alOnSel" ${sel.length ? '' : 'disabled'}>Ligar tudo nos selecionados</button><button id="alOffSel" ${sel.length ? '' : 'disabled'}>Desligar tudo nos selecionados</button><span class="small muted" style="align-self:center">as caixas valem logo para os ativos selecionados · grava com “Guardar”</span></div>
       <div class="small muted" style="margin-top:8px">Os números (timeframes, percentagens, Telegram…) estão em <a href="#" data-gotab="s">Ajustes</a> e valem para todos. Ativos sem nenhum alerta não são analisados pelo vigia (ficam só na app).</div></div></div>`;
     box.querySelectorAll('[data-mixed]').forEach((i) => { i.indeterminate = true; });
     box.querySelectorAll('[data-as]').forEach((i) => i.addEventListener('change', () => { if (i.checked) alSel.add(i.dataset.as); else alSel.delete(i.dataset.as); alRenderA(); }));
-    box.querySelectorAll('[data-q]').forEach((b) => b.addEventListener('click', () => { const q = b.dataset.q; alSel = new Set(q === 'none' ? [] : favs.filter((s) => q === 'all' || npGroup(s) === q)); if (q !== 'none') alView = q; alRenderA(); }));   // a lista mostra só a classe escolhida
+    box.querySelectorAll('[data-q]').forEach((b) => b.addEventListener('click', () => { const q = b.dataset.q; alSel = new Set(q === 'none' ? [] : q === 'off' ? favs.filter((s) => stOf(s).n === 0) : favs.filter((s) => q === 'all' || npGroup(s) === q)); if (q !== 'none') alView = q; alRenderA(); }));   // a lista mostra só a classe escolhida
     box.querySelector('[data-gotab]').addEventListener('click', (e) => { e.preventDefault(); alSetTab('s'); });
     const apply = (all) => { alDraft.per = Object.assign({}, alDraft.per || {}); for (const s of sel) { const p = Object.assign({}, alDraft.per[s] || {}); box.querySelectorAll('[data-ak]').forEach((i) => { if (all === false) p[i.dataset.ak] = false; else if (all === 'on') { if (!i.disabled) p[i.dataset.ak] = true; } else if (!i.indeterminate) p[i.dataset.ak] = i.checked; }); alDraft.per[s] = p; } alRenderA(); };
     box.querySelectorAll('[data-ak]').forEach((i) => i.addEventListener('change', () => { i.indeterminate = false; i.removeAttribute('data-mixed'); apply(true); }));
@@ -6375,6 +6378,8 @@ function motor_() {
     { const r = $('#ictAutoRow'), A = settings.ictAuto || {}; if (r) r.innerHTML = [['kz', 'Killzones: máx./mín. da Ásia, Londres e Nova Iorque (5m, 15m, 1H)'], ['per', 'Máx./mín. do dia, semana e mês anteriores'], ['eq', 'Topos/fundos iguais (marca os níveis que estejam a ≤ 0,1×ATR)'], ['fr', 'Fractais (topo/fundo com 3 velas mais baixas/altas de cada lado)'], ['htf', 'Fractais do timeframe de cima']].map(([k, t]) => `<label style="display:block"><input type="checkbox" data-ia="${k}"${A[k] ? ' checked' : ''}> ${t}</label>`).join(''); }
     { const r = $('#ictTbl'), IA = settings.ictA || {}, T5 = [['1d', 'D'], ['4h', '4H'], ['1h', '1H'], ['15m', '15m'], ['5m', '5m']];
       if (r) r.innerHTML = `<table class="icttbl"><tr><th>Ativo</th>${T5.map(([, t]) => `<th>${t}</th>`).join('')}<th></th></tr>${(settings.favs || []).map((s) => `<tr data-is="${npEsc(s)}"><td>${npEsc(s)}</td>${T5.map(([k]) => `<td><input type="checkbox" data-ict="${k}"${(IA[s] || []).includes(k) ? ' checked' : ''}></td>`).join('')}<td><button type="button" class="lyr" data-icta="1" title="Marcar todos os timeframes deste ativo">✓</button><button type="button" class="lyr" data-icta="0" title="Desligar o ICT neste ativo (todos os timeframes)">✕</button></td></tr>`).join('')}</table>`;
+      // desmarcar um timeframe desmarca também os de baixo (ex.: tirar o 1H tira o 15m e o 5m)
+      if (r) r.querySelectorAll('[data-ict]').forEach((i) => i.addEventListener('change', () => { if (i.checked) return; const ord = T5.map(([k]) => k), at = ord.indexOf(i.dataset.ict); i.closest('tr').querySelectorAll('[data-ict]').forEach((x) => { if (ord.indexOf(x.dataset.ict) > at) x.checked = false; }); }));
       if (r) r.querySelectorAll('[data-icta]').forEach((b) => b.addEventListener('click', () => b.closest('tr').querySelectorAll('[data-ict]').forEach((i) => { i.checked = b.dataset.icta === '1'; })));
       const q = $('#ictRecRow'), R = Array.isArray(settings.ictRecent) ? settings.ictRecent : ['4h'];
       if (q) q.innerHTML = 'Movimento recente também em: ' + T5.map(([k, t]) => `<label style="margin-right:8px"><input type="checkbox" data-irc="${k}"${R.includes(k) ? ' checked' : ''}> ${t}</label>`).join(''); }
@@ -6386,7 +6391,7 @@ function motor_() {
   }
   function openAlerts() {
     ictRender();
-    alDraft = alCfg(); alView = 'all';
+    alDraft = alCfg();   // a seleção e a classe à vista ficam como as deixaste enquanto a app estiver aberta
     for (const id in AL_CHK) $('#' + id).checked = !!alDraft[AL_CHK[id]];
     $('#alMin').value = alDraft.minPull;
     $('#alNearTfs').innerHTML = TFS.map((t) => `<span class="alnt"><label class="chk"><input type="checkbox" data-nt="${t.id}" ${alDraft.nearTfs.includes(t.id) ? 'checked' : ''}> ${tfLabel(t.id)}</label> <input type="number" data-np="${t.id}" min="0.1" max="30" step="0.1" value="${alDraft.nearPct[t.id] != null ? alDraft.nearPct[t.id] : 0.5}"><span class="muted small">%</span></span>`).join('');
