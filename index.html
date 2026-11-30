@@ -891,6 +891,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   .sig.zone { border-color:var(--evf) !important; color:var(--evf) !important; }
   #npBoard .deep { color:inherit !important; } #npBoard .su .r4, #npBoard .su .r3, #npBoard .su .r2 { color:var(--evf) !important; }
   .icttbl { border-collapse: collapse; font-size: 13px; width: auto !important; } .icttbl th, .icttbl td { padding: 3px 7px; text-align: center; border-bottom: 1px solid var(--line, rgba(128,128,128,.2)); } .icttbl td:first-child, .icttbl th:first-child { text-align: left; } .icttbl .lyr { padding: 1px 7px; margin: 0 2px; }
+  th .srtar { font-size: 10px; margin-left: 2px; }
 </style>
 </head>
 <body>
@@ -926,7 +927,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 30nov 15h32</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 30nov 18h12</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -1211,7 +1212,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <div id="alTabP" class="altab" hidden></div>
   <div id="alTabI" class="altab" hidden>
   <h3 class="sethead" style="margin-top:0">🧲 Padrão ICT (sweep → quebra rápida → FVG) — ativos e timeframes vigiados</h3>
-  <p class="small muted" style="margin:4px 0 6px">Num ativo marcado, a app procura o padrão (sweep → quebra rápida → FVG) em <b>todas as tuas linhas, canais e zonas</b> e na <b>estrutura</b> de cada timeframe marcado — e o vigia avisa no Telegram: padrão formado (um por timeframe, do menor para o maior), toque no FVG e "falhou". Para tirar uma linha concreta: clica na linha → <b>ICT</b> (fica apagado). ✓ marca todos os timeframes do ativo · ✕ desliga o ativo · desmarcar um timeframe desmarca também os de baixo. <b>Estrutura a partir de</b>: de que timeframe para cima vêm os topos/fundos onde o padrão procura sweeps (ex.: 1H → um padrão no 5m só dispara em topos/fundos do 1H, 4H e Diário; o alvo também vem daí). “Própria” = só a estrutura do timeframe do padrão. As tuas linhas contam sempre. As janelas de velas de cada timeframe ficam em Definições → Padrão ICT. Só os favoritos são vigiados.</p>
+  <p class="small muted" style="margin:4px 0 6px">Num ativo marcado, a app procura o padrão (sweep → quebra rápida → FVG) em <b>todas as tuas linhas, canais e zonas</b> e na <b>estrutura</b> de cada timeframe marcado — e o vigia avisa no Telegram: padrão formado (um por timeframe, do menor para o maior), toque no FVG e "falhou". Para tirar uma linha concreta: clica na linha → <b>ICT</b> (fica apagado). ✓ marca todos os timeframes do ativo · ✕ desliga o ativo · desmarcar um timeframe desmarca também os de baixo e marcar marca também os de cima. <b>Estrutura a partir de</b>: de que timeframe para cima vêm os topos/fundos onde o padrão procura sweeps (ex.: 1H → um padrão no 5m só dispara em topos/fundos do 1H, 4H e Diário; o alvo também vem daí). “Própria” = só a estrutura do timeframe do padrão. As tuas linhas contam sempre. As janelas de velas de cada timeframe ficam em Definições → Padrão ICT. Só os favoritos são vigiados.</p>
   <div class="field" id="ictTbl" style="display:block"></div>
   <div class="field small" id="ictRecRow" style="display:block"></div>
   <h3 class="sethead">Liquidez extra</h3>
@@ -3704,6 +3705,17 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     return p.toLocaleString('pt-PT', { minimumFractionDigits: d, maximumFractionDigits: d });
   }
   const pct = (x, sign) => (x == null || !isFinite(x) ? '—' : (sign && x > 0 ? '+' : '') + x.toFixed(1).replace('.', ',') + '%');
+  // ---------- ordenar tabelas pelo cabeçalho: 1.º clique ordena, 2.º inverte, 3.º volta à ordem de origem (fica enquanto a app está aberta) ----------
+  const SRT = {}, SRT_R = {};
+  const srtCmp = (x, y) => { const nx = x == null || (typeof x === 'number' && !isFinite(x)), ny = y == null || (typeof y === 'number' && !isFinite(y)); if (nx || ny) return nx && ny ? 0 : nx ? 1 : -1; return typeof x === 'string' ? x.localeCompare(y, 'pt') : x - y; };
+  function srtList(id, list, rules) { const s = SRT[id]; if (!s || !rules[s.c]) return list; const f = rules[s.c];
+    return list.map((r, i) => ({ r, i, v: (() => { try { return f(r); } catch (e) { return null; } })() })).sort((A, B) => { const nA = A.v == null, nB = B.v == null; if (nA || nB) return nA && nB ? A.i - B.i : nA ? 1 : -1; return srtCmp(A.v, B.v) * s.d || A.i - B.i; }).map((x) => x.r); }
+  // cabeçalho clicável: troca "<th ...>" por "<th ... data-srt>" e acrescenta a seta
+  const thS = (id, c, th) => { const s = SRT[id], ar = s && s.c === c ? (s.d === 1 ? ' ▾' : ' ▴') : ''; return th.replace(/^<th/, `<th data-srt="${id}|${c}" style="cursor:pointer"`).replace(/<\/th>$/, `${ar ? `<span class="srtar">${ar}</span>` : ''}</th>`); };
+  document.addEventListener('click', (e) => { const th = e.target.closest && e.target.closest('[data-srt]'); if (!th) return; const [id, c] = th.dataset.srt.split('|'), s = SRT[id];
+    SRT[id] = !s || s.c !== c ? { c, d: 1 } : s.d === 1 ? { c, d: -1 } : null; if (SRT_R[id]) SRT_R[id](); });
+  const srtNum = (t) => { const m = String(t || '').replace(/\./g, '').replace(',', '.').match(/-?\d+(\.\d+)?/); return m ? Math.abs(parseFloat(m[0])) : null; };
+  const SRT_TIP = ' · clica para ordenar (outra vez inverte, a 3.ª volta à ordem de origem)';
   const ago = (b) => (b === 0 ? 'última vela' : b === 1 ? 'há 1 vela' : `há ${b} velas`);
   const band = (p) => (p > 100 ? 'bx' : p > 91.8 ? 'b92' : p >= 65 ? 'b65' : p >= 50 ? 'b50' : 'b0');
   const brkName = (t) => (t === 'CHoCH' ? 'Viragem (CHoCH)' : 'Continuação (BOS)');
@@ -4802,6 +4814,10 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       g.fillStyle = f.dir === 1 ? 'rgba(38,166,154,0.16)' : 'rgba(239,83,80,0.16)';
       g.fillRect(x1, Math.min(y1, y2), paneW - x1, Math.abs(y2 - y1) || 1);
     }
+    // FVG provisório (Mensal para cima): tracejado, com a vela ainda aberta
+    if (!editMode) { const p = provFvg(d, selectedTf); if (p) { const x1 = X(p.mid), y1 = Y(p.top), y2 = Y(p.bot); if (x1 != null && y1 != null && y2 != null) { const col = p.dir === 1 ? '38,166,154' : '239,83,80';
+      g.fillStyle = `rgba(${col},0.08)`; g.fillRect(x1, Math.min(y1, y2), paneW - x1, Math.abs(y2 - y1) || 1); g.strokeStyle = `rgba(${col},0.8)`; g.lineWidth = 1; g.setLineDash([5, 4]); g.strokeRect(x1 + 0.5, Math.min(y1, y2) + 0.5, paneW - x1 - 1, (Math.abs(y2 - y1) || 1) - 1); g.setLineDash([]);
+      g.fillStyle = `rgba(${col},0.95)`; g.font = '10px Inter, system-ui, sans-serif'; g.textBaseline = 'top'; g.fillText('FVG provisório · por confirmar no fecho', x1 + 4, Math.min(y1, y2) + 2); g.textBaseline = 'alphabetic'; } } }
     // order blocks por mitigar (botão OB): caixas com contorno, só a ±15% do preço; o de origem da perna leva "origem"
     if (settings.obOn && !editMode && d.obs && d.price > 0) for (const o of d.obs.filter((o) => Math.abs((o.top + o.bot) / 2 - d.price) / d.price <= 0.15).slice(-10)) {
       let x1 = X(o.i); if (x1 == null) { const vr = ts.getVisibleLogicalRange(); if (!vr || o.i > vr.to) continue; x1 = 0; }
@@ -5850,7 +5866,19 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     const T = (i) => { const x = d.closed && d.closed[i]; if (!x) return ''; const dt = new Date(x.t); return `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}${dt.getHours() || dt.getMinutes() ? ' ' + String(dt.getHours()).padStart(2, '0') + 'h' : ''}`; };
     return c.list.map((x) => `${x.f.dir === 1 ? '🟢' : '🔴'} ${T(x.f.mid)} · ${fmt(x.f.bot0 != null ? x.f.bot0 : x.f.bot)}–${fmt(x.f.top0 != null ? x.f.top0 : x.f.top)} · ${x.f.filled == null ? 'aberto' : 'preenchido'} · ${x.leg ? 'perna' : 'correção'}`).join('\n');
   }
-  const fvgSeqCell = (d, id) => { const c = fvgC(d, id); if (!c) return '<span class="muted">·</span>'; const v = fvgGR(c); return `<span title="${npEsc(fvgTip(d, c))}">${fvgSeqHtml(c)}<div class="muted small">perna <span class="c-up">${v.g}</span>·<span class="c-dn">${v.r}</span>${v.cg + v.cr ? ` · corr. <span class="c-up">${v.cg}</span>·<span class="c-dn">${v.cr}</span>` : ''}</div></span>`; };
+  // FVG provisório (só Mensal para cima): o gap que a vela ainda aberta está a criar — "por confirmar" até ao fecho; desaparece se o gap fechar
+  const PROV_TF = ['1M', '3M', '6M', '1Y'];
+  function provFvg(d, id) {
+    if (!PROV_TF.includes(id) || !d || !d.closed || !d.candles) return null;
+    const cl = d.closed, n = cl.length, cur = d.candles[d.candles.length - 1]; if (n < 16 || !cur || cur.t <= cl[n - 1].t) return null;
+    const c1 = cl[n - 2]; let f = null;
+    if (cur.l > c1.h) f = { dir: 1, bot: c1.h, top: cur.l }; else if (cur.h < c1.l) f = { dir: -1, top: c1.l, bot: cur.h }; if (!f) return null;
+    let s = 0; for (let i = n - 14; i < n; i++) s += Math.max(cl[i].h - cl[i].l, Math.abs(cl[i].h - cl[i - 1].c), Math.abs(cl[i].l - cl[i - 1].c)); const atr = s / 14, k = FB.fvgK(id, settings);
+    if (k && atr && f.top - f.bot < k * atr) return null;
+    return Object.assign(f, { mid: n - 1, prov: true });
+  }
+  const provTxt = (d, id) => { const p = provFvg(d, id); return p ? `<div class="small" title="O gap está a formar-se com a vela de ${tfLabel(id)} ainda aberta: só fica confirmado no fecho (desaparece se o gap fechar antes)"><span class="${p.dir === 1 ? 'c-up' : 'c-dn'}">◌</span> FVG provisório ${fmt(p.bot)}–${fmt(p.top)} · por confirmar</div>` : ''; };
+  const fvgSeqCell = (d, id) => { const c = fvgC(d, id); if (!c) return '<span class="muted">·</span>'; const v = fvgGR(c); return `<span title="${npEsc(fvgTip(d, c))}">${fvgSeqHtml(c)}<div class="muted small">perna <span class="c-up">${v.g}</span>·<span class="c-dn">${v.r}</span>${v.cg + v.cr ? ` · corr. <span class="c-up">${v.cg}</span>·<span class="c-dn">${v.cr}</span>` : ''}</div></span>${provTxt(d, id)}`; };
   // "3·0": verde · vermelho (verde = FVG de subida, vermelho = de descida)
   const fvgGR = (c) => { if (!c) return { g: null, r: null }; const up = c.dir === 1; return { g: up ? c.legF : c.legC, r: up ? c.legC : c.legF, cg: up ? c.corF : c.corC, cr: up ? c.corC : c.corF }; };
   const fvgPair = (d, id) => { const c = fvgC(d, id); if (!c) return '<span class="muted">·</span>'; const v = fvgGR(c); return `<span class="fvgp" title="FVG na perna que fez estrutura (${c.dir === 1 ? 'HL → HH' : 'LH → LL'}): ${v.g} de subida · ${v.r} de descida${v.cg + v.cr ? ` · na correção: ${v.cg} de subida · ${v.cr} de descida` : ''}\n${npEsc(fvgTip(d, c))}"><span class="c-up">${v.g}</span>·<span class="c-dn">${v.r}</span></span>`; };
@@ -6333,10 +6361,10 @@ function motor_() {
     box.innerHTML = `<p class="small" style="margin-top:0">Os ativos da <b>watch list</b> recebem os alertas escolhidos aqui, <b>em vez</b> das escolhas normais — por isso nunca chegam em duplicado. A mensagem começa por <b>🚨 ALERTA PRIORITÁRIO</b>. Quando um ativo sai da watch list, volta às escolhas normais. Os números (timeframes, distâncias…) são os dos Ajustes.</p>
       <p class="small muted">Na watch list agora: ${W.length ? W.map((s) => npEsc(nm(s))).join(', ') : 'nenhum ativo'}.</p>
       <div class="alpri">${ks.map(([k, t]) => { const v = on[k] != null ? on[k] : k === 'pos' ? true : !!base[k]; return `<label class="chk"><input type="checkbox" data-pk="${npEsc(k)}"${v ? ' checked' : ''}> ${t}</label>`; }).join('')}</div>
-      <p class="small"><button type="button" id="alPriAll" class="lt">ligar todos</button> <button type="button" id="alPriCopy" class="lt">copiar as escolhas normais</button></p>`;
+      <p class="small"><button type="button" id="alPriAll" class="lt">ligar todos</button> <button type="button" id="alPriNone" class="lt">desligar todos</button></p>`;
     const set = (f) => box.querySelectorAll('[data-pk]').forEach((i) => { i.checked = f(i.dataset.pk); });
     $('#alPriAll').addEventListener('click', () => set(() => true));
-    $('#alPriCopy').addEventListener('click', () => set((k) => (k === 'pos' ? true : !!base[k])));
+    $('#alPriNone').addEventListener('click', () => set(() => false));
   }
   // alertas que não existem para um ativo sem 15m/5m: setups com gatilho/zona nesses timeframes e as killzones (velas de 5m)
   const alHid = (k, s) => (k.indexOf('su:') === 0 ? suHid((settings.setups || []).find((x) => x.name === k.slice(3)), s) : k === 'kz' ? tfHid('5m', s) : false);
@@ -6389,8 +6417,8 @@ function motor_() {
     { const r = $('#ictAutoRow'), A = settings.ictAuto || {}; if (r) r.innerHTML = [['kz', 'Killzones: máx./mín. da Ásia, Londres e Nova Iorque (5m, 15m, 1H)'], ['per', 'Máx./mín. do dia, semana e mês anteriores'], ['eq', 'Topos/fundos iguais (marca os níveis que estejam a ≤ 0,1×ATR)'], ['fr', 'Fractais (topo/fundo com 3 velas mais baixas/altas de cada lado)'], ['htf', 'Fractais do timeframe de cima']].map(([k, t]) => `<label style="display:block"><input type="checkbox" data-ia="${k}"${A[k] ? ' checked' : ''}> ${t}</label>`).join(''); }
     { const r = $('#ictTbl'), IA = settings.ictA || {}, T5 = [['1d', 'D'], ['4h', '4H'], ['1h', '1H'], ['15m', '15m'], ['5m', '5m']];
       if (r) r.innerHTML = `<table class="icttbl"><tr><th>Ativo</th>${T5.map(([, t]) => `<th>${t}</th>`).join('')}<th title="De que timeframe para cima vêm os topos/fundos da estrutura onde o padrão procura sweeps">Estrutura a partir de</th><th></th></tr>${(settings.favs || []).map((s) => `<tr data-is="${npEsc(s)}"><td>${npEsc(s)}</td>${T5.map(([k]) => `<td><input type="checkbox" data-ict="${k}"${(IA[s] || []).includes(k) ? ' checked' : ''}></td>`).join('')}<td><select data-icm title="De que timeframe para cima vêm os topos/fundos da estrutura onde o padrão procura sweeps. Própria = só a estrutura do timeframe do padrão">${[['own', 'Própria'], ['15m', '15m'], ['1h', '1H'], ['4h', '4H'], ['1d', 'Diário']].map(([k, t]) => `<option value="${k}"${(((settings.ictMin || {})[s]) || 'own') === k ? ' selected' : ''}>${t}</option>`).join('')}</select></td><td><button type="button" class="lyr" data-icta="1" title="Marcar todos os timeframes deste ativo">✓</button><button type="button" class="lyr" data-icta="0" title="Desligar o ICT neste ativo (todos os timeframes)">✕</button></td></tr>`).join('')}</table>`;
-      // desmarcar um timeframe desmarca também os de baixo (ex.: tirar o 1H tira o 15m e o 5m)
-      if (r) r.querySelectorAll('[data-ict]').forEach((i) => i.addEventListener('change', () => { if (i.checked) return; const ord = T5.map(([k]) => k), at = ord.indexOf(i.dataset.ict); i.closest('tr').querySelectorAll('[data-ict]').forEach((x) => { if (ord.indexOf(x.dataset.ict) > at) x.checked = false; }); }));
+      // desmarcar um timeframe desmarca também os de baixo (tirar o 1H tira o 15m e o 5m); marcar marca também os de cima (marcar o 1H marca o 4H e o D)
+      if (r) r.querySelectorAll('[data-ict]').forEach((i) => i.addEventListener('change', () => { const ord = T5.map(([k]) => k), at = ord.indexOf(i.dataset.ict); i.closest('tr').querySelectorAll('[data-ict]').forEach((x) => { const j = ord.indexOf(x.dataset.ict); if (!i.checked && j > at) x.checked = false; if (i.checked && j < at) x.checked = true; }); }));
       if (r) r.querySelectorAll('[data-icta]').forEach((b) => b.addEventListener('click', () => b.closest('tr').querySelectorAll('[data-ict]').forEach((i) => { i.checked = b.dataset.icta === '1'; })));
       const q = $('#ictRecRow'), R = Array.isArray(settings.ictRecent) ? settings.ictRecent : ['4h'];
       if (q) q.innerHTML = 'Movimento recente também na estrutura de: ' + T5.map(([k, t]) => `<label style="margin-right:8px"><input type="checkbox" data-irc="${k}"${R.includes(k) ? ' checked' : ''}> ${t}</label>`).join(''); }
@@ -7407,7 +7435,7 @@ Usa só os números destes dados.`;
     const box = $('#npFvg'); if (!box) return;
     const view = settings.npFvView || 'su', only = !!settings.npFvSig, ch = (id) => `<a href="#" class="np-chi" data-chart="${id[0]}" data-tf="${id[1]}" title="Abrir o gráfico">📈</a>`;
     const nmC = (s) => `<a href="#" data-open="${s}"><b>${npEsc(nm(s))}</b></a>${nm(s) !== s ? `<div class="mu" style="font-size:11px">${s}</div>` : ''}`;
-    const seqC = (d, id) => { const c = fvgC(d, id); return c ? `<span title="${npEsc(fvgTip(d, c))}">${fvgSeqHtml(c)}</span>` : '<span class="mu">·</span>'; };
+    const seqC = (d, id) => { const c = fvgC(d, id); return (c ? `<span title="${npEsc(fvgTip(d, c))}">${fvgSeqHtml(c)}</span>` : '<span class="mu">·</span>') + provTxt(d, id); };
     const trT = (d, id) => { const sn = d && d.ext && d.ext.snap; return sn && sn.trend ? `<span class="small">${tfLabel(id)} ${arC(sn.trend)} <span class="cz sm ${band(sn.pullback)}">${pct(sn.pullback)}</span></span>` : `<span class="small mu">${tfLabel(id)}</span>`; };
     const SU = fvSetupRows(), TF = fvTfRows();
     const prontos = SU.filter((r) => r.kind === 'react' || r.kind === 'top' || r.kind === 'double');
@@ -7421,14 +7449,20 @@ Usa só os números destes dados.`;
         <td class="small">${fs.disc ? `${up ? '🟢' : '🔴'} ${fvRng(fs.disc.f)}<div class="mu">${fs.disc.inside ? 'o preço está dentro' : fs.disc.touched ? 'tocado' : pct(fs.disc.dist, true)} · aberto</div>` : '<span class="mu">—</span>'}</td>
         <td>${trT(dm[st.trig], st.trig)}<br>${seqC(dm[st.trig], st.trig)}</td>
         <td>${fvDeg(r)} ${r.kind === 'pronto' || r.kind === 'double' ? `<a href="#" class="np-chi" data-gosu="${r.s}" title="Ver nos Setups">↗</a>` : ''}</td></tr>`; };
-    const suHead = '<tr><th class="fvck" title="Escolhe as linhas para a 🤖 Análise IA dos FVG (sem nenhuma escolhida, vão as visíveis)">🤖</th><th>Ativo · setup</th><th>Sentido</th><th>Contexto</th><th>Zona <span style="text-transform:none">(tend. principal)</span></th><th>FVG de desconto / prémio</th><th>Gatilho <span style="text-transform:none">(mov. recente)</span></th><th>Degrau / sinal</th></tr>';
+    const snOf = (d) => d && d.ext && d.ext.snap, sideOf = (r) => (r.kind === 'top' || r.kind === 'topw' ? -r.x.dir : r.x.dir), KR = { double: 0, pronto: 1, react: 2, top: 2, disc: 3, topw: 4, zone: 5 };
+    const SUR = { nm: (r) => nm(r.s) + ' ' + r.st0.name, dir: (r) => (r.kind ? (sideOf(r) === 1 ? 0 : 1) : null), ctx: (r) => { const c = ctxOf(r.st), sn = c && snOf(r.dm[c]); return sn && isFinite(sn.pullback) ? -sn.pullback : null; },
+      zona: (r) => { const sn = snOf(r.dm[r.st.zone]); return sn && isFinite(sn.pullback) ? Math.abs(sn.pullback - 63.4) : null; }, disc: (r) => (r.fs && r.fs.disc ? (r.fs.disc.inside || r.fs.disc.touched ? 0 : 1) : null),
+      trig: (r) => (r.fs && r.fs.react && r.fs.react.valid ? 0 : 1), deg: (r) => (KR[r.kind] != null ? KR[r.kind] : null) };
+    const suHeadF = (id) => `<tr><th class="fvck" title="Escolhe as linhas para a 🤖 Análise IA dos FVG (sem nenhuma escolhida, vão as visíveis)">🤖</th>${[['nm', 'Ativo · setup', 'Ordem alfabética'], ['dir', 'Sentido', 'Long primeiro'], ['ctx', 'Contexto', 'Os mais fundos na correção primeiro'], ['zona', 'Zona <span style="text-transform:none">(tend. principal)</span>', 'Os mais perto da zona ótima (61,8–65%) primeiro'], ['disc', 'FVG de desconto / prémio', 'Tocado ou dentro primeiro, depois aberto, sem FVG no fim'], ['trig', 'Gatilho <span style="text-transform:none">(mov. recente)</span>', 'Com o 1.º FVG a favor primeiro'], ['deg', 'Degrau / sinal', 'Os mais avançados primeiro: 🔥 · PRONTO · ⚡/⚠ · no FVG · possível topo/fundo']].map(([c, t, tip]) => thS(id, c, `<th title="${tip}${SRT_TIP}">${t}</th>`)).join('')}</tr>`;
+    const TFR = { nm: (r) => nm(r.s), tf: (r) => ['5m', '15m', '1h', '4h', '4hc', '1d', '1w', '1M', '3M'].indexOf(r.id), est: (r) => (r.sn && isFinite(r.sn.pullback) ? -r.sn.pullback : null), sig: (r) => (r.sig ? 0 : 1) };
+    const tfHeadF = () => `<tr><th class="fvck" title="Escolhe as linhas para a 🤖 Análise IA dos FVG (sem nenhuma escolhida, vão as visíveis)">🤖</th>${thS('fvt', 'nm', '<th title="Ordem alfabética' + SRT_TIP + '">Ativo</th>')}${thS('fvt', 'tf', '<th title="Do timeframe mais pequeno para o maior' + SRT_TIP + '">TF</th>')}${thS('fvt', 'est', '<th title="Os mais fundos na correção primeiro' + SRT_TIP + '">Estrutura</th>')}<th>Sequência da perna</th>${thS('fvt', 'sig', '<th title="Com sinal primeiro' + SRT_TIP + '">Sinal</th>')}<th>Último FVG</th><th>FVG aberto mais perto</th></tr>`;
+    SRT_R.fvp = SRT_R.fvs = SRT_R.fvt = npRenderFvg0;
     const suL = SU.filter((r) => !only || r.kind);
     const tfL = TF.filter((r) => !only || r.sig);
     const tfRow = (r) => `<tr>${cbx(kTf(r))}<td class="nm">${ch([r.s, r.id === '4hc' ? '4h' : r.id])}${nmC(r.s)}</td><td>${r.lb}</td><td>${arC(r.sn.trend)} <span class="cz sm ${band(r.sn.pullback)}">${pct(r.sn.pullback)}</span></td>
       <td>${r.rat ? '<span class="mu small">rácio: só junto às tuas linhas</span>' : seqC(r.d, r.id)}</td><td>${r.sig ? `<span class="ev">${FV_SIG[r.sig](r)}</span>` : '<span class="mu">—</span>'}${r.gl && r.sig !== 'glue' ? '<div class="small">🎯 FVG colado à tua linha</div>' : ''}</td>
       <td class="small">${r.last ? `${r.last.dir === 1 ? '🟢' : '🔴'} há ${r.d.closed.length - 1 - r.last.created} vela${r.d.closed.length - 1 - r.last.created === 1 ? '' : 's'} · ${fvRng(r.last)} · ${r.last.filled == null ? 'aberto' : 'preenchido'}` : r.gl ? `${r.gl.dir === 1 ? '🟢' : '🔴'} ${fvRng(r.gl)} · colado à tua linha` : '—'}</td>
       <td class="small">${r.up ? `acima: ${r.up.dir === 1 ? '🟢' : '🔴'} ${fmt(r.up.bot)} (${pct((r.up.bot - r.d.price) / r.d.price * 100, true)})` : ''}${r.up && r.dn ? '<br>' : ''}${r.dn ? `abaixo: ${r.dn.dir === 1 ? '🟢' : '🔴'} ${fmt(r.dn.top)} (${pct((r.dn.top - r.d.price) / r.d.price * 100, true)})` : ''}</td></tr>`;
-    const tfHead = '<tr><th class="fvck" title="Escolhe as linhas para a 🤖 Análise IA dos FVG (sem nenhuma escolhida, vão as visíveis)">🤖</th><th>Ativo</th><th>TF</th><th>Estrutura</th><th>Sequência da perna</th><th>Sinal</th><th>Último FVG</th><th>FVG aberto mais perto</th></tr>';
     const fselN = SU.filter((r) => fsel.has(kSu(r))).length + TF.filter((r) => fsel.has(kTf(r))).length;
     box.innerHTML = `<div class="bhead"><div><h2>FVG</h2><div class="sub">Os FVG da perna atual por ordem, o mais recente à direita · <span class="c-up">●</span>/<span class="c-dn">●</span> aberto · ○ preenchido · | separa a perna da correção · passa o rato para ver cada FVG · ${favProg || ''}</div></div></div>
       ${npOnlyBar() || npFQBox('npFvQ', 'Procurar (ex.: ouro, GC=F)…')}
@@ -7437,9 +7471,9 @@ Usa só os números destes dados.`;
         <button data-fvai="1" style="margin-left:14px" title="Copia um texto só com os FVG das linhas escolhidas (☑) — sem nenhuma escolhida, das visíveis — para colares numa conversa com o Claude">🤖 Análise IA dos FVG${fselN ? ` (${fselN} escolhida${fselN === 1 ? '' : 's'})` : ''}</button>${fselN ? '<button data-fvclr="1" title="Limpar a escolha">limpar escolha</button>' : ''}</div>
       <h3 class="np-h2" style="font-size:20px;margin-top:14px">Prontos pelos FVG</h3>
       <p class="mu" style="font-size:12.5px;margin:2px 0 8px">⚡ pela reação: em zona, o preço tocou o FVG de desconto/prémio e o gatilho criou o 1.º FVG a favor depois de ≥ 2 contra · ⚠ pelo topo/fundo: a zona e o gatilho criaram o 1.º FVG contra · válidos durante 10 velas do gatilho · <b>sinais antecipados</b> — o PRONTO a sério continua a ser zona + quebra</p>
-      <div class="revwrap"><table class="revtbl fvtbl">${suHead}${prontos.map(suRow).join('') || '<tr><td colspan="8" class="mu">Nenhum pronto pelos FVG agora.</td></tr>'}</table></div>
+      <div class="revwrap"><table class="revtbl fvtbl">${suHeadF('fvp')}${srtList('fvp', prontos, SUR).map(suRow).join('') || '<tr><td colspan="8" class="mu">Nenhum pronto pelos FVG agora.</td></tr>'}</table></div>
       <h3 class="np-h2" style="font-size:20px;margin-top:22px">${view === 'su' ? 'Todos os setups' : 'Por timeframe'}</h3>
-      <div class="revwrap"><table class="revtbl fvtbl">${view === 'su' ? suHead + (suL.filter((r) => !prontos.includes(r)).map(suRow).join('') || '<tr><td colspan="8" class="mu">—</td></tr>') : tfHead + (tfL.map(tfRow).join('') || '<tr><td colspan="8" class="mu">—</td></tr>')}</table></div>
+      <div class="revwrap"><table class="revtbl fvtbl">${view === 'su' ? suHeadF('fvs') + (srtList('fvs', suL.filter((r) => !prontos.includes(r)), SUR).map(suRow).join('') || '<tr><td colspan="8" class="mu">—</td></tr>') : tfHeadF() + (srtList('fvt', tfL, TFR).map(tfRow).join('') || '<tr><td colspan="8" class="mu">—</td></tr>')}</table></div>
       <p class="mu" style="font-size:12px;margin-top:10px">Nos rácios as velas são estimadas (máximo/mínimo de cada perna dividido), por isso só aparecem os FVG colados às tuas linhas. Tamanho mínimo dos FVG: Definições → FVG.</p>`;
     npFQWire('npFvQ', npRenderFvg0); npOnlyWire(box, npRenderFvg0);
     box.querySelectorAll('[data-fvv]').forEach((b) => b.addEventListener('click', () => { settings.npFvView = b.dataset.fvv; save('mss_settings4', settings); npRenderFvg0(); }));
@@ -7454,7 +7488,7 @@ Usa só os números destes dados.`;
   }
   // texto para a IA só com os FVG (dos ativos visíveis na aba)
   async function aiFvgCopy(SU, TF) {
-    const L = [], seqT = (d, id) => { const c = fvgC(d, id); if (!c) return 'sem dados'; const q = (leg) => c.list.filter((x) => x.leg === leg).map((x) => (x.f.dir === 1 ? 'V' : 'R') + (x.f.filled == null ? '●' : '○')).join(' ') || '—'; return `perna ${q(true)} | correção ${q(false)}`; };
+    const L = [], seqT = (d, id) => { const c = fvgC(d, id); if (!c) return 'sem dados'; const q = (leg) => c.list.filter((x) => x.leg === leg).map((x) => (x.f.dir === 1 ? 'V' : 'R') + (x.f.filled == null ? '●' : '○')).join(' ') || '—'; const p = provFvg(d, id); return `perna ${q(true)} | correção ${q(false)}${p ? ` | provisório (vela aberta, por confirmar): ${p.dir === 1 ? 'V' : 'R'}◌ ${fmt(p.bot)}–${fmt(p.top)}` : ''}`; };
     const legT = (d) => { const sn = d.ext.snap; return `${sn.trend === 1 ? 'sobe' : 'desce'}; perna do limite ${fmt(sn.protected)} ao ${sn.trend === 1 ? 'topo' : 'fundo'} ${fmt(sn.extreme)}; correção ${pct(sn.pullback)}`; };
     L.push(`Análise só pelos FVG — ${SU.length ? SU.length + ' setups' : ''}${SU.length && TF.length ? ' e ' : ''}${TF.length ? TF.length + ' timeframes' : ''} dos meus favoritos. Datas: ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC.`);
     L.push('', 'POR SETUP (contexto · zona → gatilho):');
@@ -7653,7 +7687,9 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
       const since = cl[n - days] ? cl[n - days].t : null;
       const pr = [];
       const byDay = {}; for (let i = Math.max(21, n - 10); i < n; i++) byDay[emaDayK(cl[i].t)] = (a[i] - b[i]) / v[i] * 100;   // distância em cada um dos últimos fechos, por dia
-      out.push({ s, up, days, gap, closing: Math.abs(gap) < Math.abs(gap3), pos, since, ev, pr, e8: a[n - 1], e21: b[n - 1], byDay, lastK: emaDayK(cl[n - 1].t) });
+      // hoje (vela diária ainda aberta): distância provisória com o preço atual — só se o ativo já tem vela de hoje
+      let live = null; { const lc = d.candles && d.candles[d.candles.length - 1], tk = emaDayK(Date.now()); if (lc && emaDayK(lc.t) === tk && tk > emaDayK(cl[n - 1].t) && isFinite(p)) { const a1 = a[n - 1] + (2 / 9) * (p - a[n - 1]), b1 = b[n - 1] + (2 / 22) * (p - b[n - 1]); live = { k: tk, g: (a1 - b1) / p * 100 }; } }
+      out.push({ s, up, days, gap, closing: Math.abs(gap) < Math.abs(gap3), pos, since, ev, pr, e8: a[n - 1], e21: b[n - 1], byDay, lastK: emaDayK(cl[n - 1].t), live });
     }
     return out;
   }
@@ -7671,21 +7707,21 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     const dt = (t) => (t ? new Date(t).toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit' }) : '');
     const nmC = (r) => `<td class="nm"><a href="#" class="np-chi" data-ech="${npEsc(r.s)}" title="Abrir o gráfico no Diário">📈</a><a href="#" data-open="${npEsc(r.s)}"><b>${npEsc(nm(r.s))}</b></a>${wIc(r.s)}${nm(r.s) !== r.s ? `<div class="mu" style="font-size:11px;margin-left:24px">${r.s}</div>` : ''}</td>`;
     const posC = (r) => `<td>${{ acima: '▲ acima das duas', entre: '↔ entre as duas', abaixo: '▼ abaixo das duas' }[r.pos]}</td>`;
-    const all0 = all.concat([]), endK = all0.reduce((m, r) => Math.max(m, r.lastK || 0), 0), days7 = [6, 5, 4, 3, 2, 1, 0].map((k) => endK - k);
+    const all0 = all.concat([]), endK = Math.max(emaDayK(Date.now()), all0.reduce((m, r) => Math.max(m, r.lastK || 0), 0)), days7 = [6, 5, 4, 3, 2, 1, 0].map((k) => endK - k);   // a coluna da direita é sempre hoje
     const WD = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'], wdOf = (k) => WD[new Date(k * 864e5).getUTCDay()];
     const fmtG = (g) => (g == null ? '' : `<span class="${g >= 0 ? 'c-up' : 'c-dn'}">${g >= 0 ? '+' : '−'}${Math.abs(g).toFixed(1).replace('.', ',')}</span>`);
-    const d7C = (r) => days7.map((k) => `<td class="e7">${fmtG(r.byDay[k])}</td>`).join('');
+    const d7C = (r) => days7.map((k) => (r.byDay[k] == null && r.live && r.live.k === k ? `<td class="e7" style="font-style:italic;opacity:.75" title="Hoje, com a vela ainda aberta: valor provisório com o preço atual (muda até ao fecho)">${fmtG(r.live.g)}</td>` : `<td class="e7">${fmtG(r.byDay[k])}</td>`)).join('');
     // tendência da distância nos dias visíveis: quantos passos encolheram (a aproximar-se) vs cresceram
     const trC = (r) => { const g = days7.map((k) => r.byDay[k]).filter((x) => x != null); let c = 0, x = false; for (let i = 1; i < g.length; i++) { if (Math.sign(g[i]) !== Math.sign(g[i - 1]) && g[i] !== 0) x = true; if (Math.abs(g[i]) < Math.abs(g[i - 1])) c++; } const m = g.length - 1;
       return `<td class="small" title="EMA 8 ${fmt(r.e8)} · EMA 21 ${fmt(r.e21)} · distância agora ${pct(r.gap, true)}">${m < 1 ? '<span class="mu">—</span>' : x ? `<span class="${g[g.length - 1] > 0 ? 'up' : 'dn'}">✕ cruzaram ${g[g.length - 1] > 0 ? 'para cima' : 'para baixo'}</span>` : c * 2 > m ? `<span class="${g[g.length - 1] > 0 ? 'dn' : 'up'}">→← a aproximar-se</span> <span class="mu">(${c} de ${m})</span>` : `<span class="${g[g.length - 1] > 0 ? 'up' : 'dn'}">←→ a afastar-se</span> <span class="mu">(${m - c} de ${m})</span>`}</td>`; };   // verde = bullish · vermelho = bearish
-    const h7 = `${days7.map((k, i) => `<th class="e7" title="Distância entre a EMA 8 e a EMA 21 no fecho desse dia (% do preço): verde = 8 acima da 21 · vermelho = 8 abaixo. Em branco = sem fecho (fim de semana ou feriado nas ações)">${wdOf(k)}${i === 6 ? '<br><span class="mu" style="font-weight:400;text-transform:none">último</span>' : ''}</th>`).join('')}<th title="A distância entre as médias nos dias à esquerda: a encolher (a aproximar-se) ou a crescer (a afastar-se), em quantos dos passos">Tendência</th>`;
+    const h7 = `${days7.map((k, i) => `<th class="e7" title="Distância entre a EMA 8 e a EMA 21 no fecho desse dia (% do preço): verde = 8 acima da 21 · vermelho = 8 abaixo. Em branco = sem fecho (fim de semana ou feriado nas ações)">${wdOf(k)}${i === 6 ? '<br><span class="mu" style="font-weight:400;text-transform:none">hoje</span>' : ''}</th>`).join('')}<th title="A distância entre as médias nos dias à esquerda: a encolher (a aproximar-se) ou a crescer (a afastar-se), em quantos dos passos">Tendência</th>`;
     const wkC = (r) => `<td class="rn">${emaDotTf((favData[r.s].tfs || {})['1w'], 'Semanal') || '<span class="mu">—</span>'}</td>`;
     const row = (r) => `<tr>${nmC(r)}<td><b>${r.days}</b> fecho${r.days === 1 ? '' : 's'}<div class="mu small">desde ${dt(r.since)}</div></td>${d7C(r)}${trC(r)}${posC(r)}${wkC(r)}</tr>`;
     const head = `<tr><th>Ativo</th><th title="Há quantos fechos diários seguidos as médias estão nesta ordem (8 acima da 21, ou o contrário)">Fechos seguidos</th>${h7}<th>Preço</th><th class="rn" title="EMA 8/21 do Semanal: 🟢 8 acima da 21 · 🔴 8 abaixo">EMA 8/21 Semanal</th></tr>`;
     const row3 = (r) => `<tr>${nmC(r)}<td>${r.ev.cross ? (r.ev.dir === 1 ? '<span class="up">▲ cruzou para cima</span>' : '<span class="dn">▼ cruzou para baixo</span>') : '<span class="wn">tocaram</span> <span class="mu small">(a ' + pct(Math.abs(r.ev.gap)) + ')</span>'}<div class="mu small">${r.ev.k === 0 ? 'no último fecho' : r.ev.k === 1 ? 'no fecho anterior' : `há ${r.ev.k} fechos`} · ${dt(r.ev.t)}</div></td>${d7C(r)}${trC(r)}${posC(r)}${wkC(r)}</tr>`;
     const head3 = `<tr><th>Ativo</th><th>O que aconteceu</th>${h7}<th>Preço</th><th class="rn" title="EMA 8/21 do Semanal: 🟢 8 acima da 21 · 🔴 8 abaixo">EMA 8/21 Semanal</th></tr>`;
     const tbl = (h, L, rf, empty) => `<div class="revwrap"><table class="revtbl ematbl">${h}${L.map(rf).join('') || `<tr><td colspan="13" class="mu">${empty}</td></tr>`}</table></div>`;
-    box.innerHTML = `${npOnlyBar()}<div class="bhead"><div><h2>EMA 8/21 · Diário</h2><div class="sub">Favoritos sem rácios · só fechos diários · os 7 dias = a distância entre a EMA 8 e a EMA 21 em cada fecho (% do preço; verde = 8 acima) · toque = as duas médias a menos de 0,1% do preço${nod ? ` · ${nod} sem dados ainda` : ''}</div></div>
+    box.innerHTML = `${npOnlyBar()}<div class="bhead"><div><h2>EMA 8/21 · Diário</h2><div class="sub">Favoritos sem rácios · só fechos diários · os 7 dias (o da direita é hoje, em itálico enquanto a vela está aberta) = a distância entre a EMA 8 e a EMA 21 em cada fecho (% do preço; verde = 8 acima) · toque = as duas médias a menos de 0,1% do preço${nod ? ` · ${nod} sem dados ainda` : ''}</div></div>
       <div class="revbar"><div class="np-ff">${[['all', 'Todos'], ['c', 'Cripto'], ['s', 'Ações/futuros']].map(([k, t]) => `<button data-ek="${k}" class="${npEmaK === k ? 'on' : ''}">${t}</button>`).join('')}</div>
       <div class="np-ff">${[['days', 'Ordenar por dias'], ['gap', 'por distância']].map(([k, t]) => `<button data-es="${k}" class="${so === k ? 'on' : ''}">${t}</button>`).join('')}</div></div></div>
       <div class="np-ff emasub" style="margin-top:14px">${[['up', `<span class="np-dot g">●</span> 8 acima da 21 (${upL.length})`], ['dn', `<span class="np-dot r">●</span> 21 acima da 8 (${dnL.length})`], ['ev', `Toques ou cruzamentos · últimos 3 fechos (${sec3.length})`]].map(([k, t]) => `<button data-esub="${k}" class="${npEmaSub === k ? 'on' : ''}">${t}</button>`).join('')}</div>
@@ -7794,6 +7830,14 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
       f.depth = pb < 62 ? '50–62%' : pb < 79 ? '62–79%' : '79–100%';
       f.fib = pb >= 61.8 && pb <= 78.6;
       if (lbI != null) { f.fvgBrk = tf.some((x) => x.dir === dir && x.mid >= lbI - 1 && x.mid + 1 <= j); const vr = vol(lbI); f.vol = vr == null ? null : vr >= (+settings.volMult || 1.5); }
+      // 147 · travado: FVG contrário por preencher à frente do preço no timeframe da zona ou do contexto (Long: vermelho acima; Short: verde abaixo)
+      { const openAt = (x, k) => x.created <= k && (x.filled == null || x.filled > k), ahead = (x) => (dir === 1 ? x.bot > price : x.top < price);
+        let trv = zf.some((x) => x.dir === -dir && openAt(x, kz) && ahead(x));
+        if (!trv && rc && Cc) { const k = btIdx(Cc, tj), kC = FB.fvgK(cid, settings); if (k >= 0) trv = rc.fvgs.some((x) => ok(x, kC) && x.dir === -dir && openAt(x, k) && ahead(x)); }
+        f.trv = trv;
+        // 148b · quebra sem suporte: todos os FVG a favor da perna da quebra (no gatilho) já preenchidos e um FVG contrário em aberto nessa perna
+        if (lbI != null) { const lb = rt.trace[j] && rt.trace[j].lb, from = lb && lb.from != null ? lb.from : lbI - 30, fav = tf.filter((x) => x.dir === dir && x.mid > from && x.created <= j);
+          f.oco = fav.length > 0 && fav.every((x) => !openAt(x, j)) && tf.some((x) => x.dir === -dir && x.mid > from && openAt(x, j)); } }
       // perna da zona: FVG a favor / contra; correção: FVG contra depois do extremo
       const pi = trZ.prot.i, ei = trZ.ext.i, lo = Math.min(pi, ei), hi = Math.max(pi, ei);
       const legF = zf.filter((x) => x.mid >= lo && x.mid <= hi && x.dir === dir).length, legC = zf.filter((x) => x.mid >= lo && x.mid <= hi && x.dir === -dir).length;
@@ -7985,6 +8029,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     ['sweep', '💧 Sweep antes da quebra'], ['fib', '⭐ Zona 61,8–78,6% (Fibonacci)'], ['vol', 'Volume forte na quebra'],
     ['emaD', 'EMA 8/21 Diário a favor'], ['emaW', 'EMA 8/21 Semanal a favor'], ['sma', 'SMA 200 Diário no caminho (a menos de 2%)'],
     ['mkt', 'Mercado a favor (TOTAL/BTC · S&P)', 'favor'], ['mktC', 'Mercado contra', 'contra', 'mkt'],
+    ['trv', '🧱 Travado: FVG contrário por preencher à frente do preço na zona ou no contexto (teste 147 — ver a linha "sem")'], ['oco', '🕳 Quebra sem suporte: FVG a favor da quebra já preenchidos e um FVG contrário aberto no gatilho (teste 148b — ver a linha "sem")'],
   ];
   const btRate = (L) => { const c = L.filter((x) => x.r === 'W' || x.r === 'L'), w = c.filter((x) => x.r === 'W').length; return { n: c.length, w, p: c.length ? w / c.length * 100 : null }; };
   const btMv = (L) => { const w = L.filter((x) => x.r === 'W' && x.mv != null).map((x) => x.mv), l = L.filter((x) => x.r === 'L' && x.mv != null).map((x) => x.mv), r = btRate(L), avg = (a) => (a.length ? a.reduce((p, q) => p + q, 0) / a.length : null), aw = avg(w), al = avg(l);
@@ -8310,7 +8355,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     const go = $('#btGo'); if (go) go.addEventListener('click', () => { const names = settings.btSets || sets.map((y) => y.name), ss = sets.filter((x) => names.includes(x.name)); if (!ss.length) { alert('Escolhe pelo menos um setup.'); return; } const k = settings.btSy || 'all'; npBtSym = 'all'; btStart(sy(k), ss, k === 'btc' || k === 'btc3'); });
     const stp = $('#btStop'); if (stp) stp.addEventListener('click', () => { if (btState) btState.run = false; });
     const csv = $('#btCsv2'); if (csv) csv.addEventListener('click', () => {
-      const cols = ['sym', 'setup', 'kind', 'dir', 't', 'pb', 'r', 'R', 'rr', 'mfe', 'legR', 'inst', 'why', 'bars', 'mae', 'mv', 'depth', 'fvgBrk', 'sync', 'disc', 'legClean', 'corStrong', 'ctx', 'blocked', 'sweep', 'fib', 'vol', 'emaD', 'emaW', 'sma', 'mkt'];
+      const cols = ['sym', 'setup', 'kind', 'dir', 't', 'pb', 'r', 'R', 'rr', 'mfe', 'legR', 'inst', 'why', 'bars', 'mae', 'mv', 'depth', 'fvgBrk', 'sync', 'disc', 'legClean', 'corStrong', 'ctx', 'blocked', 'sweep', 'fib', 'vol', 'emaD', 'emaW', 'trv', 'oco', 'sma', 'mkt'];
       const txt = [cols.join(';')].concat(T.map((x) => cols.map((c) => (c === 't' ? new Date(x.t).toISOString().slice(0, 16) : x[c] == null ? '' : typeof x[c] === 'number' ? String(Math.round(x[c] * 100) / 100).replace('.', ',') : x[c])).join(';'))).join('\n');
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv' })); a.download = 'teste-no-passado.csv'; a.click(); });
   }
@@ -8358,12 +8403,20 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
         <td style="text-align:left;font-size:12.5px">${earnB(r.s, 30) ? earnB(r.s, 30) + '<br>' : ''}${suWords({ rsv: x.rsv, st, dir: x.dir, z: x.z, zoneOk: true, trigOk: true, ready: true }, dm)}</td>
         <td class="ctxcol" style="text-align:left">${ctxCellC(x.rsv, dm, x.dir)}</td>
         </tr>`; };
-    const head = '<tr><th>Ativo</th><th style="text-align:left">Setup</th><th>Sentido</th><th>Zona <span style="text-transform:none">(tend. principal)</span></th><th title="FVG na perna do timeframe da zona que fez estrutura: verde (subida) · vermelho (descida)">FVG perna</th><th style="text-align:left">Quebra <span style="text-transform:none">(mov. recente)</span></th><th style="text-align:left">Estado · extras</th><th title="EMA 8/21 do Diário (só informativo): 🟢 EMA 8 acima da 21 · 🔴 abaixo">EMA D 8/21</th><th style="text-align:left">Em palavras</th><th style="text-align:left">Contexto</th></tr>';
+    const CK = { 'k-ok': 1, '': 2, 'k-warn': 3, 'k-stop': 4 }, SUO = (settings.setups || []).map((x) => x.name);
+    const SR = { nm: (r) => nm(r.s), su: (r) => SUO.indexOf(r.st0.name), dir: (r) => (r.x.dir === 1 ? 0 : 1), zona: (r) => (r.x.z && isFinite(r.x.z.pullback) ? Math.abs(r.x.z.pullback - 63.4) : null),
+      fvg: (r) => { const fs = fsOf(r); return fs && fs.disc ? (fs.disc.touched ? 0 : 1) : null; }, brk: (r) => (isFinite(r.ago) ? r.ago : null),
+      est: (r) => { const lb = r.x.t && r.x.t.lastBreak; return -((lb && lb.fvg === 'sim' ? 1 : 0) + (r.x.sweep ? 1 : 0) + (r.x.star ? 1 : 0)); },
+      ema: (r) => { const e = emaD((favData[r.s] || {}).tfs); return e ? (e.up === (r.x.dir === 1) ? 0 : 1) : null; },
+      ctx: (r) => { const c = ctxInfo(r.x.rsv, (favData[r.s] || {}).tfs || {}, r.x.dir); return c.k === 'k-ok' && /também em zona/.test(c.txt) ? 0 : CK[c.k] != null ? CK[c.k] : 2; } };
+    SRT_R.su = npRenderSetups0;
+    const H_ = (c, t, tip, st) => thS('su', c, `<th${st ? ' style="text-align:left"' : ''} title="${tip}${SRT_TIP}">${t}</th>`);
+    const head = `<tr>${H_('nm', 'Ativo', 'Ordem alfabética')}${H_('su', 'Setup', 'Pela ordem dos setups (Longo prazo, Swing…)', 1)}${H_('dir', 'Sentido', 'Long primeiro')}${H_('zona', 'Zona <span style="text-transform:none">(tend. principal)</span>', 'Os mais perto da zona ótima (61,8–65%) primeiro')}${H_('fvg', 'FVG perna', 'FVG na perna do timeframe da zona que fez estrutura: verde (subida) · vermelho (descida). Ordenar: FVG de desconto/prémio tocado primeiro, depois aberto')}${H_('brk', 'Quebra <span style="text-transform:none">(mov. recente)</span>', 'A quebra mais recente primeiro', 1)}${H_('est', 'Estado · extras', 'Mais extras a favor primeiro (FVG na quebra, sweep, ⭐)', 1)}${H_('ema', 'EMA D 8/21', 'EMA 8/21 do Diário (só informativo): 🟢 EMA 8 acima da 21 · 🔴 abaixo. Ordenar: a favor do sentido primeiro')}<th style="text-align:left">Em palavras</th>${H_('ctx', 'Contexto', 'A favor (e também em zona) primeiro, depois neutro, contra, bloqueado', 1)}</tr>`;
     const wl = wait.slice(0, 12).map((r) => { const dm = (favData[r.s] || {}).tfs || {}, fz = fsOf(r); return `<li><a href="#" data-open="${r.s}"><b>${npEsc(nm(r.s))}</b></a> · ${npEsc(r.st0.name)} ${sideC(r.x.dir)}${fz && fz.react && fz.react.valid ? ' <span class="ev">⚡ Pronto pela reação</span>' : ''} — ${zoneC(r.x.st.zone, r.x.z, true)} ${npEsc(r.b.txt)} <span class="ctxn small ${ctxInfo(r.x.rsv, dm, r.x.dir).k}">· ${ctxInfo(r.x.rsv, dm, r.x.dir).txt}</span></li>`; }).join('');
-    box.innerHTML = `<div class="bhead"><div><h2>Setups prontos</h2><div class="sub">${ready0.length} pronto${ready0.length === 1 ? "" : "s"} nos favoritos${dbl.length ? ` (🔥 ${dbl.length} com FVG em sintonia)` : ""} · pronto = em zona e a quebra já feita no timeframe de quebra (o FVG é extra) · a quebra mais recente primeiro · ${favProg || ''}</div></div></div>
+    box.innerHTML = `<div class="bhead"><div><h2>Setups prontos</h2><div class="sub">${ready0.length} pronto${ready0.length === 1 ? "" : "s"} nos favoritos${dbl.length ? ` (🔥 ${dbl.length} com FVG em sintonia)` : ""} · pronto = em zona e a quebra já feita no timeframe de quebra (o FVG é extra) · ${SRT.su ? 'ordenado pela coluna escolhida' : 'a quebra mais recente primeiro (clica num título para ordenar por essa coluna)'} · ${favProg || ''}</div></div></div>
       ${npOnlyBar() || npFQBox('npSuQ', 'Procurar (ex.: ouro, GC=F)…')}
       <div class="np-ff">${on.map((x) => `<button data-suf="${npEsc(x.name)}" class="${F[x.name] === false ? '' : 'on'}" title="Mostrar / esconder os setups ${npEsc(x.name)}">${npEsc(x.name)}</button>`).join('')}<button data-sufav="1" class="${settings.npSuFav ? 'on' : ''}" style="margin-left:14px" title="Esconder os setups contra o timeframe de cima (⚠)">✔ só a favor</button></div>
-      <div class="revwrap"><table class="revtbl sutbl">${head}${dbl.length ? `<tr class="sush"><td colspan="10"><b>🔥 Setup pronto + FVG em sintonia</b> <span class="mu">— PRONTO (zona + quebra) e, antes da quebra, a reação pelos FVG (FVG de desconto/prémio tocado e 1.º FVG a favor no gatilho): o sinal mais forte</span></td></tr>${dbl.map(row).join('')}<tr class="sush"><td colspan="10"><b>Setups prontos</b></td></tr>` : ''}${ready.map(row).join('') || `<tr><td colspan="10" class="mu">${!Object.keys(favData).length ? 'a carregar os favoritos…' : dbl.length ? 'Mais nenhum.' : 'Nenhum setup pronto nestes filtros.'}</td></tr>`}</table></div>
+      <div class="revwrap"><table class="revtbl sutbl">${head}${dbl.length ? `<tr class="sush"><td colspan="10"><b>🔥 Setup pronto + FVG em sintonia</b> <span class="mu">— PRONTO (zona + quebra) e, antes da quebra, a reação pelos FVG (FVG de desconto/prémio tocado e 1.º FVG a favor no gatilho): o sinal mais forte</span></td></tr>${srtList('su', dbl, SR).map(row).join('')}<tr class="sush"><td colspan="10"><b>Setups prontos</b></td></tr>` : ''}${srtList('su', ready, SR).map(row).join('') || `<tr><td colspan="10" class="mu">${!Object.keys(favData).length ? 'a carregar os favoritos…' : dbl.length ? 'Mais nenhum.' : 'Nenhum setup pronto nestes filtros.'}</td></tr>`}</table></div>
       ${wl ? `<h3 class="np-h2" style="margin-top:22px;font-size:20px">Mais perto de ficar prontos</h3><p class="mu" style="font-size:12.5px;margin:4px 0 8px">em zona, à espera da quebra — a mais perto primeiro</p><ul class="np-suw">${wl}</ul>` : ''}`;
     npFQWire('npSuQ', npRenderSetups0); npOnlyWire(box, npRenderSetups0);
     box.querySelectorAll('[data-gofv]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); npOnly = a.dataset.gofv; npShowFvg(); }));
@@ -8385,19 +8438,26 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     const cnt = (id) => all.filter((r) => id === 'all' || r.id === id).length, SH = { '1h': '1H', '4h': '4H', '1d': 'D', '1w': 'S', '1M': 'M' };
     const num = settings.revMode !== 'tick';
     const NARROW = { star: '⭐', sma: 'SMA', sw: '💧', div: 'Div' }, tipOf = (k) => npEsc((REV_COLS.find(([c]) => c === k) || [])[2] || '');
-    const head = `<tr><th>Ativo</th><th title="Sentido e correção da tendência principal; em baixo, onde a reversão falha (origem da perna)">Zona</th><th title="Em cima: a sequência dos FVG da perna que fez estrutura (verde subida · vermelho descida). Em baixo: ✔ quando há um FVG por preencher dentro da zona (FVG de desconto/prémio)">FVG</th><th title="${tipOf('fib')}">Fib</th>${['star', 'sma', 'sw', 'div'].map((k) => `<th class="rn" title="${tipOf(k)}">${NARROW[k]}</th>`).join('')}<th class="rn" title="EMA 8/21 do Diário (sempre do Diário, só informativo): 🟢 EMA 8 acima da 21 · 🔴 abaixo">EMA</th><th title="${tipOf('ln')}">Linha</th><th title="Estado da quebra no timeframe de quebra (só informativo)">Quebra</th><th title="${tipOf('ctx')}">Contexto</th></tr>`;
+    const T_ = (c, th) => thS('rev', c, th);
+    const head = `<tr>${T_('nm', '<th title="Ordem alfabética' + SRT_TIP + '">Ativo</th>')}${T_('zona', '<th title="Sentido e correção da tendência principal; em baixo, onde a reversão falha (origem da perna). Ordenar: os mais perto da zona ótima (61,8–65%) primeiro' + SRT_TIP + '">Zona</th>')}${T_('fvg', '<th title="Em cima: a sequência dos FVG da perna que fez estrutura (verde subida · vermelho descida). Em baixo: ✔ quando há um FVG por preencher dentro da zona (FVG de desconto/prémio). Ordenar: no FVG primeiro' + SRT_TIP + '">FVG</th>')}${T_('fib', `<th title="${tipOf('fib')}. Ordenar: ⭐ primeiro, depois ✔${SRT_TIP}">Fib</th>`)}${['star', 'sma', 'sw', 'div'].map((k) => T_(k, `<th class="rn" title="${tipOf(k)}. Ordenar: com o sinal primeiro${SRT_TIP}">${NARROW[k]}</th>`)).join('')}${T_('ema', '<th class="rn" title="EMA 8/21 do Diário (sempre do Diário, só informativo): 🟢 EMA 8 acima da 21 · 🔴 abaixo. Ordenar: a favor do sentido primeiro' + SRT_TIP + '">EMA</th>')}${T_('ln', `<th title="${tipOf('ln')}. Ordenar: a linha mais perto primeiro${SRT_TIP}">Linha</th>`)}${T_('brk', '<th title="Estado da quebra no timeframe de quebra (só informativo). Ordenar: quebra feita, depois falta quebra' + SRT_TIP + '">Quebra</th>')}${T_('ctx', `<th title="${tipOf('ctx')}. Ordenar: zona dupla, a favor, resto${SRT_TIP}">Contexto</th>`)}</tr>`;
     const cellN = (r, k) => { const x = r.val[k]; if (x && x.dot) return `<td class="nv"><span class="np-dot ${x.dot}" title="${npEsc(x.t)}">●</span></td>`; if (!x) return `<td class="nv"><span class="mu">${k === 'fr' && isRatio(r.s) ? 'n/a' : '—'}</span></td>`; return `<td class="nv ${r.ok[k] ? 'hit' : ''}"${x.t ? ` title="${npEsc(x.t)}"` : ''}><div class="v">${npEsc(x.v)}</div>${x.d ? `<div class="d">${npEsc(x.d)}</div>` : ''}</td>`; };
     const cellT = (r, k) => `<td class="ck">${r.ok[k] ? '✔' : k === 'fr' && !r.fr ? '<span class="mu">n/a</span>' : '<span class="mu">·</span>'}</td>`;
     // colunas estreitas: só a marca; o detalhe fica na dica (passar o rato)
     const cellS = (r, k) => { const x = r.val[k]; if (x && x.dot) return `<td class="rn"><span class="np-dot ${x.dot}" title="${npEsc(x.t)}">●</span></td>`; if (!x) return '<td class="rn"><span class="mu">·</span></td>';
       const tip = [x.v, x.d, x.t].filter(Boolean).join(' · '); return `<td class="rn ${r.ok[k] ? 'hit' : ''}" title="${npEsc(tip)}">${r.ok[k] ? '✔' : '<span class="mu">○</span>'}</td>`; };
-    const body = list.map((r) => { const up = r.dir === 1, fid = r.id === '4h' && favData[r.s] && favData[r.s].tfs['4hc'] ? '4hc' : r.id, iv = r.val.inv;
+    const ZOP = 63.4, RV = { nm: (r) => nm(r.s), zona: (r) => Math.abs(r.pull - ZOP), fvg: (r) => (r.ok.fvg ? 0 : 1), fib: (r) => (r.ok.star ? 0 : r.ok.fib ? 1 : 2),
+      star: (r) => (r.ok.star ? 0 : 1), sma: (r) => (r.ok.sma ? 0 : 1), sw: (r) => (r.ok.sw ? 0 : 1), div: (r) => (r.ok.div ? 0 : 1), ema: (r) => { const e = emaD((favData[r.s] || {}).tfs); return e ? (e.up === (r.dir === 1) ? 0 : 1) : null; },
+      ln: (r) => (r.val.ln ? srtNum(r.val.ln.d) : null), brk: (r) => { const t = String(r.gat || '').replace(/<[^>]*>/g, ''); return /falta/.test(t) ? 1 : /^[\s—-]*$/.test(t) ? 2 : 0; },
+      ctx: (r) => { const t = r.val.ctx ? String(r.val.ctx.v || '') : ''; return !t ? null : /dupla/.test(t) ? 0 : /a favor/.test(t) ? 1 : /contra|⛔|bloq/.test(t) ? 3 : 2; } };
+    SRT_R.rev = npRenderRev0;
+    const listS = srtList('rev', list, RV);
+    const body = listS.map((r) => { const up = r.dir === 1, fid = r.id === '4h' && favData[r.s] && favData[r.s].tfs['4hc'] ? '4hc' : r.id, iv = r.val.inv;
       return `<tr class="rrow" data-s="${r.s}"><td class="nm"><a href="#" class="np-chi" data-chart="${r.s}" data-tf="${r.id}" title="Abrir o gráfico no ${tfLabel(r.id)}">📈</a><a href="#" data-open="${r.s}"><b>${npEsc(nm(r.s))}</b></a>${wIc(r.s)}<div class="mu" style="font-size:11px;margin-left:24px"><b style="color:var(--np-ink)">${tfLabel(r.id)}</b>${nm(r.s) !== r.s ? ' · ' + r.s : ''}${num ? ' · ' + npEsc(aiF(r.price)) : ''}</div></td>
       <td style="white-space:nowrap">${sideC(r.dir)} <span class="cz ${band(r.pull)}">${pct(r.pull)}</span>${num && iv ? `<div class="mu" style="font-size:11px"${iv.t ? ` title="${npEsc(iv.t)}"` : ''}>invalida: ${npEsc(iv.v)}${iv.d ? ' · ' + npEsc(iv.d) : ''}</div>` : ''}</td>
       <td class="fvgs" title="FVG na perna do ${tfLabel(r.id)} que fez estrutura">${fvgSeqCell(r.d, fid)}${r.ok.fvg ? `<div class="small"${r.val.fvg && r.val.fvg.t ? ` title="${npEsc([r.val.fvg.v, r.val.fvg.d].filter(Boolean).join(' · '))}"` : ''}><span class="ev">✔ no FVG de ${up ? 'desconto' : 'prémio'}</span></div>` : ''}</td>
       ${(num ? cellN : cellT)(r, 'fib')}${['star', 'sma', 'sw', 'div'].map((k) => cellS(r, k)).join('')}<td class="rn">${emaDot((favData[r.s] || {}).tfs)}</td>${(num ? cellN : cellT)(r, 'ln')}
       <td style="white-space:nowrap">${r.gat}</td>${(num ? cellN : cellT)(r, 'ctx').replace('<td class="', '<td class="ctxcol ')}</tr>`; }).join('');
-    box.innerHTML = `<div class="bhead"><div><h2>Reversões prováveis</h2><div class="sub">${all.length} zona${all.length === 1 ? '' : 's'} de correção (≥ 50%) nos favoritos · ordenado pelo número de sinais a favor · o gatilho é só informativo — passa o rato pelos títulos das colunas</div></div></div>
+    box.innerHTML = `<div class="bhead"><div><h2>Reversões prováveis</h2><div class="sub">${all.length} zona${all.length === 1 ? '' : 's'} de correção (≥ 50%) nos favoritos · ${SRT.rev ? 'ordenado pela coluna escolhida (clica outra vez no título para inverter ou voltar)' : 'ordenado pelo número de sinais a favor (clica num título para ordenar por essa coluna)'} · o gatilho é só informativo — passa o rato pelos títulos das colunas</div></div></div>
       ${npOnlyBar() || npFQBox('npRevQ', 'Procurar (ex.: ouro, GC=F)…')}
       <div class="revbar"><div class="np-ff">${[['all', 'Todos'], ...REV_TFS.map((id) => [id, tfLabel(id)])].map(([id, t]) => `<button data-rt="${id}" class="${npRevTf === id ? 'on' : ''}">${t}<span>${cnt(id)}</span></button>`).join('')}</div><div class="np-kind revmode" role="group" aria-label="Ver"><button type="button" data-rmode="num" class="${num ? 'on' : ''}" title="Cada sinal com o nível e a distância ao preço">Numérico</button><button type="button" data-rmode="tick" class="${num ? '' : 'on'}" title="Só ✔ onde bate certo">Tick</button></div></div>
       <div class="revwrap"><table class="revtbl">${head}${body || `<tr><td colspan="12" class="mu">${!Object.keys(favData).length ? 'a carregar os favoritos…' : 'Nenhum favorito em zona de correção neste filtro.'}</td></tr>`}</table></div>`;
@@ -8449,7 +8509,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
       if (v) dv = `; divergência RSI ${v.dir === 1 ? 'de alta (a favor de subida)' : 'de baixa (a favor de descida)'} ativa, há ${d.closed.length - 1 - v.b.i} velas`;
       if (rs != null) dv += `; RSI ${rs.toFixed(0)}`; } catch (e) {}
     const sma = ['1d', '1w', '1M', '3M', '6M', '1Y'].includes(id) ? smaOfTf(d, 200) : null;   // médias só do Diário para cima e só quando perto
-    return `- ${tfLabel(id)}: ${tr(x)}${lb}${fib}${fX}${obs.length ? `; order blocks por mitigar perto: ${obs.join(', ')}` : ''}${fvg.length ? `; gaps/FVG por preencher perto: ${fvg.join(', ')}` : ''}${sma && near(sma, 0.1) ? `; SMA 200 perto: ${aiF(sma)}${dd(sma)}` : ''}${dv}`;
+    return `- ${tfLabel(id)}: ${tr(x)}${lb}${fib}${fX}${obs.length ? `; order blocks por mitigar perto: ${obs.join(', ')}` : ''}${fvg.length ? `; gaps/FVG por preencher perto: ${fvg.join(', ')}` : ''}${(() => { const p = provFvg(d, id); return p ? `; FVG PROVISÓRIO (vela de ${tfLabel(id)} ainda aberta — só conta se sobreviver ao fecho): ${p.dir === 1 ? 'de compra' : 'de venda'} ${aiF(p.bot)}–${aiF(p.top)}` : ''; })()}${sma && near(sma, 0.1) ? `; SMA 200 perto: ${aiF(sma)}${dd(sma)}` : ''}${dv}`;
   }
   // ---------- 📋 resumo para a IA: dados "mastigados" para decidir (obstáculos, risco/retorno, força relativa) e um formato de resposta curto ----------
   const AI_FORMAT = `Responde em português de Portugal, numa linguagem simples e direta (como um colega experiente a explicar), no máximo ~350 palavras. O meu método (ICT): SÓ HÁ TRADE QUANDO UM TIMEFRAME ESTÁ EM ZONA DE REVERSÃO (correção de 50% ou mais, até ao limite). O timeframe em zona dá o lado; os timeframes de baixo só servem para levar o preço à zona e, depois, para CONFIRMAR com uma quebra a favor (CHoCH): no Longo prazo a quebra é no 4H, no Swing no 1H. Correções de 20–30% não são sinal de nada. Manda sempre o timeframe maior em zona. Um trade contra o timeframe de cima só existe se este ainda tiver margem até à zona dele. Não quero stops nem risco/retorno: quero saber se há zona, o que falta e o que se junta à zona.
