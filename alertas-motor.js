@@ -1,4 +1,4 @@
-// alertas-motor.js — vigia do Scanner de Estrutura (gerado; não editar à mão). 2026-11-24T20:46:52.360Z
+// alertas-motor.js — vigia do Scanner de Estrutura (gerado; não editar à mão). 2026-11-30T12:43:54.986Z
 // Motor de estrutura de mercado (estilo ICT, quebras confirmadas por fecho do corpo)
 // candles: [{t, o, h, l, c, v}] apenas velas FECHADAS, por ordem cronológica
 (function (root) {
@@ -974,6 +974,175 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
   root.MSS_FIB = { FVG_K, fvgK, fvgsK, fCount, fvgSetup, ZID, orderBlocks, nextOB, resolveSetup, inZone, CTX_UP, fibsMore, confZones, ROLE_NM, starName, ENTRY, DEEP, INVAL, TGT, NEXT, lv, make, fibsOf, confluence, retrOf };
 })(typeof window !== 'undefined' ? window : globalThis);
 
+// Padrão ICT "sweep → quebra rápida → FVG" (AMD: acumulação, manipulação, distribuição).
+// 1) sweep: a sombra passa um nível de liquidez e, até 2 velas depois, uma vela fecha de volta para dentro;
+// 2) quebra rápida: até 10 velas depois do sweep, fecho para lá do último topo interno (fractal de 3 velas) antes do extremo;
+// 3) FVG no deslocamento (entre o extremo do sweep e a quebra), ainda aberto;
+// entrada no toque do FVG, stop no outro lado do FVG por fecho.
+// Liquidez: topos/fundos da estrutura (fractal 3+3) do próprio TF e do TF de cima (2+2), dia/semana/mês anteriores,
+// iguais (2+ topos/fundos a ≤ 0,1×ATR) e o range da Ásia (20h–24h de Nova Iorque, válido até às 16h do dia seguinte).
+// Tudo calculado só com o passado (sem olhar para o futuro). Usado pelo Backtest da app (e, depois, pelo vigia).
+(function (root) {
+  'use strict';
+  const H = 36e5, D = 864e5, DUR = { '5m': 3e5, '15m': 9e5, '1h': H, '4h': 4 * H, '1d': D, '1w': 7 * D };
+  const UP = { '5m': '1h', '15m': '4h', '1h': '4h', '4h': '1d', '1d': '1w' }, DOWN = { '1d': '1h', '4h': '15m', '1h': '5m' };
+  // janelas por timeframe: m = velas para a manipulação fechar de volta para dentro · v = velas (depois do sweep) para a quebra
+  const WIN = { '5m': [6, 24], '15m': [4, 16], '1h': [3, 12], '4h': [2, 8], '1d': [2, 6] };
+  const winOf = (id, W) => { const w = (W && W[id]) || WIN[id] || [2, 10]; return { m: Math.max(1, +w[0] || 1), v: Math.max(1, +w[1] || 1) }; };
+  const dst = {};
+  function nyOff(t) { const y = new Date(t).getUTCFullYear(); let c = dst[y]; if (!c) { const sun = (m, k) => { const d = new Date(Date.UTC(y, m, 1)); return Date.UTC(y, m, 1 + ((7 - d.getUTCDay()) % 7) + 7 * (k - 1)); }; c = dst[y] = [sun(2, 2) + 7 * H, sun(10, 1) + 6 * H]; } return t >= c[0] && t < c[1] ? -4 * H : -5 * H; }
+  const nyH = (t) => { const x = new Date(t + nyOff(t)); return x.getUTCHours() + x.getUTCMinutes() / 60; };
+  const nyDay = (t) => Math.floor((t + nyOff(t)) / D);
+  const sessOf = (t) => { const h = nyH(t); return h >= 20 ? 'Ásia' : h >= 2 && h < 5 ? 'Londres' : h >= 7 && h < 10 ? 'Nova Iorque' : 'fora das sessões'; };
+  function atrOf(T, n) { const a = new Array(T.length).fill(0); let s = 0; for (let i = 1; i < T.length; i++) { const tr = Math.max(T[i].h - T[i].l, Math.abs(T[i].h - T[i - 1].c), Math.abs(T[i].l - T[i - 1].c)); if (i <= n) { s += tr; a[i] = s / i; } else a[i] = (a[i - 1] * (n - 1) + tr) / n; } a[0] = a[1] || 0; return a; }
+  function pivots(T, k) { const hi = [], lo = []; for (let i = k; i < T.length - k; i++) { let h = true, l = true; for (let q = 1; q <= k; q++) { if (!(T[i].h > T[i - q].h && T[i].h >= T[i + q].h)) h = false; if (!(T[i].l < T[i - q].l && T[i].l <= T[i + q].l)) l = false; if (!h && !l) break; } if (h) hi.push({ i, p: T[i].h }); if (l) lo.push({ i, p: T[i].l }); } return { hi, lo }; }
+  const mirror = (T) => T.map((x) => ({ t: x.t, o: -x.o, h: -x.l, l: -x.h, c: -x.c }));
+  // FVG de 3 velas no sentido d (1 = de subida nas velas dadas) com tamanho mínimo k×ATR
+  function fvgs(T, atr, k) { const up = [], dn = []; for (let m = 1; m < T.length - 1; m++) { const a = T[m - 1], b = T[m + 1], mn = k * (atr[m] || 0); if (b.l > a.h && b.l - a.h >= mn) up.push({ mid: m, bot: a.h, top: b.l }); if (a.l > b.h && a.l - b.h >= mn) dn.push({ mid: m, bot: b.h, top: a.l }); } return { up, dn }; }
+  // listas ordenadas de níveis ativos (L = fundos por baixo do preço, H = topos por cima)
+  function lb(arr, p) { let a = 0, b = arr.length; while (a < b) { const m = (a + b) >> 1; if (arr[m].p < p) a = m + 1; else b = m; } return a; }
+  function eqTag(arr, lv, tol) { for (let z = lb(arr, lv.p - tol); z < arr.length && arr[z].p <= lv.p + tol; z++) { const o = arr[z]; if (o.piv && !o.dead) { if (!o.ty.includes('iguais')) o.ty.push('iguais'); if (!lv.ty.includes('iguais')) lv.ty.push('iguais'); } } }
+  function ins(arr, lv) { let a = 0, b = arr.length; while (a < b) { const m = (a + b) >> 1; if (arr[m].p < lv.p) a = m + 1; else b = m; } arr.splice(a, 0, lv); }
+  // padrões de subida (sweep de fundos) nas velas T (já espelhadas para os de descida); HT = velas do TF de cima (mesmo espelho)
+  // O (opcional): { auto: { fr, htf, per, kz, eq }, levels: [{ p, side, ty, i }] (estáticos, já no espaço destas velas), lines: [{ ty, v: (t) => preço }] }
+  // sem O = tudo automático (como no Backtest)
+  function scanUp(T, HT, id, k, W, O) {
+    const win = winOf(id, W), AU = (O && O.auto) || { fr: 1, htf: 1, per: 1, kz: 1, eq: 1 }, ULN = (O && O.lines) || [];
+    const n = T.length, dur = DUR[id] || H, atr = atrOf(T, 14), F = fvgs(T, atr, k), pv3 = pivots(T, 3), pv1 = pivots(T, 1);
+    const ev = new Map(), add = (j, lv) => { if (j < n) { if (!ev.has(j)) ev.set(j, []); ev.get(j).push(lv); } };
+    if (AU.fr) { pv3.lo.forEach((x) => add(x.i + 4, { p: x.p, side: 'L', ty: ['estrutura'], piv: 1 })); pv3.hi.forEach((x) => add(x.i + 4, { p: x.p, side: 'H', ty: ['estrutura'], piv: 1 })); }
+    for (const lv of (O && O.levels) || []) add(Math.max(1, lv.i), { p: lv.p, side: lv.side, ty: [lv.ty], piv: 1 });   // HH/HL/LH/LL da estrutura da app
+    if (AU.htf && HT && HT.length > 10) { const hd = DUR[UP[id]] || dur * 4, hp = pivots(HT, 2); let q = 0; const at = (tt) => { while (q < n && T[q].t < tt) q++; return q; };
+      const evs = hp.lo.map((x) => ({ tt: HT[x.i + 2] ? HT[x.i + 2].t + hd : Infinity, lv: { p: x.p, side: 'L', ty: ['estrutura TF de cima'], piv: 1 } })).concat(hp.hi.map((x) => ({ tt: HT[x.i + 2] ? HT[x.i + 2].t + hd : Infinity, lv: { p: x.p, side: 'H', ty: ['estrutura TF de cima'], piv: 1 } }))).sort((a, b) => a.tt - b.tt);
+      for (const e of evs) { if (!isFinite(e.tt)) continue; add(at(e.tt), e.lv); } }
+    // dia / semana / mês anteriores
+    const per = [[dur < D, (t) => Math.floor(t / D), 'dia anterior'], [dur < 7 * D, (t) => Math.floor((t / D + 3) / 7), 'semana anterior'], [dur <= 7 * D, (t) => { const d = new Date(t); return d.getUTCFullYear() * 12 + d.getUTCMonth(); }, 'mês anterior']];
+    for (const [on, key, nm] of per) { if (!on || !AU.per) continue; let k0 = key(T[0].t), hi = -Infinity, lo = Infinity; for (let j = 0; j < n; j++) { const kk = key(T[j].t); if (kk !== k0) { if (isFinite(lo)) { add(j, { p: lo, side: 'L', ty: [nm] }); add(j, { p: hi, side: 'H', ty: [nm] }); } k0 = kk; hi = -Infinity; lo = Infinity; } hi = Math.max(hi, T[j].h); lo = Math.min(lo, T[j].l); } }
+    // killzones (só no 5m, 15m e 1H): máx./mín. da Ásia (20h–24h NY), Londres (2h–5h) e Nova Iorque (7h–10h); valem até às 16h (Ásia, Londres) / 20h (NY) do mesmo dia
+    const asia = new Map();
+    if (dur <= H && AU.kz) for (const [nm, h0, h1, ex] of [['Ásia', 20, 24, 16], ['Londres', 2, 5, 16], ['Nova Iorque', 7, 10, 20]]) { let cur = null;
+      for (let j = 0; j < n; j++) { const h = nyH(T[j].t), dd = nyDay(T[j].t), key = h0 >= 20 ? (h >= h0 ? dd + 1 : dd) : dd, inS = h0 >= 20 ? h >= h0 : h >= h0 && h < h1;
+        if (inS) { if (!cur || cur.key !== key) cur = { key, hi: -Infinity, lo: Infinity }; cur.hi = Math.max(cur.hi, T[j].h); cur.lo = Math.min(cur.lo, T[j].l); }
+        else if (cur && !cur.done && (h0 >= 20 ? dd === cur.key : dd === cur.key && h >= h1)) { cur.done = true; const a = { p: cur.lo, side: 'L', ty: [nm], exp: [dd, ex] }, b = { p: cur.hi, side: 'H', ty: [nm], exp: [dd, ex] }; add(j, a); add(j, b); asia.set(nm + dd, [a, b]); } } }
+    const Ls = [], Hs = [], out = [], cands = [];
+    let pend = null, ph = 0;   // ph: índice no pv1.hi do último topo interno confirmado
+    const byMidDn = new Map(); F.dn.forEach((f) => byMidDn.set(f.mid + 1, (byMidDn.get(f.mid + 1) || []).concat([f])));
+    for (let j = 1; j < n; j++) {
+      const c = T[j], px = Math.min(T[j - 1].c, c.o), pxH = Math.max(T[j - 1].c, c.o);
+      // níveis novos (só se ainda estiverem do lado certo do preço); iguais = 2+ topos/fundos de estrutura a ≤ 0,1×ATR
+      for (const lv of ev.get(j) || []) { const tol = 0.1 * (atr[j] || 0); if (lv.side === 'L') { if (lv.p >= px) continue; if (lv.piv && AU.eq) eqTag(Ls, lv, tol); ins(Ls, lv); } else { if (lv.p <= pxH) continue; if (lv.piv && AU.eq) eqTag(Hs, lv, tol); ins(Hs, lv); } }
+      if (asia.size) { const h = nyH(c.t), dd = nyDay(c.t); for (const [kk, a] of asia) { if (dd > a[0].exp[0] || (dd === a[0].exp[0] && h >= a[0].exp[1])) { a[0].dead = a[1].dead = true; asia.delete(kk); } } }
+      while (ph < pv1.hi.length && pv1.hi[ph].i + 1 <= j) ph++;
+      // topos consumidos (o preço passou por cima)
+      while (Hs.length && Hs[0].p < c.h) Hs.shift();
+      // fundos passados pela sombra
+      const hit = []; while (Ls.length && Ls[Ls.length - 1].p > c.l) { const lv = Ls.pop(); if (!lv.dead) hit.push(lv); }
+      // as tuas linhas (valor na vela): contam enquanto o preço fechou por cima delas na vela anterior
+      for (const ul of ULN) { const v = ul.v(c.t), v0 = ul.v(T[j - 1].t); if (!(isFinite(v) && isFinite(v0))) continue; if (T[j - 1].c > v0 && c.l < v) hit.push({ p: v, ty: [ul.ty], user: 1 }); }
+      if (hit.length) { if (!pend) pend = { j0: j, top: -Infinity, ext: c.l, extI: j, ty: new Set() }; for (const lv of hit) { pend.top = Math.max(pend.top, lv.p); lv.ty.forEach((x) => pend.ty.add(x)); } }
+      if (pend) { if (c.l <= pend.ext) { pend.ext = c.l; pend.extI = j; }
+        if (c.c > pend.top) { // sweep confirmado: o último topo interno antes do extremo é a linha a quebrar
+          let b = null; for (let q = ph - 1; q >= 0; q--) if (pv1.hi[q].i < pend.extI) { b = pv1.hi[q]; break; }
+          if (b && b.p > c.c) cands.push({ j0: pend.j0, js: j, ext: pend.ext, extI: pend.extI, top: pend.top, ty: [...pend.ty], brk: b.p, brkI: b.i, sess: sessOf(T[pend.extI].t) });
+          else if (b && b.p <= c.c) cands.push({ j0: pend.j0, js: j, ext: pend.ext, extI: pend.extI, top: pend.top, ty: [...pend.ty], brk: b.p, brkI: b.i, sess: sessOf(T[pend.extI].t), jb: j });
+          pend = null; }
+        else if (j - pend.j0 >= win.m - 1) pend = null; }
+      // candidatos: quebra rápida (≤ 10 velas) e depois o FVG do deslocamento
+      for (let q = cands.length - 1; q >= 0; q--) { const k2 = cands[q];
+        if (k2.jb == null) { if (c.c < k2.ext || j - k2.js > win.v) { cands.splice(q, 1); continue; } if (j > k2.js && c.c > k2.brk) k2.jb = j; continue; }
+        if (j < k2.jb + 1) continue;
+        cands.splice(q, 1);
+        const cand = F.up.filter((f) => f.mid > k2.extI && f.mid <= k2.jb).filter((f) => { for (let z = f.mid + 2; z <= j; z++) if (T[z].c < f.bot) return false; return true; });
+        if (!cand.length) continue;
+        const f = cand.reduce((a, b) => (b.top > a.top ? b : a)); if (out.some((o) => o.fvg.mid === f.mid)) continue;   // o mesmo FVG já veio de outro sweep da mesma perna
+        const tg = (() => { for (let z = 0; z < Hs.length; z++) if (!Hs[z].dead && Hs[z].p > c.c) return Hs[z]; return null; })();
+        out.push({ jc: j, jb: k2.jb, js: k2.js, brk: k2.brk, brkI: k2.brkI, ext: k2.ext, extI: k2.extI, j0: k2.j0, top: k2.top, ty: k2.ty, sess: k2.sess, fvg: f, tgt: tg ? tg.p : null, tgTy: tg ? tg.ty.join('+') : '' });
+      }
+    }
+    return { pats: out, F, atr };
+  }
+  // simula a entrada no FVG (toque) a partir da vela jc+1 nas velas T; devolve os trades por variante de saída
+  const EXITS = ['2b', 'liq'], MGS = [0, 2, 3, 5, 10], STPS = ['c', 't', 'x'];
+  // stops: c = fecho do outro lado do FVG · t = toque no outro lado do FVG · x = toque no extremo do sweep (ext)
+  function trade(T, F, from, f, tgt, cap, ext) {
+    const n = T.length; let jt = -1;
+    for (let j = from; j < Math.min(n, from + 50); j++) { const c = T[j]; if (tgt != null && c.h >= tgt) return { miss: 'fugiu' }; if (c.l <= f.top) { jt = j; break; } }
+    if (jt < 0) return { miss: 'não voltou' };
+    const c0 = T[jt], e = Math.min(c0.o, f.top); if (!(e > f.bot)) return { miss: 'abriu do outro lado' };
+    const dnBy = new Map(); for (const g of F.dn) if (g.mid - 1 >= jt) dnBy.set(g.mid + 1, g);
+    const res = [], held = {};
+    for (const stp of STPS) { const sl = stp === 'x' ? ext : f.bot; if (sl == null || !(e > sl)) continue; const risk = e - sl;
+      const hit = (j) => (stp === 'c' ? T[j].c < sl : T[j].l <= sl), px0 = (j) => (stp === 'c' ? T[j].c : j === jt ? sl : Math.min(T[j].o, sl));
+      // segurou = +1 R a favor antes do stop (a vela da entrada só conta para o stop)
+      let h = hit(jt) ? false : null; for (let j = jt + 1; j < n && h == null; j++) { if (hit(j)) h = false; else if (T[j].h >= e + risk) h = true; } held[stp] = h;
+      for (const ex of EXITS) for (const mg of MGS) { if (ex === 'liq' && tgt == null) continue;
+        const tps = [mg ? e + mg * risk : null, ex === 'liq' ? tgt : null].filter((x) => x != null), tp = tps.length ? Math.min(...tps) : null; let r = null;
+        for (let j = jt; j < n; j++) { const c = T[j];
+          if (hit(j)) { r = { px: px0(j), j, why: 'stop' }; break; }
+          if (j > jt && tp != null && c.h >= tp) { r = { px: Math.max(c.o, tp), j, why: tp === tgt ? 'liquidez' : 'alvo ' + mg + ' R' }; break; }
+          if (j > jt) { const g = dnBy.get(j - 1); if (g && c.c <= g.top) { r = { px: c.c, j, why: 'FVG contrário' }; break; } }
+          if (j - jt > cap) { r = { px: c.c, j, why: 'tempo' }; break; } }
+        if (r) res.push({ stp, ex, mg, R: (r.px - e) / risk, why: r.why, bars: r.j - jt, risk }); } }
+    return { jt, e, held, res };
+  }
+  // corre tudo num ativo: P = { id: velas } (5m…1w); tfs = TFs do padrão; k(id) = tamanho mínimo do FVG em ATR
+  function run(sym, P, tfs, k, W) {
+    const out = [];
+    for (const id of tfs) { const T0 = P[id]; if (!T0 || T0.length < 200) continue;
+      for (const d of [1, -1]) {
+        const T = d === 1 ? T0 : mirror(T0), HT0 = P[UP[id]], HT = HT0 ? (d === 1 ? HT0 : mirror(HT0)) : null, { pats, F } = scanUp(T, HT, id, k(id));
+        const lid = DOWN[id], L0 = lid ? P[lid] : null, L = L0 && L0.length > 200 ? (d === 1 ? L0 : mirror(L0)) : null, LA = L ? atrOf(L, 14) : null, LF = L ? fvgs(L, LA, k(lid)) : null;
+        for (const p of pats) {
+          // rácio que se vê antes de entrar: da borda do FVG até à liquidez do outro lado, em múltiplos do risco (borda → outro lado do FVG)
+          const rr0 = p.tgt != null ? (p.tgt - p.fvg.top) / (p.fvg.top - p.fvg.bot) : null, rrx = p.tgt != null ? (p.tgt - p.fvg.top) / (p.fvg.top - p.ext) : null;
+          const base = { sym, tf: id, dir: d, ty: p.ty, sess: p.sess, t: T[p.jc].t, rr0, rrx };
+          const tr = trade(T, F, p.jc + 1, p.fvg, p.tgt, 500, p.ext);
+          out.push(Object.assign({ kind: 'pat', mode: 'd', touched: !tr.miss, miss: tr.miss || '', held: tr.held ? tr.held.c : null, heldT: tr.held ? tr.held.t : null, heldX: tr.held ? tr.held.x : null }, base));
+          if (!tr.miss) for (const r of tr.res) out.push(Object.assign({ kind: 'tr', mode: 'd', stp: r.stp, R: r.R, ex: r.ex, mg: r.mg, why: r.why, bars: r.bars, rk: r.risk / Math.abs(tr.e) * 100, held: tr.held[r.stp], t1: T[tr.jt].t }, base));
+          // entrada fina: no TF de baixo, o 1.º FVG do mesmo sentido que nasce com o preço dentro do FVG de cima
+          if (L && T[p.jc].t + (DUR[id] || H) >= L[0].t && T[p.jc].t + (DUR[id] || H) < L[L.length - 1].t) { const t0 = T[p.jc].t + (DUR[id] || H), tEnd = t0 + 20 * (DUR[id] || H); let s0 = 0, a = 0, b = L.length; while (a < b) { const m = (a + b) >> 1; if (L[m].t < t0) a = m + 1; else b = m; } s0 = a;
+            let ji = -1, ok = true; for (let j = s0; j < L.length && L[j].t < tEnd; j++) { if (p.tgt != null && L[j].h >= p.tgt) { ok = false; break; } if (L[j].c < p.fvg.bot) { ok = false; break; } if (L[j].l <= p.fvg.top) { ji = j; break; } }
+            if (!ok || ji < 0) { out.push(Object.assign({ kind: 'pat', mode: 'f', lt: lid, touched: false, miss: ok ? 'não voltou' : 'fugiu/falhou' }, base)); continue; }
+            const fs0 = p.fvg.top - p.fvg.bot, lf = LF.up.find((g) => g.mid + 1 >= ji && L[g.mid + 1] && L[g.mid + 1].t < tEnd && g.top <= p.fvg.top && g.bot >= p.fvg.bot - fs0);
+            if (!lf) { out.push(Object.assign({ kind: 'pat', mode: 'f', lt: lid, touched: false, miss: 'sem FVG no TF de baixo' }, base)); continue; }
+            const t2 = trade(L, LF, lf.mid + 2, lf, p.tgt, 2000, p.ext);
+            out.push(Object.assign({ kind: 'pat', mode: 'f', lt: lid, touched: !t2.miss, miss: t2.miss || '', held: t2.held ? t2.held.c : null, heldT: t2.held ? t2.held.t : null, heldX: t2.held ? t2.held.x : null }, base));
+            if (!t2.miss) for (const r of t2.res) out.push(Object.assign({ kind: 'tr', mode: 'f', lt: lid, stp: r.stp, R: r.R, ex: r.ex, mg: r.mg, why: r.why, bars: r.bars, rk: r.risk / Math.abs(t2.e) * 100, held: t2.held[r.stp], t1: L[t2.jt].t }, base)); }
+        }
+      }
+    }
+    return out;
+  }
+  // para o gráfico: padrões dos dois lados nas velas T (já fechadas), com o resultado (stop por fecho no FVG) e preços reais
+  function detect(T, HT, id, k, W, O) {
+    const out = [];
+    if (!T || T.length < 60) return out;
+    for (const d of [1, -1]) {
+      const TT = d === 1 ? T : mirror(T), H2 = HT && HT.length > 10 ? (d === 1 ? HT : mirror(HT)) : null, P = (x) => (x == null ? null : d === 1 ? x : -x);
+      const O2 = O ? { auto: O.auto, levels: (O.levels || []).map((l) => (d === 1 ? l : { p: -l.p, side: l.side === 'L' ? 'H' : 'L', ty: l.ty, i: l.i })), lines: (O.lines || []).map((l) => (d === 1 ? l : { ty: l.ty, v: (t) => -l.v(t) })) } : undefined;
+      const { pats, F } = scanUp(TT, H2, id, k, W, O2);
+      for (const p of pats) {
+        const tr = trade(TT, F, p.jc + 1, p.fvg, p.tgt, 500, p.ext); let st = 'à espera', endI = null;
+        if (tr.miss) { st = /fugiu/.test(tr.miss) ? 'fugiu sem voltar' : tr.miss === 'não voltou' && p.jc + 51 > TT.length ? 'à espera do toque' : tr.miss; }
+        else { const r = (tr.res || []).find((x) => x.stp === 'c' && x.ex === '2b' && x.mg === 2); st = tr.held.c === true ? 'segurou' : tr.held.c === false ? 'falhou' : 'em curso'; if (r) endI = tr.jt + r.bars; }
+        out.push({ dir: d, j0: p.j0, js: p.js, jb: p.jb, jc: p.jc, extI: p.extI, brkI: p.brkI, ty: p.ty.join(' + '), sess: p.sess, lvl: P(p.top), ext: P(p.ext), brk: P(p.brk), tgt: P(p.tgt), fvgA: P(p.fvg.top), fvgB: P(p.fvg.bot), fvgI: p.fvg.mid, jt: tr.jt, endI, st, rr: p.tgt != null ? (p.tgt - p.fvg.top) / (p.fvg.top - p.fvg.bot) : null });
+      }
+    }
+    return out.sort((a, b) => a.jc - b.jc);
+  }
+  // níveis da estrutura da app para o ICT no timeframe id: a estrutura do gráfico (no 4H, a de contexto = tendência principal);
+  // o movimento recente entra nos timeframes de "rec" (no 4H = a estrutura do 4H de gatilho; nos outros, a camada interna se for diferente)
+  // get(chave) devolve os dados do gráfico ({ ext, int }) — app: data[chave]; vigia: dm[chave]
+  function structLevels(get, id, rec) {
+    const sw = (d, nm) => (d && d.res && d.res.swings ? d.res.swings : []).filter((s) => !s.provisional && isFinite(s.p)).map((s) => ({ p: s.p, side: s.type === 'H' ? 'H' : 'L', ty: (s.label || s.type) + ' ' + nm, i: (s.conf != null ? s.conf : s.i + 3) + 1 }));
+    const d = get(id), c = id === '4h' ? get('4hc') : null, R = (rec || []).includes(id);
+    if (c) return sw(c.ext, '(estrutura)').concat(R && d ? sw(d.ext, '(movimento recente)') : []);
+    if (!d) return [];
+    return sw(d.ext, '(estrutura)').concat(R && d.int && d.int !== d.ext ? sw(d.int, '(movimento recente)') : []);
+  }
+  root.MSS_AMD = { structLevels, detect, WIN, run, scanUp, mirror, sessOf, nyH, UP, DOWN, EXITS, MGS, STPS };
+})(typeof window !== 'undefined' ? window : globalThis);
+
 // Alertas do Scanner de Estrutura — a lógica (sem rede): recebe velas, definições e marcações; devolve as mensagens.
 // Corre no vigia (Google Apps Script) e nos testes no computador. Usa o mesmo motor de estrutura da app (engine.js).
 (function (root) {
@@ -1034,7 +1203,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
   }
   // este ativo tem algum alerta ligado? (senão o vigia nem o analisa)
   function anyOn(A, sym, S) {
-    if (isW(S, sym) || ((S && S.pos) || []).some((p) => p.sym === sym)) return true;
+    if (isW(S, sym) || ((S && S.pos) || []).some((p) => p.sym === sym) || (((S && S.ictA) || {})[sym] || []).length) return true;
     const e = effA(A, sym, S), su = e.setupOn && ((S && S.setups) || []).some((x) => x.on && (e.setups || {})[x.name] !== false);
     const ln = (e.lineOn && (((S && S.lines) || {})[sym] || []).some((l) => l.alert || e.lineAll)) || ((S && S.pAlerts) || {})[sym] && S.pAlerts[sym].length;
     return !!(su || e.fvgxOn || e.fvglOn || e.fvgrOn || e.fvgtOn || e.fvgdOn || e.emaOn || e.rzOn || e.brkOn || e.kzOn || e.weekOn || e.dayOn || e.nearOn || e.smaOn || e.fibOn || e.kcAlOn || e.revOn || ln);
@@ -1312,6 +1481,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     if (A.fibOn || anyP('fibz')) (A.fibTfs || A_DEF.fibTfs).forEach((id) => s.add(id));
     if (A.kcAlOn || anyP('kc')) (A.kcTfs || A_DEF.kcTfs).forEach((id) => s.add(id));
     if (A.revOn || anyP('rev')) (A.revTfs || A_DEF.revTfs).forEach((id) => { s.add(id); if (REV_UP[id] && REV_UP[id] !== '3M') s.add(REV_UP[id]); if (FB && FB.NEXT[id]) s.add(FB.NEXT[id]); });
+    Object.values(S.ictA || {}).forEach((t) => (t || []).forEach((id) => { s.add(id); if (S.ictAuto && S.ictAuto.htf && root.MSS_AMD && root.MSS_AMD.UP[id]) s.add(root.MSS_AMD.UP[id]); }));
     if (uniOn(S) && S.uniAnchor !== false) { if (s.has('1d')) s.add('1w'); if (s.has('1w')) s.add('1M'); }   // a âncora do Diário/Semanal precisa do Semanal/Mensal
     return [...s];
   }
@@ -2052,6 +2222,59 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     }
   }
   // ---------- resultados das empresas: aviso N dias antes (todos os favoritos; a data vem do worker) ----------
+  // ---------- padrão ICT (sweep → quebra rápida → FVG) nas tuas linhas/canais/zonas e na estrutura, nos timeframes escolhidos por ativo (Definições → ICT) ----------
+  // avisa: padrão formado (um por timeframe, do menor para o maior; os maiores do mesmo sweep vêm como "reforço"), toque no FVG e "falhou"
+  const ICT_ORD = ['5m', '15m', '1h', '4h', '1d'];
+  function ictAlerts(sym, raw, dm, S, A, st, now, out) {
+    const AM = root.MSS_AMD, cfg = ((S.ictA || {})[sym] || []).filter((id) => ICT_ORD.includes(id) && !(A.tfOff && A.tfOff[id])); if (!AM || !cfg.length) return;
+    const AU = S.ictAuto || {}, rec = Array.isArray(S.ictRecent) ? S.ictRecent : ['4h'], now0 = now;
+    st.ict = st.ict || {}; const blocks = [];
+    const lines = [];
+    for (const l of ((S.lines || {})[sym] || []).filter((x) => !x.ictOff)) {
+      const t0 = Math.min(l.t1, l.t2), t1 = Math.max(l.t1, l.t2), ext = l.ext !== false, tl = lnTfs(l).map((id) => LBL[id]).join('/');
+      const nm = l.type === 'chan' ? (l.rect ? 'a tua zona' : 'o teu canal') : 'a tua linha';
+      for (const off of l.type === 'chan' ? [0, l.off || 0] : [0]) lines.push({ ty: `${nm} ${tl}${l.name ? ' · ' + l.name : ''}`, v: (t) => (t < t0 || (!ext && t > t1) ? NaN : lnAt(l, t)(off)) });
+    }
+    const side = (d) => (d > 0 ? 'LONG' : 'SHORT');
+    for (const id of ICT_ORD.filter((x) => cfg.includes(x))) {
+      const d = dm[id]; if (!d || !d.closed || d.closed.length < 60) continue;
+      const T = d.closed, n = T.length, up = AM.UP[id], HT = AU.htf && raw[up] ? raw[up].filter((c) => (c.ct || c.t + TF_MS[up]) < now0) : null;
+      const O = { auto: { fr: !!AU.fr, htf: !!AU.htf, per: !!AU.per, kz: !!AU.kz, eq: !!AU.eq }, levels: AM.structLevels((k) => dm[k], id, rec), lines };
+      let P; try { P = AM.detect(T, HT, id, FB ? FB.fvgK(id, S) : 0.3, S.amdWin, O); } catch (e) { continue; }
+      const recent = (j) => j != null && j >= n - 3;
+      for (const p of P) {
+        if (p.jc < n - 60) continue;
+        const key = sym + '|' + id + '|' + p.dir + '|' + T[p.js].t + '|' + fmt(p.fvgA), e = st.ict[key];
+        const hi = Math.max(p.fvgA, p.fvgB), lo = Math.min(p.fvgA, p.fvgB), far = p.dir > 0 ? lo : hi, tExt = T[p.extI].t;
+        const head = (ic, what) => `${ic} <b>ICT ${what} · ${side(p.dir)} · ${sym} · ${LBL[id]}</b>`;
+        const rx = p.tgt != null ? Math.abs(p.tgt - (p.dir > 0 ? hi : lo)) / Math.abs((p.dir > 0 ? hi : lo) - p.ext) : null;
+        const alvo = p.tgt != null ? `Alvo: ${fmt(p.tgt)} (próxima liquidez do outro lado${rx != null && isFinite(rx) ? ` · rácio ~${rx.toFixed(1).replace('.', ',')}:1 entrando no FVG com o stop no extremo do sweep` : ''})` : 'Alvo: sem alvo à vista (não há liquidez do outro lado neste timeframe)';
+        const inval = `Invalida se fechar ${p.dir > 0 ? 'abaixo' : 'acima'} de ${fmt(far)} (fora do FVG) ou passar o extremo do sweep (${fmt(p.ext)}).`;
+        if (!e) {
+          if (!recent(p.jc)) continue;
+          const rf = Object.values(st.ict).filter((x) => x.s === sym && x.dir === p.dir && x.tf !== id && TF_MS[x.tf] < TF_MS[id] && Math.abs(x.tExt - tExt) <= 2 * TF_MS[id] && x.f).map((x) => LBL[x.tf]);
+          st.ict[key] = { s: sym, tf: id, dir: p.dir, tExt, at: now, f: now };
+          if (st.silent) continue;
+          blocks.push([head('🧲', rf.length ? 'padrão formado (reforço)' : 'padrão formado'),
+            `Sweep: ${p.ty} em ${fmt(p.lvl)} · extremo ${fmt(p.ext)}`,
+            `Quebra rápida em ${fmt(p.brk)} → FVG ${fmt(lo)}–${fmt(hi)}`,
+            rf.length ? `O mesmo sweep já tinha dado padrão no ${[...new Set(rf)].join(', ')} — agora confirmou também no ${LBL[id]}.` : null,
+            `Entrada: no regresso ao FVG (recebes um aviso quando tocar).`, inval, alvo].filter(Boolean).join('\n'));
+          continue;
+        }
+        // toque no FVG
+        if (!e.t && p.jt != null && p.jt < n) { e.t = now; if (recent(p.jt) && !st.silent) blocks.push([head('🎯', 'toque no FVG'), `O preço voltou ao FVG ${fmt(lo)}–${fmt(hi)} do padrão (${p.ty}).`, inval, alvo].join('\n')); }
+        // falhou: depois do toque, fecho além do FVG ou passagem do extremo do sweep
+        if (e.t && !e.x && p.jt != null) {
+          let jf = null; for (let j = p.jt; j < n; j++) { const c = T[j]; if (p.dir > 0 ? c.c < far || c.l < p.ext : c.c > far || c.h > p.ext) { jf = j; break; } if (p.tgt != null && (p.dir > 0 ? c.h >= p.tgt : c.l <= p.tgt)) { jf = -1; break; } }
+          if (jf === -1) e.x = 'alvo';
+          else if (jf != null) { e.x = now; if (recent(jf) && !st.silent) blocks.push([head('❌', 'padrão falhou'), `O preço ${T[jf].c < far === p.dir > 0 ? `fechou ${p.dir > 0 ? 'abaixo' : 'acima'} do FVG (${fmt(far)})` : `passou o extremo do sweep (${fmt(p.ext)})`} — ignora o aviso anterior deste padrão (${p.ty}).`, 'Se o preço voltar a varrer o nível e formar outro padrão, recebes um aviso novo.'].join('\n')); }
+        }
+      }
+    }
+    if (!blocks.length) return;
+    out.push({ kind: 'ict', sym, text: blocks.length === 1 ? blocks[0] : `🧲 <b>ICT · ${sym}</b> (${blocks.length} avisos)\n\n` + blocks.join('\n\n') });
+  }
   function earnAlerts(earn, S, A, st, now) {
     const out = []; if (!A.earnOn || !earn) return out; const days = +A.earnDays || 2;
     for (const sym of S.favs || []) {
@@ -2103,6 +2326,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     if (A.fibOn) (A.fibTfs || []).forEach((id) => setupTfs.add(id));
     if (A.revOn) (A.revTfs || []).forEach((id) => { setupTfs.add(id); if (FB && FB.NEXT[id]) setupTfs.add(FB.NEXT[id]); if (REV_UP[id] && REV_UP[id] !== '3M') setupTfs.add(REV_UP[id]); });
     if (FB) [...setupTfs].forEach((id) => { if (FB.NEXT[id] && raw[FB.NEXT[id]]) setupTfs.add(FB.NEXT[id]); });
+    ((S.ictA || {})[sym] || []).forEach((id) => setupTfs.add(id));
     for (const id of setupTfs) if (raw[id] && raw[id].length > (MAGG[id] ? 5 : 30)) { try { dm[id] = computeTf(raw[id], id, S, edits[sym + '|' + id] || null, now, sym, (pid) => (raw[pid] ? { cs: raw[pid], ed: edits[sym + '|' + pid] || null } : null)); } catch (e) {} }
     // 4H de contexto (igual à app): as velas do 4H com a estrutura de contexto, ancorada ao Diário — zona do Day trade, contexto do Scalp
     if (uniOn(S) && dm['4h'] && raw['4h']) { try { dm['4hc'] = computeTf(raw['4h'], '4hc', S, edits[sym + '|4hc'] || null, now, sym, (pid) => (pid === '1d' && dm['1d'] ? { pd: dm['1d'] } : null)); } catch (e) {} }
@@ -2126,6 +2350,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     fvgxAlerts(sym, dm, A, st, now, out, S);
     fvgSuAlerts(sym, dm, S, A, st, now, out);
     fvglAlerts(sym, dm, S, A, st, now, out);
+    try { ictAlerts(sym, raw, dm, S, A, st, now, out); } catch (e) {}
     // todos os avisos dizem o preço atual: os que não o mencionam ganham uma linha logo a seguir ao título
     { const pid = ['5m', '15m', '1h', '4h', '1d', '1w', '1M'].find((id) => raw[id] && raw[id].length), px = pid ? raw[pid][raw[pid].length - 1].c : null;
       if (px != null && isFinite(px)) out.forEach((m) => { if (!m.text || /[Pp]reço\s*\(|Preço agora/.test(m.text)) return; const L = m.text.split('\n'); L.splice(1, 0, `Preço agora: <b>${fmt(px)}</b>`); m.text = L.join('\n'); }); }
@@ -2135,11 +2360,12 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
   function pruneState(st, now) {
     for (const o of [st.ta, st.tt]) if (o) for (const k of Object.keys(o)) if (now - (o[k] || 0) > 90 * 864e5) delete o[k];
     if (st.fl) for (const k of Object.keys(st.fl)) if (now - (st.fl[k].at || 0) > 30 * 864e5) delete st.fl[k];
+    if (st.ict) for (const k of Object.keys(st.ict)) if (now - (st.ict[k].at || 0) > 30 * 864e5) delete st.ict[k];
     for (const k of Object.keys(st.seen)) if (now - st.seen[k] > 12 * 864e5) delete st.seen[k];
     st.trk = st.trk.filter((x) => now - x.at < 15 * 864e5);
   }
 
-  root.MSS_ALERT_CORE = { hasTouch, _touch: (sym, raw, S, A, st, now) => { const out = []; curRaw = raw; curS = S; lineAlerts(sym, raw, S, A, st, now, out); priceAlerts(sym, raw, S, A, st, now, out); return out; }, _fx: fvgxAlerts, _fl: fvglAlerts, earnAlerts, fvgCnt, anyOn, effA, isRatio, ratioRaw, baseTfs, A_DEF, TF_MS, LBL, MAGG, nyParts, nyOffsetH, fmt, deserEd, earliestEdit, computeTf, aggregateMonths, aggregateSession, monthlyFix, deriveWM, dataCheck, validateIv, dailyFix, neededTfs, levels, evaluateAsset, pruneState, ctxOf, _kc: kcAlerts };
+  root.MSS_ALERT_CORE = { hasTouch, _touch: (sym, raw, S, A, st, now) => { const out = []; curRaw = raw; curS = S; lineAlerts(sym, raw, S, A, st, now, out); priceAlerts(sym, raw, S, A, st, now, out); return out; }, _fx: fvgxAlerts, _fl: fvglAlerts, _ict: ictAlerts, earnAlerts, fvgCnt, anyOn, effA, isRatio, ratioRaw, baseTfs, A_DEF, TF_MS, LBL, MAGG, nyParts, nyOffsetH, fmt, deserEd, earliestEdit, computeTf, aggregateMonths, aggregateSession, monthlyFix, deriveWM, dataCheck, validateIv, dailyFix, neededTfs, levels, evaluateAsset, pruneState, ctxOf, _kc: kcAlerts };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 // Ativos sintéticos (índices que não existem na Binance nem na Yahoo), por agora só o STABLE.D = USDT.D + USDC.D.
@@ -2556,7 +2782,9 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     hb.act = act.length;
     // monitorização: cada favorito só é analisado quando "lhe toca" (5m a cada volta; 15m depois de fechar uma vela de 15m; 1H/4H de hora a hora)
     st.lastAn = st.lastAn || {};
-    const due = (s) => { const ev = SYN.monEvery(SYN.monOf(S, s)), l = st.lastAn[s]; return !ev || !l || Math.floor(now / ev) > Math.floor(l / ev); };
+    // o ICT num timeframe mais baixo do que a monitorização do ativo puxa a monitorização para baixo (ex.: ICT no 15m → analisado a cada vela de 15m)
+    const monX = (s) => { const m = SYN.monOf(S, s), t = ((S.ictA || {})[s] || []), lo = ['5m', '15m', '1h', '4h'].find((x) => t.indexOf(x) >= 0); return lo && SYN.MON_MS[lo] < (SYN.MON_MS[m] || 36e5) ? lo : m; };
+    const due = (s) => { const ev = SYN.monEvery(monX(s)), l = st.lastAn[s]; return !ev || !l || Math.floor(now / ev) > Math.floor(l / ev); };
     const order = [...new Set(st.trk.map((x) => x.sym).concat(act.filter((s) => C.hasTouch(S, s))))].filter((s) => act.indexOf(s) >= 0);   // os setups seguidos e os ativos com alertas 🔔 (linhas e preços) primeiro
     for (let k = 0; k < act.length; k++) { const s = act[(st.cur + k) % act.length]; if (order.indexOf(s) < 0 && due(s)) order.push(s); }
     hb.due = order.length;
@@ -2575,7 +2803,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     const legs = [...dl], crypto = legs.filter(isCrypto);
     const synH = {}; if (syn) for (const k in syn) if (syn[k].hist) synH[k] = syn[k].hist;
     // 15m e 5m só se descarregam para os ativos vigiados a partir deles (por defeito só o BTC)
-    const lowMs = {}; batch.forEach((s) => { const ms = SYN.MON_MS[SYN.monOf(S, s)] || 0; legsOf(s).forEach((x) => { lowMs[x] = Math.min(lowMs[x] == null ? 1e15 : lowMs[x], ms); }); });
+    const lowMs = {}; batch.forEach((s) => { const ms = SYN.MON_MS[monX(s)] || 0; legsOf(s).forEach((x) => { lowMs[x] = Math.min(lowMs[x] == null ? 1e15 : lowMs[x], ms); }); });
     const tfsFor = (x) => ftfs.filter((id) => !(id === '15m' || id === '5m') || (C.TF_MS[id] || 0) >= (lowMs[x] == null ? 0 : lowMs[x]));
     const cdata = {}, cgrp = {}; crypto.forEach((x) => { const k = tfsFor(x).join(','); (cgrp[k] = cgrp[k] || []).push(x); });
     for (const k in cgrp) { const t = k ? k.split(',') : []; Object.assign(cdata, relay ? relayCandles(relay, cgrp[k], t, edits) : cryptoCandles(cgrp[k], t, edits)); }
