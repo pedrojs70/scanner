@@ -926,7 +926,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 30nov 13h44</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 30nov 15h32</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -1211,7 +1211,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <div id="alTabP" class="altab" hidden></div>
   <div id="alTabI" class="altab" hidden>
   <h3 class="sethead" style="margin-top:0">🧲 Padrão ICT (sweep → quebra rápida → FVG) — ativos e timeframes vigiados</h3>
-  <p class="small muted" style="margin:4px 0 6px">Num ativo marcado, a app procura o padrão (sweep → quebra rápida → FVG) em <b>todas as tuas linhas, canais e zonas</b> e na <b>estrutura</b> de cada timeframe marcado — e o vigia avisa no Telegram: padrão formado (um por timeframe, do menor para o maior), toque no FVG e "falhou". Para tirar uma linha concreta: clica na linha → <b>ICT</b> (fica apagado). ✓ marca todos os timeframes do ativo · ✕ desliga o ativo · desmarcar um timeframe desmarca também os de baixo. As janelas de velas de cada timeframe ficam em Definições → Padrão ICT. Só os favoritos são vigiados.</p>
+  <p class="small muted" style="margin:4px 0 6px">Num ativo marcado, a app procura o padrão (sweep → quebra rápida → FVG) em <b>todas as tuas linhas, canais e zonas</b> e na <b>estrutura</b> de cada timeframe marcado — e o vigia avisa no Telegram: padrão formado (um por timeframe, do menor para o maior), toque no FVG e "falhou". Para tirar uma linha concreta: clica na linha → <b>ICT</b> (fica apagado). ✓ marca todos os timeframes do ativo · ✕ desliga o ativo · desmarcar um timeframe desmarca também os de baixo. <b>Estrutura a partir de</b>: de que timeframe para cima vêm os topos/fundos onde o padrão procura sweeps (ex.: 1H → um padrão no 5m só dispara em topos/fundos do 1H, 4H e Diário; o alvo também vem daí). “Própria” = só a estrutura do timeframe do padrão. As tuas linhas contam sempre. As janelas de velas de cada timeframe ficam em Definições → Padrão ICT. Só os favoritos são vigiados.</p>
   <div class="field" id="ictTbl" style="display:block"></div>
   <div class="field small" id="ictRecRow" style="display:block"></div>
   <h3 class="sethead">Liquidez extra</h3>
@@ -2828,7 +2828,8 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     const n = T.length, dur = DUR[id] || H, atr = atrOf(T, 14), F = fvgs(T, atr, k), pv3 = pivots(T, 3), pv1 = pivots(T, 1);
     const ev = new Map(), add = (j, lv) => { if (j < n) { if (!ev.has(j)) ev.set(j, []); ev.get(j).push(lv); } };
     if (AU.fr) { pv3.lo.forEach((x) => add(x.i + 4, { p: x.p, side: 'L', ty: ['estrutura'], piv: 1 })); pv3.hi.forEach((x) => add(x.i + 4, { p: x.p, side: 'H', ty: ['estrutura'], piv: 1 })); }
-    for (const lv of (O && O.levels) || []) add(Math.max(1, lv.i), { p: lv.p, side: lv.side, ty: [lv.ty], piv: 1 });   // HH/HL/LH/LL da estrutura da app
+    { const bs = (tt) => { let a = 0, b = n; while (a < b) { const m = (a + b) >> 1; if (T[m].t < tt) a = m + 1; else b = m; } return a; };   // nível com hora (t) → 1.ª vela destas a partir dessa hora
+      for (const lv of (O && O.levels) || []) { const i = lv.t != null ? bs(lv.t) : lv.i; if (i < n) add(Math.max(1, i), { p: lv.p, side: lv.side, ty: [lv.ty], piv: 1 }); } }   // HH/HL/LH/LL da estrutura da app
     if (AU.htf && HT && HT.length > 10) { const hd = DUR[UP[id]] || dur * 4, hp = pivots(HT, 2); let q = 0; const at = (tt) => { while (q < n && T[q].t < tt) q++; return q; };
       const evs = hp.lo.map((x) => ({ tt: HT[x.i + 2] ? HT[x.i + 2].t + hd : Infinity, lv: { p: x.p, side: 'L', ty: ['estrutura TF de cima'], piv: 1 } })).concat(hp.hi.map((x) => ({ tt: HT[x.i + 2] ? HT[x.i + 2].t + hd : Infinity, lv: { p: x.p, side: 'H', ty: ['estrutura TF de cima'], piv: 1 } }))).sort((a, b) => a.tt - b.tt);
       for (const e of evs) { if (!isFinite(e.tt)) continue; add(at(e.tt), e.lv); } }
@@ -2936,7 +2937,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     if (!T || T.length < 60) return out;
     for (const d of [1, -1]) {
       const TT = d === 1 ? T : mirror(T), H2 = HT && HT.length > 10 ? (d === 1 ? HT : mirror(HT)) : null, P = (x) => (x == null ? null : d === 1 ? x : -x);
-      const O2 = O ? { auto: O.auto, levels: (O.levels || []).map((l) => (d === 1 ? l : { p: -l.p, side: l.side === 'L' ? 'H' : 'L', ty: l.ty, i: l.i })), lines: (O.lines || []).map((l) => (d === 1 ? l : { ty: l.ty, v: (t) => -l.v(t) })) } : undefined;
+      const O2 = O ? { auto: O.auto, levels: (O.levels || []).map((l) => (d === 1 ? l : { p: -l.p, side: l.side === 'L' ? 'H' : 'L', ty: l.ty, i: l.i, t: l.t })), lines: (O.lines || []).map((l) => (d === 1 ? l : { ty: l.ty, v: (t) => -l.v(t) })) } : undefined;
       const { pats, F } = scanUp(TT, H2, id, k, W, O2);
       for (const p of pats) {
         const tr = trade(TT, F, p.jc + 1, p.fvg, p.tgt, 500, p.ext); let st = 'à espera', endI = null;
@@ -2950,12 +2951,22 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   // níveis da estrutura da app para o ICT no timeframe id: a estrutura do gráfico (no 4H, a de contexto = tendência principal);
   // o movimento recente entra nos timeframes de "rec" (no 4H = a estrutura do 4H de gatilho; nos outros, a camada interna se for diferente)
   // get(chave) devolve os dados do gráfico ({ ext, int }) — app: data[chave]; vigia: dm[chave]
-  function structLevels(get, id, rec) {
-    const sw = (d, nm) => (d && d.res && d.res.swings ? d.res.swings : []).filter((s) => !s.provisional && isFinite(s.p)).map((s) => ({ p: s.p, side: s.type === 'H' ? 'H' : 'L', ty: (s.label || s.type) + ' ' + nm, i: (s.conf != null ? s.conf : s.i + 3) + 1 }));
-    const d = get(id), c = id === '4h' ? get('4hc') : null, R = (rec || []).includes(id);
-    if (c) return sw(c.ext, '(estrutura)').concat(R && d ? sw(d.ext, '(movimento recente)') : []);
-    if (!d) return [];
-    return sw(d.ext, '(estrutura)').concat(R && d.int && d.int !== d.ext ? sw(d.int, '(movimento recente)') : []);
+  // níveis da estrutura da app para o ICT de um padrão no timeframe id: a estrutura do próprio timeframe e as de cima, nunca abaixo de "min"
+  // (ex.: min '1h' → padrão no 5m procura sweeps nos topos/fundos do 1H, 4H e Diário). No 4H, a de contexto = tendência principal.
+  // O movimento recente entra nos timeframes de estrutura em "rec" (no 4H = a estrutura do 4H de gatilho; nos outros, a camada interna se for diferente).
+  // get(chave) devolve os dados do gráfico ({ ext, int, closed }) — app: data[chave]; vigia: dm[chave]. Cada nível leva a hora (t) a partir da qual já era conhecido.
+  const S_ORD = ['5m', '15m', '1h', '4h', '1d'], S_LBL = { '5m': '5m', '15m': '15m', '1h': '1H', '4h': '4H', '1d': 'D' };
+  function structLevels(get, id, rec, min) {
+    const out = [], a = Math.max(S_ORD.indexOf(id), min && min !== 'own' ? S_ORD.indexOf(min) : -1);
+    const sw = (d, cs, sid, nm) => { const dur = DUR[sid] || H; for (const s of d && d.res && d.res.swings ? d.res.swings : []) { if (s.provisional || !isFinite(s.p)) continue;
+      const ci = Math.min(s.conf != null ? s.conf : s.i + 3, cs.length - 1); if (ci < 0 || !cs[ci]) continue;
+      out.push({ p: s.p, side: s.type === 'H' ? 'H' : 'L', ty: `${s.label || s.type} ${S_LBL[sid]} ${nm}`, t: cs[ci].t + dur }); } };
+    for (const sid of !min || min === 'own' ? [id] : S_ORD.slice(Math.max(0, a))) {   // "Própria": só a estrutura do próprio timeframe (como antes)
+      const d = get(sid), c = sid === '4h' ? get('4hc') : null, R = (rec || []).includes(sid), cs = (x) => (x && (x.closed || x.candles)) || [];
+      if (c) { sw(c.ext, cs(c), sid, '(estrutura)'); if (R && d) sw(d.ext, cs(d), sid, '(movimento recente)'); }
+      else if (d) { sw(d.ext, cs(d), sid, '(estrutura)'); if (R && d.int && d.int !== d.ext) sw(d.int, cs(d), sid, '(movimento recente)'); }
+    }
+    return out;
   }
   root.MSS_AMD = { structLevels, detect, WIN, run, scanUp, mirror, sessOf, nyH, UP, DOWN, EXITS, MGS, STPS };
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -4696,14 +4707,14 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       const nm = l.type === 'chan' ? (l.rect ? 'a tua zona' : 'o teu canal') : 'a tua linha', tl = lnTfsOf(l).map(tfLabel).join('/');
       for (const off of l.type === 'chan' ? [0, l.off || 0] : [0]) lines.push({ ty: `${nm} ${tl}${l.name ? ' · ' + l.name : ''}`, v: (t) => (t < t0 || (!ext && t > t1) ? NaN : lnVal(l, t, off, lcs)) });
     }
-    const levels = MSS_AMD.structLevels((k) => data[k], id, Array.isArray(settings.ictRecent) ? settings.ictRecent : ['4h']);
+    const levels = MSS_AMD.structLevels((k) => data[k], id, Array.isArray(settings.ictRecent) ? settings.ictRecent : ['4h'], ((settings.ictMin || {})[sym]) || 'own');
     return { auto: { fr: !!A.fr, htf: !!A.htf, per: !!A.per, kz: !!A.kz, eq: !!A.eq }, levels, lines, n: lines.length + levels.length + ['fr', 'htf', 'per', 'kz'].filter((k) => A[k]).length };
   }
   function ictPats(d, cl) {
     const id = ICT_TF[selectedTf]; if (!id || !cl || cl.length < 60) return [];
     const up = MSS_AMD.UP[id], hd = data[up] || (up === '4h' ? data['4hc'] : null), HT = hd && hd.closed ? hd.closed : null, O = ictOpts(symbol, id, d, cl);
     ictPats.none = O.off ? 'off' : !O.n ? 'vazio' : ''; if (!O.n) return [];
-    const key = [symbol, id, cl.length, cl[cl.length - 1].t, HT ? HT.length : 0, JSON.stringify(settings.amdWin || {}), JSON.stringify(settings.ictAuto || {}), JSON.stringify(settings.ictRecent || null), FB.fvgK(id, settings), JSON.stringify(userLines(symbol).filter((x) => !x.ictOff)), O.levels.length].join('|');
+    const key = [symbol, id, cl.length, cl[cl.length - 1].t, HT ? HT.length : 0, JSON.stringify(settings.amdWin || {}), JSON.stringify(settings.ictAuto || {}), JSON.stringify(settings.ictRecent || null), ((settings.ictMin || {})[symbol]) || 'own', FB.fvgK(id, settings), JSON.stringify(userLines(symbol).filter((x) => !x.ictOff)), O.levels.length].join('|');
     if (ictCache.key !== key) ictCache = { key, pats: MSS_AMD.detect(cl, HT, id, FB.fvgK(id, settings), settings.amdWin, O) };
     return ictCache.pats;
   }
@@ -6377,16 +6388,16 @@ function motor_() {
   function ictRender() {
     { const r = $('#ictAutoRow'), A = settings.ictAuto || {}; if (r) r.innerHTML = [['kz', 'Killzones: máx./mín. da Ásia, Londres e Nova Iorque (5m, 15m, 1H)'], ['per', 'Máx./mín. do dia, semana e mês anteriores'], ['eq', 'Topos/fundos iguais (marca os níveis que estejam a ≤ 0,1×ATR)'], ['fr', 'Fractais (topo/fundo com 3 velas mais baixas/altas de cada lado)'], ['htf', 'Fractais do timeframe de cima']].map(([k, t]) => `<label style="display:block"><input type="checkbox" data-ia="${k}"${A[k] ? ' checked' : ''}> ${t}</label>`).join(''); }
     { const r = $('#ictTbl'), IA = settings.ictA || {}, T5 = [['1d', 'D'], ['4h', '4H'], ['1h', '1H'], ['15m', '15m'], ['5m', '5m']];
-      if (r) r.innerHTML = `<table class="icttbl"><tr><th>Ativo</th>${T5.map(([, t]) => `<th>${t}</th>`).join('')}<th></th></tr>${(settings.favs || []).map((s) => `<tr data-is="${npEsc(s)}"><td>${npEsc(s)}</td>${T5.map(([k]) => `<td><input type="checkbox" data-ict="${k}"${(IA[s] || []).includes(k) ? ' checked' : ''}></td>`).join('')}<td><button type="button" class="lyr" data-icta="1" title="Marcar todos os timeframes deste ativo">✓</button><button type="button" class="lyr" data-icta="0" title="Desligar o ICT neste ativo (todos os timeframes)">✕</button></td></tr>`).join('')}</table>`;
+      if (r) r.innerHTML = `<table class="icttbl"><tr><th>Ativo</th>${T5.map(([, t]) => `<th>${t}</th>`).join('')}<th title="De que timeframe para cima vêm os topos/fundos da estrutura onde o padrão procura sweeps">Estrutura a partir de</th><th></th></tr>${(settings.favs || []).map((s) => `<tr data-is="${npEsc(s)}"><td>${npEsc(s)}</td>${T5.map(([k]) => `<td><input type="checkbox" data-ict="${k}"${(IA[s] || []).includes(k) ? ' checked' : ''}></td>`).join('')}<td><select data-icm title="De que timeframe para cima vêm os topos/fundos da estrutura onde o padrão procura sweeps. Própria = só a estrutura do timeframe do padrão">${[['own', 'Própria'], ['15m', '15m'], ['1h', '1H'], ['4h', '4H'], ['1d', 'Diário']].map(([k, t]) => `<option value="${k}"${(((settings.ictMin || {})[s]) || 'own') === k ? ' selected' : ''}>${t}</option>`).join('')}</select></td><td><button type="button" class="lyr" data-icta="1" title="Marcar todos os timeframes deste ativo">✓</button><button type="button" class="lyr" data-icta="0" title="Desligar o ICT neste ativo (todos os timeframes)">✕</button></td></tr>`).join('')}</table>`;
       // desmarcar um timeframe desmarca também os de baixo (ex.: tirar o 1H tira o 15m e o 5m)
       if (r) r.querySelectorAll('[data-ict]').forEach((i) => i.addEventListener('change', () => { if (i.checked) return; const ord = T5.map(([k]) => k), at = ord.indexOf(i.dataset.ict); i.closest('tr').querySelectorAll('[data-ict]').forEach((x) => { if (ord.indexOf(x.dataset.ict) > at) x.checked = false; }); }));
       if (r) r.querySelectorAll('[data-icta]').forEach((b) => b.addEventListener('click', () => b.closest('tr').querySelectorAll('[data-ict]').forEach((i) => { i.checked = b.dataset.icta === '1'; })));
       const q = $('#ictRecRow'), R = Array.isArray(settings.ictRecent) ? settings.ictRecent : ['4h'];
-      if (q) q.innerHTML = 'Movimento recente também em: ' + T5.map(([k, t]) => `<label style="margin-right:8px"><input type="checkbox" data-irc="${k}"${R.includes(k) ? ' checked' : ''}> ${t}</label>`).join(''); }
+      if (q) q.innerHTML = 'Movimento recente também na estrutura de: ' + T5.map(([k, t]) => `<label style="margin-right:8px"><input type="checkbox" data-irc="${k}"${R.includes(k) ? ' checked' : ''}> ${t}</label>`).join(''); }
   }
   function ictCollect() {
     { const A = {}; document.querySelectorAll('[data-ia]').forEach((i) => { A[i.dataset.ia] = i.checked; }); if (document.querySelector('[data-ia]')) settings.ictAuto = A; }
-    if (document.querySelector('#ictTbl tr[data-is]')) { const IA = {}; document.querySelectorAll('#ictTbl tr[data-is]').forEach((tr) => { const t = [...tr.querySelectorAll('[data-ict]:checked')].map((i) => i.dataset.ict); if (t.length) IA[tr.dataset.is] = t; }); settings.ictA = IA; }
+    if (document.querySelector('#ictTbl tr[data-is]')) { const IA = {}, MN = {}; document.querySelectorAll('#ictTbl tr[data-is]').forEach((tr) => { const t = [...tr.querySelectorAll('[data-ict]:checked')].map((i) => i.dataset.ict); if (t.length) IA[tr.dataset.is] = t; const m = tr.querySelector('[data-icm]'); if (m && m.value !== 'own') MN[tr.dataset.is] = m.value; }); settings.ictA = IA; settings.ictMin = MN; }
     if (document.querySelector('[data-irc]')) settings.ictRecent = [...document.querySelectorAll('[data-irc]:checked')].map((i) => i.dataset.irc);
   }
   function openAlerts() {

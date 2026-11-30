@@ -1,4 +1,4 @@
-// alertas-motor.js — vigia do Scanner de Estrutura (gerado; não editar à mão). 2026-11-30T13:01:09.302Z
+// alertas-motor.js — vigia do Scanner de Estrutura (gerado; não editar à mão). 2026-11-30T15:32:38.948Z
 // Motor de estrutura de mercado (estilo ICT, quebras confirmadas por fecho do corpo)
 // candles: [{t, o, h, l, c, v}] apenas velas FECHADAS, por ordem cronológica
 (function (root) {
@@ -1011,7 +1011,8 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     const n = T.length, dur = DUR[id] || H, atr = atrOf(T, 14), F = fvgs(T, atr, k), pv3 = pivots(T, 3), pv1 = pivots(T, 1);
     const ev = new Map(), add = (j, lv) => { if (j < n) { if (!ev.has(j)) ev.set(j, []); ev.get(j).push(lv); } };
     if (AU.fr) { pv3.lo.forEach((x) => add(x.i + 4, { p: x.p, side: 'L', ty: ['estrutura'], piv: 1 })); pv3.hi.forEach((x) => add(x.i + 4, { p: x.p, side: 'H', ty: ['estrutura'], piv: 1 })); }
-    for (const lv of (O && O.levels) || []) add(Math.max(1, lv.i), { p: lv.p, side: lv.side, ty: [lv.ty], piv: 1 });   // HH/HL/LH/LL da estrutura da app
+    { const bs = (tt) => { let a = 0, b = n; while (a < b) { const m = (a + b) >> 1; if (T[m].t < tt) a = m + 1; else b = m; } return a; };   // nível com hora (t) → 1.ª vela destas a partir dessa hora
+      for (const lv of (O && O.levels) || []) { const i = lv.t != null ? bs(lv.t) : lv.i; if (i < n) add(Math.max(1, i), { p: lv.p, side: lv.side, ty: [lv.ty], piv: 1 }); } }   // HH/HL/LH/LL da estrutura da app
     if (AU.htf && HT && HT.length > 10) { const hd = DUR[UP[id]] || dur * 4, hp = pivots(HT, 2); let q = 0; const at = (tt) => { while (q < n && T[q].t < tt) q++; return q; };
       const evs = hp.lo.map((x) => ({ tt: HT[x.i + 2] ? HT[x.i + 2].t + hd : Infinity, lv: { p: x.p, side: 'L', ty: ['estrutura TF de cima'], piv: 1 } })).concat(hp.hi.map((x) => ({ tt: HT[x.i + 2] ? HT[x.i + 2].t + hd : Infinity, lv: { p: x.p, side: 'H', ty: ['estrutura TF de cima'], piv: 1 } }))).sort((a, b) => a.tt - b.tt);
       for (const e of evs) { if (!isFinite(e.tt)) continue; add(at(e.tt), e.lv); } }
@@ -1119,7 +1120,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     if (!T || T.length < 60) return out;
     for (const d of [1, -1]) {
       const TT = d === 1 ? T : mirror(T), H2 = HT && HT.length > 10 ? (d === 1 ? HT : mirror(HT)) : null, P = (x) => (x == null ? null : d === 1 ? x : -x);
-      const O2 = O ? { auto: O.auto, levels: (O.levels || []).map((l) => (d === 1 ? l : { p: -l.p, side: l.side === 'L' ? 'H' : 'L', ty: l.ty, i: l.i })), lines: (O.lines || []).map((l) => (d === 1 ? l : { ty: l.ty, v: (t) => -l.v(t) })) } : undefined;
+      const O2 = O ? { auto: O.auto, levels: (O.levels || []).map((l) => (d === 1 ? l : { p: -l.p, side: l.side === 'L' ? 'H' : 'L', ty: l.ty, i: l.i, t: l.t })), lines: (O.lines || []).map((l) => (d === 1 ? l : { ty: l.ty, v: (t) => -l.v(t) })) } : undefined;
       const { pats, F } = scanUp(TT, H2, id, k, W, O2);
       for (const p of pats) {
         const tr = trade(TT, F, p.jc + 1, p.fvg, p.tgt, 500, p.ext); let st = 'à espera', endI = null;
@@ -1133,12 +1134,22 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
   // níveis da estrutura da app para o ICT no timeframe id: a estrutura do gráfico (no 4H, a de contexto = tendência principal);
   // o movimento recente entra nos timeframes de "rec" (no 4H = a estrutura do 4H de gatilho; nos outros, a camada interna se for diferente)
   // get(chave) devolve os dados do gráfico ({ ext, int }) — app: data[chave]; vigia: dm[chave]
-  function structLevels(get, id, rec) {
-    const sw = (d, nm) => (d && d.res && d.res.swings ? d.res.swings : []).filter((s) => !s.provisional && isFinite(s.p)).map((s) => ({ p: s.p, side: s.type === 'H' ? 'H' : 'L', ty: (s.label || s.type) + ' ' + nm, i: (s.conf != null ? s.conf : s.i + 3) + 1 }));
-    const d = get(id), c = id === '4h' ? get('4hc') : null, R = (rec || []).includes(id);
-    if (c) return sw(c.ext, '(estrutura)').concat(R && d ? sw(d.ext, '(movimento recente)') : []);
-    if (!d) return [];
-    return sw(d.ext, '(estrutura)').concat(R && d.int && d.int !== d.ext ? sw(d.int, '(movimento recente)') : []);
+  // níveis da estrutura da app para o ICT de um padrão no timeframe id: a estrutura do próprio timeframe e as de cima, nunca abaixo de "min"
+  // (ex.: min '1h' → padrão no 5m procura sweeps nos topos/fundos do 1H, 4H e Diário). No 4H, a de contexto = tendência principal.
+  // O movimento recente entra nos timeframes de estrutura em "rec" (no 4H = a estrutura do 4H de gatilho; nos outros, a camada interna se for diferente).
+  // get(chave) devolve os dados do gráfico ({ ext, int, closed }) — app: data[chave]; vigia: dm[chave]. Cada nível leva a hora (t) a partir da qual já era conhecido.
+  const S_ORD = ['5m', '15m', '1h', '4h', '1d'], S_LBL = { '5m': '5m', '15m': '15m', '1h': '1H', '4h': '4H', '1d': 'D' };
+  function structLevels(get, id, rec, min) {
+    const out = [], a = Math.max(S_ORD.indexOf(id), min && min !== 'own' ? S_ORD.indexOf(min) : -1);
+    const sw = (d, cs, sid, nm) => { const dur = DUR[sid] || H; for (const s of d && d.res && d.res.swings ? d.res.swings : []) { if (s.provisional || !isFinite(s.p)) continue;
+      const ci = Math.min(s.conf != null ? s.conf : s.i + 3, cs.length - 1); if (ci < 0 || !cs[ci]) continue;
+      out.push({ p: s.p, side: s.type === 'H' ? 'H' : 'L', ty: `${s.label || s.type} ${S_LBL[sid]} ${nm}`, t: cs[ci].t + dur }); } };
+    for (const sid of !min || min === 'own' ? [id] : S_ORD.slice(Math.max(0, a))) {   // "Própria": só a estrutura do próprio timeframe (como antes)
+      const d = get(sid), c = sid === '4h' ? get('4hc') : null, R = (rec || []).includes(sid), cs = (x) => (x && (x.closed || x.candles)) || [];
+      if (c) { sw(c.ext, cs(c), sid, '(estrutura)'); if (R && d) sw(d.ext, cs(d), sid, '(movimento recente)'); }
+      else if (d) { sw(d.ext, cs(d), sid, '(estrutura)'); if (R && d.int && d.int !== d.ext) sw(d.int, cs(d), sid, '(movimento recente)'); }
+    }
+    return out;
   }
   root.MSS_AMD = { structLevels, detect, WIN, run, scanUp, mirror, sessOf, nyH, UP, DOWN, EXITS, MGS, STPS };
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -1481,7 +1492,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     if (A.fibOn || anyP('fibz')) (A.fibTfs || A_DEF.fibTfs).forEach((id) => s.add(id));
     if (A.kcAlOn || anyP('kc')) (A.kcTfs || A_DEF.kcTfs).forEach((id) => s.add(id));
     if (A.revOn || anyP('rev')) (A.revTfs || A_DEF.revTfs).forEach((id) => { s.add(id); if (REV_UP[id] && REV_UP[id] !== '3M') s.add(REV_UP[id]); if (FB && FB.NEXT[id]) s.add(FB.NEXT[id]); });
-    Object.values(S.ictA || {}).forEach((t) => (t || []).forEach((id) => { s.add(id); if (S.ictAuto && S.ictAuto.htf && root.MSS_AMD && root.MSS_AMD.UP[id]) s.add(root.MSS_AMD.UP[id]); }));
+    Object.entries(S.ictA || {}).forEach(([sy, t]) => (t || []).forEach((id) => { s.add(id); { const O5 = ['5m', '15m', '1h', '4h', '1d'], mn = ((S.ictMin || {})[sy]) || 'own'; if (mn !== 'own') O5.slice(Math.max(O5.indexOf(id), O5.indexOf(mn))).forEach((x) => s.add(x)); } if (S.ictAuto && S.ictAuto.htf && root.MSS_AMD && root.MSS_AMD.UP[id]) s.add(root.MSS_AMD.UP[id]); }));
     if (uniOn(S) && S.uniAnchor !== false) { if (s.has('1d')) s.add('1w'); if (s.has('1w')) s.add('1M'); }   // a âncora do Diário/Semanal precisa do Semanal/Mensal
     return [...s];
   }
@@ -2239,7 +2250,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     for (const id of ICT_ORD.filter((x) => cfg.includes(x))) {
       const d = dm[id]; if (!d || !d.closed || d.closed.length < 60) continue;
       const T = d.closed, n = T.length, up = AM.UP[id], HT = AU.htf && raw[up] ? raw[up].filter((c) => (c.ct || c.t + TF_MS[up]) < now0) : null;
-      const O = { auto: { fr: !!AU.fr, htf: !!AU.htf, per: !!AU.per, kz: !!AU.kz, eq: !!AU.eq }, levels: AM.structLevels((k) => dm[k], id, rec), lines };
+      const O = { auto: { fr: !!AU.fr, htf: !!AU.htf, per: !!AU.per, kz: !!AU.kz, eq: !!AU.eq }, levels: AM.structLevels((k) => dm[k], id, rec, ((S.ictMin || {})[sym]) || 'own'), lines };
       let P; try { P = AM.detect(T, HT, id, FB ? FB.fvgK(id, S) : 0.3, S.amdWin, O); } catch (e) { continue; }
       const recent = (j) => j != null && j >= n - 3;
       for (const p of P) {
@@ -2326,7 +2337,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     if (A.fibOn) (A.fibTfs || []).forEach((id) => setupTfs.add(id));
     if (A.revOn) (A.revTfs || []).forEach((id) => { setupTfs.add(id); if (FB && FB.NEXT[id]) setupTfs.add(FB.NEXT[id]); if (REV_UP[id] && REV_UP[id] !== '3M') setupTfs.add(REV_UP[id]); });
     if (FB) [...setupTfs].forEach((id) => { if (FB.NEXT[id] && raw[FB.NEXT[id]]) setupTfs.add(FB.NEXT[id]); });
-    ((S.ictA || {})[sym] || []).forEach((id) => setupTfs.add(id));
+    { const ia = (S.ictA || {})[sym] || [], mn = ((S.ictMin || {})[sym]) || 'own', O5 = ['5m', '15m', '1h', '4h', '1d']; ia.forEach((id) => setupTfs.add(id)); if (ia.length && mn !== 'own') { const lo = Math.min(...ia.map((x) => O5.indexOf(x))), a = Math.max(lo, mn === 'own' ? lo : O5.indexOf(mn)); O5.slice(a).forEach((id) => { if (raw[id]) setupTfs.add(id); }); } }
     for (const id of setupTfs) if (raw[id] && raw[id].length > (MAGG[id] ? 5 : 30)) { try { dm[id] = computeTf(raw[id], id, S, edits[sym + '|' + id] || null, now, sym, (pid) => (raw[pid] ? { cs: raw[pid], ed: edits[sym + '|' + pid] || null } : null)); } catch (e) {} }
     // 4H de contexto (igual à app): as velas do 4H com a estrutura de contexto, ancorada ao Diário — zona do Day trade, contexto do Scalp
     if (uniOn(S) && dm['4h'] && raw['4h']) { try { dm['4hc'] = computeTf(raw['4h'], '4hc', S, edits[sym + '|4hc'] || null, now, sym, (pid) => (pid === '1d' && dm['1d'] ? { pd: dm['1d'] } : null)); } catch (e) {} }
