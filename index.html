@@ -938,7 +938,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 1dez 18h52</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 1dez 19h52</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -7125,6 +7125,8 @@ ${AI_DAY_FORMAT}`;
     return out;
   }
   // mini-gráfico de um sinal: as últimas ~60 velas do timeframe do alerta, as tuas linhas/canais/zonas desse timeframe e o nível do alerta
+  // 4H dos alertas: '4h' = camada de quebra, '4hc' = camada de contexto (só se diz "quebra" quando o ativo tem as duas)
+  const sigTfL = (tf, sym) => (tf === '4h' && favData[sym] && favData[sym].tfs && favData[sym].tfs['4hc'] ? '4H quebra' : tfLabel(tf));
   function sigThumb(cv, x) {
     const f = favData[x.sym] && favData[x.sym].tfs, tf = x.tf === '4h' && f && f['4hc'] && !f['4h'] ? '4hc' : x.tf, d = f && (f[tf] || (tf === '4hc' && f['4h']));
     const W = cv.clientWidth || 180, H = cv.clientHeight || 62, dpr = window.devicePixelRatio || 1; cv.width = W * dpr; cv.height = H * dpr;
@@ -7153,7 +7155,7 @@ ${AI_DAY_FORMAT}`;
       g.beginPath(); g.moveTo(xc, Y(c.h)); g.lineTo(xc, Y(c.l)); g.stroke(); const yo = Y(c.o), yc = Y(c.c); g.fillRect(xc - Math.max(0.5, cw * 0.35), Math.min(yo, yc), Math.max(1, cw * 0.7), Math.max(1, Math.abs(yc - yo))); });
     if (x.pts) { g.strokeStyle = x.dv ? '#2e7d32' : '#c62828'; g.lineWidth = 1.6; g.beginPath(); x.pts.forEach((q, i) => { const px = X(q[0]), py = Y(q[1]) + (x.dv ? 4 : -4); i ? g.lineTo(px, py) : g.moveTo(px, py); }); g.stroke(); }
     g.restore();
-    g.fillStyle = mu; g.font = '10px system-ui'; g.fillText(tfLabel(x.tf), 4, 11);
+    g.fillStyle = mu; g.font = '10px system-ui'; g.fillText(sigTfL(x.tf, x.sym), 4, 11);
   }
   function npRenderFeed() {
     const tabs = $('#npSigTabs'), box = $('#npFeed'); if (!box) return;
@@ -7170,7 +7172,7 @@ ${AI_DAY_FORMAT}`;
     const lab = (g) => (SIG_G.find((x) => x[0] === g) || [g, g])[1], ago = (t) => agoTxt(t);
     const also = (s, g) => { const o = [...(gOfSym[s] || [])].filter((x) => x !== g); return o.length ? `<div class="also"><b>também em${o.length >= 3 ? ` <span class="up">(+${o.length})</span>` : ''}:</b> ${o.map((x) => `<a href="#" data-sgo="${x}">${npEsc(lab(x))}</a>`).join('')}</div>` : ''; };
     const symH = (s, tf) => `<a href="#" data-open="${npEsc(s)}">${npEsc(nm(s))}</a>${nm(s) !== s ? ` <span class="tk">${npEsc(s)}</span>` : ''}${lsTags(s)} <a href="#" class="np-chi" data-chart="${npEsc(s)}" data-tf="${tf || ''}" title="Abrir o gráfico${tf ? ' no ' + tfLabel(tf) : ''}">📈</a>`;
-    const thumbs = []; const th = (x) => { thumbs.push(x); return `<canvas class="sgth" data-th="${thumbs.length - 1}" data-chart="${npEsc(x.sym)}" data-tf="${x.tf || ''}" title="Abrir o gráfico no ${tfLabel(x.tf)}"></canvas>`; };
+    const thumbs = []; const th = (x) => { thumbs.push(x); return `<canvas class="sgth" data-th="${thumbs.length - 1}" data-chart="${npEsc(x.sym)}" data-tf="${x.tf || ''}" title="Abrir o gráfico no ${sigTfL(x.tf, x.sym)}"></canvas>`; };
     $('#npFeedTitle').textContent = npSigTab === 'all' ? 'Sinais válidos agora · por confluência' : lab(npSigTab);
     let html = '';
     if (!npFeed && !divs.length) html = '<div class="np-empty">A ler os sinais do vigia…</div>';
@@ -7181,13 +7183,13 @@ ${AI_DAY_FORMAT}`;
     } else {
       const L = act.filter((x) => x.g === npSigTab).sort((p, q) => (gOfSym[q.sym].size - gOfSym[p.sym].size) || q.at - p.at);
       html = L.map((x) => { const ln = String(x.text || '').split('\n').map(npStrip).filter((l) => l && !/^Preço agora/.test(l)), st = SIG_STATE.has(x.kind) ? 'ainda lá' : x.kind === 'div' ? 'só na app' : 'válido';
-        return `<div class="np-sig th">${th(x)}<div><div class="h">${x.kind === 'fvgd' ? '🔥 ' : ''}${symH(x.sym, x.tf)} · ${tfLabel(x.tf)}${x.su ? ' · ' + npEsc(x.su) : ''}</div><div class="tx">${npEsc(ln[1] || ln[0] || '')}</div></div><div class="meta">${ago(x.at)}<br>${st}${x.tg ? ' · 📲' : ''}</div>${also(x.sym, x.g)}</div>`; }).join('') || `<div class="np-empty">Nenhum ativo com “${npEsc(lab(npSigTab))}” válido agora.</div>`;
+        return `<div class="np-sig th">${th(x)}<div><div class="h">${x.kind === 'fvgd' ? '🔥 ' : ''}${symH(x.sym, x.tf)} · ${sigTfL(x.tf, x.sym)}${x.su ? ' · ' + npEsc(x.su) : ''}</div><div class="tx">${npEsc(ln[1] || ln[0] || '')}</div></div><div class="meta">${ago(x.at)}<br>${st}${x.tg ? ' · 📲' : ''}</div>${also(x.sym, x.g)}</div>`; }).join('') || `<div class="np-empty">Nenhum ativo com “${npEsc(lab(npSigTab))}” válido agora.</div>`;
     }
     box.innerHTML = html;
     box.querySelectorAll('canvas.sgth').forEach((cv) => { try { sigThumb(cv, thumbs[+cv.dataset.th]); } catch (e) {} });
     box.querySelectorAll('[data-sgo]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); npSigTab = a.dataset.sgo; npRenderFeed(); window.scrollTo(0, 0); }));
     box.querySelectorAll('[data-open]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); npOpenAsset(a.dataset.open); }));
-    box.querySelectorAll('[data-chart]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); if (a.dataset.tf) { selectedTf = a.dataset.tf === '4hc' ? '4h' : a.dataset.tf; save('mss_tf', selectedTf); npKeepTf = true; } npOpenChart(a.dataset.chart); }));
+    box.querySelectorAll('[data-chart]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); if (a.dataset.tf) { const t = a.dataset.tf; if (t === '4h' || t === '4hc') { settings.c4On = t === '4hc'; save('mss_settings4', settings); } selectedTf = t === '4hc' ? '4h' : t; save('mss_tf', selectedTf); npKeepTf = true; } npOpenChart(a.dataset.chart); }));   // um alerta do 4H abre na camada dele (quebra ou contexto)
   }
   function npRenderHist() {
     const box = $('#npFeed'); if (!box) return;
@@ -7214,7 +7216,7 @@ ${AI_DAY_FORMAT}`;
         <div class="spk" style="align-self:center">${x.sym ? npSpark(x.sym, up) : ''}</div></article>`;
     }).join('');
     box.querySelectorAll('[data-open]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); npOpenAsset(a.dataset.open); }));
-    box.querySelectorAll('[data-chart]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); if (a.dataset.tf) { selectedTf = a.dataset.tf === '4hc' ? '4h' : a.dataset.tf; save('mss_tf', selectedTf); npKeepTf = true; } npOpenChart(a.dataset.chart); }));
+    box.querySelectorAll('[data-chart]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); if (a.dataset.tf) { const t = a.dataset.tf; if (t === '4h' || t === '4hc') { settings.c4On = t === '4hc'; save('mss_settings4', settings); } selectedTf = t === '4hc' ? '4h' : t; save('mss_tf', selectedTf); npKeepTf = true; } npOpenChart(a.dataset.chart); }));   // um alerta do 4H abre na camada dele (quebra ou contexto)
   }
   function npSetFilter(f) { npFilter = f; document.querySelectorAll('#npFilters button').forEach((b) => b.classList.toggle('on', b.dataset.f === f)); npRenderFeed(); }
   // ---------- Reversões prováveis: ativos em zona de correção (≥ 50%) com tudo o que a app vê a favor da reversão — sem depender do gatilho ----------
