@@ -176,6 +176,7 @@
   .allog { max-height:340px; overflow-y:auto; font-size:12px; }
   .allog .ali { border-bottom:1px solid var(--line); padding:6px 0; } .allog .ali .t { color:var(--muted); font-size:11px; }
   #alerts code { background:rgba(127,127,127,.15); padding:0 4px; border-radius:4px; }
+  @media (hover:none) and (pointer:coarse) { .chartbox .legend { display:none; } }
   @media (max-width:760px) { #alertBtn { padding:4px 8px; } }
 
   /* ---------- layout "jornal" (claro / escuro) ---------- */
@@ -935,7 +936,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 1dez 14h59</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 1dez 15h41</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -1051,7 +1052,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       <li><b>O que aconteceu hoje / esta semana:</b> os alertas que o vigia enviou para o Telegram, por hora, com mini-gráfico. “Abrir o ativo” abre a página completa; “Abrir o gráfico” abre logo o gráfico em grande.</li>
       <li><b>Favoritos (coluna da esquerda):</b> um sinal por setup (Longo prazo · Swing · Day trade · Scalp). ▲ Long / ▼ Short. Cinzento = fora da zona; contorno âmbar = em zona, à espera da quebra; âmbar cheio = já quebrou, falta o FVG; verde = pronto. 💧 = a quebra veio depois de um sweep do lado oposto. ● vermelho = perto da inversão num timeframe grande (as distâncias do alerta “Perto da quebra”). ✋ = timeframe em modo manual (não atualiza). ⚖ = disputa por decidir. Passa o rato (ou toca) num sinal para ver o texto completo. Por baixo do preço, a linha do setup mais avançado.</li>
       <li><b>Ordem:</b> “Cripto primeiro” ou “Ações primeiro”, sempre A–Z dentro de cada grupo. 📈 abre o gráfico; ✕ tira dos favoritos (e apaga as marcas desse ativo).</li>
-      <li><b>Sinais</b> (a página de entrada, antes "Jornal"): o vigia calcula <b>todos</b> os alertas de todos os favoritos e guarda-os aqui — uma sub-aba por alerta, com o número de ativos. Cada ativo fica enquanto o sinal for válido: os de acontecimento (quebras, cruzamentos, sweeps, setups…) durante um tempo que depende do timeframe (5m/15m 12 h · 1H 2 dias · 4H 5 dias · Diário 2 semanas · Semanal 6 semanas · Mensal 4 meses) ou até serem invalidados; os de estado (perto da inversão, SMA 200, zonas, linhas, alvo, reversão provável) enquanto o preço ainda lá estiver. “também em” = os outros alertas válidos do mesmo ativo; <b>Todos</b> ordena os ativos por quantos alertas têm ao mesmo tempo. 📲 = foi também para o Telegram (as caixas em Alertas escolhem só o que vai para o Telegram). <b>Histórico</b> = tudo por ordem de chegada.</li>
+      <li><b>Sinais</b> (a página de entrada, antes "Jornal"): o vigia calcula <b>todos</b> os alertas de todos os favoritos e guarda-os aqui — uma sub-aba por alerta, com o número de ativos. Cada ativo fica enquanto o sinal for válido: os de acontecimento (quebras, cruzamentos, sweeps, setups…) durante um tempo que depende do timeframe (5m/15m 12 h · 1H 2 dias · 4H 5 dias · Diário 2 semanas · Semanal 6 semanas · Mensal 4 meses) ou até serem invalidados; os de estado (perto da inversão, SMA 200, zonas, linhas, alvo, reversão provável) enquanto o preço ainda lá estiver. “também em” = os outros alertas válidos do mesmo ativo; <b>Todos</b> ordena os ativos por quantos alertas têm ao mesmo tempo. 📲 = foi também para o Telegram (as caixas em Alertas escolhem só o que vai para o Telegram). <b>Divergência RSI</b> é a exceção: não vem do vigia nem vai para o Telegram — a app calcula-a sozinha nos favoritos, no Diário e no Semanal (🟢 de alta, 🔴 de baixa, com as velas de cada lado das Definições); fica enquanto foi confirmada há 10 velas ou menos e o preço ainda não passou o extremo da divergência. <b>Histórico</b> = tudo por ordem de chegada.</li>
       <li><b>Listas:</b> como as watch lists do TradingView. Cada lista tem um nome e uma letra ou número (aparece ao lado do nome do ativo). <b>Botão direito</b> no nome de qualquer ativo → marca ou desmarca as listas (＋ Nova lista, ⚙ Gerir listas). Em todas as abas, os botões <b>Todos · C · A …</b> mostram só os ativos dessa lista. Juntar um ativo com uma lista aberta põe-no nessa lista; com “Todos” aberto, a app pergunta em que listas o queres pôr. Apagar uma lista não tira os ativos dos favoritos.</li>
       <li><b>Em foco:</b> o ativo mais perto de precisar de ti — primeiro um pronto, depois “falta FVG”, depois em zona com a correção mais funda; estar perto da inversão desempata. Em “Também a ver”, os dois seguintes.</li>
       <li><b>Pesquisa:</b> carregar no nome abre o ativo; o <b>＋</b> junta-o logo aos favoritos.</li>
@@ -1388,7 +1389,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <div class="field"><div>Horário das killzones<small>Cripto e ações: Ásia 01:00–05:00, Londres 07:00–10:00, NY 13:30–16:00 (hora UK). ICT clássico (forex/futuros): Ásia 01:00–05:00, Londres 07:00–10:00, NY 12:00–15:00, fecho de Londres 15:00–17:00. Seguem sempre a hora de Nova Iorque, por isso acertam-se sozinhas com a mudança de hora.</small></div><select id="setKzProf"><option value="cripto">Cripto e ações</option><option value="ict">ICT clássico</option></select></div>
   <div class="field"><div>Killzones no gráfico<small>faixas de fundo em 1H e abaixo; o botão “⏱ Killzones” na barra do gráfico liga e desliga todas</small></div><span><label class="chk"><input id="setKzA" type="checkbox"> Ásia</label> <label class="chk"><input id="setKzL" type="checkbox"> Londres</label> <label class="chk"><input id="setKzN" type="checkbox"> Nova Iorque</label></span></div>
   <div class="field"><div>Ajustar sessões à mão (opcional, hora de Nova Iorque)<small>Deixa vazio para usar o horário escolhido acima. Formato: asia:20-24, londres:2-5, ny:8.5-11 (8.5 = 8h30)</small></div><input id="setSess" type="text" placeholder="vazio = automático"></div>
-  <div class="field"><div>Painel do RSI no gráfico<small>desligado: as velas ocupam o espaço todo (as divergências continuam na coluna Div. e nas análises IA)</small></div><span><label class="chk"><input id="setRsiPane" type="checkbox"> mostrar o painel do RSI por baixo das velas</label></span></div>
+  <div class="field"><div>Painel do RSI no gráfico<small>desligado: as velas ocupam o espaço todo (as divergências continuam na coluna Div. e nas análises IA)</small></div><span><label class="chk"><input id="setRsiPane" type="checkbox"> mostrar o painel do RSI por baixo das velas (só no computador)</label></span></div>
   <div class="field"><div>Divergências RSI: velas de cada lado<small>um fundo/topo do RSI tem de ser o mais baixo/alto das n velas antes e depois (TradingView usa 5). Mais baixo = mais divergências; mais alto = menos e mais fortes</small></div><input id="setDivPiv" type="number" min="2" max="15"></div>
   <h3 class="sethead">Tabela e setups</h3>
   <div>Setups <span class="muted small">(zona → quebra) · os que usam 15m ou 5m (Day trade, Scalp) só valem para os ativos com intraday — por defeito só o BTC (ver Monitorização)</span></div>
@@ -4652,7 +4653,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     { const lp = Math.abs(cs.length ? cs[cs.length - 1].c : 1), dp = lp >= 1000 ? 0 : lp >= 100 ? 1 : lp >= 1 ? 2 : lp >= 0.01 ? 4 : 6;   // casas decimais no eixo (rácios e moedas baratas)
       const pf = dp > 2 ? { type: 'price', precision: dp, minMove: Math.pow(10, -dp) } : { type: 'price', precision: 2, minMove: 0.01 }; candleSeries.applyOptions({ priceFormat: pf }); }
     candleSeries.setData(cs.map((c) => ({ time: c.tt, open: c.o, high: c.h, low: c.l, close: c.c })));
-    ensureRsi(!editMode && !!settings.rsiPane);   // o painel do RSI só aparece se ligado nas Definições
+    ensureRsi(!editMode && !!settings.rsiPane && !window.matchMedia('(hover:none) and (pointer:coarse)').matches);   // no telemóvel/tablet nunca   // o painel do RSI só aparece se ligado nas Definições
     if (!d._rsi) d._rsi = rsiOf(cs);
     rsiSeries.setData(cs.map((c, i) => (d._rsi[i] == null ? { time: c.tt } : { time: c.tt, value: d._rsi[i] })));
     // divergências da camada que estás a ver: linha no preço e no RSI (vivas a cheio, antigas esbatidas)
@@ -7087,7 +7088,7 @@ ${AI_DAY_FORMAT}`;
     return parts.join(' · ');
   }
   // ---------- SINAIS: uma sub-aba por alerta, cada ativo fica enquanto o sinal for válido; "Todos" = ranking pela confluência ----------
-  const SIG_G = [['setup', 'Setups', ['setup', 'fvgd', 'conf']], ['ict', '🧲 ICT', ['ict']], ['brk', 'Quebra confirmada', ['brk']], ['rev', 'Reversão provável', ['rev']], ['rz', 'Zona de reversão ⭐', ['rz']], ['ema', 'Cruzamento EMA 8/21', ['ema']], ['fvgx', '1.º FVG contrário', ['fvgx']], ['fvgl', 'FVG colado a linha tua', ['fvgl']], ['fvgr', '⚡ Pronto pela reação', ['fvgr']], ['fvgt', '⚠ Pronto pelo topo/fundo', ['fvgt']], ['fvg', 'FVG no pullback', ['fvg']], ['kz', 'Killzones', ['kz']], ['week', 'Liquidez dia/semana', ['week', 'day']], ['near', 'Perto da inversão', ['near']], ['sma', 'SMA 200', ['sma']], ['tgt', 'Perto do alvo', ['tgt']], ['line', 'Linhas e alertas de preço', ['line', 'palert']], ['fibz', 'Zona de entrada (Fib)', ['fibz']], ['kc', 'Keltner', ['kc']], ['earn', 'Resultados', ['earn']]];
+  const SIG_G = [['setup', 'Setups', ['setup', 'fvgd', 'conf']], ['ict', '🧲 ICT', ['ict']], ['brk', 'Quebra confirmada', ['brk']], ['rev', 'Reversão provável', ['rev']], ['div', 'Divergência RSI', ['div']], ['rz', 'Zona de reversão ⭐', ['rz']], ['ema', 'Cruzamento EMA 8/21', ['ema']], ['fvgx', '1.º FVG contrário', ['fvgx']], ['fvgl', 'FVG colado a linha tua', ['fvgl']], ['fvgr', '⚡ Pronto pela reação', ['fvgr']], ['fvgt', '⚠ Pronto pelo topo/fundo', ['fvgt']], ['fvg', 'FVG no pullback', ['fvg']], ['kz', 'Killzones', ['kz']], ['week', 'Liquidez dia/semana', ['week', 'day']], ['near', 'Perto da inversão', ['near']], ['sma', 'SMA 200', ['sma']], ['tgt', 'Perto do alvo', ['tgt']], ['line', 'Linhas e alertas de preço', ['line', 'palert']], ['fibz', 'Zona de entrada (Fib)', ['fibz']], ['kc', 'Keltner', ['kc']], ['earn', 'Resultados', ['earn']]];
   const SIG_GOF = {}; SIG_G.forEach(([g, , ks]) => ks.forEach((k) => { SIG_GOF[k] = g; }));
   const SIG_EXP = { '5m': 12 * 36e5, '15m': 12 * 36e5, '1h': 2 * 864e5, '4h': 5 * 864e5, '4hc': 5 * 864e5, '1d': 14 * 864e5, '1w': 42 * 864e5, '1M': 120 * 864e5, '3M': 120 * 864e5, '6M': 120 * 864e5, '1Y': 120 * 864e5 };
   const SIG_STATE = new Set(['near', 'sma', 'rz', 'fibz', 'tgt', 'line', 'rev']);   // de estado: valem enquanto o preço ainda lá estiver
@@ -7106,11 +7107,26 @@ ${AI_DAY_FORMAT}`;
     }
     return out;
   }
+  // divergências RSI no Diário e no Semanal, calculadas pela própria app (não vêm do vigia nem vão para o Telegram):
+  // a mais recente de cada ativo × timeframe, confirmada há 10 velas ou menos e com o preço ainda sem passar o extremo
+  function divSigs() {
+    const out = [], P = Math.max(2, +settings.divPivot || 5);
+    for (const s of settings.favs || []) for (const tf of ['1d', '1w']) {
+      const d = favData[s] && favData[s].tfs && favData[s].tfs[tf]; if (!d || !d.closed || !d.candles) continue;
+      let v; try { v = divergences(d).filter((x) => x.live).pop(); } catch (e) { continue; }
+      if (!v) continue;
+      const cl = d.closed, ci = Math.min(cl.length - 1, v.b.i + P), ago = cl.length - 1 - ci; if (ago > 10) continue;
+      const up = v.dir === 1, w = tf === '1d' ? (ago === 1 ? 'vela' : 'velas') : (ago === 1 ? 'semana' : 'semanas');
+      out.push({ sym: s, kind: 'div', g: 'div', tf, at: cl[ci].t, tg: false, dv: up,
+        text: `Divergência RSI\n${up ? '🟢 de alta' : '🔴 de baixa'}: ${up ? 'fundo mais baixo' : 'topo mais alto'} no preço (${fmt(v.a.p)} → ${fmt(v.b.p)}) com o RSI ${up ? 'a subir' : 'a descer'} (${v.ra.toFixed(0)} → ${v.rb.toFixed(0)}) · confirmada ${ago ? `há ${ago} ${w}` : 'na última vela'} · ${up ? 'possível subida' : 'possível descida'}; deixa de valer se o preço ${up ? 'fizer fundo abaixo de ' : 'fizer topo acima de '}${fmt(v.b.p)}` });
+    }
+    return out;
+  }
   function npRenderFeed() {
     const tabs = $('#npSigTabs'), box = $('#npFeed'); if (!box) return;
     { const kw = $('#npJKind'); if (kw) { kw.innerHTML = npKindBtns(npJKind, 'data-jkind').replace(/^<div[^>]*>|<\/div>$/g, ''); kw.querySelectorAll('[data-jkind]').forEach((b) => b.addEventListener('click', () => { npJKind = b.dataset.jkind; npRenderFeed(); })); kw.querySelectorAll('.np-lsman').forEach((b) => b.addEventListener('click', () => lsManage())); } }
     const jq = (($('#npJQ') || {}).value || '').trim();
-    const act = sigActive().filter((x) => (!jq || npFavMatch(x.sym, jq)) && (npJKind === 'all' || npKindOk(x.sym, npJKind)));
+    const divs = divSigs(), act = sigActive().concat(divs).filter((x) => (!jq || npFavMatch(x.sym, jq)) && (npJKind === 'all' || npKindOk(x.sym, npJKind)));
     const byG = {}; act.forEach((x) => { (byG[x.g] = byG[x.g] || new Set()).add(x.sym); });
     const gOfSym = {}; act.forEach((x) => { (gOfSym[x.sym] = gOfSym[x.sym] || new Set()).add(x.g); });
     const ranked = Object.keys(gOfSym).sort((p, q) => gOfSym[q].size - gOfSym[p].size || nm(p).localeCompare(nm(q)));
@@ -7123,14 +7139,14 @@ ${AI_DAY_FORMAT}`;
     const symH = (s) => `<a href="#" data-open="${npEsc(s)}">${npEsc(nm(s))}</a>${nm(s) !== s ? ` <span class="tk">${npEsc(s)}</span>` : ''}${lsTags(s)} <a href="#" class="np-chi" data-chart="${npEsc(s)}" title="Abrir o gráfico">📈</a>`;
     $('#npFeedTitle').textContent = npSigTab === 'all' ? 'Sinais válidos agora · por confluência' : lab(npSigTab);
     let html = '';
-    if (!npFeed) html = '<div class="np-empty">A ler os sinais do vigia…</div>';
-    else if (!(npFeed.sig || []).length) html = '<div class="np-empty">Ainda não há sinais: aparecem aqui depois de o vigia correr com a versão nova (todos os alertas de todos os favoritos; o Telegram só recebe os que escolheste em Alertas).</div>';
+    if (!npFeed && !divs.length) html = '<div class="np-empty">A ler os sinais do vigia…</div>';
+    else if (!((npFeed && npFeed.sig) || []).length && !divs.length) html = '<div class="np-empty">Ainda não há sinais: aparecem aqui depois de o vigia correr com a versão nova (todos os alertas de todos os favoritos; o Telegram só recebe os que escolheste em Alertas).</div>';
     else if (npSigTab === 'all') {
       html = ranked.map((s) => { const L = act.filter((x) => x.sym === s), last = Math.max(...L.map((x) => x.at));
         return `<div class="np-sig"><div><div class="h"><span class="cnt" title="alertas diferentes válidos agora">${gOfSym[s].size}</span>${symH(s)}</div></div><div class="meta">último ${ago(last)}</div><div class="also">${[...gOfSym[s]].map((g) => `<a href="#" data-sgo="${g}">${npEsc(lab(g))} · ${[...new Set(L.filter((x) => x.g === g).map((x) => tfLabel(x.tf)))].join('/')}</a>`).join('')}</div></div>`; }).join('') || '<div class="np-empty">Nenhum sinal válido agora.</div>';
     } else {
       const L = act.filter((x) => x.g === npSigTab).sort((p, q) => (gOfSym[q.sym].size - gOfSym[p.sym].size) || q.at - p.at);
-      html = L.map((x) => { const ln = String(x.text || '').split('\n').map(npStrip).filter((l) => l && !/^Preço agora/.test(l)), st = SIG_STATE.has(x.kind) ? 'ainda lá' : 'válido';
+      html = L.map((x) => { const ln = String(x.text || '').split('\n').map(npStrip).filter((l) => l && !/^Preço agora/.test(l)), st = SIG_STATE.has(x.kind) ? 'ainda lá' : x.kind === 'div' ? 'só na app' : 'válido';
         return `<div class="np-sig"><div><div class="h">${x.kind === 'fvgd' ? '🔥 ' : ''}${symH(x.sym)} · ${tfLabel(x.tf)}${x.su ? ' · ' + npEsc(x.su) : ''}</div><div class="tx">${npEsc(ln[1] || ln[0] || '')}</div></div><div class="meta">${ago(x.at)}<br>${st}${x.tg ? ' · 📲' : ''}</div>${also(x.sym, x.g)}</div>`; }).join('') || `<div class="np-empty">Nenhum ativo com “${npEsc(lab(npSigTab))}” válido agora.</div>`;
     }
     box.innerHTML = html;
@@ -8643,7 +8659,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     box.querySelectorAll('[data-open]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); npOpenAsset(a.dataset.open); }));
     box.querySelectorAll('[data-chart]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); selectedTf = a.dataset.tf; save('mss_tf', selectedTf); npKeepTf = true; npOpenChart(a.dataset.chart); }));
   }
-  function npRender() { if (document.body.dataset.np !== '1') return; lsMigrate(); if (npView === 'feed') { npRenderRail(); npRenderFocus(); } else if (npView === 'board') npRenderBoard(); else if (npView === 'focus') npRenderFocusAll(); else if (npView === 'rev') npRenderRev(); else if (npView === 'setups') npRenderSetups(); else if (npView === 'fvg') npRenderFvg(); else if (npView === 'bell') npRenderBell(); else if (npView === 'ema') npRenderEma(); else if (npView === 'bt') npRenderBt(); else if (npView === 'ai') npRenderAiTab(); else if (npView === 'watch') npRenderWatch(); else npRenderAssetHead(); npSyncStatus(); }
+  function npRender() { if (document.body.dataset.np !== '1') return; lsMigrate(); if (npView === 'feed') { npRenderRail(); npRenderFocus(); npRenderFeed(); } else if (npView === 'board') npRenderBoard(); else if (npView === 'focus') npRenderFocusAll(); else if (npView === 'rev') npRenderRev(); else if (npView === 'setups') npRenderSetups(); else if (npView === 'fvg') npRenderFvg(); else if (npView === 'bell') npRenderBell(); else if (npView === 'ema') npRenderEma(); else if (npView === 'bt') npRenderBt(); else if (npView === 'ai') npRenderAiTab(); else if (npView === 'watch') npRenderWatch(); else npRenderAssetHead(); npSyncStatus(); }
   function npBack() {
     if (npFrom === 'board') { npShowBoard(); setTimeout(() => window.scrollTo(0, npBoardY), 30); }
     else if (npFrom === 'focus') { npShowFocusAll(); setTimeout(() => window.scrollTo(0, npBoardY), 30); }
