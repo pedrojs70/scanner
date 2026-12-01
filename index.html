@@ -893,6 +893,11 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   #npBoard .deep { color:inherit !important; } #npBoard .su .r4, #npBoard .su .r3, #npBoard .su .r2 { color:var(--evf) !important; }
   .icttbl { border-collapse: collapse; font-size: 13px; width: auto !important; } .icttbl th, .icttbl td { padding: 3px 7px; text-align: center; border-bottom: 1px solid var(--line, rgba(128,128,128,.2)); } .icttbl td:first-child, .icttbl th:first-child { text-align: left; } .icttbl .lyr { padding: 1px 7px; margin: 0 2px; }
   th .srtar { font-size: 10px; margin-left: 2px; }
+  .np-lt { display:inline-block; font-size:10px; font-weight:700; line-height:14px; min-width:14px; text-align:center; padding:0 3px; margin-left:4px; border-radius:3px; background:var(--np-ink,#222); color:var(--np-bg,#fff); vertical-align:1px; opacity:.75 }
+  .np-wmenu .np-lsrow { display:block; padding:4px 10px; cursor:pointer; white-space:nowrap } .np-wmenu hr { border:0; border-top:1px solid rgba(128,128,128,.25); margin:4px 0 }
+  .np-lsm { display:flex !important; align-items:center; gap:6px; flex-wrap:nowrap } .np-lsm .ch { width:2.6em !important; flex:0 0 auto; text-align:center; font-weight:700 } .np-lsm .nm { width:auto !important; flex:1 1 auto; min-width:8em } .np-lsm .mu { flex:0 0 auto; white-space:nowrap } .np-lsm button { flex:0 0 auto; padding:4px 8px }
+  .np-kind { flex-wrap:wrap } .np-kind .np-lsman { opacity:.7 } #npRail .np-kind .ln { display:none } #npRail .np-kind button { padding:6px 9px }
+  .np-lt:first-child { margin-left:0; margin-right:4px }
 </style>
 </head>
 <body>
@@ -928,13 +933,13 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 1dez 13h19</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 1dez 14h13</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
   <div class="np-bar"><form id="npSearch" autocomplete="off" style="position:relative"><span class="np-sic" aria-hidden="true">⌕</span><input id="npQ" type="search" placeholder="Abrir ou juntar ativo…" aria-label="Abrir ou juntar ativo" spellcheck="false" autocomplete="off" data-lpignore="true" data-1p-ignore="true"><button type="button" id="npQX" class="np-qx" title="Apagar" aria-label="Apagar">✕</button><div id="npSug" class="sug"></div></form><a href="#" id="npMulti" class="np-multi" title="Colar ou importar a lista de rácios do TradingView e juntar todos de uma vez (também serve para ativos individuais)">＋ Adicionar rácios</a>
     <div id="npFilters" class="np-filters"><button data-f="today" class="on">Hoje</button><button data-f="week">Esta semana</button></div></div>
-  <nav id="npTabs" class="np-tabs" aria-label="Páginas"><button type="button" data-tab="feed">Jornal</button><button type="button" data-tab="board">Favoritos</button><button type="button" data-tab="focus">Em foco</button><button type="button" data-tab="rev">Reversões</button><button type="button" data-tab="setups">Setups</button><button type="button" data-tab="fvg">FVG</button><button type="button" data-tab="ema">EMA 8/21 D</button><button type="button" data-tab="ai">Análise IA</button><button type="button" data-tab="watch">👁 Watch list</button><button type="button" data-tab="bell">🔔 Alertas</button><button type="button" data-tab="bt" class="np-tab-bt">📊 Backtest</button></nav>
+  <nav id="npTabs" class="np-tabs" aria-label="Páginas"><button type="button" data-tab="feed">Jornal</button><button type="button" data-tab="board">Favoritos</button><button type="button" data-tab="focus">Em foco</button><button type="button" data-tab="rev">Reversões</button><button type="button" data-tab="setups">Setups</button><button type="button" data-tab="fvg">FVG</button><button type="button" data-tab="ema">EMA 8/21 D</button><button type="button" data-tab="ai">Análise IA</button><button type="button" data-tab="bell">🔔 Alertas</button><button type="button" data-tab="bt" class="np-tab-bt">📊 Backtest</button></nav>
   <div id="npStrip"></div>
   <div class="np-cols">
     <aside id="npRail"></aside>
@@ -1044,6 +1049,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       <li><b>O que aconteceu hoje / esta semana:</b> os alertas que o vigia enviou para o Telegram, por hora, com mini-gráfico. “Abrir o ativo” abre a página completa; “Abrir o gráfico” abre logo o gráfico em grande.</li>
       <li><b>Favoritos (coluna da esquerda):</b> um sinal por setup (Longo prazo · Swing · Day trade · Scalp). ▲ Long / ▼ Short. Cinzento = fora da zona; contorno âmbar = em zona, à espera da quebra; âmbar cheio = já quebrou, falta o FVG; verde = pronto. 💧 = a quebra veio depois de um sweep do lado oposto. ● vermelho = perto da inversão num timeframe grande (as distâncias do alerta “Perto da quebra”). ✋ = timeframe em modo manual (não atualiza). ⚖ = disputa por decidir. Passa o rato (ou toca) num sinal para ver o texto completo. Por baixo do preço, a linha do setup mais avançado.</li>
       <li><b>Ordem:</b> “Cripto primeiro” ou “Ações primeiro”, sempre A–Z dentro de cada grupo. 📈 abre o gráfico; ✕ tira dos favoritos (e apaga as marcas desse ativo).</li>
+      <li><b>Listas:</b> como as watch lists do TradingView. Cada lista tem um nome e uma letra ou número (aparece ao lado do nome do ativo). <b>Botão direito</b> no nome de qualquer ativo → marca ou desmarca as listas (＋ Nova lista, ⚙ Gerir listas). Em todas as abas, os botões <b>Todos · C · A …</b> mostram só os ativos dessa lista. Juntar um ativo com uma lista aberta põe-no nessa lista; com “Todos” aberto, a app pergunta em que listas o queres pôr. Apagar uma lista não tira os ativos dos favoritos.</li>
       <li><b>Em foco:</b> o ativo mais perto de precisar de ti — primeiro um pronto, depois “falta FVG”, depois em zona com a correção mais funda; estar perto da inversão desempata. Em “Também a ver”, os dois seguintes.</li>
       <li><b>Pesquisa:</b> carregar no nome abre o ativo; o <b>＋</b> junta-o logo aos favoritos.</li>
       <li><b>Aba Setups:</b> só os setups <b>prontos</b> de todos os favoritos (em zona e com a quebra já feita no timeframe de quebra; o FVG é extra). Uma linha por ativo e setup, a quebra mais recente primeiro. Filtra por Longo prazo / Swing / Day trade / Scalp e por Cripto / Ações; carrega no nome para abrir o ativo. Em baixo: os que estão mais perto de ficar prontos.</li>
@@ -1207,7 +1213,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
 </div></div>
 <div id="alerts" class="modal"><div class="dialog" style="width:min(1000px,97vw)">
   <button id="alX" class="dlgclose" title="Fechar">✕</button><h2>🔔 Alertas no Telegram</h2>
-  <div class="altabs"><button data-at="a" class="on">Por ativo</button><button data-at="g">Quadro</button><button data-at="s">Ajustes</button><button data-at="p">🚨 Prioritários</button><button data-at="i">🧲 ICT</button></div>
+  <div class="altabs"><button data-at="a" class="on">Por ativo</button><button data-at="g">Quadro</button><button data-at="s">Ajustes</button><button data-at="i">🧲 ICT</button></div>
   <div id="alTabA" class="altab"></div>
   <div id="alTabG" class="altab" hidden></div>
   <div id="alTabP" class="altab" hidden></div>
@@ -6126,7 +6132,9 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     const cur = new Set(settings.favs || []); let n = 0;
     const pn = (settings.alerts || {}).perNew;
     for (const x of list) { const s = normSym(x); if (s && !cur.has(s) && cur.size < 150) { cur.add(s); n++; if (pn) { settings.alerts.per = settings.alerts.per || {}; settings.alerts.per[s] = Object.assign({}, pn); } } }
-    settings.favs = [...cur]; save('mss_settings4', settings); renderFavs(); updateStar(); if (n) scanFavs(false);
+    settings.favs = [...cur];
+    { const L = lsAll().find((x) => x.id === npKind); if (L) for (const x of list) { const s = normSym(x); if (s && !(L.syms || []).includes(s)) (L.syms = L.syms || []).push(s); } }   // juntado com uma lista aberta: entra nessa lista
+    save('mss_settings4', settings); renderFavs(); updateStar(); if (n) scanFavs(false);
   }
   async function scanFavs(force) {
     setTimeout(() => loadEarn(false), 4000);
@@ -6630,9 +6638,24 @@ function motor_() {
   }
   // ---------- pesquisa nos favoritos (lista e Quadro): nome, ticker, nome teu, inglês dos metais; os rácios entram se uma das pernas bater ----------
   let npFQ = '', npKind = 'all', npJKind = 'all';
-  const NP_KINDS = [['all', 'Tudo'], ['c', 'Cripto'], ['s', 'Ações'], ['r', 'Rácios']];
-  const npKindOk = (s, k) => (k === 'a' ? !isRatio(s) : k === 'c' || k === 's' || k === 'r' ? npGroup(s) === k : true);
-  const npKindBtns = (cur, attr) => `<div class="np-kind" role="group" aria-label="Mostrar">${NP_KINDS.map(([k, t]) => `<button type="button" ${attr}="${k}" class="${cur === k ? 'on' : ''}" title="${k === 'c' ? 'Só cripto' : k === 's' ? 'Ações, ETFs e futuros' : k === 'r' ? 'Só rácios' : 'Tudo'}">${t}</button>`).join('')}</div>`;
+  // ---------- LISTAS (como as watch lists do TradingView): nome + uma letra/número; um ativo pode estar em várias ----------
+  const lsAll = () => settings.lists || [];
+  const lsOf = (s) => lsAll().filter((L) => (L.syms || []).includes(s));
+  const lsTags = (s) => lsOf(s).map((L) => `<span class="np-lt" title="Na lista ${npEsc(L.name)}">${npEsc(L.ch)}</span>`).join('');
+  function lsMigrate() {
+    if (settings.listsV) return;
+    const f = settings.favs || [], mk = (id, name, ch, g) => ({ id, name, ch, syms: f.filter((s) => npGroup(s) === g) });
+    settings.lists = [mk('Lc', 'Cripto', 'C', 'c'), mk('La', 'Ações/futuros', 'A', 's'), mk('Lr', 'Rácios', 'R', 'r')].filter((L) => L.syms.length);
+    if ((settings.pos || []).length) settings.posBak = settings.pos;   // cópia de segurança das posições antes de a watch list sair
+    settings.watch = []; settings.pos = []; settings.listsV = 1; save('mss_settings4', settings);
+  }
+  function lsToggle(s, id, on) {
+    const L = lsAll().find((x) => x.id === id); if (!L) return;
+    L.syms = (L.syms || []).filter((x) => x !== s); if (on) { L.syms.push(s); if (!(settings.favs || []).includes(s)) addFavs([s]); }
+    save('mss_settings4', settings); npRender();
+  }
+  const npKindOk = (s, k) => (!k || k === 'all' ? true : k === 'a' ? !isRatio(s) : k === 'c' || k === 's' || k === 'r' ? npGroup(s) === k : ((lsAll().find((L) => L.id === k) || { syms: [] }).syms || []).includes(s));
+  const npKindBtns = (cur, attr) => `<div class="np-kind" role="group" aria-label="Listas"><button type="button" ${attr}="all" class="${!cur || cur === 'all' ? 'on' : ''}" title="Todos os favoritos">Todos</button>${lsAll().map((L) => `<button type="button" ${attr}="${L.id}" class="${cur === L.id ? 'on' : ''}" title="Lista ${npEsc(L.name)} (${(L.syms || []).length})"><b>${npEsc(L.ch)}</b><span class="ln"> ${npEsc(L.name)}</span></button>`).join('')}<button type="button" class="np-lsman" title="Criar, mudar o nome ou apagar listas">⚙ Listas</button></div>`;
   const npNorm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   function npFavMatch(s, q) {
     q = npNorm(q).trim(); if (!q) return true;
@@ -6648,6 +6671,7 @@ function motor_() {
   const npFQBox = (id, ph) => `<div class="np-fqrow"><div class="np-fqw ${npFQ ? 'has' : ''}"><span class="np-fqi" aria-hidden="true">⌕</span><input id="${id}" class="np-fq" type="text" placeholder="${ph}" value="${npEsc(npFQ)}" autocomplete="off" spellcheck="false"><button type="button" class="np-fqx" data-fqx="${id}" title="Apagar a procura" aria-label="Apagar a procura">✕</button></div>${npKindBtns(npKind, 'data-kind')}</div>`;
   function npFQWire(id, rerender) {
     document.querySelectorAll('[data-kind]').forEach((b) => b.addEventListener('click', () => { npKind = b.dataset.kind; rerender(); }));
+    document.querySelectorAll('.np-lsman').forEach((b) => { if (!b._w) { b._w = 1; b.addEventListener('click', () => lsManage()); } });
     const i = $('#' + id); if (!i) return;
     i.addEventListener('input', () => { npFQ = i.value; npFQKeep(id, rerender); });
     i.addEventListener('keydown', (e) => { if (e.key === 'Escape' && npFQ) { e.preventDefault(); npFQ = ''; npFQKeep(id, rerender); } });
@@ -6662,7 +6686,7 @@ function motor_() {
       const g = npGroup(s); if (g !== lastG) { items += `<li class="np-grp" style="cursor:default;border:0">${g === 'c' ? 'Cripto' : g === 'r' ? 'Rácios (A ÷ B)' : 'Ações, ETFs e futuros'}</li>`; lastG = g; }
       const i = npInfo(s), b = i.best;
       const line = b && b.rank >= 2 ? `${b.st.name} ${b.dir === 1 ? '▲' : '▼'} ${b.rank === 4 ? 'pronto' : b.rank === 3 ? 'falta FVG' : 'falta quebra'}${b.ctx && !b.ctx.fav ? ` · contexto contra ${pct(b.ctx.pull)}` : b.ctx && b.ctx.pull > 78.6 ? ' · contexto fundo' : ''}${b.sweep && b.rank >= 3 ? ' 💧' : ''}` : '';
-      items += `<li data-s="${s}" data-g="${g}"><span class="np-h" title="Arrastar para mudar a ordem (só dentro do grupo)" aria-label="Arrastar ${s}">⠿</span><div style="flex:1;min-width:0"><div class="s">${nmHtml(s)}${i.marks}</div><div class="p">${i.f && i.f.price != null ? fmt(i.f.price) : 'a carregar…'}${i.chg != null ? ` <span style="color:${i.chg >= 0 ? NPC('up') : NPC('dn')}">${i.chg >= 0 ? '+' : '−'}${Math.abs(i.chg).toFixed(1).replace('.', ',')}%</span>` : ''}</div>${line ? `<div class="ln">${line}</div>` : ''}</div><div class="sigs">${i.sigs}</div><button class="np-x" data-c="${s}" aria-label="Abrir o gráfico de ${s}" title="Abrir o gráfico">📈</button><button class="np-x" data-x="${s}" aria-label="Tirar ${s} dos favoritos" title="Tirar dos favoritos">✕</button></li>`;
+      items += `<li data-s="${s}" data-g="${g}"><span class="np-h" title="Arrastar para mudar a ordem (só dentro do grupo)" aria-label="Arrastar ${s}">⠿</span><div style="flex:1;min-width:0"><div class="s">${lsTags(s)}${nmHtml(s)}${i.marks}</div><div class="p">${i.f && i.f.price != null ? fmt(i.f.price) : 'a carregar…'}${i.chg != null ? ` <span style="color:${i.chg >= 0 ? NPC('up') : NPC('dn')}">${i.chg >= 0 ? '+' : '−'}${Math.abs(i.chg).toFixed(1).replace('.', ',')}%</span>` : ''}</div>${line ? `<div class="ln">${line}</div>` : ''}</div><div class="sigs">${i.sigs}</div><button class="np-x" data-c="${s}" aria-label="Abrir o gráfico de ${s}" title="Abrir o gráfico">📈</button><button class="np-x" data-x="${s}" aria-label="Tirar ${s} dos favoritos" title="Tirar dos favoritos">✕</button></li>`;
     }
     box.innerHTML = `<h2 class="np-h2"><a href="#" class="np-blk" id="npBoardLk" title="Abrir o quadro com todos os favoritos e mais informação">Favoritos<small>quadro →</small></a></h2><div style="margin:-4px 0 6px;font-size:13px"><a href="#" id="npRevLk" title="Ativos em zona de correção com tudo o que bate certo para uma reversão — sem depender do gatilho"><b>Reversões prováveis →</b></a></div>
       <div class="np-legend">Um sinal por setup: ${setups.map((x) => x.name).join(' · ')}
@@ -7151,24 +7175,57 @@ ${AI_DAY_FORMAT}`;
   }
   // ---------- WATCH LIST e POSIÇÕES (só favoritos; ficam na conta para o vigia) ----------
   const wOn = (s) => (settings.watch || []).includes(s);
-  const wIc = (s) => (wOn(s) ? ' <span class="np-wi" title="Na watch list">👁</span>' : '');
+  const wIc = (s) => lsTags(s);   // (a watch list saiu: aqui mostram-se as letras das listas do ativo)
   function wSet(s, on) { const w = (settings.watch || []).filter((x) => x !== s); if (on) w.push(s); settings.watch = w; save('mss_settings4', settings); npRender(); }
   let wMenu = null;
   const wMenuClose = () => { if (wMenu) { wMenu.remove(); wMenu = null; } };
   function wMenuOpen(s, x, y) {
-    wMenuClose(); if (!(settings.favs || []).includes(s)) return false;
+    wMenuClose();
     const m = document.createElement('div'); m.className = 'np-wmenu';
-    m.innerHTML = `<div class="t">${npEsc(nm(s))}</div><button type="button" data-w="${wOn(s) ? 0 : 1}">👁 ${wOn(s) ? 'Tirar da watch list' : 'Juntar à watch list'}</button><button type="button" data-p="1">📌 Abri posição</button>`;
-    document.body.appendChild(m); const r = m.getBoundingClientRect();
+    const body = () => `<div class="t">${npEsc(nm(s))} · listas</div>${lsAll().map((L) => `<label class="np-lsrow"><input type="checkbox" data-l="${L.id}"${(L.syms || []).includes(s) ? ' checked' : ''}> <b>${npEsc(L.ch)}</b> ${npEsc(L.name)}</label>`).join('') || '<div class="mu small" style="padding:4px 8px">Ainda não tens listas.</div>'}<hr><button type="button" data-ln="1">＋ Nova lista…</button><button type="button" data-lm="1">⚙ Gerir listas</button>`;
+    const wire = () => {
+      m.querySelectorAll('[data-l]').forEach((i) => { i.addEventListener('click', (e) => e.stopPropagation()); i.addEventListener('change', () => lsToggle(s, i.dataset.l, i.checked)); });
+      m.querySelector('[data-ln]').addEventListener('click', (e) => { e.stopPropagation(); const L = lsNew(); if (L) { lsToggle(s, L.id, true); m.innerHTML = body(); wire(); } });
+      m.querySelector('[data-lm]').addEventListener('click', (e) => { e.stopPropagation(); wMenuClose(); lsManage(); });
+    };
+    m.innerHTML = body(); document.body.appendChild(m); const r = m.getBoundingClientRect();
     m.style.left = Math.max(4, Math.min(x, innerWidth - r.width - 8)) + 'px'; m.style.top = Math.max(4, Math.min(y, innerHeight - r.height - 8)) + 'px';
-    m.querySelector('[data-w]').addEventListener('click', (e) => { e.stopPropagation(); wSet(s, e.currentTarget.dataset.w === '1'); wMenuClose(); });
-    m.querySelector('[data-p]').addEventListener('click', (e) => { e.stopPropagation(); wMenuClose(); posDialog(s); });
-    wMenu = m; return true;
+    wire(); wMenu = m; return true;
+  }
+  const lsChOk = (c, skip) => /^[A-Za-z0-9]$/.test(c) && !lsAll().some((L) => L.id !== skip && L.ch.toUpperCase() === c.toUpperCase());
+  function lsNew() {
+    const name = (prompt('Nome da nova lista:') || '').trim(); if (!name) return null;
+    let ch = (name.match(/[A-Za-z0-9]/) || ['1'])[0].toUpperCase(); if (!lsChOk(ch)) ch = '123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').find((c) => lsChOk(c)) || '0';
+    const c2 = (prompt(`Letra ou número que identifica a lista “${name}”:`, ch) || '').trim().slice(0, 1).toUpperCase(); if (c2 && lsChOk(c2)) ch = c2; else if (c2) alert(`“${c2}” não serve (tem de ser uma letra ou um número que nenhuma outra lista use). Fica “${ch}”.`);
+    const L = { id: 'L' + Date.now().toString(36), name, ch, syms: [] }; settings.lists = lsAll().concat([L]); save('mss_settings4', settings); npRender(); return L;
+  }
+  function lsManage() {
+    const w = document.createElement('div'); w.className = 'np-pmod';
+    const rows = () => lsAll().map((L) => `<div class="rw np-lsm" data-id="${L.id}"><input class="ch" maxlength="1" value="${npEsc(L.ch)}" title="Letra ou número"> <input class="nm" value="${npEsc(L.name)}"> <span class="mu small">${(L.syms || []).length} ativos</span> <button type="button" class="up" title="Subir">▲</button><button type="button" class="dl" title="Apagar a lista (os ativos continuam nos favoritos)">🗑</button></div>`).join('') || '<p class="mu">Ainda não tens listas.</p>';
+    w.innerHTML = `<div class="box"><h3>⚙ Listas</h3><p class="small mu">Cada lista tem um nome e uma letra ou número. Para pôr um ativo numa lista: botão direito no nome dele, em qualquer aba. Apagar uma lista não tira os ativos dos favoritos.</p><div class="lsrows">${rows()}</div><p><button type="button" class="add">＋ Nova lista</button></p><div class="bt"><button type="button" class="ok">Guardar</button><button type="button" class="no">Cancelar</button></div></div>`;
+    document.body.appendChild(w); const close = () => w.remove();
+    let draft = JSON.parse(JSON.stringify(lsAll()));
+    const paint = () => { const box = w.querySelector('.lsrows'); const keep = settings.lists; settings.lists = draft; box.innerHTML = rows(); settings.lists = keep;
+      box.querySelectorAll('.np-lsm').forEach((r) => { const L = draft.find((x) => x.id === r.dataset.id);
+        r.querySelector('.ch').addEventListener('input', (e) => { L.ch = e.target.value.toUpperCase(); }); r.querySelector('.nm').addEventListener('input', (e) => { L.name = e.target.value; });
+        r.querySelector('.up').addEventListener('click', () => { const k = draft.indexOf(L); if (k > 0) { draft.splice(k, 1); draft.splice(k - 1, 0, L); paint(); } });
+        r.querySelector('.dl').addEventListener('click', () => { if (confirm(`Apagar a lista “${L.name}”? (os ${(L.syms || []).length} ativos continuam nos favoritos)`)) { draft = draft.filter((x) => x !== L); paint(); } }); }); };
+    paint();
+    w.querySelector('.add').addEventListener('click', () => { const used = new Set(draft.map((x) => x.ch.toUpperCase())); const ch = '123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').find((c) => !used.has(c)) || '0'; draft.push({ id: 'L' + Date.now().toString(36), name: 'Nova lista', ch, syms: [] }); paint(); });
+    w.querySelector('.no').addEventListener('click', close); w.addEventListener('click', (e) => { if (e.target === w) close(); });
+    w.querySelector('.ok').addEventListener('click', () => {
+      const chs = draft.map((x) => (x.ch || '').toUpperCase());
+      if (draft.some((x) => !/^[A-Z0-9]$/.test((x.ch || '').toUpperCase()) || !x.name.trim())) { alert('Cada lista precisa de um nome e de uma letra ou número.'); return; }
+      if (new Set(chs).size !== chs.length) { alert('Duas listas não podem ter a mesma letra/número.'); return; }
+      draft.forEach((x) => { x.ch = x.ch.toUpperCase(); x.name = x.name.trim(); }); settings.lists = draft;
+      if (npKind !== 'all' && !draft.some((x) => x.id === npKind)) npKind = 'all';
+      save('mss_settings4', settings); close(); npRender();
+    });
   }
   // o ativo por baixo do rato: qualquer nome/linha com o símbolo (listas, folha do ativo, título do gráfico)
   const symAt = (el) => { const e = el && el.closest && el.closest('[data-open],[data-chart],[data-ais],[data-wsym],[data-s],#chartTitle,#npAssetHead h2'); if (!e) return null;
     if (e.id === 'chartTitle' || (e.matches && e.matches('#npAssetHead h2'))) return symbol; return e.dataset.open || e.dataset.chart || e.dataset.ais || e.dataset.wsym || e.dataset.s || null; };
-  document.addEventListener('contextmenu', (ev) => { if (ev.target.closest && ev.target.closest('#chart')) return; const s = symAt(ev.target); if (!s || !(settings.favs || []).includes(s)) return; ev.preventDefault(); wMenuOpen(s, ev.clientX, ev.clientY); });
+  document.addEventListener('contextmenu', (ev) => { if (ev.target.closest && ev.target.closest('#chart')) return; const s = symAt(ev.target); if (!s) return; ev.preventDefault(); wMenuOpen(s, ev.clientX, ev.clientY); });
   document.addEventListener('click', (ev) => { if (wMenu && !wMenu.contains(ev.target)) wMenuClose(); }, true);
   document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') wMenuClose(); });
 
@@ -7726,7 +7783,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
   }
   function npRenderEma() {
     const box = $('#npEma'); if (!box) return;
-    const all = emaRows().filter((r) => !r.nodata && (npEmaK === 'all' || npGroup(r.s) === npEmaK) && (!npOnly || r.s === npOnly)), so = settings.emaSort || 'days';
+    const all = emaRows().filter((r) => !r.nodata && npKindOk(r.s, npEmaK) && (!npOnly || r.s === npOnly)), so = settings.emaSort || 'days';
     const sec3 = all.filter((r) => r.ev).sort((a, b) => a.ev.k - b.ev.k), rest = all.filter((r) => !r.ev);
     const srt = (L) => L.sort(so === 'gap' ? (a, b) => Math.abs(a.gap) - Math.abs(b.gap) : (a, b) => a.days - b.days);
     const upL = srt(rest.filter((r) => r.up)), dnL = srt(rest.filter((r) => !r.up)), nod = emaRows().filter((r) => r.nodata).length;
@@ -7755,13 +7812,14 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     const head3 = `<tr><th>Ativo</th><th>O que aconteceu</th>${h7}<th>Preço</th><th class="rn" title="EMA 8/21 do Semanal: 🟢 8 acima da 21 · 🔴 8 abaixo">EMA 8/21 Semanal</th></tr>`;
     const tbl = (h, L, rf, empty) => `<div class="revwrap"><table class="revtbl ematbl">${h}${L.map(rf).join('') || `<tr><td colspan="13" class="mu">${empty}</td></tr>`}</table></div>`;
     box.innerHTML = `${npOnlyBar()}<div class="bhead"><div><h2>EMA 8/21 · Diário</h2><div class="sub">Favoritos sem rácios · só fechos diários · os 7 dias (o da direita é hoje, em itálico enquanto a vela está aberta) = a distância entre a EMA 8 e a EMA 21 em cada fecho (% do preço; verde = 8 acima) · toque = as duas médias a menos de 0,1% do preço${nod ? ` · ${nod} sem dados ainda` : ''}</div></div>
-      <div class="revbar"><div class="np-ff">${[['all', 'Todos'], ['c', 'Cripto'], ['s', 'Ações/futuros']].map(([k, t]) => `<button data-ek="${k}" class="${npEmaK === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+      <div class="revbar">${npKindBtns(npEmaK, 'data-ek')}
       <div class="np-ff">${[['days', 'Ordenar por dias'], ['gap', 'por distância']].map(([k, t]) => `<button data-es="${k}" class="${so === k ? 'on' : ''}">${t}</button>`).join('')}</div></div></div>
       <div class="np-ff emasub" style="margin-top:14px">${[['up', `<span class="np-dot g">●</span> 8 acima da 21 (${upL.length})`], ['dn', `<span class="np-dot r">●</span> 21 acima da 8 (${dnL.length})`], ['ev', `Toques ou cruzamentos · últimos 3 fechos (${sec3.length})`]].map(([k, t]) => `<button data-esub="${k}" class="${npEmaSub === k ? 'on' : ''}">${t}</button>`).join('')}</div>
       <div style="margin-top:10px">${npEmaSub === 'ev' ? tbl(head3, sec3, row3, 'Nenhum toque nem cruzamento nos últimos 3 fechos.') : npEmaSub === 'dn' ? tbl(head, srtList('ema', dnL, ER), row, 'Nenhum.') : tbl(head, srtList('ema', upL, ER), row, 'Nenhum.')}</div>`;
     box.querySelectorAll('[data-esub]').forEach((b) => b.addEventListener('click', () => { npEmaSub = b.dataset.esub; npRenderEma(); }));
     npOnlyWire(box, npRenderEma);
     box.querySelectorAll('[data-ek]').forEach((b) => b.addEventListener('click', () => { npEmaK = b.dataset.ek; npRenderEma(); }));
+    box.querySelectorAll('.np-lsman').forEach((b) => b.addEventListener('click', () => lsManage()));
     box.querySelectorAll('[data-es]').forEach((b) => b.addEventListener('click', () => { settings.emaSort = b.dataset.es; save('mss_settings4', settings); npRenderEma(); }));
     box.querySelectorAll('[data-ech]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); selectedTf = '1d'; save('mss_tf', selectedTf); npKeepTf = true; npOpenChart(a.dataset.ech); }));
     box.querySelectorAll('[data-open]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); npOpenAsset(a.dataset.open); }));
@@ -8500,7 +8558,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     box.querySelectorAll('[data-open]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); npOpenAsset(a.dataset.open); }));
     box.querySelectorAll('[data-chart]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); selectedTf = a.dataset.tf; save('mss_tf', selectedTf); npKeepTf = true; npOpenChart(a.dataset.chart); }));
   }
-  function npRender() { if (document.body.dataset.np !== '1') return; if (npView === 'feed') { npRenderRail(); npRenderFocus(); } else if (npView === 'board') npRenderBoard(); else if (npView === 'focus') npRenderFocusAll(); else if (npView === 'rev') npRenderRev(); else if (npView === 'setups') npRenderSetups(); else if (npView === 'fvg') npRenderFvg(); else if (npView === 'bell') npRenderBell(); else if (npView === 'ema') npRenderEma(); else if (npView === 'bt') npRenderBt(); else if (npView === 'ai') npRenderAiTab(); else if (npView === 'watch') npRenderWatch(); else npRenderAssetHead(); npSyncStatus(); }
+  function npRender() { if (document.body.dataset.np !== '1') return; lsMigrate(); if (npView === 'feed') { npRenderRail(); npRenderFocus(); } else if (npView === 'board') npRenderBoard(); else if (npView === 'focus') npRenderFocusAll(); else if (npView === 'rev') npRenderRev(); else if (npView === 'setups') npRenderSetups(); else if (npView === 'fvg') npRenderFvg(); else if (npView === 'bell') npRenderBell(); else if (npView === 'ema') npRenderEma(); else if (npView === 'bt') npRenderBt(); else if (npView === 'ai') npRenderAiTab(); else if (npView === 'watch') npRenderWatch(); else npRenderAssetHead(); npSyncStatus(); }
   function npBack() {
     if (npFrom === 'board') { npShowBoard(); setTimeout(() => window.scrollTo(0, npBoardY), 30); }
     else if (npFrom === 'focus') { npShowFocusAll(); setTimeout(() => window.scrollTo(0, npBoardY), 30); }
@@ -8875,7 +8933,7 @@ Usa só os números destes dados.`;
       if (!synthCache[sym]) synthData(sym).then(() => { if (symbol === sym && npView === 'asset') inf.textContent = synthInfo(sym); }).catch((e) => { inf.textContent = e.message || String(e); });
     }
     { const wb = $('#npWatchB'), pb = $('#npPosB'); if (wb) wb.addEventListener('click', () => wSet(symbol, !wOn(symbol))); if (pb) pb.addEventListener('click', () => posDialog(symbol)); }
-    $('#npStar').addEventListener('click', () => { if ((settings.favs || []).includes(symbol)) { if (!removeFavOk(symbol)) return; settings.favs = settings.favs.filter((x) => x !== symbol); save('mss_settings4', settings); updateStar(); } else addFavs([symbol]); npRender(); });
+    $('#npStar').addEventListener('click', () => { if ((settings.favs || []).includes(symbol)) { if (!removeFavOk(symbol)) return; settings.favs = settings.favs.filter((x) => x !== symbol); save('mss_settings4', settings); updateStar(); } else { addFavs([symbol]); if (!lsAll().some((L) => L.id === npKind) && lsAll().length) { const r = $('#npStar').getBoundingClientRect(); setTimeout(() => wMenuOpen(symbol, r.left, r.bottom + 4), 30); } } npRender(); });
     const ra = $('#npReauto'); if (ra) ra.addEventListener('click', () => recreateAuto(symbol));
   }
   function npMountDetail() {
@@ -9142,7 +9200,7 @@ Usa só os números destes dados.`;
     q.addEventListener('input', () => { clearTimeout(tq); const v = q.value.trim(); if (v.length < 2) { sug.style.display = 'none'; return; } tq = setTimeout(async () => { const fh = favHits(v), r = await searchAssets(v); if (q.value.trim() !== v) return; npShowSug(sug, fh.concat(r.filter((o) => !fh.some((x) => x.symbol === o.symbol))), pick); }, 400); });
     q.addEventListener('blur', () => setTimeout(() => { sug.style.display = 'none'; }, 200));
     const jq = $('#npJQ'); if (jq) { jq.addEventListener('input', npRenderFeed); jq.addEventListener('keydown', (e) => { if (e.key === 'Escape') { jq.value = ''; npRenderFeed(); } }); $('#npJQX').addEventListener('click', () => { jq.value = ''; npRenderFeed(); jq.focus(); });
-      const kw = $('#npJKind'); if (kw) { kw.innerHTML = npKindBtns(npJKind, 'data-jkind').replace(/^<div[^>]*>|<\/div>$/g, ''); kw.querySelectorAll('[data-jkind]').forEach((b) => b.addEventListener('click', () => { npJKind = b.dataset.jkind; npRenderFeed(); })); } }
+      const kw = $('#npJKind'); if (kw) { kw.innerHTML = npKindBtns(npJKind, 'data-jkind').replace(/^<div[^>]*>|<\/div>$/g, ''); kw.querySelectorAll('[data-jkind]').forEach((b) => b.addEventListener('click', () => { npJKind = b.dataset.jkind; npRenderFeed(); })); kw.querySelectorAll('.np-lsman').forEach((b) => b.addEventListener('click', () => lsManage())); } }
     npTipInit(); mlInit(); navWatchModals(); try { history.replaceState({ v: 'feed' }, ''); } catch (e) {} setTimeout(fillAutoNames, 4000);
     npEnter();   // a app abre sempre no jornal
     // gráfico aberto: carregar no nome do ativo abre a folha completa do ativo
