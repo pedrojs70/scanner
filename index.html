@@ -938,7 +938,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 1dez 19h52</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 1dez 19h58</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -9252,8 +9252,9 @@ Usa só os números destes dados.`;
     });
   }
   // sugestões da pesquisa: carregar no nome abre o ativo; "＋" junta logo aos favoritos
+  const npOpenL = () => lsAll().find((x) => x.id === npKind) || null;   // a lista aberta (se houver): o ＋ junta a ela mesmo que o ativo já seja favorito noutra
   function npShowSug(box, opts, open) {
-    box.innerHTML = opts.map((o) => o.err ? `<div class="muted small" style="padding:8px 10px">${o.err}</div>` : `<div class="row"><button type="button" class="o" data-s="${o.symbol}"><b>${o.symbol}</b> <span class="muted">${o.name || ''} · ${o.exch || ''}</span></button>${(settings.favs || []).includes(normSym(o.symbol)) ? `<button type="button" class="a" disabled title="Já está nos favoritos">✔</button>` : `<button type="button" class="a" data-a="${o.symbol}" title="Juntar aos favoritos" aria-label="Juntar ${o.symbol} aos favoritos">＋</button>`}</div>`).join('') || '<div class="muted small" style="padding:8px 10px">sem resultados</div>';
+    box.innerHTML = opts.map((o) => o.err ? `<div class="muted small" style="padding:8px 10px">${o.err}</div>` : `<div class="row"><button type="button" class="o" data-s="${o.symbol}"><b>${o.symbol}</b> <span class="muted">${o.name || ''} · ${o.exch || ''}</span></button>${(settings.favs || []).includes(normSym(o.symbol)) && (!npOpenL() || (npOpenL().syms || []).includes(normSym(o.symbol))) ? `<button type="button" class="a" disabled title="${npOpenL() ? 'Já está nesta lista' : 'Já está nos favoritos'}">✔</button>` : `<button type="button" class="a" data-a="${o.symbol}" title="${npOpenL() ? 'Juntar à lista ' + npEsc(npOpenL().name || '') : 'Juntar aos favoritos'}" aria-label="Juntar ${o.symbol} aos favoritos">＋</button>`}</div>`).join('') || '<div class="muted small" style="padding:8px 10px">sem resultados</div>';
     box.style.display = 'flex';
     box.querySelectorAll('[data-s]').forEach((b) => b.addEventListener('mousedown', (ev) => { ev.preventDefault(); open(b.dataset.s); }));
     box.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('mousedown', (ev) => { ev.preventDefault(); addFavs([b.dataset.a]); b.textContent = '✓'; b.disabled = true; npRender(); }));
