@@ -1,4 +1,4 @@
-// alertas-motor.js — vigia do Scanner de Estrutura (gerado; não editar à mão). 2026-11-30T17:56:44.861Z
+// alertas-motor.js — vigia do Scanner de Estrutura (gerado; não editar à mão). 2026-12-01T13:19:33.509Z
 // Motor de estrutura de mercado (estilo ICT, quebras confirmadas por fecho do corpo)
 // candles: [{t, o, h, l, c, v}] apenas velas FECHADAS, por ordem cronológica
 (function (root) {
@@ -1138,10 +1138,11 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
   // (ex.: min '1h' → padrão no 5m procura sweeps nos topos/fundos do 1H, 4H e Diário). No 4H, a de contexto = tendência principal.
   // O movimento recente entra nos timeframes de estrutura em "rec" (no 4H = a estrutura do 4H de gatilho; nos outros, a camada interna se for diferente).
   // get(chave) devolve os dados do gráfico ({ ext, int, closed }) — app: data[chave]; vigia: dm[chave]. Cada nível leva a hora (t) a partir da qual já era conhecido.
-  const S_ORD = ['5m', '15m', '1h', '4h', '1d'], S_LBL = { '5m': '5m', '15m': '15m', '1h': '1H', '4h': '4H', '1d': 'D' };
+  // a estrutura vai até ao Anual: um padrão no 5m pode varrer um topo/fundo do Semanal, Mensal, 3M, 6M ou Anual
+  const S_ORD = ['5m', '15m', '1h', '4h', '1d', '1w', '1M', '3M', '6M', '1Y'], S_LBL = { '5m': '5m', '15m': '15m', '1h': '1H', '4h': '4H', '1d': 'D', '1w': 'Semanal', '1M': 'Mensal', '3M': '3M', '6M': '6M', '1Y': 'Anual' }, S_DUR = { '1M': 30 * D, '3M': 91 * D, '6M': 182 * D, '1Y': 365 * D };
   function structLevels(get, id, rec, min) {
     const out = [], a = Math.max(S_ORD.indexOf(id), min && min !== 'own' ? S_ORD.indexOf(min) : -1);
-    const sw = (d, cs, sid, nm) => { const dur = DUR[sid] || H; for (const s of d && d.res && d.res.swings ? d.res.swings : []) { if (s.provisional || !isFinite(s.p)) continue;
+    const sw = (d, cs, sid, nm) => { const dur = DUR[sid] || S_DUR[sid] || H; for (const s of d && d.res && d.res.swings ? d.res.swings : []) { if (s.provisional || !isFinite(s.p)) continue;
       const ci = Math.min(s.conf != null ? s.conf : s.i + 3, cs.length - 1); if (ci < 0 || !cs[ci]) continue;
       out.push({ p: s.p, side: s.type === 'H' ? 'H' : 'L', ty: `${s.label || s.type} ${S_LBL[sid]} ${nm}`, t: cs[ci].t + dur }); } };
     for (const sid of !min || min === 'own' ? [id] : S_ORD.slice(Math.max(0, a))) {   // "Própria": só a estrutura do próprio timeframe (como antes)
@@ -1492,7 +1493,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     if (A.fibOn || anyP('fibz')) (A.fibTfs || A_DEF.fibTfs).forEach((id) => s.add(id));
     if (A.kcAlOn || anyP('kc')) (A.kcTfs || A_DEF.kcTfs).forEach((id) => s.add(id));
     if (A.revOn || anyP('rev')) (A.revTfs || A_DEF.revTfs).forEach((id) => { s.add(id); if (REV_UP[id] && REV_UP[id] !== '3M') s.add(REV_UP[id]); if (FB && FB.NEXT[id]) s.add(FB.NEXT[id]); });
-    Object.entries(S.ictA || {}).forEach(([sy, t]) => (t || []).forEach((id) => { s.add(id); { const O5 = ['5m', '15m', '1h', '4h', '1d'], mn = ((S.ictMin || {})[sy]) || 'own'; if (mn !== 'own') O5.slice(Math.max(O5.indexOf(id), O5.indexOf(mn))).forEach((x) => s.add(x)); } if (S.ictAuto && S.ictAuto.htf && root.MSS_AMD && root.MSS_AMD.UP[id]) s.add(root.MSS_AMD.UP[id]); }));
+    Object.entries(S.ictA || {}).forEach(([sy, t]) => (t || []).forEach((id) => { s.add(id); { const O5 = ['5m', '15m', '1h', '4h', '1d', '1w', '1M', '3M', '6M', '1Y'], mn = ((S.ictMin || {})[sy]) || 'own'; if (mn !== 'own') O5.slice(Math.max(O5.indexOf(id), O5.indexOf(mn))).forEach((x) => s.add(x)); } if (S.ictAuto && S.ictAuto.htf && root.MSS_AMD && root.MSS_AMD.UP[id]) s.add(root.MSS_AMD.UP[id]); }));
     if (uniOn(S) && S.uniAnchor !== false) { if (s.has('1d')) s.add('1w'); if (s.has('1w')) s.add('1M'); }   // a âncora do Diário/Semanal precisa do Semanal/Mensal
     return [...s];
   }
@@ -2337,7 +2338,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     if (A.fibOn) (A.fibTfs || []).forEach((id) => setupTfs.add(id));
     if (A.revOn) (A.revTfs || []).forEach((id) => { setupTfs.add(id); if (FB && FB.NEXT[id]) setupTfs.add(FB.NEXT[id]); if (REV_UP[id] && REV_UP[id] !== '3M') setupTfs.add(REV_UP[id]); });
     if (FB) [...setupTfs].forEach((id) => { if (FB.NEXT[id] && raw[FB.NEXT[id]]) setupTfs.add(FB.NEXT[id]); });
-    { const ia = (S.ictA || {})[sym] || [], mn = ((S.ictMin || {})[sym]) || 'own', O5 = ['5m', '15m', '1h', '4h', '1d']; ia.forEach((id) => setupTfs.add(id)); if (ia.length && mn !== 'own') { const lo = Math.min(...ia.map((x) => O5.indexOf(x))), a = Math.max(lo, mn === 'own' ? lo : O5.indexOf(mn)); O5.slice(a).forEach((id) => { if (raw[id]) setupTfs.add(id); }); } }
+    { const ia = (S.ictA || {})[sym] || [], mn = ((S.ictMin || {})[sym]) || 'own', O5 = ['5m', '15m', '1h', '4h', '1d', '1w', '1M', '3M', '6M', '1Y']; ia.forEach((id) => setupTfs.add(id)); if (ia.length && mn !== 'own') { const lo = Math.min(...ia.map((x) => O5.indexOf(x))), a = Math.max(lo, mn === 'own' ? lo : O5.indexOf(mn)); O5.slice(a).forEach((id) => { if (raw[id]) setupTfs.add(id); }); } }
     for (const id of setupTfs) if (raw[id] && raw[id].length > (MAGG[id] ? 5 : 30)) { try { dm[id] = computeTf(raw[id], id, S, edits[sym + '|' + id] || null, now, sym, (pid) => (raw[pid] ? { cs: raw[pid], ed: edits[sym + '|' + pid] || null } : null)); } catch (e) {} }
     // 4H de contexto (igual à app): as velas do 4H com a estrutura de contexto, ancorada ao Diário — zona do Day trade, contexto do Scalp
     if (uniOn(S) && dm['4h'] && raw['4h']) { try { dm['4hc'] = computeTf(raw['4h'], '4hc', S, edits[sym + '|4hc'] || null, now, sym, (pid) => (pid === '1d' && dm['1d'] ? { pd: dm['1d'] } : null)); } catch (e) {} }
@@ -2376,7 +2377,15 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     st.trk = st.trk.filter((x) => now - x.at < 15 * 864e5);
   }
 
-  root.MSS_ALERT_CORE = { hasTouch, _touch: (sym, raw, S, A, st, now) => { const out = []; curRaw = raw; curS = S; lineAlerts(sym, raw, S, A, st, now, out); priceAlerts(sym, raw, S, A, st, now, out); return out; }, _fx: fvgxAlerts, _fl: fvglAlerts, _ict: ictAlerts, earnAlerts, fvgCnt, anyOn, effA, isRatio, ratioRaw, baseTfs, A_DEF, TF_MS, LBL, MAGG, nyParts, nyOffsetH, fmt, deserEd, earliestEdit, computeTf, aggregateMonths, aggregateSession, monthlyFix, deriveWM, dataCheck, validateIv, dailyFix, neededTfs, levels, evaluateAsset, pruneState, ctxOf, _kc: kcAlerts };
+  // a vela diária (e semanal) das ações fecha à hora de fecho da bolsa, e não quando abre a vela seguinte (antes: a de segunda só contava como fechada na terça à abertura)
+  const CLOSE_MIN = { 'America/New_York': 960, 'America/Toronto': 960, 'Europe/London': 990, 'Europe/Lisbon': 990, 'Europe/Dublin': 990, 'Europe/Amsterdam': 1050, 'Europe/Paris': 1050, 'Europe/Berlin': 1050, 'Europe/Brussels': 1050, 'Europe/Madrid': 1050, 'Europe/Rome': 1050, 'Europe/Zurich': 1050, 'Europe/Stockholm': 1050, 'Europe/Vienna': 1050, 'Europe/Copenhagen': 1020, 'Europe/Oslo': 980, 'Europe/Helsinki': 1110, 'Australia/Sydney': 960, 'Asia/Tokyo': 930, 'Asia/Hong_Kong': 960, 'Asia/Singapore': 1020 };
+  function stockCloseFix(cs, iv, sym, tz, off) {
+    if (!cs || !cs.length || (iv !== '1d' && iv !== '1wk') || !tz || off == null || CLOSE_MIN[tz] == null || /=F$|=X$|^\^|\.NYB$|-USD/.test(sym)) return cs;
+    const L = cs[cs.length - 1], o = off * 1000, day0 = Math.floor((L.t + o) / 864e5) * 864e5, ce = day0 + (iv === '1wk' ? 4 * 864e5 : 0) + CLOSE_MIN[tz] * 6e4 - o + 20 * 6e4 - 1;   // +20 min para a Yahoo fixar o fecho
+    if (ce > L.t && ce < L.ct) L.ct = ce;
+    return cs;
+  }
+  root.MSS_ALERT_CORE = { stockCloseFix, hasTouch, _touch: (sym, raw, S, A, st, now) => { const out = []; curRaw = raw; curS = S; lineAlerts(sym, raw, S, A, st, now, out); priceAlerts(sym, raw, S, A, st, now, out); return out; }, _fx: fvgxAlerts, _fl: fvglAlerts, _ict: ictAlerts, earnAlerts, fvgCnt, anyOn, effA, isRatio, ratioRaw, baseTfs, A_DEF, TF_MS, LBL, MAGG, nyParts, nyOffsetH, fmt, deserEd, earliestEdit, computeTf, aggregateMonths, aggregateSession, monthlyFix, deriveWM, dataCheck, validateIv, dailyFix, neededTfs, levels, evaluateAsset, pruneState, ctxOf, _kc: kcAlerts };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 // Ativos sintéticos (índices que não existem na Binance nem na Yahoo), por agora só o STABLE.D = USDT.D + USDC.D.
@@ -2718,6 +2727,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
       const iv = Y_IV[id] || (id === '4h' ? '1h' : C.MAGG[id] ? '1mo' : null); if (!iv || !got[iv] || !got[iv].rows) continue;
       const rows = got[iv].rows;
       let cs = rows.map((q, k) => ({ t: q[0], ct: (rows[k + 1] ? rows[k + 1][0] : q[0] + Y_MS[iv]) - 1, o: q[1], h: q[2], l: q[3], c: q[4], v: q[5] }));
+      { const g1 = got['1d'] || got[iv]; C.stockCloseFix(cs, iv, sym, g1.tz, g1.off); }
       if (id === '4h') cs = C.aggregateSession(cs, 4);
       if (C.MAGG[id]) cs = C.aggregateMonths(cs, C.MAGG[id]);
       out[id] = cs;
