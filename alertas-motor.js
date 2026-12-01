@@ -1,4 +1,4 @@
-// alertas-motor.js — vigia do Scanner de Estrutura (gerado; não editar à mão). 2026-12-01T20:14:21.687Z
+// alertas-motor.js — vigia do Scanner de Estrutura (gerado; não editar à mão). 2026-12-01T20:25:38.861Z
 // Motor de estrutura de mercado (estilo ICT, quebras confirmadas por fecho do corpo)
 // candles: [{t, o, h, l, c, v}] apenas velas FECHADAS, por ordem cronológica
 (function (root) {
