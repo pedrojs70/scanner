@@ -176,7 +176,6 @@
   .allog { max-height:340px; overflow-y:auto; font-size:12px; }
   .allog .ali { border-bottom:1px solid var(--line); padding:6px 0; } .allog .ali .t { color:var(--muted); font-size:11px; }
   #alerts code { background:rgba(127,127,127,.15); padding:0 4px; border-radius:4px; }
-  @media (hover:none) and (pointer:coarse) { .chartbox .legend { display:none; } }
   @media (max-width:760px) { #alertBtn { padding:4px 8px; } }
 
   /* ---------- layout "jornal" (claro / escuro) ---------- */
@@ -894,13 +893,6 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   #npBoard .deep { color:inherit !important; } #npBoard .su .r4, #npBoard .su .r3, #npBoard .su .r2 { color:var(--evf) !important; }
   .icttbl { border-collapse: collapse; font-size: 13px; width: auto !important; } .icttbl th, .icttbl td { padding: 3px 7px; text-align: center; border-bottom: 1px solid var(--line, rgba(128,128,128,.2)); } .icttbl td:first-child, .icttbl th:first-child { text-align: left; } .icttbl .lyr { padding: 1px 7px; margin: 0 2px; }
   th .srtar { font-size: 10px; margin-left: 2px; }
-  .np-lt { display:inline-block; font-size:10px; font-weight:700; line-height:14px; min-width:14px; text-align:center; padding:0 3px; margin-left:4px; border-radius:3px; background:var(--np-ink,#222); color:var(--np-bg,#fff); vertical-align:1px; opacity:.75 }
-  .np-wmenu .np-lsrow { display:block; padding:4px 10px; cursor:pointer; white-space:nowrap } .np-wmenu hr { border:0; border-top:1px solid rgba(128,128,128,.25); margin:4px 0 }
-  .np-lsm { display:flex !important; align-items:center; gap:6px; flex-wrap:nowrap } .np-lsm .ch { width:2.6em !important; flex:0 0 auto; text-align:center; font-weight:700 } .np-lsm .nm { width:auto !important; flex:1 1 auto; min-width:8em } .np-lsm .mu { flex:0 0 auto; white-space:nowrap } .np-lsm button { flex:0 0 auto; padding:4px 8px }
-  .np-kind { flex-wrap:wrap } .np-kind .np-lsman { opacity:.7 } #npRail .np-kind .ln { display:none } #npRail .np-kind button { padding:6px 9px }
-  .np-lt:first-child { margin-left:0; margin-right:4px }
-  .np-sigtabs { display:flex; flex-wrap:wrap; gap:4px; margin:0 0 10px } .np-sigtabs button { font-size:12.5px; padding:4px 9px; border:1px solid var(--np-line,#ccc); background:transparent; color:var(--np-ink); border-radius:14px; cursor:pointer } .np-sigtabs button.on { background:var(--np-ink); color:var(--np-bg); border-color:var(--np-ink) } .np-sigtabs button .n { opacity:.65; margin-left:3px } .np-sigtabs button.z { opacity:.45 }
-  .np-sig { display:grid; grid-template-columns:1fr auto; gap:4px 12px; padding:9px 2px; border-bottom:1px solid var(--np-line,#ddd) } .np-sig .h { font-weight:600 } .np-sig .h a { color:inherit } .np-sig .tx { font-size:13px; color:var(--np-mu) } .np-sig .meta { font-size:12px; color:var(--np-mu); text-align:right; white-space:nowrap } .np-sig .also { grid-column:1/-1; font-size:12px } .np-sig .also a { display:inline-block; margin:2px 4px 0 0; padding:1px 7px; border-radius:10px; background:rgba(128,128,128,.14); color:var(--np-ink); text-decoration:none } .np-sig .cnt { display:inline-block; min-width:22px; text-align:center; font-weight:700; padding:1px 6px; border-radius:10px; background:var(--np-ink); color:var(--np-bg); margin-right:6px }
 </style>
 </head>
 <body>
@@ -936,18 +928,18 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 1dez 15h41</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 1dez 13h19</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
   <div class="np-bar"><form id="npSearch" autocomplete="off" style="position:relative"><span class="np-sic" aria-hidden="true">⌕</span><input id="npQ" type="search" placeholder="Abrir ou juntar ativo…" aria-label="Abrir ou juntar ativo" spellcheck="false" autocomplete="off" data-lpignore="true" data-1p-ignore="true"><button type="button" id="npQX" class="np-qx" title="Apagar" aria-label="Apagar">✕</button><div id="npSug" class="sug"></div></form><a href="#" id="npMulti" class="np-multi" title="Colar ou importar a lista de rácios do TradingView e juntar todos de uma vez (também serve para ativos individuais)">＋ Adicionar rácios</a>
     <div id="npFilters" class="np-filters"><button data-f="today" class="on">Hoje</button><button data-f="week">Esta semana</button></div></div>
-  <nav id="npTabs" class="np-tabs" aria-label="Páginas"><button type="button" data-tab="feed">Sinais</button><button type="button" data-tab="board">Favoritos</button><button type="button" data-tab="focus">Em foco</button><button type="button" data-tab="rev">Reversões</button><button type="button" data-tab="setups">Setups</button><button type="button" data-tab="fvg">FVG</button><button type="button" data-tab="ema">EMA 8/21 D</button><button type="button" data-tab="ai">Análise IA</button><button type="button" data-tab="bell">🔔 Alertas</button><button type="button" data-tab="bt" class="np-tab-bt">📊 Backtest</button></nav>
+  <nav id="npTabs" class="np-tabs" aria-label="Páginas"><button type="button" data-tab="feed">Jornal</button><button type="button" data-tab="board">Favoritos</button><button type="button" data-tab="focus">Em foco</button><button type="button" data-tab="rev">Reversões</button><button type="button" data-tab="setups">Setups</button><button type="button" data-tab="fvg">FVG</button><button type="button" data-tab="ema">EMA 8/21 D</button><button type="button" data-tab="ai">Análise IA</button><button type="button" data-tab="watch">👁 Watch list</button><button type="button" data-tab="bell">🔔 Alertas</button><button type="button" data-tab="bt" class="np-tab-bt">📊 Backtest</button></nav>
   <div id="npStrip"></div>
   <div class="np-cols">
     <aside id="npRail"></aside>
     <section id="npCenter">
-      <div id="npFeedWrap"><div id="npSigTabs" class="np-sigtabs"></div><h2 class="np-h2" id="npFeedTitle">O que aconteceu hoje</h2><div class="np-fqrow"><div class="np-fqw" id="npJQW"><span class="np-fqi" aria-hidden="true">⌕</span><input id="npJQ" class="np-fq" type="text" placeholder="Só um ativo (ex.: ouro, BTC)…" autocomplete="off" spellcheck="false"><button type="button" class="np-fqx" id="npJQX" title="Apagar a procura" aria-label="Apagar a procura">✕</button></div><div class="np-kind" id="npJKind" role="group" aria-label="Mostrar"></div></div><div id="npFeed"></div></div>
+      <div id="npFeedWrap"><h2 class="np-h2" id="npFeedTitle">O que aconteceu hoje</h2><div class="np-fqrow"><div class="np-fqw" id="npJQW"><span class="np-fqi" aria-hidden="true">⌕</span><input id="npJQ" class="np-fq" type="text" placeholder="Só um ativo (ex.: ouro, BTC)…" autocomplete="off" spellcheck="false"><button type="button" class="np-fqx" id="npJQX" title="Apagar a procura" aria-label="Apagar a procura">✕</button></div><div class="np-kind" id="npJKind" role="group" aria-label="Mostrar"></div></div><div id="npFeed"></div></div>
       <div id="npAsset"><div id="npAssetHead"></div><div id="npSlot"></div></div>
       <div id="npBoard"></div>
       <div id="npFocusAll"></div>
@@ -1052,8 +1044,6 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       <li><b>O que aconteceu hoje / esta semana:</b> os alertas que o vigia enviou para o Telegram, por hora, com mini-gráfico. “Abrir o ativo” abre a página completa; “Abrir o gráfico” abre logo o gráfico em grande.</li>
       <li><b>Favoritos (coluna da esquerda):</b> um sinal por setup (Longo prazo · Swing · Day trade · Scalp). ▲ Long / ▼ Short. Cinzento = fora da zona; contorno âmbar = em zona, à espera da quebra; âmbar cheio = já quebrou, falta o FVG; verde = pronto. 💧 = a quebra veio depois de um sweep do lado oposto. ● vermelho = perto da inversão num timeframe grande (as distâncias do alerta “Perto da quebra”). ✋ = timeframe em modo manual (não atualiza). ⚖ = disputa por decidir. Passa o rato (ou toca) num sinal para ver o texto completo. Por baixo do preço, a linha do setup mais avançado.</li>
       <li><b>Ordem:</b> “Cripto primeiro” ou “Ações primeiro”, sempre A–Z dentro de cada grupo. 📈 abre o gráfico; ✕ tira dos favoritos (e apaga as marcas desse ativo).</li>
-      <li><b>Sinais</b> (a página de entrada, antes "Jornal"): o vigia calcula <b>todos</b> os alertas de todos os favoritos e guarda-os aqui — uma sub-aba por alerta, com o número de ativos. Cada ativo fica enquanto o sinal for válido: os de acontecimento (quebras, cruzamentos, sweeps, setups…) durante um tempo que depende do timeframe (5m/15m 12 h · 1H 2 dias · 4H 5 dias · Diário 2 semanas · Semanal 6 semanas · Mensal 4 meses) ou até serem invalidados; os de estado (perto da inversão, SMA 200, zonas, linhas, alvo, reversão provável) enquanto o preço ainda lá estiver. “também em” = os outros alertas válidos do mesmo ativo; <b>Todos</b> ordena os ativos por quantos alertas têm ao mesmo tempo. 📲 = foi também para o Telegram (as caixas em Alertas escolhem só o que vai para o Telegram). <b>Divergência RSI</b> é a exceção: não vem do vigia nem vai para o Telegram — a app calcula-a sozinha nos favoritos, no Diário e no Semanal (🟢 de alta, 🔴 de baixa, com as velas de cada lado das Definições); fica enquanto foi confirmada há 10 velas ou menos e o preço ainda não passou o extremo da divergência. <b>Histórico</b> = tudo por ordem de chegada.</li>
-      <li><b>Listas:</b> como as watch lists do TradingView. Cada lista tem um nome e uma letra ou número (aparece ao lado do nome do ativo). <b>Botão direito</b> no nome de qualquer ativo → marca ou desmarca as listas (＋ Nova lista, ⚙ Gerir listas). Em todas as abas, os botões <b>Todos · C · A …</b> mostram só os ativos dessa lista. Juntar um ativo com uma lista aberta põe-no nessa lista; com “Todos” aberto, a app pergunta em que listas o queres pôr. Apagar uma lista não tira os ativos dos favoritos.</li>
       <li><b>Em foco:</b> o ativo mais perto de precisar de ti — primeiro um pronto, depois “falta FVG”, depois em zona com a correção mais funda; estar perto da inversão desempata. Em “Também a ver”, os dois seguintes.</li>
       <li><b>Pesquisa:</b> carregar no nome abre o ativo; o <b>＋</b> junta-o logo aos favoritos.</li>
       <li><b>Aba Setups:</b> só os setups <b>prontos</b> de todos os favoritos (em zona e com a quebra já feita no timeframe de quebra; o FVG é extra). Uma linha por ativo e setup, a quebra mais recente primeiro. Filtra por Longo prazo / Swing / Day trade / Scalp e por Cripto / Ações; carrega no nome para abrir o ativo. Em baixo: os que estão mais perto de ficar prontos.</li>
@@ -1217,7 +1207,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
 </div></div>
 <div id="alerts" class="modal"><div class="dialog" style="width:min(1000px,97vw)">
   <button id="alX" class="dlgclose" title="Fechar">✕</button><h2>🔔 Alertas no Telegram</h2>
-  <div class="altabs"><button data-at="a" class="on">Por ativo</button><button data-at="g">Quadro</button><button data-at="s">Ajustes</button><button data-at="i">🧲 ICT</button></div>
+  <div class="altabs"><button data-at="a" class="on">Por ativo</button><button data-at="g">Quadro</button><button data-at="s">Ajustes</button><button data-at="p">🚨 Prioritários</button><button data-at="i">🧲 ICT</button></div>
   <div id="alTabA" class="altab"></div>
   <div id="alTabG" class="altab" hidden></div>
   <div id="alTabP" class="altab" hidden></div>
@@ -1389,7 +1379,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <div class="field"><div>Horário das killzones<small>Cripto e ações: Ásia 01:00–05:00, Londres 07:00–10:00, NY 13:30–16:00 (hora UK). ICT clássico (forex/futuros): Ásia 01:00–05:00, Londres 07:00–10:00, NY 12:00–15:00, fecho de Londres 15:00–17:00. Seguem sempre a hora de Nova Iorque, por isso acertam-se sozinhas com a mudança de hora.</small></div><select id="setKzProf"><option value="cripto">Cripto e ações</option><option value="ict">ICT clássico</option></select></div>
   <div class="field"><div>Killzones no gráfico<small>faixas de fundo em 1H e abaixo; o botão “⏱ Killzones” na barra do gráfico liga e desliga todas</small></div><span><label class="chk"><input id="setKzA" type="checkbox"> Ásia</label> <label class="chk"><input id="setKzL" type="checkbox"> Londres</label> <label class="chk"><input id="setKzN" type="checkbox"> Nova Iorque</label></span></div>
   <div class="field"><div>Ajustar sessões à mão (opcional, hora de Nova Iorque)<small>Deixa vazio para usar o horário escolhido acima. Formato: asia:20-24, londres:2-5, ny:8.5-11 (8.5 = 8h30)</small></div><input id="setSess" type="text" placeholder="vazio = automático"></div>
-  <div class="field"><div>Painel do RSI no gráfico<small>desligado: as velas ocupam o espaço todo (as divergências continuam na coluna Div. e nas análises IA)</small></div><span><label class="chk"><input id="setRsiPane" type="checkbox"> mostrar o painel do RSI por baixo das velas (só no computador)</label></span></div>
+  <div class="field"><div>Painel do RSI no gráfico<small>desligado: as velas ocupam o espaço todo (as divergências continuam na coluna Div. e nas análises IA)</small></div><span><label class="chk"><input id="setRsiPane" type="checkbox"> mostrar o painel do RSI por baixo das velas</label></span></div>
   <div class="field"><div>Divergências RSI: velas de cada lado<small>um fundo/topo do RSI tem de ser o mais baixo/alto das n velas antes e depois (TradingView usa 5). Mais baixo = mais divergências; mais alto = menos e mais fortes</small></div><input id="setDivPiv" type="number" min="2" max="15"></div>
   <h3 class="sethead">Tabela e setups</h3>
   <div>Setups <span class="muted small">(zona → quebra) · os que usam 15m ou 5m (Day trade, Scalp) só valem para os ativos com intraday — por defeito só o BTC (ver Monitorização)</span></div>
@@ -1402,7 +1392,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <div class="field"><div>Quebra “recente”<small>até quantas velas atrás uma quebra do movimento recente ainda acende o gatilho ⚡ (caixa “Quebra” do checklist)</small></div><input id="setRecent" type="number" min="1" max="50"></div>
   <h3 class="sethead">Monitorização e ativos com intraday <span class="muted small">(a partir de que timeframe cada ativo é seguido)</span></h3>
   <div class="small muted"><b>15m e 5m só existem nos ativos com intraday</b> — por defeito só o BTC (exceção em “Por ativo”). Nos outros, os timeframes de 15m e 5m desaparecem da app (gráfico, tabela, IA), tal como o Day trade, o Scalp e as killzones; o gatilho mais curto passa a ser o 1H (Swing) e o 4H (Longo prazo). Para dar intraday a outro ativo, põe-no em “Por ativo” a partir de 15m ou 5m. Abaixo do timeframe escolhido nada é vigiado, e o vigia vê o ativo menos vezes — 5m a cada volta (5 min), 15m depois de cada fecho de 15m, 1H e 4H de hora a hora.</div>
-  <div class="altabs" id="monTabs"><button type="button" data-mt="g" class="on">Por lista</button><button type="button" data-mt="a">Por ativo (exceções)</button><button type="button" data-mt="t">Por timeframe (por ativo)</button></div>
+  <div class="altabs" id="monTabs"><button type="button" data-mt="g" class="on">Por grupo</button><button type="button" data-mt="a">Por ativo (exceções)</button><button type="button" data-mt="t">Por timeframe (por ativo)</button></div>
   <div id="monG"></div>
   <div id="monA" hidden><input id="monQ" type="search" placeholder="Procurar (nome ou ticker)…" style="width:100%;margin:6px 0"><div id="monAList"></div></div>
   <div id="monT" hidden><p class="small muted" style="margin:6px 0">Para cada ativo e timeframe: <b>👁 Monitorizar</b> (desligado = este timeframe sai dos alertas, dos setups e da análise IA desse ativo) · <b>IA</b> = os FVG deste timeframe vão para a análise IA · <b>🔔</b> = alertas deste timeframe. Escuro = ligado. <b>📋</b> copia as regras de um ativo e <b>📥</b> cola-as noutro (ou em todos os da lista).</p><input id="monTQ" type="search" placeholder="Procurar (nome ou ticker)…" style="width:100%;margin:6px 0"><div id="monTList"></div></div>
@@ -2585,9 +2575,6 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   function monOf(S, s) {
     const m = (S && S.mon) || MON_DEF, per = m.per || {};   // sem configuração ainda: os valores recomendados (ES=F em 5m)
     if (per[s] && MON_MS[per[s]]) return per[s];
-    // listas: o timeframe mais baixo das listas onde o ativo está (ex.: lista Cripto a partir de 5m) — antes do grupo
-    { const ml = m.lst || {}; let best = null; for (const L of (S && S.lists) || []) { const tf = ml[L.id]; if (tf && MON_MS[tf] && (L.syms || []).indexOf(s) >= 0 && (!best || MON_MS[tf] < MON_MS[best])) best = tf; } if (best) return best; }
-    if (m.noList && MON_MS[m.noList] && !((S && S.lists) || []).some((L) => (L.syms || []).indexOf(s) >= 0)) return m.noList;   // favoritos fora de qualquer lista
     const g = Object.assign({}, MON_DEF.grp, m.grp || {})[monGroup(s)];
     return MON_MS[g] ? g : '1h';
   }
@@ -4653,7 +4640,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     { const lp = Math.abs(cs.length ? cs[cs.length - 1].c : 1), dp = lp >= 1000 ? 0 : lp >= 100 ? 1 : lp >= 1 ? 2 : lp >= 0.01 ? 4 : 6;   // casas decimais no eixo (rácios e moedas baratas)
       const pf = dp > 2 ? { type: 'price', precision: dp, minMove: Math.pow(10, -dp) } : { type: 'price', precision: 2, minMove: 0.01 }; candleSeries.applyOptions({ priceFormat: pf }); }
     candleSeries.setData(cs.map((c) => ({ time: c.tt, open: c.o, high: c.h, low: c.l, close: c.c })));
-    ensureRsi(!editMode && !!settings.rsiPane && !window.matchMedia('(hover:none) and (pointer:coarse)').matches);   // no telemóvel/tablet nunca   // o painel do RSI só aparece se ligado nas Definições
+    ensureRsi(!editMode && !!settings.rsiPane);   // o painel do RSI só aparece se ligado nas Definições
     if (!d._rsi) d._rsi = rsiOf(cs);
     rsiSeries.setData(cs.map((c, i) => (d._rsi[i] == null ? { time: c.tt } : { time: c.tt, value: d._rsi[i] })));
     // divergências da camada que estás a ver: linha no preço e no RSI (vivas a cheio, antigas esbatidas)
@@ -6139,9 +6126,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     const cur = new Set(settings.favs || []); let n = 0;
     const pn = (settings.alerts || {}).perNew;
     for (const x of list) { const s = normSym(x); if (s && !cur.has(s) && cur.size < 150) { cur.add(s); n++; if (pn) { settings.alerts.per = settings.alerts.per || {}; settings.alerts.per[s] = Object.assign({}, pn); } } }
-    settings.favs = [...cur];
-    { const L = lsAll().find((x) => x.id === npKind); if (L) for (const x of list) { const s = normSym(x); if (s && !(L.syms || []).includes(s)) { (L.syms = L.syms || []).push(s); lsInherit(s, L.id); } } }   // juntado com uma lista aberta: entra nessa lista
-    save('mss_settings4', settings); renderFavs(); updateStar(); if (n) scanFavs(false);
+    settings.favs = [...cur]; save('mss_settings4', settings); renderFavs(); updateStar(); if (n) scanFavs(false);
   }
   async function scanFavs(force) {
     setTimeout(() => loadEarn(false), 4000);
@@ -6263,7 +6248,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   }
   const MON_COLS = ['5m', '15m', '1h', '4h'];
   const MON_GN = { c: 'Cripto', s: 'Ações e ETFs', f: 'Futuros (S&P 500, ouro, petróleo…)', r: 'Rácios' };
-  const monVal = (s) => SY.monOf({ mon: monDraft, lists: settings.lists }, s);   // exceção do ativo > listas > grupo
+  const monVal = (s) => monDraft.per[s] || monDraft.grp[SY.monGroup(s)];
   const monKeep = (tf) => { const ms = TF_MS0[tf] || 0, k = (settings.setups || []).filter((x) => x.on && (TF_MS0[x.trig] || 0) >= ms).map((x) => x.name); return (k.length ? k.join(', ') : 'nenhum setup') + (tf === '5m' ? ' · killzones' : ''); };
   const monCells = (v, attr) => MON_COLS.map((c) => { const i = MON_COLS.indexOf(c), iv = MON_COLS.indexOf(v), pick = SY.MON_TFS.includes(c);
     return `<td><div class="mc ${c === v ? 'min' : i > iv ? 'lit' : ''} ${pick ? '' : 'fix'}" ${pick ? `${attr}="${c}"` : ''} title="${pick ? 'vigiar a partir de ' + tfLabel(c) : 'sempre vigiado'}">${tfLabel(c)}</div></td>`; }).join('') + '<td><div class="mc lit fix" title="sempre vigiados">D·S·M</div></td>';
@@ -6272,25 +6257,19 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     document.querySelectorAll('#monTabs button').forEach((b) => b.classList.toggle('on', b.dataset.mt === monTab));
     $('#monG').hidden = monTab !== 'g'; $('#monA').hidden = monTab !== 'a'; if ($('#monT')) { $('#monT').hidden = monTab !== 't'; monTfInit(); if (monTab === 't') monTfRender(); }
     const favs = settings.favs || [], head = `<colgroup><col><col style="width:10%"><col style="width:10%"><col style="width:10%"><col style="width:10%"><col style="width:12%"></colgroup><tr><th></th><th colspan="5" class="muted small" style="text-align:center">vigiar a partir de</th></tr>`;
-    // um só sítio: cada lista tem o seu timeframe; "Ativos sem lista" serve os favoritos que não estão em nenhuma
-    const grpOf = (s) => monDraft.grp[SY.monGroup(s)] || '1h', lowest = (arr) => arr.reduce((m, t) => (!m || SY.MON_MS[t] < SY.MON_MS[m] ? t : m), null);
-    monDraft.lst = monDraft.lst || {}; for (const L of lsAll()) if (!monDraft.lst[L.id]) monDraft.lst[L.id] = lowest((L.syms || []).filter((s) => favs.includes(s)).map(grpOf)) || '1h';
-    if (!monDraft.noList) monDraft.noList = monDraft.grp.s || '1h';
-    const nol = favs.filter((s) => !lsAll().some((L) => (L.syms || []).includes(s))).length;
-    $('#monG').innerHTML = `<table class="montbl">${head}${lsAll().map((L) => { const v = monDraft.lst[L.id];
-        return `<tr data-lid="${L.id}"><td class="nm"><b>${npEsc(L.ch)}</b> ${npEsc(L.name)} <span class="muted small">${(L.syms || []).filter((s) => favs.includes(s)).length} favoritos</span><div class="keep">fica com: ${monKeep(v)}</div></td>${monCells(v, 'data-ml')}</tr>`; }).join('')}
-      <tr data-lid="__none" class="inh"><td class="nm"><b>Ativos sem lista</b> <span class="muted small">${nol} favoritos</span><div class="keep">fica com: ${monKeep(monDraft.noList)}</div></td>${monCells(monDraft.noList, 'data-ml')}</tr></table>
-      <div class="small muted">Carrega no timeframe a partir do qual queres vigiar cada lista (o verde-escuro); os de cima ficam sempre vigiados. Um ativo em várias listas fica com o timeframe mais baixo delas. Só os ativos em 15m ou 5m têm intraday (Day trade, Scalp, killzones); nos outros esses timeframes nem aparecem na app. Para um ativo diferente da sua lista: separador “Por ativo (exceções)”.</div>`;
+    $('#monG').innerHTML = `<table class="montbl">${head}${['c', 's', 'f', 'r'].map((g) => { const n = favs.filter((x) => SY.monGroup(x) === g).length, v = monDraft.grp[g];
+      return `<tr><td class="nm"><b>${MON_GN[g]}</b> <span class="muted small">${n} favoritos</span><div class="keep">fica com: ${monKeep(v)}</div></td>${monCells(v, 'data-mg-' + g)}</tr>`; }).join('')}</table>
+      <div class="small muted">Carrega no timeframe a partir do qual queres vigiar (o verde-escuro); os de cima ficam sempre vigiados. Padrão: tudo a partir de 1H (Rácios 4H) e o BTC em 5m como exceção — só os ativos em 15m ou 5m têm intraday (Day trade, Scalp, killzones); nos outros esses timeframes nem aparecem na app.</div>`;
     const q = ($('#monQ').value || '').trim().toLowerCase();
     const list = favs.filter((x) => !q || x.toLowerCase().includes(q) || nm(x).toLowerCase().includes(q)).sort((a, b) => 'csfr'.indexOf(SY.monGroup(a)) - 'csfr'.indexOf(SY.monGroup(b)) || nm(a).localeCompare(nm(b)));
     $('#monAList').innerHTML = `<table class="montbl">${head}${list.map((x) => { const ex = !!monDraft.per[x], v = monVal(x);
-      return `<tr class="${ex ? '' : 'inh'}"><td class="nm"><b>${npEsc(nm(x))}</b> ${nm(x) !== x ? `<span class="muted small">${x}</span>` : ''}<div class="keep">${ex ? `<span class="ex">exceção</span> · <button type="button" class="mrs" data-mr="${x}">↺ voltar à lista (${tfLabel(SY.monOf({ mon: Object.assign({}, monDraft, { per: {} }), lists: settings.lists }, x))})</button>` : `como o grupo ${MON_GN[SY.monGroup(x)].split(' (')[0]}`}</div></td>${monCells(v, 'data-ma="' + x + '" data-mv')}</tr>`; }).join('') || '<tr><td class="muted">sem favoritos</td></tr>'}</table>`;
+      return `<tr class="${ex ? '' : 'inh'}"><td class="nm"><b>${npEsc(nm(x))}</b> ${nm(x) !== x ? `<span class="muted small">${x}</span>` : ''}<div class="keep">${ex ? `<span class="ex">exceção</span> · <button type="button" class="mrs" data-mr="${x}">↺ voltar ao grupo (${tfLabel(monDraft.grp[SY.monGroup(x)])})</button>` : `como o grupo ${MON_GN[SY.monGroup(x)].split(' (')[0]}`}</div></td>${monCells(v, 'data-ma="' + x + '" data-mv')}</tr>`; }).join('') || '<tr><td class="muted">sem favoritos</td></tr>'}</table>`;
   }
   function monInit() {
     if (!$('#monTabs')) return;
     $('#monTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-mt]'); if (!b) return; monTab = b.dataset.mt; monRender(); });
     $('#monQ').addEventListener('input', monRender);
-    $('#monG').addEventListener('click', (e) => { const r = e.target.closest('[data-mlr]'); if (r) { monDraft.lst = Object.assign({}, monDraft.lst || {}); delete monDraft.lst[r.dataset.mlr]; monRender(); return; } const c = e.target.closest('.mc'); if (!c) return; { const tr = c.closest('tr[data-lid]'), v = c.getAttribute('data-ml'); if (tr && v) { if (tr.dataset.lid === '__none') monDraft.noList = v; else monDraft.lst = Object.assign({}, monDraft.lst || {}, { [tr.dataset.lid]: v }); monRender(); return; } } for (const g of 'csfr') if (c.dataset['mg-' + g] || c.getAttribute('data-mg-' + g)) { monDraft.grp[g] = c.getAttribute('data-mg-' + g); monRender(); return; } });
+    $('#monG').addEventListener('click', (e) => { const c = e.target.closest('.mc'); if (!c) return; for (const g of 'csfr') if (c.dataset['mg-' + g] || c.getAttribute('data-mg-' + g)) { monDraft.grp[g] = c.getAttribute('data-mg-' + g); monRender(); return; } });
     $('#monAList').addEventListener('click', (e) => {
       const r = e.target.closest('[data-mr]'); if (r) { delete monDraft.per[r.dataset.mr]; monRender(); return; }
       const c = e.target.closest('.mc[data-mv]'); if (!c) return; const x = c.dataset.ma, v = c.dataset.mv;
@@ -6381,7 +6360,7 @@ function motor_() {
     catch (e) { m.innerHTML = ''; }
   }
   // ---------- alertas por ativo ----------
-  const AK_FIX = [['brk', 'Quebra confirmada'], ['rz', 'Zona de reversão ⭐'], ['ema', 'Cruzamento EMA 8/21 (Diário)'], ['fvgx', 'Primeiro FVG contrário'], ['fvgl', 'FVG colado a linha tua'], ['fvgr', '⚡ Pronto pela reação (FVG)'], ['fvgt', '⚠ Pronto pelo topo/fundo (FVG)'], ['fvg', 'FVG no pullback'], ['kz', 'Killzones'], ['week', 'Liquidez dia/semana'], ['near', 'Perto da inversão'], ['sma', 'SMA 200'], ['tgt', 'Perto do alvo'], ['line', 'Linhas e canais'], ['fibz', 'Zona de entrada (Fib)'], ['kc', 'Keltner (fecho)'], ['rev', 'Reversão provável']];
+  const AK_FIX = [['brk', 'Quebra confirmada'], ['rz', 'Zona de reversão ⭐'], ['ema', 'Cruzamento EMA 8/21 (Diário)'], ['fvgx', 'Primeiro FVG contrário'], ['fvgl', 'FVG colado a linha tua'], ['fvgr', '⚡ Pronto pela reação (FVG)'], ['fvgt', '⚠ Pronto pelo topo/fundo (FVG)'], ['fvgd', '🔥 Setup pronto + FVG em sintonia'], ['fvg', 'FVG no pullback'], ['kz', 'Killzones'], ['week', 'Liquidez dia/semana'], ['near', 'Perto da inversão'], ['sma', 'SMA 200'], ['tgt', 'Perto do alvo'], ['line', 'Linhas e canais'], ['fibz', 'Zona de entrada (Fib)'], ['kc', 'Keltner (fecho)'], ['rev', 'Reversão provável']];
   const alKeys = () => (settings.setups || []).filter((x) => x.on).map((x) => ['su:' + x.name, 'Setup · ' + x.name]).concat(AK_FIX);
   // o que vale hoje para um ativo (escolhas por ativo, senão as gerais)
   function alEff(A, sym) {
@@ -6417,25 +6396,23 @@ function motor_() {
     let lst = '', lg = null;
     // estado real de cada ativo: quantos alertas ligados, se tem escolhas próprias (diferentes das gerais) e se tem ICT
     const noPer = Object.assign({}, alDraft, { per: {} }), stOf = (s) => { const e = alEff(alDraft, s), b = alEff(noPer, s), ks2 = keys.filter(([k]) => !alHid(k, s)); return { n: ks2.filter(([k]) => e[k]).length, own: ks2.some(([k]) => !!e[k] !== !!b[k]), ict: (((settings.ictA || {})[s]) || []).length > 0 }; };
-    for (const s of favs) { const g = npGroup(s), S0 = stOf(s); if (alView === 'off' ? S0.n > 0 : alView !== 'all' && !npKindOk(s, alView)) continue; if (g !== lg) { lst += `<div class="gh">${grpName[g]}</div>`; lg = g; }
+    for (const s of favs) { const g = npGroup(s), S0 = stOf(s); if (alView === 'off' ? S0.n > 0 : alView !== 'all' && g !== alView) continue; if (g !== lg) { lst += `<div class="gh">${grpName[g]}</div>`; lg = g; }
       lst += `<label${S0.n ? '' : ' style="opacity:.55"'}><input type="checkbox" data-as="${s}" ${alSel.has(s) ? 'checked' : ''}> ${s} <span class="small muted">· ${S0.n ? S0.n + ' alerta' + (S0.n > 1 ? 's' : '') : 'sem alertas'}${S0.own ? ' · <span title="tem escolhas próprias, diferentes das gerais">personalizado</span>' : ''}${S0.ict ? ' · 🧲 ICT' : ''}</span></label>`; }
-    if (!lst) lst = `<div class="muted small" style="padding:8px">${alView === 'off' ? 'Todos os favoritos têm alertas ligados.' : 'Nenhum favorito nesta lista.'}</div>`;
+    if (!lst) lst = `<div class="muted small" style="padding:8px">${alView === 'off' ? 'Todos os favoritos têm alertas ligados.' : 'Nenhum favorito desta classe.'}</div>`;
     const sel = [...alSel].filter((s) => favs.includes(s)), effs = sel.map((s) => alEff(alDraft, s));
     const ks = keys.map(([k, t]) => { const on = effs.filter((e) => e[k]).length, st = !sel.length ? '' : on === sel.length ? 'checked' : on ? 'data-mixed="1"' : '';
       const hid = sel.length && sel.every((x) => alHid(k, x));
       return `<label${hid ? ` style="opacity:.45" title="${AL_HID_TIP}"` : ''}><input type="checkbox" data-ak="${k}" ${st} ${sel.length && !hid ? '' : 'disabled'}> ${t}${hid ? ' <span class="muted small">(só ativos com intraday)</span>' : ''}</label>`; }).join('');
-    const LV = lsAll().find((L) => L.id === alView), lvAll = LV && (LV.syms || []).filter((x) => favs.includes(x)), lvEdit = LV && lvAll.length && lvAll.length === sel.length && lvAll.every((x) => alSel.has(x));
-    box.innerHTML = `<div class="alpa"><div><div class="qk"><button class="lyr${alView === 'all' ? ' on' : ''}" data-q="all">Todos</button>${lsAll().map((L) => `<button class="lyr${alView === L.id ? ' on' : ''}" data-q="${L.id}" title="Selecionar a lista ${npEsc(L.name)}"><b>${npEsc(L.ch)}</b> ${npEsc(L.name)}</button>`).join('')}<button class="lyr" data-q="none">Nenhum</button><button class="lyr${alView === 'off' ? ' on' : ''}" data-q="off" title="Mostra só os favoritos sem nenhum alerta ligado">Só os sem alertas</button></div><div class="small" style="margin:0 0 8px;padding:6px 8px;border-left:3px solid var(--np-ink,#222);background:rgba(128,128,128,.08)">📲 As caixas da direita escolhem só o que vai <b>também para o Telegram</b>. Na app (aba <b>Sinais</b>) aparecem <b>sempre todos</b> os alertas de todos os favoritos. O 🔥 Setup pronto + FVG em sintonia segue a caixa do setup.</div><div class="small muted" style="margin:6px 0 2px"><b>Ativos a editar</b> — o visto só escolhe a quem se aplicam as caixas da direita (não liga nem desliga o ativo). Ao lado: o estado real de cada um.</div><div class="lst">${lst || '<span class="muted small">sem favoritos</span>'}</div></div>
+    box.innerHTML = `<div class="alpa"><div><div class="qk"><button class="lyr${alView === 'all' ? ' on' : ''}" data-q="all">Todos</button><button class="lyr${alView === 'c' ? ' on' : ''}" data-q="c">Cripto</button><button class="lyr${alView === 's' ? ' on' : ''}" data-q="s">Ações/futuros</button><button class="lyr${alView === 'r' ? ' on' : ''}" data-q="r">Rácios</button><button class="lyr" data-q="none">Nenhum</button><button class="lyr${alView === 'off' ? ' on' : ''}" data-q="off" title="Mostra só os favoritos sem nenhum alerta ligado">Só os sem alertas</button></div><div class="small muted" style="margin:6px 0 2px"><b>Ativos a editar</b> — o visto só escolhe a quem se aplicam as caixas da direita (não liga nem desliga o ativo). Ao lado: o estado real de cada um.</div><div class="lst">${lst || '<span class="muted small">sem favoritos</span>'}</div></div>
       <div><div class="small muted" style="margin-bottom:6px">${sel.length ? `${sel.length} selecionado${sel.length > 1 ? 's' : ''}: ${sel.slice(0, 6).join(', ')}${sel.length > 6 ? '…' : ''}${sel.length > 1 ? ' · caixa a meio (—) = escolhas diferentes entre eles' : ''}` : 'Seleciona um ou mais ativos à esquerda.'}</div>
-      ${lvEdit ? `<div class="small" style="margin-bottom:6px;padding:6px 8px;background:rgba(128,128,128,.1);border-radius:6px">A editar a lista <b>${npEsc(LV.ch)} · ${npEsc(LV.name)}</b> inteira: estas escolhas ficam também como as <b>da lista</b> — um ativo que juntares a esta lista recebe-as (soma às que já tiver).</div>` : ''}<div class="ks">${ks}</div>
+      <div class="ks">${ks}</div>
       <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button id="alOnSel" ${sel.length ? '' : 'disabled'}>Ligar tudo nos selecionados</button><button id="alOffSel" ${sel.length ? '' : 'disabled'}>Desligar tudo nos selecionados</button><span class="small muted" style="align-self:center">as caixas valem logo para os ativos selecionados · grava com “Guardar”</span></div>
-      <div class="small muted" style="margin-top:8px">Os números (timeframes, percentagens, Telegram…) estão em <a href="#" data-gotab="s">Ajustes</a> e valem para todos. O vigia analisa sempre todos os favoritos (para a aba Sinais); um ativo sem nenhuma caixa ligada só não manda nada para o Telegram.</div></div></div>`;
+      <div class="small muted" style="margin-top:8px">Os números (timeframes, percentagens, Telegram…) estão em <a href="#" data-gotab="s">Ajustes</a> e valem para todos. Ativos sem nenhum alerta não são analisados pelo vigia (ficam só na app).</div></div></div>`;
     box.querySelectorAll('[data-mixed]').forEach((i) => { i.indeterminate = true; });
     box.querySelectorAll('[data-as]').forEach((i) => i.addEventListener('change', () => { if (i.checked) alSel.add(i.dataset.as); else alSel.delete(i.dataset.as); alRenderA(); }));
-    box.querySelectorAll('[data-q]').forEach((b) => b.addEventListener('click', () => { const q = b.dataset.q; alSel = new Set(q === 'none' ? [] : q === 'off' ? favs.filter((s) => stOf(s).n === 0) : favs.filter((s) => q === 'all' || npKindOk(s, q))); if (q !== 'none') alView = q; alRenderA(); }));   // a lista mostra só a classe escolhida
+    box.querySelectorAll('[data-q]').forEach((b) => b.addEventListener('click', () => { const q = b.dataset.q; alSel = new Set(q === 'none' ? [] : q === 'off' ? favs.filter((s) => stOf(s).n === 0) : favs.filter((s) => q === 'all' || npGroup(s) === q)); if (q !== 'none') alView = q; alRenderA(); }));   // a lista mostra só a classe escolhida
     box.querySelector('[data-gotab]').addEventListener('click', (e) => { e.preventDefault(); alSetTab('s'); });
-    const apply = (all) => { alDraft.per = Object.assign({}, alDraft.per || {}); for (const s of sel) { const p = Object.assign({}, alDraft.per[s] || {}); box.querySelectorAll('[data-ak]').forEach((i) => { if (all === false) p[i.dataset.ak] = false; else if (all === 'on') { if (!i.disabled) p[i.dataset.ak] = true; } else if (!i.indeterminate) p[i.dataset.ak] = i.checked; }); alDraft.per[s] = p; } applyL(); alRenderA(); };
-    const applyL = () => { if (!lvEdit) return; const L2 = {}; for (const [kk] of keys) { const on = sel.filter((s) => alEff(alDraft, s)[kk]).length; if (on === sel.length) L2[kk] = true; else if (!on) L2[kk] = false; } alDraft.listAl = Object.assign({}, alDraft.listAl || {}, { [LV.id]: Object.assign({}, (alDraft.listAl || {})[LV.id] || {}, L2) }); };
+    const apply = (all) => { alDraft.per = Object.assign({}, alDraft.per || {}); for (const s of sel) { const p = Object.assign({}, alDraft.per[s] || {}); box.querySelectorAll('[data-ak]').forEach((i) => { if (all === false) p[i.dataset.ak] = false; else if (all === 'on') { if (!i.disabled) p[i.dataset.ak] = true; } else if (!i.indeterminate) p[i.dataset.ak] = i.checked; }); alDraft.per[s] = p; } alRenderA(); };
     box.querySelectorAll('[data-ak]').forEach((i) => i.addEventListener('change', () => { i.indeterminate = false; i.removeAttribute('data-mixed'); apply(true); }));
     const on = $('#alOnSel'); if (on) on.addEventListener('click', () => apply('on'));
     const of = $('#alOffSel'); if (of) of.addEventListener('click', () => { if (confirm('Desligar todos os alertas de ' + sel.length + ' ativo(s)?')) apply(false); });
@@ -6463,24 +6440,12 @@ function motor_() {
       // desmarcar um timeframe desmarca também os de baixo (tirar o 1H tira o 15m e o 5m); marcar marca também os de cima (marcar o 1H marca o 4H e o D)
       if (r) r.querySelectorAll('[data-ict]').forEach((i) => i.addEventListener('change', () => { const ord = T5.map(([k]) => k), at = ord.indexOf(i.dataset.ict); i.closest('tr').querySelectorAll('[data-ict]').forEach((x) => { const j = ord.indexOf(x.dataset.ict); if (!i.checked && j > at) x.checked = false; if (i.checked && j < at) x.checked = true; }); }));
       if (r) r.querySelectorAll('[data-icta]').forEach((b) => b.addEventListener('click', () => b.closest('tr').querySelectorAll('[data-ict]').forEach((i) => { i.checked = b.dataset.icta === '1'; })));
-      // por lista: mexer numa lista muda logo todos os ativos dela na tabela de baixo (e fica guardado: um ativo que juntares à lista recebe o mesmo)
-      if (r) { let lt = $('#ictLTbl'); if (!lt) { lt = document.createElement('div'); lt.id = 'ictLTbl'; lt.className = 'field'; lt.style.display = 'block'; r.parentNode.insertBefore(lt, r); }
-        const IL = settings.ictL || {}, MNs = settings.ictMin || {}, ord = T5.map(([k]) => k), favs = settings.favs || [];
-        const lstOf = (L) => (L.syms || []).filter((s) => favs.includes(s)), stOfL = (L) => { const m = lstOf(L); if (IL[L.id]) return IL[L.id]; return { tfs: ord.filter((k) => m.length && m.every((s) => (IA[s] || []).includes(k))), min: m.length && m.every((s) => (MNs[s] || 'own') === (MNs[m[0]] || 'own')) ? MNs[m[0]] || 'own' : 'own' }; };
-        lt.innerHTML = lsAll().length ? `<div style="margin:2px 0 4px"><b>Por lista</b> <span class="muted small">— muda todos os ativos da lista de uma vez; um ativo que juntares depois à lista recebe estas escolhas</span></div><table class="icttbl"><tr><th>Lista</th>${T5.map(([, t]) => `<th>${t}</th>`).join('')}<th>Estrutura a partir de</th><th></th></tr>${lsAll().map((L) => { const st = stOfL(L);
-          return `<tr data-il="${L.id}"><td><b>${npEsc(L.ch)}</b> ${npEsc(L.name)} <span class="muted small">${lstOf(L).length}</span></td>${T5.map(([k]) => `<td><input type="checkbox" data-ictl="${k}"${st.tfs.includes(k) ? ' checked' : ''}></td>`).join('')}<td><select data-iclm>${[['own', 'Própria'], ['15m', '15m'], ['1h', '1H'], ['4h', '4H'], ['1d', 'Diário'], ['1w', 'Semanal'], ['1M', 'Mensal']].map(([k, t]) => `<option value="${k}"${(st.min || 'own') === k ? ' selected' : ''}>${t}</option>`).join('')}</select></td><td><button type="button" class="lyr" data-ictla="1" title="Marcar todos os timeframes desta lista">✓</button><button type="button" class="lyr" data-ictla="0" title="Desligar o ICT em toda a lista">✕</button></td></tr>`; }).join('')}</table><div style="margin:10px 0 4px"><b>Por ativo</b></div>` : '';
-        const push = (tr) => { const L = lsAll().find((x) => x.id === tr.dataset.il); if (!L) return; const on = new Set([...tr.querySelectorAll('[data-ictl]:checked')].map((i) => i.dataset.ictl)), mn = tr.querySelector('[data-iclm]').value;
-          lstOf(L).forEach((s) => { const row = r.querySelector(`tr[data-is="${CSS.escape(s)}"]`); if (!row) return; row.querySelectorAll('[data-ict]').forEach((i) => { i.checked = on.has(i.dataset.ict); }); const se = row.querySelector('[data-icm]'); if (se) se.value = mn; }); tr.dataset.touched = '1'; };
-        lt.querySelectorAll('[data-ictl]').forEach((i) => i.addEventListener('change', () => { const at = ord.indexOf(i.dataset.ictl); i.closest('tr').querySelectorAll('[data-ictl]').forEach((x) => { const j = ord.indexOf(x.dataset.ictl); if (!i.checked && j > at) x.checked = false; if (i.checked && j < at) x.checked = true; }); push(i.closest('tr')); }));
-        lt.querySelectorAll('[data-iclm]').forEach((s) => s.addEventListener('change', () => push(s.closest('tr'))));
-        lt.querySelectorAll('[data-ictla]').forEach((b) => b.addEventListener('click', () => { b.closest('tr').querySelectorAll('[data-ictl]').forEach((i) => { i.checked = b.dataset.ictla === '1'; }); push(b.closest('tr')); })); }
       const q = $('#ictRecRow'), R = Array.isArray(settings.ictRecent) ? settings.ictRecent : ['4h'];
       if (q) q.innerHTML = 'Movimento recente também na estrutura de: ' + T5.map(([k, t]) => `<label style="margin-right:8px"><input type="checkbox" data-irc="${k}"${R.includes(k) ? ' checked' : ''}> ${t}</label>`).join(''); }
   }
   function ictCollect() {
     { const A = {}; document.querySelectorAll('[data-ia]').forEach((i) => { A[i.dataset.ia] = i.checked; }); if (document.querySelector('[data-ia]')) settings.ictAuto = A; }
     if (document.querySelector('#ictTbl tr[data-is]')) { const IA = {}, MN = {}; document.querySelectorAll('#ictTbl tr[data-is]').forEach((tr) => { const t = [...tr.querySelectorAll('[data-ict]:checked')].map((i) => i.dataset.ict); if (t.length) IA[tr.dataset.is] = t; const m = tr.querySelector('[data-icm]'); if (m && m.value !== 'own') MN[tr.dataset.is] = m.value; }); settings.ictA = IA; settings.ictMin = MN; }
-    { const rows = document.querySelectorAll('#ictLTbl tr[data-il]'); if (rows.length) { const IL = Object.assign({}, settings.ictL || {}); rows.forEach((tr) => { if (tr.dataset.touched || IL[tr.dataset.il]) IL[tr.dataset.il] = { tfs: [...tr.querySelectorAll('[data-ictl]:checked')].map((i) => i.dataset.ictl), min: tr.querySelector('[data-iclm]').value }; }); settings.ictL = IL; } }
     if (document.querySelector('[data-irc]')) settings.ictRecent = [...document.querySelectorAll('[data-irc]:checked')].map((i) => i.dataset.irc);
   }
   function openAlerts() {
@@ -6665,31 +6630,9 @@ function motor_() {
   }
   // ---------- pesquisa nos favoritos (lista e Quadro): nome, ticker, nome teu, inglês dos metais; os rácios entram se uma das pernas bater ----------
   let npFQ = '', npKind = 'all', npJKind = 'all';
-  // ---------- LISTAS (como as watch lists do TradingView): nome + uma letra/número; um ativo pode estar em várias ----------
-  const lsAll = () => settings.lists || [];
-  const lsOf = (s) => lsAll().filter((L) => (L.syms || []).includes(s));
-  const lsTags = (s) => lsOf(s).map((L) => `<span class="np-lt" title="Na lista ${npEsc(L.name)}">${npEsc(L.ch)}</span>`).join('');
-  function lsMigrate() {
-    if (settings.posBak) { delete settings.posBak; save('mss_settings4', settings); }   // a posição guardada da watch list antiga sai (pedido do Richy)
-    if (settings.listsV) return;
-    const f = settings.favs || [], mk = (id, name, ch, g) => ({ id, name, ch, syms: f.filter((s) => npGroup(s) === g) });
-    settings.lists = [mk('Lc', 'Cripto', 'C', 'c'), mk('La', 'Ações/futuros', 'A', 's'), mk('Lr', 'Rácios', 'R', 'r')].filter((L) => L.syms.length);
-    settings.watch = []; settings.pos = []; settings.listsV = 1; save('mss_settings4', settings);
-  }
-  function lsToggle(s, id, on) {
-    const L = lsAll().find((x) => x.id === id); if (!L) return;
-    L.syms = (L.syms || []).filter((x) => x !== s); if (on) { L.syms.push(s); if (!(settings.favs || []).includes(s)) addFavs([s]); lsInherit(s, L.id); }
-    save('mss_settings4', settings); npRender();
-  }
-  // um ativo que entra numa lista recebe os alertas e o ICT dessa lista (soma ao que já tinha: um ativo em duas listas recebe os das duas)
-  function lsInherit(s, id) {
-    const A = settings.alerts = settings.alerts || {}, la = (A.listAl || {})[id];
-    if (la) { const cur = alEff(alCfg(), s); A.per = A.per || {}; A.per[s] = Object.assign({}, cur, A.per[s] || {}); for (const k in la) if (la[k]) A.per[s][k] = true; }
-    const li = (settings.ictL || {})[id];
-    if (li && li.tfs && li.tfs.length) { const IA = settings.ictA = settings.ictA || {}; IA[s] = [...new Set((IA[s] || []).concat(li.tfs))]; if (li.min && li.min !== 'own') { settings.ictMin = settings.ictMin || {}; if (!settings.ictMin[s]) settings.ictMin[s] = li.min; } }
-  }
-  const npKindOk = (s, k) => (!k || k === 'all' ? true : k === 'a' ? !isRatio(s) : k === 'c' || k === 's' || k === 'r' ? npGroup(s) === k : ((lsAll().find((L) => L.id === k) || { syms: [] }).syms || []).includes(s));
-  const npKindBtns = (cur, attr) => `<div class="np-kind" role="group" aria-label="Listas"><button type="button" ${attr}="all" class="${!cur || cur === 'all' ? 'on' : ''}" title="Todos os favoritos">Todos</button>${lsAll().map((L) => `<button type="button" ${attr}="${L.id}" class="${cur === L.id ? 'on' : ''}" title="Lista ${npEsc(L.name)} (${(L.syms || []).length})"><b>${npEsc(L.ch)}</b><span class="ln"> ${npEsc(L.name)}</span></button>`).join('')}<button type="button" class="np-lsman" title="Criar, mudar o nome ou apagar listas">⚙ Listas</button></div>`;
+  const NP_KINDS = [['all', 'Tudo'], ['c', 'Cripto'], ['s', 'Ações'], ['r', 'Rácios']];
+  const npKindOk = (s, k) => (k === 'a' ? !isRatio(s) : k === 'c' || k === 's' || k === 'r' ? npGroup(s) === k : true);
+  const npKindBtns = (cur, attr) => `<div class="np-kind" role="group" aria-label="Mostrar">${NP_KINDS.map(([k, t]) => `<button type="button" ${attr}="${k}" class="${cur === k ? 'on' : ''}" title="${k === 'c' ? 'Só cripto' : k === 's' ? 'Ações, ETFs e futuros' : k === 'r' ? 'Só rácios' : 'Tudo'}">${t}</button>`).join('')}</div>`;
   const npNorm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   function npFavMatch(s, q) {
     q = npNorm(q).trim(); if (!q) return true;
@@ -6705,7 +6648,6 @@ function motor_() {
   const npFQBox = (id, ph) => `<div class="np-fqrow"><div class="np-fqw ${npFQ ? 'has' : ''}"><span class="np-fqi" aria-hidden="true">⌕</span><input id="${id}" class="np-fq" type="text" placeholder="${ph}" value="${npEsc(npFQ)}" autocomplete="off" spellcheck="false"><button type="button" class="np-fqx" data-fqx="${id}" title="Apagar a procura" aria-label="Apagar a procura">✕</button></div>${npKindBtns(npKind, 'data-kind')}</div>`;
   function npFQWire(id, rerender) {
     document.querySelectorAll('[data-kind]').forEach((b) => b.addEventListener('click', () => { npKind = b.dataset.kind; rerender(); }));
-    document.querySelectorAll('.np-lsman').forEach((b) => { if (!b._w) { b._w = 1; b.addEventListener('click', () => lsManage()); } });
     const i = $('#' + id); if (!i) return;
     i.addEventListener('input', () => { npFQ = i.value; npFQKeep(id, rerender); });
     i.addEventListener('keydown', (e) => { if (e.key === 'Escape' && npFQ) { e.preventDefault(); npFQ = ''; npFQKeep(id, rerender); } });
@@ -6720,7 +6662,7 @@ function motor_() {
       const g = npGroup(s); if (g !== lastG) { items += `<li class="np-grp" style="cursor:default;border:0">${g === 'c' ? 'Cripto' : g === 'r' ? 'Rácios (A ÷ B)' : 'Ações, ETFs e futuros'}</li>`; lastG = g; }
       const i = npInfo(s), b = i.best;
       const line = b && b.rank >= 2 ? `${b.st.name} ${b.dir === 1 ? '▲' : '▼'} ${b.rank === 4 ? 'pronto' : b.rank === 3 ? 'falta FVG' : 'falta quebra'}${b.ctx && !b.ctx.fav ? ` · contexto contra ${pct(b.ctx.pull)}` : b.ctx && b.ctx.pull > 78.6 ? ' · contexto fundo' : ''}${b.sweep && b.rank >= 3 ? ' 💧' : ''}` : '';
-      items += `<li data-s="${s}" data-g="${g}"><span class="np-h" title="Arrastar para mudar a ordem (só dentro do grupo)" aria-label="Arrastar ${s}">⠿</span><div style="flex:1;min-width:0"><div class="s">${lsTags(s)}${nmHtml(s)}${i.marks}</div><div class="p">${i.f && i.f.price != null ? fmt(i.f.price) : 'a carregar…'}${i.chg != null ? ` <span style="color:${i.chg >= 0 ? NPC('up') : NPC('dn')}">${i.chg >= 0 ? '+' : '−'}${Math.abs(i.chg).toFixed(1).replace('.', ',')}%</span>` : ''}</div>${line ? `<div class="ln">${line}</div>` : ''}</div><div class="sigs">${i.sigs}</div><button class="np-x" data-c="${s}" aria-label="Abrir o gráfico de ${s}" title="Abrir o gráfico">📈</button><button class="np-x" data-x="${s}" aria-label="Tirar ${s} dos favoritos" title="Tirar dos favoritos">✕</button></li>`;
+      items += `<li data-s="${s}" data-g="${g}"><span class="np-h" title="Arrastar para mudar a ordem (só dentro do grupo)" aria-label="Arrastar ${s}">⠿</span><div style="flex:1;min-width:0"><div class="s">${nmHtml(s)}${i.marks}</div><div class="p">${i.f && i.f.price != null ? fmt(i.f.price) : 'a carregar…'}${i.chg != null ? ` <span style="color:${i.chg >= 0 ? NPC('up') : NPC('dn')}">${i.chg >= 0 ? '+' : '−'}${Math.abs(i.chg).toFixed(1).replace('.', ',')}%</span>` : ''}</div>${line ? `<div class="ln">${line}</div>` : ''}</div><div class="sigs">${i.sigs}</div><button class="np-x" data-c="${s}" aria-label="Abrir o gráfico de ${s}" title="Abrir o gráfico">📈</button><button class="np-x" data-x="${s}" aria-label="Tirar ${s} dos favoritos" title="Tirar dos favoritos">✕</button></li>`;
     }
     box.innerHTML = `<h2 class="np-h2"><a href="#" class="np-blk" id="npBoardLk" title="Abrir o quadro com todos os favoritos e mais informação">Favoritos<small>quadro →</small></a></h2><div style="margin:-4px 0 6px;font-size:13px"><a href="#" id="npRevLk" title="Ativos em zona de correção com tudo o que bate certo para uma reversão — sem depender do gatilho"><b>Reversões prováveis →</b></a></div>
       <div class="np-legend">Um sinal por setup: ${setups.map((x) => x.name).join(' · ')}
@@ -7087,74 +7029,7 @@ ${AI_DAY_FORMAT}`;
     if (x.kind === 'sma' && parts.length >= 2) return `${parts[1]}: ${/desceu/.test(full) ? 'desceu até à SMA 200 💰' : 'subiu até à SMA 200'}`;
     return parts.join(' · ');
   }
-  // ---------- SINAIS: uma sub-aba por alerta, cada ativo fica enquanto o sinal for válido; "Todos" = ranking pela confluência ----------
-  const SIG_G = [['setup', 'Setups', ['setup', 'fvgd', 'conf']], ['ict', '🧲 ICT', ['ict']], ['brk', 'Quebra confirmada', ['brk']], ['rev', 'Reversão provável', ['rev']], ['div', 'Divergência RSI', ['div']], ['rz', 'Zona de reversão ⭐', ['rz']], ['ema', 'Cruzamento EMA 8/21', ['ema']], ['fvgx', '1.º FVG contrário', ['fvgx']], ['fvgl', 'FVG colado a linha tua', ['fvgl']], ['fvgr', '⚡ Pronto pela reação', ['fvgr']], ['fvgt', '⚠ Pronto pelo topo/fundo', ['fvgt']], ['fvg', 'FVG no pullback', ['fvg']], ['kz', 'Killzones', ['kz']], ['week', 'Liquidez dia/semana', ['week', 'day']], ['near', 'Perto da inversão', ['near']], ['sma', 'SMA 200', ['sma']], ['tgt', 'Perto do alvo', ['tgt']], ['line', 'Linhas e alertas de preço', ['line', 'palert']], ['fibz', 'Zona de entrada (Fib)', ['fibz']], ['kc', 'Keltner', ['kc']], ['earn', 'Resultados', ['earn']]];
-  const SIG_GOF = {}; SIG_G.forEach(([g, , ks]) => ks.forEach((k) => { SIG_GOF[k] = g; }));
-  const SIG_EXP = { '5m': 12 * 36e5, '15m': 12 * 36e5, '1h': 2 * 864e5, '4h': 5 * 864e5, '4hc': 5 * 864e5, '1d': 14 * 864e5, '1w': 42 * 864e5, '1M': 120 * 864e5, '3M': 120 * 864e5, '6M': 120 * 864e5, '1Y': 120 * 864e5 };
-  const SIG_STATE = new Set(['near', 'sma', 'rz', 'fibz', 'tgt', 'line', 'rev']);   // de estado: valem enquanto o preço ainda lá estiver
-  let npSigTab = 'all';
-  const pxNow = (s) => (s === symbol && data[selectedTf] ? data[selectedTf].price : favData[s] && favData[s].price) || null;
-  function sigActive() {
-    const now = Date.now(), raw = ((npFeed && npFeed.sig) || []).filter((x) => x.sym && (settings.favs || []).includes(x.sym) && SIG_GOF[x.kind]);
-    const inv = {}; raw.forEach((x) => { if (x.kind === 'invalid') inv[x.sym] = Math.max(inv[x.sym] || 0, x.at); });
-    const seen = new Set(), out = [];
-    for (const x of raw) {   // a mais recente de cada ativo × alerta × timeframe
-      const k = x.sym + '|' + x.kind + '|' + x.tf + '|' + (x.su || ''); if (seen.has(k)) continue; seen.add(k);
-      if (now - x.at > (SIG_EXP[x.tf] || 14 * 864e5)) continue;
-      if ((x.kind === 'setup' || x.kind === 'fvg' || x.kind === 'fvgd') && inv[x.sym] > x.at) continue;   // o vigia avisou que o setup foi invalidado
-      if (SIG_STATE.has(x.kind) && x.lo != null && x.hi != null) { const p = pxNow(x.sym), b = +x.bd || 0.01; if (p && (p < Math.min(x.lo, x.hi) * (1 - b) || p > Math.max(x.lo, x.hi) * (1 + b))) continue; }   // o preço já saiu: deixa de valer
-      out.push(Object.assign({ g: SIG_GOF[x.kind] }, x));
-    }
-    return out;
-  }
-  // divergências RSI no Diário e no Semanal, calculadas pela própria app (não vêm do vigia nem vão para o Telegram):
-  // a mais recente de cada ativo × timeframe, confirmada há 10 velas ou menos e com o preço ainda sem passar o extremo
-  function divSigs() {
-    const out = [], P = Math.max(2, +settings.divPivot || 5);
-    for (const s of settings.favs || []) for (const tf of ['1d', '1w']) {
-      const d = favData[s] && favData[s].tfs && favData[s].tfs[tf]; if (!d || !d.closed || !d.candles) continue;
-      let v; try { v = divergences(d).filter((x) => x.live).pop(); } catch (e) { continue; }
-      if (!v) continue;
-      const cl = d.closed, ci = Math.min(cl.length - 1, v.b.i + P), ago = cl.length - 1 - ci; if (ago > 10) continue;
-      const up = v.dir === 1, w = tf === '1d' ? (ago === 1 ? 'vela' : 'velas') : (ago === 1 ? 'semana' : 'semanas');
-      out.push({ sym: s, kind: 'div', g: 'div', tf, at: cl[ci].t, tg: false, dv: up,
-        text: `Divergência RSI\n${up ? '🟢 de alta' : '🔴 de baixa'}: ${up ? 'fundo mais baixo' : 'topo mais alto'} no preço (${fmt(v.a.p)} → ${fmt(v.b.p)}) com o RSI ${up ? 'a subir' : 'a descer'} (${v.ra.toFixed(0)} → ${v.rb.toFixed(0)}) · confirmada ${ago ? `há ${ago} ${w}` : 'na última vela'} · ${up ? 'possível subida' : 'possível descida'}; deixa de valer se o preço ${up ? 'fizer fundo abaixo de ' : 'fizer topo acima de '}${fmt(v.b.p)}` });
-    }
-    return out;
-  }
   function npRenderFeed() {
-    const tabs = $('#npSigTabs'), box = $('#npFeed'); if (!box) return;
-    { const kw = $('#npJKind'); if (kw) { kw.innerHTML = npKindBtns(npJKind, 'data-jkind').replace(/^<div[^>]*>|<\/div>$/g, ''); kw.querySelectorAll('[data-jkind]').forEach((b) => b.addEventListener('click', () => { npJKind = b.dataset.jkind; npRenderFeed(); })); kw.querySelectorAll('.np-lsman').forEach((b) => b.addEventListener('click', () => lsManage())); } }
-    const jq = (($('#npJQ') || {}).value || '').trim();
-    const divs = divSigs(), act = sigActive().concat(divs).filter((x) => (!jq || npFavMatch(x.sym, jq)) && (npJKind === 'all' || npKindOk(x.sym, npJKind)));
-    const byG = {}; act.forEach((x) => { (byG[x.g] = byG[x.g] || new Set()).add(x.sym); });
-    const gOfSym = {}; act.forEach((x) => { (gOfSym[x.sym] = gOfSym[x.sym] || new Set()).add(x.g); });
-    const ranked = Object.keys(gOfSym).sort((p, q) => gOfSym[q].size - gOfSym[p].size || nm(p).localeCompare(nm(q)));
-    if (tabs) { tabs.innerHTML = `<button data-sg="all" class="${npSigTab === 'all' ? 'on' : ''}" title="Os ativos com mais alertas válidos ao mesmo tempo">Todos<span class="n">${ranked.length}</span></button>${SIG_G.map(([g, lab]) => { const n = byG[g] ? byG[g].size : 0; return `<button data-sg="${g}" class="${npSigTab === g ? 'on' : ''}${n ? '' : ' z'}">${lab}<span class="n">${n}</span></button>`; }).join('')}<button data-sg="hist" class="${npSigTab === 'hist' ? 'on' : ''}" title="Todos os avisos por ordem de chegada (o antigo Jornal)">Histórico</button>`;
-      tabs.querySelectorAll('[data-sg]').forEach((b) => b.addEventListener('click', () => { npSigTab = b.dataset.sg; npRenderFeed(); })); }
-    const fl = $('#npFilters'); if (fl) fl.style.visibility = npSigTab === 'hist' ? '' : 'hidden';
-    if (npSigTab === 'hist') return npRenderHist();
-    const lab = (g) => (SIG_G.find((x) => x[0] === g) || [g, g])[1], ago = (t) => agoTxt(t);
-    const also = (s, g) => { const o = [...(gOfSym[s] || [])].filter((x) => x !== g); return o.length ? `<div class="also"><b>também em${o.length >= 3 ? ` <span class="up">(+${o.length})</span>` : ''}:</b> ${o.map((x) => `<a href="#" data-sgo="${x}">${npEsc(lab(x))}</a>`).join('')}</div>` : ''; };
-    const symH = (s) => `<a href="#" data-open="${npEsc(s)}">${npEsc(nm(s))}</a>${nm(s) !== s ? ` <span class="tk">${npEsc(s)}</span>` : ''}${lsTags(s)} <a href="#" class="np-chi" data-chart="${npEsc(s)}" title="Abrir o gráfico">📈</a>`;
-    $('#npFeedTitle').textContent = npSigTab === 'all' ? 'Sinais válidos agora · por confluência' : lab(npSigTab);
-    let html = '';
-    if (!npFeed && !divs.length) html = '<div class="np-empty">A ler os sinais do vigia…</div>';
-    else if (!((npFeed && npFeed.sig) || []).length && !divs.length) html = '<div class="np-empty">Ainda não há sinais: aparecem aqui depois de o vigia correr com a versão nova (todos os alertas de todos os favoritos; o Telegram só recebe os que escolheste em Alertas).</div>';
-    else if (npSigTab === 'all') {
-      html = ranked.map((s) => { const L = act.filter((x) => x.sym === s), last = Math.max(...L.map((x) => x.at));
-        return `<div class="np-sig"><div><div class="h"><span class="cnt" title="alertas diferentes válidos agora">${gOfSym[s].size}</span>${symH(s)}</div></div><div class="meta">último ${ago(last)}</div><div class="also">${[...gOfSym[s]].map((g) => `<a href="#" data-sgo="${g}">${npEsc(lab(g))} · ${[...new Set(L.filter((x) => x.g === g).map((x) => tfLabel(x.tf)))].join('/')}</a>`).join('')}</div></div>`; }).join('') || '<div class="np-empty">Nenhum sinal válido agora.</div>';
-    } else {
-      const L = act.filter((x) => x.g === npSigTab).sort((p, q) => (gOfSym[q.sym].size - gOfSym[p.sym].size) || q.at - p.at);
-      html = L.map((x) => { const ln = String(x.text || '').split('\n').map(npStrip).filter((l) => l && !/^Preço agora/.test(l)), st = SIG_STATE.has(x.kind) ? 'ainda lá' : x.kind === 'div' ? 'só na app' : 'válido';
-        return `<div class="np-sig"><div><div class="h">${x.kind === 'fvgd' ? '🔥 ' : ''}${symH(x.sym)} · ${tfLabel(x.tf)}${x.su ? ' · ' + npEsc(x.su) : ''}</div><div class="tx">${npEsc(ln[1] || ln[0] || '')}</div></div><div class="meta">${ago(x.at)}<br>${st}${x.tg ? ' · 📲' : ''}</div>${also(x.sym, x.g)}</div>`; }).join('') || `<div class="np-empty">Nenhum ativo com “${npEsc(lab(npSigTab))}” válido agora.</div>`;
-    }
-    box.innerHTML = html;
-    box.querySelectorAll('[data-sgo]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); npSigTab = a.dataset.sgo; npRenderFeed(); window.scrollTo(0, 0); }));
-    box.querySelectorAll('[data-open]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); npOpenAsset(a.dataset.open); }));
-    box.querySelectorAll('[data-chart]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); npOpenChart(a.dataset.chart); }));
-  }
-  function npRenderHist() {
     const box = $('#npFeed'); if (!box) return;
     const t0 = new Date(); t0.setHours(0, 0, 0, 0);
     $('#npFeedTitle').textContent = npFilter === 'today' ? 'O que aconteceu hoje' : 'O que aconteceu esta semana';
@@ -7276,57 +7151,24 @@ ${AI_DAY_FORMAT}`;
   }
   // ---------- WATCH LIST e POSIÇÕES (só favoritos; ficam na conta para o vigia) ----------
   const wOn = (s) => (settings.watch || []).includes(s);
-  const wIc = (s) => lsTags(s);   // (a watch list saiu: aqui mostram-se as letras das listas do ativo)
+  const wIc = (s) => (wOn(s) ? ' <span class="np-wi" title="Na watch list">👁</span>' : '');
   function wSet(s, on) { const w = (settings.watch || []).filter((x) => x !== s); if (on) w.push(s); settings.watch = w; save('mss_settings4', settings); npRender(); }
   let wMenu = null;
   const wMenuClose = () => { if (wMenu) { wMenu.remove(); wMenu = null; } };
   function wMenuOpen(s, x, y) {
-    wMenuClose();
+    wMenuClose(); if (!(settings.favs || []).includes(s)) return false;
     const m = document.createElement('div'); m.className = 'np-wmenu';
-    const body = () => `<div class="t">${npEsc(nm(s))} · listas</div>${lsAll().map((L) => `<label class="np-lsrow"><input type="checkbox" data-l="${L.id}"${(L.syms || []).includes(s) ? ' checked' : ''}> <b>${npEsc(L.ch)}</b> ${npEsc(L.name)}</label>`).join('') || '<div class="mu small" style="padding:4px 8px">Ainda não tens listas.</div>'}<hr><button type="button" data-ln="1">＋ Nova lista…</button><button type="button" data-lm="1">⚙ Gerir listas</button>`;
-    const wire = () => {
-      m.querySelectorAll('[data-l]').forEach((i) => { i.addEventListener('click', (e) => e.stopPropagation()); i.addEventListener('change', () => lsToggle(s, i.dataset.l, i.checked)); });
-      m.querySelector('[data-ln]').addEventListener('click', (e) => { e.stopPropagation(); const L = lsNew(); if (L) { lsToggle(s, L.id, true); m.innerHTML = body(); wire(); } });
-      m.querySelector('[data-lm]').addEventListener('click', (e) => { e.stopPropagation(); wMenuClose(); lsManage(); });
-    };
-    m.innerHTML = body(); document.body.appendChild(m); const r = m.getBoundingClientRect();
+    m.innerHTML = `<div class="t">${npEsc(nm(s))}</div><button type="button" data-w="${wOn(s) ? 0 : 1}">👁 ${wOn(s) ? 'Tirar da watch list' : 'Juntar à watch list'}</button><button type="button" data-p="1">📌 Abri posição</button>`;
+    document.body.appendChild(m); const r = m.getBoundingClientRect();
     m.style.left = Math.max(4, Math.min(x, innerWidth - r.width - 8)) + 'px'; m.style.top = Math.max(4, Math.min(y, innerHeight - r.height - 8)) + 'px';
-    wire(); wMenu = m; return true;
-  }
-  const lsChOk = (c, skip) => /^[A-Za-z0-9]$/.test(c) && !lsAll().some((L) => L.id !== skip && L.ch.toUpperCase() === c.toUpperCase());
-  function lsNew() {
-    const name = (prompt('Nome da nova lista:') || '').trim(); if (!name) return null;
-    let ch = (name.match(/[A-Za-z0-9]/) || ['1'])[0].toUpperCase(); if (!lsChOk(ch)) ch = '123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').find((c) => lsChOk(c)) || '0';
-    const c2 = (prompt(`Letra ou número que identifica a lista “${name}”:`, ch) || '').trim().slice(0, 1).toUpperCase(); if (c2 && lsChOk(c2)) ch = c2; else if (c2) alert(`“${c2}” não serve (tem de ser uma letra ou um número que nenhuma outra lista use). Fica “${ch}”.`);
-    const L = { id: 'L' + Date.now().toString(36), name, ch, syms: [] }; settings.lists = lsAll().concat([L]); save('mss_settings4', settings); npRender(); return L;
-  }
-  function lsManage() {
-    const w = document.createElement('div'); w.className = 'np-pmod';
-    const rows = () => lsAll().map((L) => `<div class="rw np-lsm" data-id="${L.id}"><input class="ch" maxlength="1" value="${npEsc(L.ch)}" title="Letra ou número"> <input class="nm" value="${npEsc(L.name)}"> <span class="mu small">${(L.syms || []).length} ativos</span> <button type="button" class="up" title="Subir">▲</button><button type="button" class="dl" title="Apagar a lista (os ativos continuam nos favoritos)">🗑</button></div>`).join('') || '<p class="mu">Ainda não tens listas.</p>';
-    w.innerHTML = `<div class="box"><h3>⚙ Listas</h3><p class="small mu">Cada lista tem um nome e uma letra ou número. Para pôr um ativo numa lista: botão direito no nome dele, em qualquer aba. Apagar uma lista não tira os ativos dos favoritos.</p><div class="lsrows">${rows()}</div><p><button type="button" class="add">＋ Nova lista</button></p><div class="bt"><button type="button" class="ok">Guardar</button><button type="button" class="no">Cancelar</button></div></div>`;
-    document.body.appendChild(w); const close = () => w.remove();
-    let draft = JSON.parse(JSON.stringify(lsAll()));
-    const paint = () => { const box = w.querySelector('.lsrows'); const keep = settings.lists; settings.lists = draft; box.innerHTML = rows(); settings.lists = keep;
-      box.querySelectorAll('.np-lsm').forEach((r) => { const L = draft.find((x) => x.id === r.dataset.id);
-        r.querySelector('.ch').addEventListener('input', (e) => { L.ch = e.target.value.toUpperCase(); }); r.querySelector('.nm').addEventListener('input', (e) => { L.name = e.target.value; });
-        r.querySelector('.up').addEventListener('click', () => { const k = draft.indexOf(L); if (k > 0) { draft.splice(k, 1); draft.splice(k - 1, 0, L); paint(); } });
-        r.querySelector('.dl').addEventListener('click', () => { if (confirm(`Apagar a lista “${L.name}”? (os ${(L.syms || []).length} ativos continuam nos favoritos)`)) { draft = draft.filter((x) => x !== L); paint(); } }); }); };
-    paint();
-    w.querySelector('.add').addEventListener('click', () => { const used = new Set(draft.map((x) => x.ch.toUpperCase())); const ch = '123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').find((c) => !used.has(c)) || '0'; draft.push({ id: 'L' + Date.now().toString(36), name: 'Nova lista', ch, syms: [] }); paint(); });
-    w.querySelector('.no').addEventListener('click', close); w.addEventListener('click', (e) => { if (e.target === w) close(); });
-    w.querySelector('.ok').addEventListener('click', () => {
-      const chs = draft.map((x) => (x.ch || '').toUpperCase());
-      if (draft.some((x) => !/^[A-Z0-9]$/.test((x.ch || '').toUpperCase()) || !x.name.trim())) { alert('Cada lista precisa de um nome e de uma letra ou número.'); return; }
-      if (new Set(chs).size !== chs.length) { alert('Duas listas não podem ter a mesma letra/número.'); return; }
-      draft.forEach((x) => { x.ch = x.ch.toUpperCase(); x.name = x.name.trim(); }); settings.lists = draft;
-      if (npKind !== 'all' && !draft.some((x) => x.id === npKind)) npKind = 'all';
-      save('mss_settings4', settings); close(); npRender();
-    });
+    m.querySelector('[data-w]').addEventListener('click', (e) => { e.stopPropagation(); wSet(s, e.currentTarget.dataset.w === '1'); wMenuClose(); });
+    m.querySelector('[data-p]').addEventListener('click', (e) => { e.stopPropagation(); wMenuClose(); posDialog(s); });
+    wMenu = m; return true;
   }
   // o ativo por baixo do rato: qualquer nome/linha com o símbolo (listas, folha do ativo, título do gráfico)
   const symAt = (el) => { const e = el && el.closest && el.closest('[data-open],[data-chart],[data-ais],[data-wsym],[data-s],#chartTitle,#npAssetHead h2'); if (!e) return null;
     if (e.id === 'chartTitle' || (e.matches && e.matches('#npAssetHead h2'))) return symbol; return e.dataset.open || e.dataset.chart || e.dataset.ais || e.dataset.wsym || e.dataset.s || null; };
-  document.addEventListener('contextmenu', (ev) => { if (ev.target.closest && ev.target.closest('#chart')) return; const s = symAt(ev.target); if (!s) return; ev.preventDefault(); wMenuOpen(s, ev.clientX, ev.clientY); });
+  document.addEventListener('contextmenu', (ev) => { if (ev.target.closest && ev.target.closest('#chart')) return; const s = symAt(ev.target); if (!s || !(settings.favs || []).includes(s)) return; ev.preventDefault(); wMenuOpen(s, ev.clientX, ev.clientY); });
   document.addEventListener('click', (ev) => { if (wMenu && !wMenu.contains(ev.target)) wMenuClose(); }, true);
   document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') wMenuClose(); });
 
@@ -7884,7 +7726,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
   }
   function npRenderEma() {
     const box = $('#npEma'); if (!box) return;
-    const all = emaRows().filter((r) => !r.nodata && npKindOk(r.s, npEmaK) && (!npOnly || r.s === npOnly)), so = settings.emaSort || 'days';
+    const all = emaRows().filter((r) => !r.nodata && (npEmaK === 'all' || npGroup(r.s) === npEmaK) && (!npOnly || r.s === npOnly)), so = settings.emaSort || 'days';
     const sec3 = all.filter((r) => r.ev).sort((a, b) => a.ev.k - b.ev.k), rest = all.filter((r) => !r.ev);
     const srt = (L) => L.sort(so === 'gap' ? (a, b) => Math.abs(a.gap) - Math.abs(b.gap) : (a, b) => a.days - b.days);
     const upL = srt(rest.filter((r) => r.up)), dnL = srt(rest.filter((r) => !r.up)), nod = emaRows().filter((r) => r.nodata).length;
@@ -7913,14 +7755,13 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     const head3 = `<tr><th>Ativo</th><th>O que aconteceu</th>${h7}<th>Preço</th><th class="rn" title="EMA 8/21 do Semanal: 🟢 8 acima da 21 · 🔴 8 abaixo">EMA 8/21 Semanal</th></tr>`;
     const tbl = (h, L, rf, empty) => `<div class="revwrap"><table class="revtbl ematbl">${h}${L.map(rf).join('') || `<tr><td colspan="13" class="mu">${empty}</td></tr>`}</table></div>`;
     box.innerHTML = `${npOnlyBar()}<div class="bhead"><div><h2>EMA 8/21 · Diário</h2><div class="sub">Favoritos sem rácios · só fechos diários · os 7 dias (o da direita é hoje, em itálico enquanto a vela está aberta) = a distância entre a EMA 8 e a EMA 21 em cada fecho (% do preço; verde = 8 acima) · toque = as duas médias a menos de 0,1% do preço${nod ? ` · ${nod} sem dados ainda` : ''}</div></div>
-      <div class="revbar">${npKindBtns(npEmaK, 'data-ek')}
+      <div class="revbar"><div class="np-ff">${[['all', 'Todos'], ['c', 'Cripto'], ['s', 'Ações/futuros']].map(([k, t]) => `<button data-ek="${k}" class="${npEmaK === k ? 'on' : ''}">${t}</button>`).join('')}</div>
       <div class="np-ff">${[['days', 'Ordenar por dias'], ['gap', 'por distância']].map(([k, t]) => `<button data-es="${k}" class="${so === k ? 'on' : ''}">${t}</button>`).join('')}</div></div></div>
       <div class="np-ff emasub" style="margin-top:14px">${[['up', `<span class="np-dot g">●</span> 8 acima da 21 (${upL.length})`], ['dn', `<span class="np-dot r">●</span> 21 acima da 8 (${dnL.length})`], ['ev', `Toques ou cruzamentos · últimos 3 fechos (${sec3.length})`]].map(([k, t]) => `<button data-esub="${k}" class="${npEmaSub === k ? 'on' : ''}">${t}</button>`).join('')}</div>
       <div style="margin-top:10px">${npEmaSub === 'ev' ? tbl(head3, sec3, row3, 'Nenhum toque nem cruzamento nos últimos 3 fechos.') : npEmaSub === 'dn' ? tbl(head, srtList('ema', dnL, ER), row, 'Nenhum.') : tbl(head, srtList('ema', upL, ER), row, 'Nenhum.')}</div>`;
     box.querySelectorAll('[data-esub]').forEach((b) => b.addEventListener('click', () => { npEmaSub = b.dataset.esub; npRenderEma(); }));
     npOnlyWire(box, npRenderEma);
     box.querySelectorAll('[data-ek]').forEach((b) => b.addEventListener('click', () => { npEmaK = b.dataset.ek; npRenderEma(); }));
-    box.querySelectorAll('.np-lsman').forEach((b) => b.addEventListener('click', () => lsManage()));
     box.querySelectorAll('[data-es]').forEach((b) => b.addEventListener('click', () => { settings.emaSort = b.dataset.es; save('mss_settings4', settings); npRenderEma(); }));
     box.querySelectorAll('[data-ech]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); selectedTf = '1d'; save('mss_tf', selectedTf); npKeepTf = true; npOpenChart(a.dataset.ech); }));
     box.querySelectorAll('[data-open]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); npOpenAsset(a.dataset.open); }));
@@ -8659,7 +8500,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     box.querySelectorAll('[data-open]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); npOpenAsset(a.dataset.open); }));
     box.querySelectorAll('[data-chart]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); selectedTf = a.dataset.tf; save('mss_tf', selectedTf); npKeepTf = true; npOpenChart(a.dataset.chart); }));
   }
-  function npRender() { if (document.body.dataset.np !== '1') return; lsMigrate(); if (npView === 'feed') { npRenderRail(); npRenderFocus(); npRenderFeed(); } else if (npView === 'board') npRenderBoard(); else if (npView === 'focus') npRenderFocusAll(); else if (npView === 'rev') npRenderRev(); else if (npView === 'setups') npRenderSetups(); else if (npView === 'fvg') npRenderFvg(); else if (npView === 'bell') npRenderBell(); else if (npView === 'ema') npRenderEma(); else if (npView === 'bt') npRenderBt(); else if (npView === 'ai') npRenderAiTab(); else if (npView === 'watch') npRenderWatch(); else npRenderAssetHead(); npSyncStatus(); }
+  function npRender() { if (document.body.dataset.np !== '1') return; if (npView === 'feed') { npRenderRail(); npRenderFocus(); } else if (npView === 'board') npRenderBoard(); else if (npView === 'focus') npRenderFocusAll(); else if (npView === 'rev') npRenderRev(); else if (npView === 'setups') npRenderSetups(); else if (npView === 'fvg') npRenderFvg(); else if (npView === 'bell') npRenderBell(); else if (npView === 'ema') npRenderEma(); else if (npView === 'bt') npRenderBt(); else if (npView === 'ai') npRenderAiTab(); else if (npView === 'watch') npRenderWatch(); else npRenderAssetHead(); npSyncStatus(); }
   function npBack() {
     if (npFrom === 'board') { npShowBoard(); setTimeout(() => window.scrollTo(0, npBoardY), 30); }
     else if (npFrom === 'focus') { npShowFocusAll(); setTimeout(() => window.scrollTo(0, npBoardY), 30); }
@@ -9034,7 +8875,7 @@ Usa só os números destes dados.`;
       if (!synthCache[sym]) synthData(sym).then(() => { if (symbol === sym && npView === 'asset') inf.textContent = synthInfo(sym); }).catch((e) => { inf.textContent = e.message || String(e); });
     }
     { const wb = $('#npWatchB'), pb = $('#npPosB'); if (wb) wb.addEventListener('click', () => wSet(symbol, !wOn(symbol))); if (pb) pb.addEventListener('click', () => posDialog(symbol)); }
-    $('#npStar').addEventListener('click', () => { if ((settings.favs || []).includes(symbol)) { if (!removeFavOk(symbol)) return; settings.favs = settings.favs.filter((x) => x !== symbol); save('mss_settings4', settings); updateStar(); } else { addFavs([symbol]); if (!lsAll().some((L) => L.id === npKind) && lsAll().length) { const r = $('#npStar').getBoundingClientRect(); setTimeout(() => wMenuOpen(symbol, r.left, r.bottom + 4), 30); } } npRender(); });
+    $('#npStar').addEventListener('click', () => { if ((settings.favs || []).includes(symbol)) { if (!removeFavOk(symbol)) return; settings.favs = settings.favs.filter((x) => x !== symbol); save('mss_settings4', settings); updateStar(); } else addFavs([symbol]); npRender(); });
     const ra = $('#npReauto'); if (ra) ra.addEventListener('click', () => recreateAuto(symbol));
   }
   function npMountDetail() {
@@ -9301,7 +9142,7 @@ Usa só os números destes dados.`;
     q.addEventListener('input', () => { clearTimeout(tq); const v = q.value.trim(); if (v.length < 2) { sug.style.display = 'none'; return; } tq = setTimeout(async () => { const fh = favHits(v), r = await searchAssets(v); if (q.value.trim() !== v) return; npShowSug(sug, fh.concat(r.filter((o) => !fh.some((x) => x.symbol === o.symbol))), pick); }, 400); });
     q.addEventListener('blur', () => setTimeout(() => { sug.style.display = 'none'; }, 200));
     const jq = $('#npJQ'); if (jq) { jq.addEventListener('input', npRenderFeed); jq.addEventListener('keydown', (e) => { if (e.key === 'Escape') { jq.value = ''; npRenderFeed(); } }); $('#npJQX').addEventListener('click', () => { jq.value = ''; npRenderFeed(); jq.focus(); });
-      const kw = $('#npJKind'); if (kw) { kw.innerHTML = npKindBtns(npJKind, 'data-jkind').replace(/^<div[^>]*>|<\/div>$/g, ''); kw.querySelectorAll('[data-jkind]').forEach((b) => b.addEventListener('click', () => { npJKind = b.dataset.jkind; npRenderFeed(); })); kw.querySelectorAll('.np-lsman').forEach((b) => b.addEventListener('click', () => lsManage())); } }
+      const kw = $('#npJKind'); if (kw) { kw.innerHTML = npKindBtns(npJKind, 'data-jkind').replace(/^<div[^>]*>|<\/div>$/g, ''); kw.querySelectorAll('[data-jkind]').forEach((b) => b.addEventListener('click', () => { npJKind = b.dataset.jkind; npRenderFeed(); })); } }
     npTipInit(); mlInit(); navWatchModals(); try { history.replaceState({ v: 'feed' }, ''); } catch (e) {} setTimeout(fillAutoNames, 4000);
     npEnter();   // a app abre sempre no jornal
     // gráfico aberto: carregar no nome do ativo abre a folha completa do ativo
