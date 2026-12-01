@@ -1,4 +1,4 @@
-// alertas-motor.js — vigia do Scanner de Estrutura (gerado; não editar à mão). 2026-12-01T14:29:02.666Z
+// alertas-motor.js — vigia do Scanner de Estrutura (gerado; não editar à mão). 2026-12-01T14:59:13.950Z
 // Motor de estrutura de mercado (estilo ICT, quebras confirmadas por fecho do corpo)
 // candles: [{t, o, h, l, c, v}] apenas velas FECHADAS, por ordem cronológica
 (function (root) {
@@ -1215,6 +1215,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
   }
   // este ativo tem algum alerta ligado? (senão o vigia nem o analisa)
   function anyOn(A, sym, S) {
+    return true;   // a aba Sinais da app mostra todos os alertas de todos os favoritos: o vigia analisa sempre todos
     if (isW(S, sym) || ((S && S.pos) || []).some((p) => p.sym === sym) || (((S && S.ictA) || {})[sym] || []).length) return true;
     const e = effA(A, sym, S), su = e.setupOn && ((S && S.setups) || []).some((x) => x.on && (e.setups || {})[x.name] !== false);
     const ln = (e.lineOn && (((S && S.lines) || {})[sym] || []).some((l) => l.alert || e.lineAll)) || ((S && S.pAlerts) || {})[sym] && S.pAlerts[sym].length;
@@ -1622,7 +1623,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
       }
       if (prot != null) lines.push(`Invalida ${up ? 'abaixo' : 'acima'} de ${fmt(prot)}`);
       if (A.fvgOn) lines.push('<i>A seguir: aviso quando o preço tocar num FVG para lá dos 50% da pernada.</i>');
-      out.push({ kind: 'setup', sym, tf: su.zone, text: lines.join('\n') });
+      out.push({ kind: 'setup', sym, tf: su.zone, su: su.name, text: lines.join('\n') });
       // segue o pullback desta quebra (alerta 4)
       const s0 = dt.int.res.state;
       if (s0 && s0.prot) {
@@ -1728,7 +1729,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
         if (c.ct < now - 40 * 6e4 || st.silent) continue;
         const nm = `${side === 1 ? 'topo' : 'fundo'} ${r.id === 'day' ? 'do dia anterior' : r.id === 'asia' ? 'da Ásia' : 'de Londres'}`;
         const back = side === 1 ? c.c <= p : c.c >= p;
-        out.push({ kind: 'kz', sym, text: [
+        out.push({ kind: 'kz', sym, tf: '5m', text: [
           `⏱ <b>Killzone ${kz[0]} · ${esc(sym)}</b>`,
           back ? `💧 Sweep do ${nm} (${fmt(p)}): a vela de 5m fechou de volta ${side === 1 ? 'abaixo' : 'acima'} (${fmt(c.c)})`
             : `${side === 1 ? '▲' : '▼'} ${nm[0].toUpperCase() + nm.slice(1)} (${fmt(p)}) apanhado: a vela de 5m fechou ${side === 1 ? 'acima' : 'abaixo'} (${fmt(c.c)})`,
@@ -1762,7 +1763,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
         const back = side === 1 ? c.c <= p : c.c >= p;
         if (back ? !A.weekSweep : !A.weekClose) continue;
         const nm = (side === 1 ? 'Máximo' : 'Mínimo') + (id === 'week' ? ' da semana anterior' : ' do dia anterior');
-        out.push({ kind: id, sym, text: [
+        out.push({ kind: id, sym, tf: id === 'week' ? '4h' : '1h', text: [
           `${back ? '💧' : side === 1 ? '▲' : '▼'} <b>Liquidez ${id === 'week' ? 'semanal' : 'diária'} · ${esc(sym)}</b>`,
           back ? `${nm} (${fmt(p)}) varrido — <b>sweep</b>: a vela de 1H fechou de volta ${side === 1 ? 'abaixo' : 'acima'} (${fmt(c.c)})`
             : `${nm} (${fmt(p)}) apanhado <b>com vela</b>: a vela de 1H fechou ${side === 1 ? 'acima' : 'abaixo'} (${fmt(c.c)})`,
@@ -1786,7 +1787,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
         if (st.seen[key]) continue; st.seen[key] = now;
         if (st.silent) continue;
         const below = z.hi < p, what = below ? (tr === -1 ? 'possível fim da descida' : 'apoio forte') : z.lo > p ? (tr === 1 ? 'possível fim da subida' : 'resistência forte') : 'preço dentro da zona';
-        out.push({ kind: 'rz', sym, text: [
+        out.push({ kind: 'rz', sym, tf: id, lo: z.lo, hi: z.hi, bd: pc * 2, text: [
           `⭐ <b>Zona de reversão · ${LBL[id]} · ${esc(sym)}</b>`,
           `${dist ? `A ${pct(dist * 100)} da zona` : 'Dentro da zona'} ${fmt(z.lo)}–${fmt(z.hi)} — ${what}.`,
           `Coincidem: ${z.parts.join(' + ')}.`,
@@ -1808,7 +1809,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
       if (st.seen[key]) continue; st.seen[key] = now;
       if (st.silent) continue;
       const up = lb.dir === 1, ch = lb.type === 'CHoCH';
-      out.push({ kind: 'brk', sym, text: [
+      out.push({ kind: 'brk', sym, tf: id, text: [
         `${ch ? '🔄' : '➡️'} <b>Quebra confirmada · ${LBL[id]} · ${esc(sym)}</b>`,
         `${lb.type} ${up ? '▲' : '▼'}: fecho ${fmt(c.c)} ${up ? 'acima' : 'abaixo'} de ${fmt(lb.level)}.`,
         ch ? `A estrutura do ${LBL[id]} virou ${up ? 'para cima' : 'para baixo'}.` : `A ${up ? 'subida' : 'descida'} do ${LBL[id]} continua.`,
@@ -1847,7 +1848,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     const c = cl[n - 1], end = c.ct != null ? c.ct : c.t + 864e5; if (now - end > 4 * 864e5) return;
     const key = `e|${sym}|${c.t}|${s1}`; if (st.seen[key]) return; st.seen[key] = now; if (st.silent) return;
     const up = s1 === 1;
-    out.push({ kind: 'ema', sym, text: [
+    out.push({ kind: 'ema', sym, tf: '1d', text: [
       `${up ? '🟢' : '🔴'} <b>Cruzamento EMA 8/21 · Diário · ${esc(sym)}</b>`,
       `Cruzamento ${up ? 'de alta (bull)' : 'de baixa (bear)'}: no fecho de ${fmt(c.c)}, a EMA 8 (${fmt(a[n - 1])}) passou para ${up ? 'cima' : 'baixo'} da EMA 21 (${fmt(b[n - 1])}).`,
     ].join('\n') });
@@ -1874,7 +1875,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
         st.seen[key] = now;
         if (st.silent) continue;
         const inv = kind === 'inv';
-        out.push({ kind: 'near', sym, text: [
+        out.push({ kind: 'near', sym, tf: id, lo: lvl, hi: lvl, bd: (2 * thr) / price, text: [
           `${inv ? '⚠️' : '↗'} <b>Perto da ${inv ? 'inversão' : 'continuação'} · ${LBL[id]} · ${esc(sym)}</b>`,
           `${d.uni ? 'Estrutura' : 'Tendência principal'} ${up ? 'em subida' : 'em descida'}: o preço (${fmt(price)}) está a ${pct(gap / price * 100)} ${inv ? 'do limite' : (up ? 'do topo da perna' : 'do fundo da perna')} ${fmt(lvl)}.`,
           inv ? `Um fecho ${up ? 'abaixo' : 'acima'} = CHoCH: a tendência do ${LBL[id]} vira para ${up ? 'baixo' : 'cima'}.` : `Um fecho ${up ? 'acima' : 'abaixo'} = BOS: a tendência do ${LBL[id]} continua.`,
@@ -1904,7 +1905,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
       if (st.silent) continue;
       const down = rec.side === 1, d = dm[id], sn = d && d.ext && d.ext.snap;
       const tr = sn && sn.trend ? `${d && d.uni ? 'Estrutura' : 'Tendência principal'} do ${LBL[id]}: ${sn.trend === 1 ? '▲ subida' : '▼ descida'}${sn.pullback != null ? ` · correção ${pct(sn.pullback)}` : ''}` : '';
-      out.push({ kind: 'sma', sym, text: [
+      out.push({ kind: 'sma', sym, tf: id, lo: lvl, hi: lvl, bd: (+A.smaRearm || 5) / 100, text: [
         `${down ? '💰' : '🧱'} <b>SMA 200 · ${LBL[id]} · ${esc(sym)}</b>`,
         down ? `O preço desceu até à SMA 200 (${fmt(sma)}) — está a ${pct(Math.abs(dist) * 100)} dela. Possível zona de compra.` : `O preço subiu até à SMA 200 (${fmt(sma)}) — está a ${pct(Math.abs(dist) * 100)} dela. Teste à média: resistência ou recuperação.`,
         tr,
@@ -1931,7 +1932,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
         if (A.fibStar && !star) continue;   // "só com confluência ⭐": sem alvo do TF de baixo na zona, não avisa (e pode avisar mais tarde se a ⭐ aparecer)
         st.fibz[key] = now;
         if (st.silent) continue;
-        out.push({ kind: 'fibz', sym, text: [
+        out.push({ kind: 'fibz', sym, tf: id, lo: k === 'e' ? f.entry.lo : f.deep, hi: k === 'e' ? f.entry.hi : f.deep, bd: 0.03, text: [
           `${up ? '🟢' : '🔴'} <b>Zona de entrada · ${LBL[id]} · ${esc(sym)}</b>`,
           `O preço (${fmt(p)}) entrou na ${nmz} da ${up ? 'subida' : 'descida'} (1 = ${fmt(f.A)} → 0 = ${fmt(f.B)}): ${val} · retração ${pct(r)}. Possível ${up ? 'compra' : 'venda'} — espera a quebra no timeframe de baixo.`,
           star ? `⭐ ${FB.starName(star, dl, LBL[lo])} (${fmt(star.lo)} – ${fmt(star.hi)}) cai nesta zona` : '',
@@ -1960,7 +1961,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
         if (!side || (!rec.armed && side === rec.side)) continue;
         rec.armed = false; rec.side = side;
         if (st.silent || n < cs.length - 1) continue;   // só avisa a vela que acabou de fechar
-        out.push({ kind: 'kc', sym, text: `📏 <b>Keltner · ${LBL[id]} · ${esc(sym)}</b>\nA vela fechou ${side === 1 ? 'acima da banda de cima' : 'abaixo da banda de baixo'} do Keltner (±3 ATR): fecho ${fmt(lc.c)}, banda ${fmt(side === 1 ? upB : dnB)}. Preço muito esticado — possível exaustão ${side === 1 ? 'da subida' : 'da descida'}.` });
+        out.push({ kind: 'kc', sym, tf: id, text: `📏 <b>Keltner · ${LBL[id]} · ${esc(sym)}</b>\nA vela fechou ${side === 1 ? 'acima da banda de cima' : 'abaixo da banda de baixo'} do Keltner (±3 ATR): fecho ${fmt(lc.c)}, banda ${fmt(side === 1 ? upB : dnB)}. Preço muito esticado — possível exaustão ${side === 1 ? 'da subida' : 'da descida'}.` });
       }
     }
   }
@@ -1987,7 +1988,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
       const N = 8, key = `${sym}|${id}|${f.A.toPrecision(6)}|${f.B.toPrecision(6)}`;
       if (ok.length < (+A.revMin || 5) || st.rev[key]) continue;
       st.rev[key] = now; if (st.silent) continue;
-      out.push({ kind: 'rev', sym, tf: id, text: [
+      out.push({ kind: 'rev', sym, tf: id, lo: zl, hi: zh, bd: 0.01, text: [
         `🔄 <b>Reversão provável · ${LBL[id]} · ${esc(sym)}</b> — ${ok.length}/${N} sinais`,
         `${dir === 1 ? 'Zona de Long' : 'Zona de Short'} · correção ${pct(z.pullback)} · preço ${fmt(p)}`,
         `A favor: ${ok.map((x) => '✔ ' + x).join(' · ')}`,
@@ -2009,7 +2010,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
       if (up ? price < x.origin : price > x.origin) return false;   // passou a origem: setup invalidado
       const reached = up ? price >= x.near * (1 - pc) : price <= x.near * (1 + pc);
       if (!reached) return true;
-      if (A.tgtOn && !st.silent) out.push({ kind: 'tgt', sym, tf: x.tf, text: `🎯 <b>Perto do alvo · ${esc(x.name)} · ${esc(sym)}</b>\n${x.tname === 'topo da perna' || x.tname === 'fundo da perna' ? `O preço (${fmt(price)}) chegou perto do ${x.tname} do ${LBL[x.tf]} (${fmt(x.near)})` : `O preço (${fmt(price)}) chegou ao ${x.tname} do ${LBL[x.tf]} (${fmt(x.lo)} – ${fmt(x.hi)})`}. Pensa em realizar ou subir o stop.` });
+      if (A.tgtOn && !st.silent) out.push({ kind: 'tgt', sym, tf: x.tf, lo: x.near, hi: x.near, bd: 2 * pc, text: `🎯 <b>Perto do alvo · ${esc(x.name)} · ${esc(sym)}</b>\n${x.tname === 'topo da perna' || x.tname === 'fundo da perna' ? `O preço (${fmt(price)}) chegou perto do ${x.tname} do ${LBL[x.tf]} (${fmt(x.near)})` : `O preço (${fmt(price)}) chegou ao ${x.tname} do ${LBL[x.tf]} (${fmt(x.lo)} – ${fmt(x.hi)})`}. Pensa em realizar ou subir o stop.` });
       return false;
     });
   }
@@ -2070,7 +2071,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     const chHi = l.type === 'chan' ? Math.max(lnAt(l, now)(0), lnAt(l, now)(l.off || 0)) : null, vNow = lnAt(l, now)(hit.off);
     const what = l.type === 'chan' ? (vNow === chHi ? 'o teto do teu canal' : 'o chão do teu canal') : 'a tua diagonal';
     const mode = l.alMode || 'both';
-    out.push({ kind: 'line', sym, noTg: mode === 'app', text: `🔔 <b>${esc(sym)} · ${LBL[l.tf] || l.tf}</b>\nO preço tocou ${what} em ${fmt(hit.v)}${l.name ? ' · ' + esc(l.name) : ''}.${once ? '\n<i>Alerta desligado (era só uma vez). A linha fica no gráfico.</i>' : ''}`,
+    out.push({ kind: 'line', sym, tf: l.tf, lo: hit.v, hi: hit.v, bd: 0.01, noTg: mode === 'app', text: `🔔 <b>${esc(sym)} · ${LBL[l.tf] || l.tf}</b>\nO preço tocou ${what} em ${fmt(hit.v)}${l.name ? ' · ' + esc(l.name) : ''}.${once ? '\n<i>Alerta desligado (era só uma vez). A linha fica no gráfico.</i>' : ''}`,
       fire: firedRec({ k: once ? ak : ak + '|' + hit.c.t, sym, kind: 'line', id: l.id, alAt: l.alAt || l.at || 0, v: hit.v, t: hit.c.t, tf: l.tf, ctf: lc.id, name: l.name || '', what, mode, once }) });
   }
   // alertas de preço (linha horizontal criada com o botão direito no gráfico)
@@ -2135,7 +2136,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
       if (c.legF < N) continue; const inLeg = f.mid <= c.b;
       const key = `fx|${sym}|${id}|${d.closed[f.created].t}`; if (st.seen[key]) continue; st.seen[key] = now; if (st.silent) continue;
       const up = c.dir === 1, low = FVX_ORDER.slice(FVX_ORDER.indexOf(id) + 1).map((k) => cntTxt(k, dm[k], S)).filter(Boolean);
-      out.push({ kind: 'fvgx', sym, text: [
+      out.push({ kind: 'fvgx', sym, tf: id, text: [
         `⚠️ <b>Primeiro FVG contrário · ${LBL[id]} · ${esc(sym)}</b>`,
         `Depois de ${c.legF} FVG de ${up ? 'subida' : 'descida'} na perna (${fmt(sn.protected)} → ${fmt(sn.extreme)}) e nenhum contra, nasceu o primeiro FVG de ${up ? 'descida' : 'subida'} (${fmt(f.bot0 != null ? f.bot0 : f.bot)}–${fmt(f.top0 != null ? f.top0 : f.top)}) ${inLeg ? 'ainda dentro da perna' : 'na correção'}.`,
         `A ${up ? 'subida' : 'descida'} do ${LBL[id]} pode estar a esgotar-se. O limite da estrutura é ${fmt(sn.protected)}.`,
@@ -2155,7 +2156,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
       const fz = (f) => `${fmt(f.bot0 != null ? f.bot0 : f.bot)}–${fmt(f.top0 != null ? f.top0 : f.top)}`;
       if (fs.react && fs.react.valid && rsv.mode !== 'blocked' && fs.react.age <= 2 && A.fvgrOn) {
         const key = `fr|${sym}|${su.name}|${fs.react.at}`;
-        if (!st.seen[key]) { st.seen[key] = now; if (!st.silent) out.push({ kind: 'fvgr', sym, text: [
+        if (!st.seen[key]) { st.seen[key] = now; if (!st.silent) out.push({ kind: 'fvgr', sym, tf: su.trig, su: su.name, text: [
           `⚡ <b>Pronto pela reação · ${side} · ${esc(su.name)} · ${esc(sym)}</b>`,
           `Zona: ${Z} em zona de ${up ? 'compra' : 'venda'} (${pct(sz.pullback)}) · o preço tocou o FVG de ${up ? 'desconto' : 'prémio'} ${fz(fs.disc.f)}.`,
           `Gatilho: o ${G} criou o 1.º FVG ${up ? 'verde' : 'vermelho'} (${fz(fs.react.f)}) depois de uma série de FVG contra.`,
@@ -2164,7 +2165,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
       }
       if (fs.top && fs.top.conf && fs.top.conf.valid && fs.top.conf.age <= 2 && A.fvgtOn) {
         const key = `ft|${sym}|${su.name}|${fs.top.conf.at}`, c = fs.cz;
-        if (!st.seen[key]) { st.seen[key] = now; if (!st.silent) out.push({ kind: 'fvgt', sym, text: [
+        if (!st.seen[key]) { st.seen[key] = now; if (!st.silent) out.push({ kind: 'fvgt', sym, tf: su.trig, su: su.name, text: [
           `⚠ <b>Pronto pelo ${up ? 'topo' : 'fundo'} · ${up ? 'SHORT' : 'LONG'} · ${esc(su.name)} · ${esc(sym)}</b>`,
           `O ${Z} criou o 1.º FVG ${up ? 'vermelho' : 'verde'} (${fz(fs.top.f)}) depois de ${c.legF} ${up ? 'verdes' : 'vermelhos'}${fs.top.inLeg ? ', ainda no topo da perna' : ', no início da correção'}, e o ${G} confirmou com o seu 1.º ${up ? 'vermelho' : 'verde'} (${fz(fs.top.conf.f)}).`,
           `Ainda não há estrutura a confirmar: é um sinal antecipado, contra a tendência do ${Z}.`,
@@ -2173,7 +2174,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
       if (fs.double && rsv.mode !== 'blocked' && A.fvgdOn) {
         const lb = dm[su.trig].int.snap.lastBreak;
         if (lb && lb.barsAgo <= 2) { const key = `fd|${sym}|${su.name}|${fs.react.at}`;
-          if (!st.seen[key]) { st.seen[key] = now; if (!st.silent) out.push({ kind: 'fvgd', sym, text: [
+          if (!st.seen[key]) { st.seen[key] = now; if (!st.silent) out.push({ kind: 'fvgd', sym, tf: su.trig, su: su.name, text: [
             `🔥 <b>Setup pronto + FVG em sintonia · ${side} · ${esc(su.name)} · ${esc(sym)}</b>`,
             `${Z} em zona (${pct(sz.pullback)}), reação no FVG de ${up ? 'desconto' : 'prémio'} ${fz(fs.disc.f)}, 1.º FVG ${up ? 'verde' : 'vermelho'} no ${G} e agora a quebra de estrutura no ${G}.`,
           ].join('\n') }); } }
@@ -2226,7 +2227,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
       for (const c of cs) { const zk = `${c.f.dir}|${fmt(c.lo)}|${fmt(c.hi)}`; if (!zones.has(zk)) zones.set(zk, { c, tfs: [] }); zones.get(zk).tfs.push(LBL[c.id]); }
       const zl = [...zones.values()].map(({ c, tfs }) => `FVG ${c.f.dir === 1 ? 'verde (de subida)' : 'vermelho (de descida)'} ${fmt(c.lo)}–${fmt(c.hi)} (${tfs.join(', ')})`);
       const allTf = [...new Set(cs.map((c) => LBL[c.id]))].join(' + ');
-      out.push({ kind: 'fvgl', sym, text: [
+      out.push({ kind: 'fvgl', sym, tf: cs.map((x) => x.id).sort((p, q) => (TF_MS[p === '4hc' ? '4h' : p] || 0) - (TF_MS[q === '4hc' ? '4h' : q] || 0))[0], text: [
         `🎯 <b>FVG colado a uma linha tua · ${allTf} · ${esc(sym)}</b>`,
         `O preço (${fmt(price)}) está ${zl.length > 1 ? 'nos' : 'no'} ${zl.join(' e ')}, ${hit.dist === 0 ? (hit.fem ? 'atravessado pela' : 'atravessado pelo') : (hit.fem ? 'colado à' : 'colado ao')} ${hit.what} ${tl} (${fmt(hit.v)}).${hit.l.name ? ' · ' + esc(hit.l.name) : ''}`,
         dirs.size > 1 ? 'FVG dos dois lados na mesma linha: zona de decisão.' : `É a confluência mais forte: ${dirs.has(1) ? 'possível apoio' : 'possível resistência'}.`,
@@ -2240,7 +2241,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
   function ictAlerts(sym, raw, dm, S, A, st, now, out) {
     const AM = root.MSS_AMD, cfg = ((S.ictA || {})[sym] || []).filter((id) => ICT_ORD.includes(id) && !(A.tfOff && A.tfOff[id])); if (!AM || !cfg.length) return;
     const AU = S.ictAuto || {}, rec = Array.isArray(S.ictRecent) ? S.ictRecent : ['4h'], now0 = now;
-    st.ict = st.ict || {}; const blocks = [];
+    st.ict = st.ict || {}; const blocks = []; let itf = null;
     const lines = [];
     for (const l of ((S.lines || {})[sym] || []).filter((x) => !x.ictOff)) {
       const t0 = Math.min(l.t1, l.t2), t1 = Math.max(l.t1, l.t2), ext = l.ext !== false, tl = lnTfs(l).map((id) => LBL[id]).join('/');
@@ -2267,7 +2268,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
           const rf = Object.values(st.ict).filter((x) => x.s === sym && x.dir === p.dir && x.tf !== id && TF_MS[x.tf] < TF_MS[id] && Math.abs(x.tExt - tExt) <= 2 * TF_MS[id] && x.f).map((x) => LBL[x.tf]);
           st.ict[key] = { s: sym, tf: id, dir: p.dir, tExt, at: now, f: now };
           if (st.silent) continue;
-          blocks.push([head('🧲', rf.length ? 'padrão formado (reforço)' : 'padrão formado'),
+          if (!itf) itf = id; blocks.push([head('🧲', rf.length ? 'padrão formado (reforço)' : 'padrão formado'),
             `Sweep: ${p.ty} em ${fmt(p.lvl)} · extremo ${fmt(p.ext)}`,
             `Quebra rápida em ${fmt(p.brk)} → FVG ${fmt(lo)}–${fmt(hi)}`,
             rf.length ? `O mesmo sweep já tinha dado padrão no ${[...new Set(rf)].join(', ')} — agora confirmou também no ${LBL[id]}.` : null,
@@ -2285,7 +2286,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
       }
     }
     if (!blocks.length) return;
-    out.push({ kind: 'ict', sym, text: blocks.length === 1 ? blocks[0] : `🧲 <b>ICT · ${sym}</b> (${blocks.length} avisos)\n\n` + blocks.join('\n\n') });
+    out.push({ kind: 'ict', sym, tf: itf || cfg[cfg.length - 1], text: blocks.length === 1 ? blocks[0] : `🧲 <b>ICT · ${sym}</b> (${blocks.length} avisos)\n\n` + blocks.join('\n\n') });
   }
   function earnAlerts(earn, S, A, st, now) {
     const out = []; if (!A.earnOn || !earn) return out; const days = +A.earnDays || 2;
@@ -2323,8 +2324,29 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     B.lineMinMs = minMs;
     return B;
   }
+  // tudo ligado (para a app): os números e timeframes continuam a ser os dos Ajustes
+  function allOn(o, S) {
+    o = Object.assign({}, o); o.setups = Object.assign({}, o.setups); (S.setups || []).forEach((x) => { if (x.on) o.setups[x.name] = true; });
+    ['setupOn', 'confOn', 'fvgOn', 'kzOn', 'weekOn', 'nearOn', 'smaOn', 'tgtOn', 'lineOn', 'brkOn', 'rzOn', 'emaOn', 'fvgxOn', 'fvglOn', 'fvgrOn', 'fvgtOn', 'fvgdOn', 'fibOn', 'kcAlOn', 'revOn'].forEach((k) => { o[k] = true; });
+    o.posOn = false; o._pri = false; return o;
+  }
+  // este aviso vai também para o Telegram? (as caixas de Alertas → Por ativo / por lista)
+  function tgOf(A, m) {
+    const su = (n) => A.setupOn && (!n || (A.setups || {})[n] !== false);
+    switch (m.kind) {
+      case 'setup': case 'fvgd': return su(m.su);   // o 🔥 é uma marca do setup: segue a caixa do setup
+      case 'conf': return su(m.su) && A.confOn !== false;
+      case 'fvg': case 'invalid': return !!A.fvgOn;
+      case 'kz': return !!A.kzOn; case 'week': return !!A.weekOn; case 'day': return !!A.dayOn;
+      case 'brk': return !!A.brkOn; case 'rz': return !!A.rzOn; case 'ema': return !!A.emaOn; case 'near': return !!A.nearOn; case 'sma': return !!A.smaOn;
+      case 'tgt': return !!A.tgtOn; case 'fibz': return !!A.fibOn; case 'kc': return !!A.kcAlOn; case 'rev': return !!A.revOn;
+      case 'fvgx': return !!A.fvgxOn; case 'fvgl': return !!A.fvglOn; case 'fvgr': return !!A.fvgrOn; case 'fvgt': return !!A.fvgtOn;
+      case 'line': return !!A.lineOn; default: return true;   // alertas de preço, ICT (tabela própria), resultados
+    }
+  }
   function evaluateAsset(sym, raw, S, A0, edits, st, now) {
-    const A = monA(effA(A0, sym, S), S, sym), out = [], dm = {}, myPos = ((S && S.pos) || []).filter((p) => p.sym === sym);
+    // TODOS os alertas são calculados para todos os favoritos (aparecem sempre na aba Sinais da app); as escolhas de cada ativo/lista decidem só o que vai também para o Telegram
+    const Atg = monA(effA(A0, sym, S), S, sym), A = monA(allOn(effA(A0, sym, S), S), S, sym), out = [], dm = {}, myPos = [];
     curRaw = raw; curS = S;   // linhas medidas nas velas deste ativo
     const setupTfs = new Set();
     (S.setups || []).filter((x) => x.on && A.setups[x.name] !== false).forEach((x) => { setupTfs.add(x.zone); setupTfs.add(x.trig); const c = ctxOf(x); if (c) { setupTfs.add(c); if (FB && FB.NEXT[c] && FB.NEXT[FB.NEXT[c]]) setupTfs.add(FB.NEXT[FB.NEXT[c]]); if (FB && FB.CTX_UP[c]) setupTfs.add(FB.CTX_UP[c]); } if ((TF_MS[x.zone] || 0) < TF_MS['1M']) setupTfs.add('1M'); });
@@ -2366,6 +2388,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     // todos os avisos dizem o preço atual: os que não o mencionam ganham uma linha logo a seguir ao título
     { const pid = ['5m', '15m', '1h', '4h', '1d', '1w', '1M'].find((id) => raw[id] && raw[id].length), px = pid ? raw[pid][raw[pid].length - 1].c : null;
       if (px != null && isFinite(px)) out.forEach((m) => { if (!m.text || /[Pp]reço\s*\(|Preço agora/.test(m.text)) return; const L = m.text.split('\n'); L.splice(1, 0, `Preço agora: <b>${fmt(px)}</b>`); m.text = L.join('\n'); }); }
+    out.forEach((m) => { const t = tgOf(Atg, m); m.tg = t; if (!t) m.noTg = true; });
     if (A._pri) out.forEach((m) => { if (m.text && m.text.indexOf('ALERTA PRIORITÁRIO') < 0) m.text = '🚨 <b>ALERTA PRIORITÁRIO</b>\n' + m.text; m.pri = true; });
     return out;
   }
@@ -2560,6 +2583,10 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
   const MAX_ASSETS = 12;        // ativos diferentes descarregados por volta (as pernas dos rácios contam uma vez)
   const MAX_AN = 18;            // análises por volta (cada favorito, rácio ou não) — tempo de execução diário do Google: 90 min
   const TIME_MAX = 240e3;       // não começa ativos novos depois de 4 minutos (máximo do Google: 6)
+  // quanto tempo um sinal fica na aba Sinais (pelo timeframe do alerta)
+  const SIG_EXP = { '5m': 12 * 36e5, '15m': 12 * 36e5, '1h': 2 * 864e5, '4h': 5 * 864e5, '4hc': 5 * 864e5, '1d': 14 * 864e5, '1w': 42 * 864e5, '1M': 120 * 864e5, '3M': 120 * 864e5, '6M': 120 * 864e5, '1Y': 120 * 864e5 };
+  const TF_TXT = [['4H contexto', '4hc'], ['Anual', '1Y'], ['Mensal', '1M'], ['Semanal', '1w'], ['Diário', '1d'], ['6M', '6M'], ['3M', '3M'], ['4H', '4h'], ['1H', '1h'], ['15m', '15m'], ['5m', '5m']];
+  const tfFromText = (t) => { const l = String(t || '').split('\n')[0]; const f = TF_TXT.find(([w]) => l.indexOf(w) >= 0); return f ? f[1] : null; };
   const isCrypto = (s) => /^[A-Z0-9]{2,20}(USDT|USDC|FDUSD|BTC|ETH|BNB|EUR)$/.test(s) && !s.includes(':');
   const API_IV = { '1M': '1M', '1w': '1w', '1d': '1d', '4h': '4h', '1h': '1h', '15m': '15m', '5m': '5m' };
 
@@ -2781,12 +2808,12 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     let st = loadState();
     const first = !st;
     st = st || { seen: {}, trk: [], cur: 0, known: {}, log: [] };
-    st.known = st.known || {}; st.log = st.log || [];
+    st.known = st.known || {}; st.log = st.log || []; st.sig = st.sig || [];
     const favs = (S.favs || []).slice();
     const hb = { lastRun: now, favs: favs.length, done: [], err: [] };
     if (!A.on || !A.tgToken || !A.tgChat) {
       hb.off = !A.on ? 'alertas desligados na app' : 'falta ligar o Telegram na app';
-      fsSet(a, 'meta/alertlog', JSON.stringify(Object.assign(hb, { log: st.log }))); saveState(st); return hb;
+      fsSet(a, 'meta/alertlog', JSON.stringify(Object.assign(hb, { log: st.log, sig: st.sig }))); saveState(st); return hb;
     }
     st.trk = st.trk.filter((x) => favs.indexOf(x.sym) >= 0);
     const edits = {};
@@ -2868,9 +2895,12 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
       if (m.sym) { const n = SYN.nameOf(m.sym, own); if (n && n !== m.sym) m.text = m.text.split('· ' + m.sym + '</b>').join('· ' + n + ' (' + m.sym + ')</b>').split('<b>' + m.sym + ' ·').join('<b>' + n + ' (' + m.sym + ') ·'); }
       m.at = now; if (m.fire) fires.push(Object.assign(m.fire, { at: now, text: m.text }));
       if (!m.noTg) { const e = tg(A, m.text + linkLine(A, m), m); if (e) hb.err.push(e); }
-      st.log.unshift({ at: now, kind: m.kind, sym: m.sym, text: m.text });
+      st.log.unshift({ at: now, kind: m.kind, sym: m.sym, text: m.text, tg: !m.noTg });
+      // aba Sinais: cada aviso fica enquanto for válido (tempo pelo timeframe; os de estado, a app confirma ao vivo)
+      if (m.sym && m.kind !== 'info' && m.kind !== 'pos') st.sig.unshift({ at: now, kind: m.kind, sym: m.sym, tf: m.tf || tfFromText(m.text) || '1d', su: m.su || null, lo: m.lo, hi: m.hi, bd: m.bd, tg: !m.noTg, text: String(m.text || '').slice(0, 700) });
     }
-    st.log = st.log.slice(0, 80);
+    st.log = st.log.slice(0, 200);
+    st.sig = (st.sig || []).filter((x) => now - x.at < (SIG_EXP[x.tf] || 14 * 864e5)).slice(0, 700);
     // alertas 🔔 disparados (linhas e preços): ficam na conta (meta/fired) para a app mostrar na aba 🔔 e desligar os de "uma vez"
     try {
       const dsig = JSON.stringify([S.firedClr || 0, (S.firedDel || []).length, (S.firedDel || []).slice(-3)]);
@@ -2889,7 +2919,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     for (const o of [st.fibz, st.kc, st.rev, st.ta, st.tt]) if (o) for (const k of Object.keys(o)) if (favs.indexOf(k.split('|')[0]) < 0) delete o[k];
     saveState(st);
     hb.ms = Date.now() - t0;
-    const e = fsSet(a, 'meta/alertlog', JSON.stringify(Object.assign(hb, { log: st.log })));
+    const e = fsSet(a, 'meta/alertlog', JSON.stringify(Object.assign(hb, { log: st.log, sig: st.sig })));
     if (e) console.log(e);
     return hb;
   }

@@ -898,6 +898,8 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   .np-lsm { display:flex !important; align-items:center; gap:6px; flex-wrap:nowrap } .np-lsm .ch { width:2.6em !important; flex:0 0 auto; text-align:center; font-weight:700 } .np-lsm .nm { width:auto !important; flex:1 1 auto; min-width:8em } .np-lsm .mu { flex:0 0 auto; white-space:nowrap } .np-lsm button { flex:0 0 auto; padding:4px 8px }
   .np-kind { flex-wrap:wrap } .np-kind .np-lsman { opacity:.7 } #npRail .np-kind .ln { display:none } #npRail .np-kind button { padding:6px 9px }
   .np-lt:first-child { margin-left:0; margin-right:4px }
+  .np-sigtabs { display:flex; flex-wrap:wrap; gap:4px; margin:0 0 10px } .np-sigtabs button { font-size:12.5px; padding:4px 9px; border:1px solid var(--np-line,#ccc); background:transparent; color:var(--np-ink); border-radius:14px; cursor:pointer } .np-sigtabs button.on { background:var(--np-ink); color:var(--np-bg); border-color:var(--np-ink) } .np-sigtabs button .n { opacity:.65; margin-left:3px } .np-sigtabs button.z { opacity:.45 }
+  .np-sig { display:grid; grid-template-columns:1fr auto; gap:4px 12px; padding:9px 2px; border-bottom:1px solid var(--np-line,#ddd) } .np-sig .h { font-weight:600 } .np-sig .h a { color:inherit } .np-sig .tx { font-size:13px; color:var(--np-mu) } .np-sig .meta { font-size:12px; color:var(--np-mu); text-align:right; white-space:nowrap } .np-sig .also { grid-column:1/-1; font-size:12px } .np-sig .also a { display:inline-block; margin:2px 4px 0 0; padding:1px 7px; border-radius:10px; background:rgba(128,128,128,.14); color:var(--np-ink); text-decoration:none } .np-sig .cnt { display:inline-block; min-width:22px; text-align:center; font-weight:700; padding:1px 6px; border-radius:10px; background:var(--np-ink); color:var(--np-bg); margin-right:6px }
 </style>
 </head>
 <body>
@@ -933,18 +935,18 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 1dez 14h29</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 1dez 14h59</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
   <div class="np-bar"><form id="npSearch" autocomplete="off" style="position:relative"><span class="np-sic" aria-hidden="true">⌕</span><input id="npQ" type="search" placeholder="Abrir ou juntar ativo…" aria-label="Abrir ou juntar ativo" spellcheck="false" autocomplete="off" data-lpignore="true" data-1p-ignore="true"><button type="button" id="npQX" class="np-qx" title="Apagar" aria-label="Apagar">✕</button><div id="npSug" class="sug"></div></form><a href="#" id="npMulti" class="np-multi" title="Colar ou importar a lista de rácios do TradingView e juntar todos de uma vez (também serve para ativos individuais)">＋ Adicionar rácios</a>
     <div id="npFilters" class="np-filters"><button data-f="today" class="on">Hoje</button><button data-f="week">Esta semana</button></div></div>
-  <nav id="npTabs" class="np-tabs" aria-label="Páginas"><button type="button" data-tab="feed">Jornal</button><button type="button" data-tab="board">Favoritos</button><button type="button" data-tab="focus">Em foco</button><button type="button" data-tab="rev">Reversões</button><button type="button" data-tab="setups">Setups</button><button type="button" data-tab="fvg">FVG</button><button type="button" data-tab="ema">EMA 8/21 D</button><button type="button" data-tab="ai">Análise IA</button><button type="button" data-tab="bell">🔔 Alertas</button><button type="button" data-tab="bt" class="np-tab-bt">📊 Backtest</button></nav>
+  <nav id="npTabs" class="np-tabs" aria-label="Páginas"><button type="button" data-tab="feed">Sinais</button><button type="button" data-tab="board">Favoritos</button><button type="button" data-tab="focus">Em foco</button><button type="button" data-tab="rev">Reversões</button><button type="button" data-tab="setups">Setups</button><button type="button" data-tab="fvg">FVG</button><button type="button" data-tab="ema">EMA 8/21 D</button><button type="button" data-tab="ai">Análise IA</button><button type="button" data-tab="bell">🔔 Alertas</button><button type="button" data-tab="bt" class="np-tab-bt">📊 Backtest</button></nav>
   <div id="npStrip"></div>
   <div class="np-cols">
     <aside id="npRail"></aside>
     <section id="npCenter">
-      <div id="npFeedWrap"><h2 class="np-h2" id="npFeedTitle">O que aconteceu hoje</h2><div class="np-fqrow"><div class="np-fqw" id="npJQW"><span class="np-fqi" aria-hidden="true">⌕</span><input id="npJQ" class="np-fq" type="text" placeholder="Só um ativo (ex.: ouro, BTC)…" autocomplete="off" spellcheck="false"><button type="button" class="np-fqx" id="npJQX" title="Apagar a procura" aria-label="Apagar a procura">✕</button></div><div class="np-kind" id="npJKind" role="group" aria-label="Mostrar"></div></div><div id="npFeed"></div></div>
+      <div id="npFeedWrap"><div id="npSigTabs" class="np-sigtabs"></div><h2 class="np-h2" id="npFeedTitle">O que aconteceu hoje</h2><div class="np-fqrow"><div class="np-fqw" id="npJQW"><span class="np-fqi" aria-hidden="true">⌕</span><input id="npJQ" class="np-fq" type="text" placeholder="Só um ativo (ex.: ouro, BTC)…" autocomplete="off" spellcheck="false"><button type="button" class="np-fqx" id="npJQX" title="Apagar a procura" aria-label="Apagar a procura">✕</button></div><div class="np-kind" id="npJKind" role="group" aria-label="Mostrar"></div></div><div id="npFeed"></div></div>
       <div id="npAsset"><div id="npAssetHead"></div><div id="npSlot"></div></div>
       <div id="npBoard"></div>
       <div id="npFocusAll"></div>
@@ -1049,6 +1051,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       <li><b>O que aconteceu hoje / esta semana:</b> os alertas que o vigia enviou para o Telegram, por hora, com mini-gráfico. “Abrir o ativo” abre a página completa; “Abrir o gráfico” abre logo o gráfico em grande.</li>
       <li><b>Favoritos (coluna da esquerda):</b> um sinal por setup (Longo prazo · Swing · Day trade · Scalp). ▲ Long / ▼ Short. Cinzento = fora da zona; contorno âmbar = em zona, à espera da quebra; âmbar cheio = já quebrou, falta o FVG; verde = pronto. 💧 = a quebra veio depois de um sweep do lado oposto. ● vermelho = perto da inversão num timeframe grande (as distâncias do alerta “Perto da quebra”). ✋ = timeframe em modo manual (não atualiza). ⚖ = disputa por decidir. Passa o rato (ou toca) num sinal para ver o texto completo. Por baixo do preço, a linha do setup mais avançado.</li>
       <li><b>Ordem:</b> “Cripto primeiro” ou “Ações primeiro”, sempre A–Z dentro de cada grupo. 📈 abre o gráfico; ✕ tira dos favoritos (e apaga as marcas desse ativo).</li>
+      <li><b>Sinais</b> (a página de entrada, antes "Jornal"): o vigia calcula <b>todos</b> os alertas de todos os favoritos e guarda-os aqui — uma sub-aba por alerta, com o número de ativos. Cada ativo fica enquanto o sinal for válido: os de acontecimento (quebras, cruzamentos, sweeps, setups…) durante um tempo que depende do timeframe (5m/15m 12 h · 1H 2 dias · 4H 5 dias · Diário 2 semanas · Semanal 6 semanas · Mensal 4 meses) ou até serem invalidados; os de estado (perto da inversão, SMA 200, zonas, linhas, alvo, reversão provável) enquanto o preço ainda lá estiver. “também em” = os outros alertas válidos do mesmo ativo; <b>Todos</b> ordena os ativos por quantos alertas têm ao mesmo tempo. 📲 = foi também para o Telegram (as caixas em Alertas escolhem só o que vai para o Telegram). <b>Histórico</b> = tudo por ordem de chegada.</li>
       <li><b>Listas:</b> como as watch lists do TradingView. Cada lista tem um nome e uma letra ou número (aparece ao lado do nome do ativo). <b>Botão direito</b> no nome de qualquer ativo → marca ou desmarca as listas (＋ Nova lista, ⚙ Gerir listas). Em todas as abas, os botões <b>Todos · C · A …</b> mostram só os ativos dessa lista. Juntar um ativo com uma lista aberta põe-no nessa lista; com “Todos” aberto, a app pergunta em que listas o queres pôr. Apagar uma lista não tira os ativos dos favoritos.</li>
       <li><b>Em foco:</b> o ativo mais perto de precisar de ti — primeiro um pronto, depois “falta FVG”, depois em zona com a correção mais funda; estar perto da inversão desempata. Em “Também a ver”, os dois seguintes.</li>
       <li><b>Pesquisa:</b> carregar no nome abre o ativo; o <b>＋</b> junta-o logo aos favoritos.</li>
@@ -6377,7 +6380,7 @@ function motor_() {
     catch (e) { m.innerHTML = ''; }
   }
   // ---------- alertas por ativo ----------
-  const AK_FIX = [['brk', 'Quebra confirmada'], ['rz', 'Zona de reversão ⭐'], ['ema', 'Cruzamento EMA 8/21 (Diário)'], ['fvgx', 'Primeiro FVG contrário'], ['fvgl', 'FVG colado a linha tua'], ['fvgr', '⚡ Pronto pela reação (FVG)'], ['fvgt', '⚠ Pronto pelo topo/fundo (FVG)'], ['fvgd', '🔥 Setup pronto + FVG em sintonia'], ['fvg', 'FVG no pullback'], ['kz', 'Killzones'], ['week', 'Liquidez dia/semana'], ['near', 'Perto da inversão'], ['sma', 'SMA 200'], ['tgt', 'Perto do alvo'], ['line', 'Linhas e canais'], ['fibz', 'Zona de entrada (Fib)'], ['kc', 'Keltner (fecho)'], ['rev', 'Reversão provável']];
+  const AK_FIX = [['brk', 'Quebra confirmada'], ['rz', 'Zona de reversão ⭐'], ['ema', 'Cruzamento EMA 8/21 (Diário)'], ['fvgx', 'Primeiro FVG contrário'], ['fvgl', 'FVG colado a linha tua'], ['fvgr', '⚡ Pronto pela reação (FVG)'], ['fvgt', '⚠ Pronto pelo topo/fundo (FVG)'], ['fvg', 'FVG no pullback'], ['kz', 'Killzones'], ['week', 'Liquidez dia/semana'], ['near', 'Perto da inversão'], ['sma', 'SMA 200'], ['tgt', 'Perto do alvo'], ['line', 'Linhas e canais'], ['fibz', 'Zona de entrada (Fib)'], ['kc', 'Keltner (fecho)'], ['rev', 'Reversão provável']];
   const alKeys = () => (settings.setups || []).filter((x) => x.on).map((x) => ['su:' + x.name, 'Setup · ' + x.name]).concat(AK_FIX);
   // o que vale hoje para um ativo (escolhas por ativo, senão as gerais)
   function alEff(A, sym) {
@@ -6421,11 +6424,11 @@ function motor_() {
       const hid = sel.length && sel.every((x) => alHid(k, x));
       return `<label${hid ? ` style="opacity:.45" title="${AL_HID_TIP}"` : ''}><input type="checkbox" data-ak="${k}" ${st} ${sel.length && !hid ? '' : 'disabled'}> ${t}${hid ? ' <span class="muted small">(só ativos com intraday)</span>' : ''}</label>`; }).join('');
     const LV = lsAll().find((L) => L.id === alView), lvAll = LV && (LV.syms || []).filter((x) => favs.includes(x)), lvEdit = LV && lvAll.length && lvAll.length === sel.length && lvAll.every((x) => alSel.has(x));
-    box.innerHTML = `<div class="alpa"><div><div class="qk"><button class="lyr${alView === 'all' ? ' on' : ''}" data-q="all">Todos</button>${lsAll().map((L) => `<button class="lyr${alView === L.id ? ' on' : ''}" data-q="${L.id}" title="Selecionar a lista ${npEsc(L.name)}"><b>${npEsc(L.ch)}</b> ${npEsc(L.name)}</button>`).join('')}<button class="lyr" data-q="none">Nenhum</button><button class="lyr${alView === 'off' ? ' on' : ''}" data-q="off" title="Mostra só os favoritos sem nenhum alerta ligado">Só os sem alertas</button></div><div class="small muted" style="margin:6px 0 2px"><b>Ativos a editar</b> — o visto só escolhe a quem se aplicam as caixas da direita (não liga nem desliga o ativo). Ao lado: o estado real de cada um.</div><div class="lst">${lst || '<span class="muted small">sem favoritos</span>'}</div></div>
+    box.innerHTML = `<div class="alpa"><div><div class="qk"><button class="lyr${alView === 'all' ? ' on' : ''}" data-q="all">Todos</button>${lsAll().map((L) => `<button class="lyr${alView === L.id ? ' on' : ''}" data-q="${L.id}" title="Selecionar a lista ${npEsc(L.name)}"><b>${npEsc(L.ch)}</b> ${npEsc(L.name)}</button>`).join('')}<button class="lyr" data-q="none">Nenhum</button><button class="lyr${alView === 'off' ? ' on' : ''}" data-q="off" title="Mostra só os favoritos sem nenhum alerta ligado">Só os sem alertas</button></div><div class="small" style="margin:0 0 8px;padding:6px 8px;border-left:3px solid var(--np-ink,#222);background:rgba(128,128,128,.08)">📲 As caixas da direita escolhem só o que vai <b>também para o Telegram</b>. Na app (aba <b>Sinais</b>) aparecem <b>sempre todos</b> os alertas de todos os favoritos. O 🔥 Setup pronto + FVG em sintonia segue a caixa do setup.</div><div class="small muted" style="margin:6px 0 2px"><b>Ativos a editar</b> — o visto só escolhe a quem se aplicam as caixas da direita (não liga nem desliga o ativo). Ao lado: o estado real de cada um.</div><div class="lst">${lst || '<span class="muted small">sem favoritos</span>'}</div></div>
       <div><div class="small muted" style="margin-bottom:6px">${sel.length ? `${sel.length} selecionado${sel.length > 1 ? 's' : ''}: ${sel.slice(0, 6).join(', ')}${sel.length > 6 ? '…' : ''}${sel.length > 1 ? ' · caixa a meio (—) = escolhas diferentes entre eles' : ''}` : 'Seleciona um ou mais ativos à esquerda.'}</div>
       ${lvEdit ? `<div class="small" style="margin-bottom:6px;padding:6px 8px;background:rgba(128,128,128,.1);border-radius:6px">A editar a lista <b>${npEsc(LV.ch)} · ${npEsc(LV.name)}</b> inteira: estas escolhas ficam também como as <b>da lista</b> — um ativo que juntares a esta lista recebe-as (soma às que já tiver).</div>` : ''}<div class="ks">${ks}</div>
       <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button id="alOnSel" ${sel.length ? '' : 'disabled'}>Ligar tudo nos selecionados</button><button id="alOffSel" ${sel.length ? '' : 'disabled'}>Desligar tudo nos selecionados</button><span class="small muted" style="align-self:center">as caixas valem logo para os ativos selecionados · grava com “Guardar”</span></div>
-      <div class="small muted" style="margin-top:8px">Os números (timeframes, percentagens, Telegram…) estão em <a href="#" data-gotab="s">Ajustes</a> e valem para todos. Ativos sem nenhum alerta não são analisados pelo vigia (ficam só na app).</div></div></div>`;
+      <div class="small muted" style="margin-top:8px">Os números (timeframes, percentagens, Telegram…) estão em <a href="#" data-gotab="s">Ajustes</a> e valem para todos. O vigia analisa sempre todos os favoritos (para a aba Sinais); um ativo sem nenhuma caixa ligada só não manda nada para o Telegram.</div></div></div>`;
     box.querySelectorAll('[data-mixed]').forEach((i) => { i.indeterminate = true; });
     box.querySelectorAll('[data-as]').forEach((i) => i.addEventListener('change', () => { if (i.checked) alSel.add(i.dataset.as); else alSel.delete(i.dataset.as); alRenderA(); }));
     box.querySelectorAll('[data-q]').forEach((b) => b.addEventListener('click', () => { const q = b.dataset.q; alSel = new Set(q === 'none' ? [] : q === 'off' ? favs.filter((s) => stOf(s).n === 0) : favs.filter((s) => q === 'all' || npKindOk(s, q))); if (q !== 'none') alView = q; alRenderA(); }));   // a lista mostra só a classe escolhida
@@ -7083,7 +7086,59 @@ ${AI_DAY_FORMAT}`;
     if (x.kind === 'sma' && parts.length >= 2) return `${parts[1]}: ${/desceu/.test(full) ? 'desceu até à SMA 200 💰' : 'subiu até à SMA 200'}`;
     return parts.join(' · ');
   }
+  // ---------- SINAIS: uma sub-aba por alerta, cada ativo fica enquanto o sinal for válido; "Todos" = ranking pela confluência ----------
+  const SIG_G = [['setup', 'Setups', ['setup', 'fvgd', 'conf']], ['ict', '🧲 ICT', ['ict']], ['brk', 'Quebra confirmada', ['brk']], ['rev', 'Reversão provável', ['rev']], ['rz', 'Zona de reversão ⭐', ['rz']], ['ema', 'Cruzamento EMA 8/21', ['ema']], ['fvgx', '1.º FVG contrário', ['fvgx']], ['fvgl', 'FVG colado a linha tua', ['fvgl']], ['fvgr', '⚡ Pronto pela reação', ['fvgr']], ['fvgt', '⚠ Pronto pelo topo/fundo', ['fvgt']], ['fvg', 'FVG no pullback', ['fvg']], ['kz', 'Killzones', ['kz']], ['week', 'Liquidez dia/semana', ['week', 'day']], ['near', 'Perto da inversão', ['near']], ['sma', 'SMA 200', ['sma']], ['tgt', 'Perto do alvo', ['tgt']], ['line', 'Linhas e alertas de preço', ['line', 'palert']], ['fibz', 'Zona de entrada (Fib)', ['fibz']], ['kc', 'Keltner', ['kc']], ['earn', 'Resultados', ['earn']]];
+  const SIG_GOF = {}; SIG_G.forEach(([g, , ks]) => ks.forEach((k) => { SIG_GOF[k] = g; }));
+  const SIG_EXP = { '5m': 12 * 36e5, '15m': 12 * 36e5, '1h': 2 * 864e5, '4h': 5 * 864e5, '4hc': 5 * 864e5, '1d': 14 * 864e5, '1w': 42 * 864e5, '1M': 120 * 864e5, '3M': 120 * 864e5, '6M': 120 * 864e5, '1Y': 120 * 864e5 };
+  const SIG_STATE = new Set(['near', 'sma', 'rz', 'fibz', 'tgt', 'line', 'rev']);   // de estado: valem enquanto o preço ainda lá estiver
+  let npSigTab = 'all';
+  const pxNow = (s) => (s === symbol && data[selectedTf] ? data[selectedTf].price : favData[s] && favData[s].price) || null;
+  function sigActive() {
+    const now = Date.now(), raw = ((npFeed && npFeed.sig) || []).filter((x) => x.sym && (settings.favs || []).includes(x.sym) && SIG_GOF[x.kind]);
+    const inv = {}; raw.forEach((x) => { if (x.kind === 'invalid') inv[x.sym] = Math.max(inv[x.sym] || 0, x.at); });
+    const seen = new Set(), out = [];
+    for (const x of raw) {   // a mais recente de cada ativo × alerta × timeframe
+      const k = x.sym + '|' + x.kind + '|' + x.tf + '|' + (x.su || ''); if (seen.has(k)) continue; seen.add(k);
+      if (now - x.at > (SIG_EXP[x.tf] || 14 * 864e5)) continue;
+      if ((x.kind === 'setup' || x.kind === 'fvg' || x.kind === 'fvgd') && inv[x.sym] > x.at) continue;   // o vigia avisou que o setup foi invalidado
+      if (SIG_STATE.has(x.kind) && x.lo != null && x.hi != null) { const p = pxNow(x.sym), b = +x.bd || 0.01; if (p && (p < Math.min(x.lo, x.hi) * (1 - b) || p > Math.max(x.lo, x.hi) * (1 + b))) continue; }   // o preço já saiu: deixa de valer
+      out.push(Object.assign({ g: SIG_GOF[x.kind] }, x));
+    }
+    return out;
+  }
   function npRenderFeed() {
+    const tabs = $('#npSigTabs'), box = $('#npFeed'); if (!box) return;
+    { const kw = $('#npJKind'); if (kw) { kw.innerHTML = npKindBtns(npJKind, 'data-jkind').replace(/^<div[^>]*>|<\/div>$/g, ''); kw.querySelectorAll('[data-jkind]').forEach((b) => b.addEventListener('click', () => { npJKind = b.dataset.jkind; npRenderFeed(); })); kw.querySelectorAll('.np-lsman').forEach((b) => b.addEventListener('click', () => lsManage())); } }
+    const jq = (($('#npJQ') || {}).value || '').trim();
+    const act = sigActive().filter((x) => (!jq || npFavMatch(x.sym, jq)) && (npJKind === 'all' || npKindOk(x.sym, npJKind)));
+    const byG = {}; act.forEach((x) => { (byG[x.g] = byG[x.g] || new Set()).add(x.sym); });
+    const gOfSym = {}; act.forEach((x) => { (gOfSym[x.sym] = gOfSym[x.sym] || new Set()).add(x.g); });
+    const ranked = Object.keys(gOfSym).sort((p, q) => gOfSym[q].size - gOfSym[p].size || nm(p).localeCompare(nm(q)));
+    if (tabs) { tabs.innerHTML = `<button data-sg="all" class="${npSigTab === 'all' ? 'on' : ''}" title="Os ativos com mais alertas válidos ao mesmo tempo">Todos<span class="n">${ranked.length}</span></button>${SIG_G.map(([g, lab]) => { const n = byG[g] ? byG[g].size : 0; return `<button data-sg="${g}" class="${npSigTab === g ? 'on' : ''}${n ? '' : ' z'}">${lab}<span class="n">${n}</span></button>`; }).join('')}<button data-sg="hist" class="${npSigTab === 'hist' ? 'on' : ''}" title="Todos os avisos por ordem de chegada (o antigo Jornal)">Histórico</button>`;
+      tabs.querySelectorAll('[data-sg]').forEach((b) => b.addEventListener('click', () => { npSigTab = b.dataset.sg; npRenderFeed(); })); }
+    const fl = $('#npFilters'); if (fl) fl.style.visibility = npSigTab === 'hist' ? '' : 'hidden';
+    if (npSigTab === 'hist') return npRenderHist();
+    const lab = (g) => (SIG_G.find((x) => x[0] === g) || [g, g])[1], ago = (t) => agoTxt(t);
+    const also = (s, g) => { const o = [...(gOfSym[s] || [])].filter((x) => x !== g); return o.length ? `<div class="also"><b>também em${o.length >= 3 ? ` <span class="up">(+${o.length})</span>` : ''}:</b> ${o.map((x) => `<a href="#" data-sgo="${x}">${npEsc(lab(x))}</a>`).join('')}</div>` : ''; };
+    const symH = (s) => `<a href="#" data-open="${npEsc(s)}">${npEsc(nm(s))}</a>${nm(s) !== s ? ` <span class="tk">${npEsc(s)}</span>` : ''}${lsTags(s)} <a href="#" class="np-chi" data-chart="${npEsc(s)}" title="Abrir o gráfico">📈</a>`;
+    $('#npFeedTitle').textContent = npSigTab === 'all' ? 'Sinais válidos agora · por confluência' : lab(npSigTab);
+    let html = '';
+    if (!npFeed) html = '<div class="np-empty">A ler os sinais do vigia…</div>';
+    else if (!(npFeed.sig || []).length) html = '<div class="np-empty">Ainda não há sinais: aparecem aqui depois de o vigia correr com a versão nova (todos os alertas de todos os favoritos; o Telegram só recebe os que escolheste em Alertas).</div>';
+    else if (npSigTab === 'all') {
+      html = ranked.map((s) => { const L = act.filter((x) => x.sym === s), last = Math.max(...L.map((x) => x.at));
+        return `<div class="np-sig"><div><div class="h"><span class="cnt" title="alertas diferentes válidos agora">${gOfSym[s].size}</span>${symH(s)}</div></div><div class="meta">último ${ago(last)}</div><div class="also">${[...gOfSym[s]].map((g) => `<a href="#" data-sgo="${g}">${npEsc(lab(g))} · ${[...new Set(L.filter((x) => x.g === g).map((x) => tfLabel(x.tf)))].join('/')}</a>`).join('')}</div></div>`; }).join('') || '<div class="np-empty">Nenhum sinal válido agora.</div>';
+    } else {
+      const L = act.filter((x) => x.g === npSigTab).sort((p, q) => (gOfSym[q.sym].size - gOfSym[p.sym].size) || q.at - p.at);
+      html = L.map((x) => { const ln = String(x.text || '').split('\n').map(npStrip).filter((l) => l && !/^Preço agora/.test(l)), st = SIG_STATE.has(x.kind) ? 'ainda lá' : 'válido';
+        return `<div class="np-sig"><div><div class="h">${x.kind === 'fvgd' ? '🔥 ' : ''}${symH(x.sym)} · ${tfLabel(x.tf)}${x.su ? ' · ' + npEsc(x.su) : ''}</div><div class="tx">${npEsc(ln[1] || ln[0] || '')}</div></div><div class="meta">${ago(x.at)}<br>${st}${x.tg ? ' · 📲' : ''}</div>${also(x.sym, x.g)}</div>`; }).join('') || `<div class="np-empty">Nenhum ativo com “${npEsc(lab(npSigTab))}” válido agora.</div>`;
+    }
+    box.innerHTML = html;
+    box.querySelectorAll('[data-sgo]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); npSigTab = a.dataset.sgo; npRenderFeed(); window.scrollTo(0, 0); }));
+    box.querySelectorAll('[data-open]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); npOpenAsset(a.dataset.open); }));
+    box.querySelectorAll('[data-chart]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); npOpenChart(a.dataset.chart); }));
+  }
+  function npRenderHist() {
     const box = $('#npFeed'); if (!box) return;
     const t0 = new Date(); t0.setHours(0, 0, 0, 0);
     $('#npFeedTitle').textContent = npFilter === 'today' ? 'O que aconteceu hoje' : 'O que aconteceu esta semana';
