@@ -1,4 +1,4 @@
-// alertas-motor.js — vigia do Scanner de Estrutura (gerado; não editar à mão). 2026-12-01T14:13:59.853Z
+// alertas-motor.js — vigia do Scanner de Estrutura (gerado; não editar à mão). 2026-12-01T14:29:02.666Z
 // Motor de estrutura de mercado (estilo ICT, quebras confirmadas por fecho do corpo)
 // candles: [{t, o, h, l, c, v}] apenas velas FECHADAS, por ordem cronológica
 (function (root) {
@@ -2536,6 +2536,9 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
   function monOf(S, s) {
     const m = (S && S.mon) || MON_DEF, per = m.per || {};   // sem configuração ainda: os valores recomendados (ES=F em 5m)
     if (per[s] && MON_MS[per[s]]) return per[s];
+    // listas: o timeframe mais baixo das listas onde o ativo está (ex.: lista Cripto a partir de 5m) — antes do grupo
+    { const ml = m.lst || {}; let best = null; for (const L of (S && S.lists) || []) { const tf = ml[L.id]; if (tf && MON_MS[tf] && (L.syms || []).indexOf(s) >= 0 && (!best || MON_MS[tf] < MON_MS[best])) best = tf; } if (best) return best; }
+    if (m.noList && MON_MS[m.noList] && !((S && S.lists) || []).some((L) => (L.syms || []).indexOf(s) >= 0)) return m.noList;   // favoritos fora de qualquer lista
     const g = Object.assign({}, MON_DEF.grp, m.grp || {})[monGroup(s)];
     return MON_MS[g] ? g : '1h';
   }
