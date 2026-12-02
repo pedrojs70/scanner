@@ -1,4 +1,4 @@
-// alertas-motor.js — vigia do Scanner de Estrutura (gerado; não editar à mão). 2026-12-01T20:50:46.367Z
+// alertas-motor.js — vigia do Scanner de Estrutura (gerado; não editar à mão). 2026-12-02T14:35:14Z
 // Motor de estrutura de mercado (estilo ICT, quebras confirmadas por fecho do corpo)
 // candles: [{t, o, h, l, c, v}] apenas velas FECHADAS, por ordem cronológica
 (function (root) {
@@ -1181,7 +1181,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     lineAll: false, linePct: 0,   // linhas: todas as dos favoritos (sem 🔔) · distância por defeito (0 = automática: 1% do Diário para cima, 0,5% abaixo)
     nearOn: true, nearTfs: ['1M', '1w', '1d', '4h'], nearTfsR: ['1M', '1w', '1d'], nearPct: { '1Y': 8, '6M': 6, '3M': 5, '1M': 5, '1w': 3, '1d': 2, '4h': 1 }, nearInv: true, nearCont: false,
     smaOn: true, smaTfs: ['1w', '1d'], smaPre: 0, smaRearm: 5,
-    tgtOn: true, tgtPct: 1, lineOn: true,
+    tgtOn: true, tgtPct: 1, lineOn: true, lnTgOn: false,   // lnTgOn: linhas e alertas de preço também no Telegram (por defeito só na app; por ativo/lista em Alertas)
     fibOn: false, fibTfs: ['1w', '1d'], fib786: false, fibStar: false, kcAlOn: false, kcTfs: ['1M', '1w', '1d'], revOn: false, revTfs: ['4h', '1d', '1w', '1M'], revMin: 5,
     // para quem vale cada alerta: ativos normais (forA) e rácios A/B (forR)
     forA: { setup: true, fvg: true, kz: true, week: true, near: true, sma: true, tgt: true, line: true, brk: true, rz: true, ema: true, fvgx: true, fvgl: true, fvgr: true, fvgt: true, fvgd: true },
@@ -1194,7 +1194,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
   // WATCH LIST: os ativos vigiados usam as definições PRIORITÁRIAS (A.pri.on — mesmas chaves das escolhas por ativo), que substituem as normais
   const isW = (S, sym) => !!(S && (S.watch || []).indexOf(sym) >= 0 && (S.favs || []).indexOf(sym) >= 0);
   function applyP(o, p) {
-    const M = { ema: 'emaOn', rz: 'rzOn', brk: 'brkOn', fvg: 'fvgOn', kz: 'kzOn', near: 'nearOn', sma: 'smaOn', tgt: 'tgtOn', line: 'lineOn', fibz: 'fibOn', kc: 'kcAlOn', rev: 'revOn', fvgx: 'fvgxOn', fvgl: 'fvglOn', fvgr: 'fvgrOn', fvgt: 'fvgtOn', fvgd: 'fvgdOn' };
+    const M = { lnt: 'lnTgOn', ema: 'emaOn', rz: 'rzOn', brk: 'brkOn', fvg: 'fvgOn', kz: 'kzOn', near: 'nearOn', sma: 'smaOn', tgt: 'tgtOn', line: 'lineOn', fibz: 'fibOn', kc: 'kcAlOn', rev: 'revOn', fvgx: 'fvgxOn', fvgl: 'fvglOn', fvgr: 'fvgrOn', fvgt: 'fvgtOn', fvgd: 'fvgdOn' };
     for (const k in M) if (p[k] != null) o[M[k]] = !!p[k];
     if (p.week === false) { o.weekOn = false; o.dayOn = false; } else if (p.week === true && !o.weekOn && !o.dayOn) { o.weekOn = true; o.dayOn = true; }
     const sus = Object.keys(p).filter((k) => k.indexOf('su:') === 0);
@@ -1494,6 +1494,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     if (A.fibOn || anyP('fibz')) (A.fibTfs || A_DEF.fibTfs).forEach((id) => s.add(id));
     if (A.kcAlOn || anyP('kc')) (A.kcTfs || A_DEF.kcTfs).forEach((id) => s.add(id));
     if (A.revOn || anyP('rev')) (A.revTfs || A_DEF.revTfs).forEach((id) => { s.add(id); if (REV_UP[id] && REV_UP[id] !== '3M') s.add(REV_UP[id]); if (FB && FB.NEXT[id]) s.add(FB.NEXT[id]); });
+    Object.keys(S.lines || {}).forEach((sy) => ictLineTfs(S, sy).forEach((id) => s.add(id)));
     Object.entries(S.ictA || {}).forEach(([sy, t]) => (t || []).forEach((id) => { s.add(id); { const O5 = ['5m', '15m', '1h', '4h', '1d', '1w', '1M', '3M', '6M', '1Y'], mn = ((S.ictMin || {})[sy]) || 'own'; if (mn !== 'own') O5.slice(Math.max(O5.indexOf(id), O5.indexOf(mn))).forEach((x) => s.add(x)); } if (S.ictAuto && S.ictAuto.htf && root.MSS_AMD && root.MSS_AMD.UP[id]) s.add(root.MSS_AMD.UP[id]); }));
     if (uniOn(S) && S.uniAnchor !== false) { if (s.has('1d')) s.add('1w'); if (s.has('1w')) s.add('1M'); }   // a âncora do Diário/Semanal precisa do Semanal/Mensal
     return [...s];
@@ -2069,9 +2070,9 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     if (once) st.ta[ak + '|w'] = now;   // a vigilância geral ("todas as linhas") só volta a avisar depois de o preço se afastar e voltar
     if (st.silent) return;
     const chHi = l.type === 'chan' ? Math.max(lnAt(l, now)(0), lnAt(l, now)(l.off || 0)) : null, vNow = lnAt(l, now)(hit.off);
-    const what = l.type === 'chan' ? (vNow === chHi ? 'o teto do teu canal' : 'o chão do teu canal') : 'a tua diagonal';
-    const mode = l.alMode || 'both';
-    out.push({ kind: 'line', sym, tf: l.tf, lo: hit.v, hi: hit.v, bd: 0.01, noTg: mode === 'app', text: `🔔 <b>${esc(sym)} · ${LBL[l.tf] || l.tf}</b>\nO preço tocou ${what} em ${fmt(hit.v)}${l.name ? ' · ' + esc(l.name) : ''}.${once ? '\n<i>Alerta desligado (era só uma vez). A linha fica no gráfico.</i>' : ''}`,
+    const what = l.hz ? 'o teu alerta de preço' : l.type === 'chan' ? (l.rect ? (vNow === chHi ? 'o topo da tua zona' : 'o fundo da tua zona') : (vNow === chHi ? 'o teto do teu canal' : 'o chão do teu canal')) : 'a tua diagonal';
+    const mode = l.tg === true ? 'both' : l.tg === false ? 'app' : 'auto';
+    out.push({ kind: 'line', sym, tf: l.tf, lo: hit.v, hi: hit.v, bd: 0.01, tgL: l.tg, text: `🔔 <b>${esc(sym)} · ${LBL[l.tf] || l.tf}</b>\nO preço tocou ${what} em ${fmt(hit.v)}${l.name ? ' · ' + esc(l.name) : ''}.${once ? '\n<i>Alerta desligado (era só uma vez). A linha fica no gráfico.</i>' : ''}`,
       fire: firedRec({ k: once ? ak : ak + '|' + hit.c.t, sym, kind: 'line', id: l.id, alAt: l.alAt || l.at || 0, v: hit.v, t: hit.c.t, tf: l.tf, ctf: lc.id, name: l.name || '', what, mode, once }) });
   }
   // alertas de preço (linha horizontal criada com o botão direito no gráfico)
@@ -2089,22 +2090,21 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
       st.ta[once ? ak : ak + '|w'] = now;
       if (st.silent) continue;
       const mode = p.mode || 'both';
-      out.push({ kind: 'palert', sym, noTg: mode === 'app', text: `🔔 <b>${esc(sym)}</b>\nO preço tocou ${fmt(p.p)}${p.name ? ' · ' + esc(p.name) : ''}.${once ? '\n<i>Alerta apagado (era só uma vez).</i>' : ''}`,
+      out.push({ kind: 'palert', sym, text: `🔔 <b>${esc(sym)}</b>\nO preço tocou ${fmt(p.p)}${p.name ? ' · ' + esc(p.name) : ''}.${once ? '\n<i>Alerta apagado (era só uma vez).</i>' : ''}`,
         fire: firedRec({ k: once ? ak : ak + '|' + hit.t, sym, kind: 'price', id: p.id, alAt: p.at || 0, v: p.p, t: hit.t, ctf: lc.id, name: p.name || '', mode, once }) });
     }
   }
   const hasTouch = (S, sym) => (((S.pAlerts || {})[sym] || []).length > 0) || (((S.lines || {})[sym] || []).some((l) => l.alert));
   function lineAlerts(sym, raw, S, A, st, now, out) {
     // uma linha pode estar em vários timeframes: um só alerta por linha; o fecho fora do canal conta no timeframe mais pequeno marcado (e vigiado)
-    const ls = ((S.lines || {})[sym] || []).filter((l) => (l.alert || A.lineAll) && lnLive(l, now)).map((l) => { const t = lnTfs(l).filter((id) => (TF_MS[id] || 0) >= (A.lineMinMs || 0) && !(A.tfOff && A.tfOff[id])); return t.length ? Object.assign({}, l, { tf: t[0], home: l.tf }) : null; }).filter(Boolean);
+    const ls = ((S.lines || {})[sym] || []).filter((l) => l.alert && lnLive(l, now)).map((l) => { const t = lnTfs(l).filter((id) => (TF_MS[id] || 0) >= (A.lineMinMs || 0) && !(A.tfOff && A.tfOff[id])); return t.length ? Object.assign({}, l, { tf: t[0], home: l.tf }) : null; }).filter(Boolean);
     if (!A.lineOn || !ls.length) return;
     st.ln = st.ln || {};
     for (const l of ls) {
       const cs = raw[l.tf]; if (!cs || !cs.length) continue;
-      const once = !!l.alert && l.alRep !== 'always', ak = sym + '|' + l.id + '|' + (l.alAt || l.at || 0);
-      if (once && st.ta && st.ta[ak]) continue;   // já disparou (uma vez): só volta a avisar se ligares o 🔔 de novo
-      touchLine(sym, raw, l.alert ? l : Object.assign({}, l, { alMode: 'tg' }), A, st, now, out, ak, once);
-      if (l.type !== 'chan') {   // quebra da diagonal: uma vela fecha do outro lado da linha
+      const once = false, ak = sym + '|' + l.id + '|' + (l.alAt || l.at || 0);   // os alertas ficam no gráfico depois de disparar: voltam a avisar depois de o preço se afastar
+      touchLine(sym, raw, l, A, st, now, out, ak, once);
+      if (l.type !== 'chan' && !l.hz) {   // quebra da diagonal: uma vela fecha do outro lado da linha
         const cl = cs.filter((c) => c.ct < now), lc = cl[cl.length - 1]; if (lc) {
           const v = lnAt(l, lc.t + (lc.ct - lc.t) / 2, cs)(0), side = lc.c > v ? 1 : lc.c < v ? -1 : 0, key = sym + '|' + l.id + '|x', rec = st.ln[key];
           if (!rec) st.ln[key] = { side, t: lc.t };
@@ -2238,21 +2238,34 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
   // ---------- padrão ICT (sweep → quebra rápida → FVG) nas tuas linhas/canais/zonas e na estrutura, nos timeframes escolhidos por ativo (Definições → ICT) ----------
   // avisa: padrão formado (um por timeframe, do menor para o maior; os maiores do mesmo sweep vêm como "reforço"), toque no FVG e "falhou"
   const ICT_ORD = ['5m', '15m', '1h', '4h', '1d'];
+  // linhas com ICT ligado num ativo sem a tabela ICT: vigia o padrão nessas linhas no 15m (se o ativo é vigiado a partir de 15m ou menos), 1H e 4H
+  const ictLnOn = (l) => l.ictOff === false && (!l.type || l.type === 'line' || l.type === 'chan');   // ICT ligado de propósito (as linhas novas nascem assim; as antigas ficaram desligadas)
+  function ictLineTfs(S, sym) {
+    if (!((S.lines || {})[sym] || []).some((l) => ictLnOn(l) && lnLive(l, Date.now()))) return [];
+    const t = Array.isArray(S.ictLnTfs) ? S.ictLnTfs : ['4h', '1d'];
+    return ICT_ORD.filter((id) => t.indexOf(id) >= 0);
+  }
   function ictAlerts(sym, raw, dm, S, A, st, now, out) {
-    const AM = root.MSS_AMD, cfg = ((S.ictA || {})[sym] || []).filter((id) => ICT_ORD.includes(id) && !(A.tfOff && A.tfOff[id])); if (!AM || !cfg.length) return;
-    const AU = S.ictAuto || {}, rec = Array.isArray(S.ictRecent) ? S.ictRecent : ['4h'], now0 = now;
+    const AM = root.MSS_AMD; let cfg = ((S.ictA || {})[sym] || []).filter((id) => ICT_ORD.includes(id) && !(A.tfOff && A.tfOff[id])), lnOnly = false;
+    if (!cfg.length && ictLineTfs(S, sym).length) { cfg = ictLineTfs(S, sym).filter((id) => !(A.tfOff && A.tfOff[id])); lnOnly = true; }   // só as tuas linhas com ICT ligado
+    if (!AM || !cfg.length) return;
+    const lnOnly0 = lnOnly, AU = lnOnly ? {} : S.ictAuto || {}, rec = Array.isArray(S.ictRecent) ? S.ictRecent : ['4h'], now0 = now;
     st.ict = st.ict || {}; const blocks = []; let itf = null;
     const lines = [];
-    for (const l of ((S.lines || {})[sym] || []).filter((x) => !x.ictOff)) {
+    for (const l of ((S.lines || {})[sym] || []).filter((x) => (lnOnly0 ? ictLnOn(x) : !x.ictOff && x.ict !== false))) {
       const t0 = Math.min(l.t1, l.t2), t1 = Math.max(l.t1, l.t2), ext = l.ext !== false, tl = lnTfs(l).map((id) => LBL[id]).join('/');
       const nm = l.type === 'chan' ? (l.rect ? 'a tua zona' : 'o teu canal') : 'a tua linha';
-      for (const off of l.type === 'chan' ? [0, l.off || 0] : [0]) lines.push({ ty: `${nm} ${tl}${l.name ? ' · ' + l.name : ''}`, v: (t) => (t < t0 || (!ext && t > t1) ? NaN : lnAt(l, t)(off)) });
+      for (const off of l.type === 'chan' ? [0, l.off || 0] : [0]) lines.push({ ty: `${nm} ${tl}${l.name ? ' · ' + l.name : ''}`, tg: l.tg, id: l.id, name: l.name || '', v: (t) => (t < t0 || (!ext && t > t1) ? NaN : lnAt(l, t)(off)) });
     }
+    const fires = [];   // padrões nas TUAS linhas: ficam também na lista "Disparados" da app (aba 🔔 e painel 📋)
+    const fireOf = (p, id, what, T) => { const ln = lines.find((x) => String(p.ty).indexOf(x.ty) >= 0); if (!ln) return; fires.push({ k: 'ict|' + sym + '|' + id + '|' + p.dir + '|' + T[p.js].t + '|' + what, sym, kind: 'ict', id: ln.id, alAt: 0, v: p.lvl, t: T[Math.min(T.length - 1, p.jc)].t, tf: id, ctf: id, name: ln.name, what: (what === 'f' ? 'padrão ICT formado' : what === 't' ? 'toque no FVG do padrão ICT' : 'padrão ICT falhou') + ' · ' + (p.dir > 0 ? 'LONG' : 'SHORT') + ' · ' + ln.ty, mode: 'auto', once: false }); };
+    let tgL;   // ICT só das tuas linhas: segue a regra das linhas (só na app, salvo 📲 na linha ou na lista)
     const side = (d) => (d > 0 ? 'LONG' : 'SHORT');
     for (const id of ICT_ORD.filter((x) => cfg.includes(x))) {
       const d = dm[id]; if (!d || !d.closed || d.closed.length < 60) continue;
       const T = d.closed, n = T.length, up = AM.UP[id], HT = AU.htf && raw[up] ? raw[up].filter((c) => (c.ct || c.t + TF_MS[up]) < now0) : null;
-      const O = { auto: { fr: !!AU.fr, htf: !!AU.htf, per: !!AU.per, kz: !!AU.kz, eq: !!AU.eq }, levels: AM.structLevels((k) => dm[k], id, rec, ((S.ictMin || {})[sym]) || 'own'), lines };
+      const O = { auto: { fr: !!AU.fr, htf: !!AU.htf, per: !!AU.per, kz: !!AU.kz, eq: !!AU.eq }, levels: lnOnly ? [] : AM.structLevels((k) => dm[k], id, rec, ((S.ictMin || {})[sym]) || 'own'), lines };
+      if (lnOnly && !lines.length) continue;
       let P; try { P = AM.detect(T, HT, id, FB ? FB.fvgK(id, S) : 0.3, S.amdWin, O); } catch (e) { continue; }
       const recent = (j) => j != null && j >= n - 3;
       for (const p of P) {
@@ -2268,6 +2281,8 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
           const rf = Object.values(st.ict).filter((x) => x.s === sym && x.dir === p.dir && x.tf !== id && TF_MS[x.tf] < TF_MS[id] && Math.abs(x.tExt - tExt) <= 2 * TF_MS[id] && x.f).map((x) => LBL[x.tf]);
           st.ict[key] = { s: sym, tf: id, dir: p.dir, tExt, at: now, f: now };
           if (st.silent) continue;
+          if (lnOnly && lines.some((x) => x.tg === true && String(p.ty).indexOf(x.ty) >= 0)) tgL = true;
+          fireOf(p, id, 'f', T);
           if (!itf) itf = id; blocks.push([head('🧲', rf.length ? 'padrão formado (reforço)' : 'padrão formado'),
             `Sweep: ${p.ty} em ${fmt(p.lvl)} · extremo ${fmt(p.ext)}`,
             `Quebra rápida em ${fmt(p.brk)} → FVG ${fmt(lo)}–${fmt(hi)}`,
@@ -2276,17 +2291,17 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
           continue;
         }
         // toque no FVG
-        if (!e.t && p.jt != null && p.jt < n) { e.t = now; if (recent(p.jt) && !st.silent) blocks.push([head('🎯', 'toque no FVG'), `O preço voltou ao FVG ${fmt(lo)}–${fmt(hi)} do padrão (${p.ty}).`, inval, alvo].join('\n')); }
+        if (!e.t && p.jt != null && p.jt < n) { e.t = now; if (recent(p.jt) && !st.silent) fireOf(p, id, 't', T); if (recent(p.jt) && !st.silent) blocks.push([head('🎯', 'toque no FVG'), `O preço voltou ao FVG ${fmt(lo)}–${fmt(hi)} do padrão (${p.ty}).`, inval, alvo].join('\n')); }
         // falhou: depois do toque, fecho além do FVG ou passagem do extremo do sweep
         if (e.t && !e.x && p.jt != null) {
           let jf = null; for (let j = p.jt; j < n; j++) { const c = T[j]; if (p.dir > 0 ? c.c < far || c.l < p.ext : c.c > far || c.h > p.ext) { jf = j; break; } if (p.tgt != null && (p.dir > 0 ? c.h >= p.tgt : c.l <= p.tgt)) { jf = -1; break; } }
           if (jf === -1) e.x = 'alvo';
-          else if (jf != null) { e.x = now; if (recent(jf) && !st.silent) blocks.push([head('❌', 'padrão falhou'), `O preço ${T[jf].c < far === p.dir > 0 ? `fechou ${p.dir > 0 ? 'abaixo' : 'acima'} do FVG (${fmt(far)})` : `passou o extremo do sweep (${fmt(p.ext)})`} — ignora o aviso anterior deste padrão (${p.ty}).`, 'Se o preço voltar a varrer o nível e formar outro padrão, recebes um aviso novo.'].join('\n')); }
+          else if (jf != null) { e.x = now; if (recent(jf) && !st.silent) fireOf(p, id, 'x', T); if (recent(jf) && !st.silent) blocks.push([head('❌', 'padrão falhou'), `O preço ${T[jf].c < far === p.dir > 0 ? `fechou ${p.dir > 0 ? 'abaixo' : 'acima'} do FVG (${fmt(far)})` : `passou o extremo do sweep (${fmt(p.ext)})`} — ignora o aviso anterior deste padrão (${p.ty}).`, 'Se o preço voltar a varrer o nível e formar outro padrão, recebes um aviso novo.'].join('\n')); }
         }
       }
     }
     if (!blocks.length) return;
-    out.push({ kind: 'ict', sym, tf: itf || cfg[cfg.length - 1], text: blocks.length === 1 ? blocks[0] : `🧲 <b>ICT · ${sym}</b> (${blocks.length} avisos)\n\n` + blocks.join('\n\n') });
+    out.push({ kind: 'ict', sym, tf: itf || cfg[cfg.length - 1], lnIct: lnOnly, tgL, fires: fires.length ? fires : null, text: blocks.length === 1 ? blocks[0] : `🧲 <b>ICT · ${sym}</b> (${blocks.length} avisos)\n\n` + blocks.join('\n\n') });
   }
   function earnAlerts(earn, S, A, st, now) {
     const out = []; if (!A.earnOn || !earn) return out; const days = +A.earnDays || 2;
@@ -2341,7 +2356,9 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
       case 'brk': return !!A.brkOn; case 'rz': return !!A.rzOn; case 'ema': return !!A.emaOn; case 'near': return !!A.nearOn; case 'sma': return !!A.smaOn;
       case 'tgt': return !!A.tgtOn; case 'fibz': return !!A.fibOn; case 'kc': return !!A.kcAlOn; case 'rev': return !!A.revOn;
       case 'fvgx': return !!A.fvgxOn; case 'fvgl': return !!A.fvglOn; case 'fvgr': return !!A.fvgrOn; case 'fvgt': return !!A.fvgtOn;
-      case 'line': return !!A.lineOn; default: return true;   // alertas de preço, ICT (tabela própria), resultados
+      case 'line': case 'palert': return m.tgL != null ? !!m.tgL : !!A.lnTgOn;
+      case 'ict': return m.lnIct ? (m.tgL != null ? !!m.tgL : !!A.lnTgOn) : true;   // tabela ICT do ativo: Telegram como antes; só linhas: como as linhas   // linhas/alertas de preço: só na app, salvo 📲 na linha ou a caixa do ativo/lista
+      default: return true;   // ICT (tabela própria), resultados
     }
   }
   function evaluateAsset(sym, raw, S, A0, edits, st, now) {
@@ -2360,6 +2377,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     if (A.fibOn) (A.fibTfs || []).forEach((id) => setupTfs.add(id));
     if (A.revOn) (A.revTfs || []).forEach((id) => { setupTfs.add(id); if (FB && FB.NEXT[id]) setupTfs.add(FB.NEXT[id]); if (REV_UP[id] && REV_UP[id] !== '3M') setupTfs.add(REV_UP[id]); });
     if (FB) [...setupTfs].forEach((id) => { if (FB.NEXT[id] && raw[FB.NEXT[id]]) setupTfs.add(FB.NEXT[id]); });
+    ictLineTfs(S, sym).forEach((id) => { if (raw[id]) setupTfs.add(id); });
     { const ia = (S.ictA || {})[sym] || [], mn = ((S.ictMin || {})[sym]) || 'own', O5 = ['5m', '15m', '1h', '4h', '1d', '1w', '1M', '3M', '6M', '1Y']; ia.forEach((id) => setupTfs.add(id)); if (ia.length && mn !== 'own') { const lo = Math.min(...ia.map((x) => O5.indexOf(x))), a = Math.max(lo, mn === 'own' ? lo : O5.indexOf(mn)); O5.slice(a).forEach((id) => { if (raw[id]) setupTfs.add(id); }); } }
     for (const id of setupTfs) if (raw[id] && raw[id].length > (MAGG[id] ? 5 : 30)) { try { dm[id] = computeTf(raw[id], id, S, edits[sym + '|' + id] || null, now, sym, (pid) => (raw[pid] ? { cs: raw[pid], ed: edits[sym + '|' + pid] || null } : null)); } catch (e) {} }
     // 4H de contexto (igual à app): as velas do 4H com a estrutura de contexto, ancorada ao Diário — zona do Day trade, contexto do Scalp
@@ -2388,7 +2406,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     // todos os avisos dizem o preço atual: os que não o mencionam ganham uma linha logo a seguir ao título
     { const pid = ['5m', '15m', '1h', '4h', '1d', '1w', '1M'].find((id) => raw[id] && raw[id].length), px = pid ? raw[pid][raw[pid].length - 1].c : null;
       if (px != null && isFinite(px)) out.forEach((m) => { if (!m.text || /[Pp]reço\s*\(|Preço agora/.test(m.text)) return; const L = m.text.split('\n'); L.splice(1, 0, `Preço agora: <b>${fmt(px)}</b>`); m.text = L.join('\n'); }); }
-    out.forEach((m) => { const t = tgOf(Atg, m); m.tg = t; if (!t) m.noTg = true; });
+    out.forEach((m) => { const t = tgOf(Atg, m); m.tg = t; m.noTg = !t; });
     if (A._pri) out.forEach((m) => { if (m.text && m.text.indexOf('ALERTA PRIORITÁRIO') < 0) m.text = '🚨 <b>ALERTA PRIORITÁRIO</b>\n' + m.text; m.pri = true; });
     return out;
   }
@@ -2893,7 +2911,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     const own = Object.assign({}, S.autoNames || {}, S.names || {});
     for (const m of msgs) {
       if (m.sym) { const n = SYN.nameOf(m.sym, own); if (n && n !== m.sym) m.text = m.text.split('· ' + m.sym + '</b>').join('· ' + n + ' (' + m.sym + ')</b>').split('<b>' + m.sym + ' ·').join('<b>' + n + ' (' + m.sym + ') ·'); }
-      m.at = now; if (m.fire) fires.push(Object.assign(m.fire, { at: now, text: m.text }));
+      m.at = now; if (m.fire) fires.push(Object.assign(m.fire, { at: now, text: m.text })); if (m.fires) m.fires.forEach((x) => fires.push(Object.assign(x, { at: now, text: m.text })));
       if (!m.noTg) { const e = tg(A, m.text + linkLine(A, m), m); if (e) hb.err.push(e); }
       st.log.unshift({ at: now, kind: m.kind, sym: m.sym, text: m.text, tg: !m.noTg });
       // aba Sinais: cada aviso fica enquanto for válido (tempo pelo timeframe; os de estado, a app confirma ao vivo)

@@ -271,6 +271,7 @@
   .palmenu { position:fixed; z-index:9999; display:none; background:var(--np-bg, #fff); border:1px solid #888; border-radius:8px; box-shadow:0 6px 24px rgba(0,0,0,.25); padding:4px; }
   .palmenu button { display:block; width:100%; text-align:left; border:0; background:none; padding:8px 12px; font:inherit; font-size:14px; cursor:pointer; color:inherit; white-space:nowrap; }
   .palmenu button:hover { background:rgba(127,127,127,.15); }
+  .palmenu label { display:flex; gap:8px; align-items:center; padding:6px 12px; font-size:14px; cursor:pointer; white-space:nowrap; } .palmenu label:hover { background:rgba(127,127,127,.15); } .palmenu .pmh { font-size:12px; opacity:.6; padding:4px 12px 2px; }
   #bellToast { position:fixed; right:14px; bottom:14px; z-index:9998; display:flex; flex-direction:column; gap:8px; max-width:340px; }
   #bellToast .bt-it { background:#1d2430; color:#fff; border-left:4px solid #ffb300; border-radius:8px; padding:10px 12px; font-size:14px; box-shadow:0 6px 24px rgba(0,0,0,.3); }
   #bellToast .bt-it a { color:#ffd54f; }
@@ -370,6 +371,7 @@
   .linehint { display:none; position:absolute; left:8px; bottom:34px; top:auto; z-index:6; background:#f5c518; color:#111; font-size:12.5px; padding:5px 9px; border-radius:3px; pointer-events:auto; }
   .linehint a { color:#111; }
   .linemenu { display:none; position:absolute; z-index:6; gap:4px; align-items:center; flex-wrap:wrap; max-width:440px; background:var(--panel, #fff); border:1px solid #1e88e5; border-radius:4px; padding:3px; }
+  .linemenu .lnck { display:inline-flex; align-items:center; gap:3px; font-size:13px; padding:2px 6px; cursor:pointer; user-select:none; border-radius:3px; } .linemenu .lnck:hover { background:rgba(128,128,128,.15); } .linemenu .lnck input { margin:0; pointer-events:none; }
   .linemenu button { border:0; background:transparent; cursor:pointer; font-size:15px; padding:2px 6px; opacity:.55; } .linemenu button.on, .linemenu [data-mdel] { opacity:1; }
   #linePanel { display:none; padding:8px 10px; border-top:1px solid var(--line, #2a313b); font-size:13px; }
   #linePanel.open { display:block; }
@@ -814,7 +816,21 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   body[data-npv="feed"] .np-tabs [data-tab="feed"], body[data-npv="board"] .np-tabs [data-tab="board"], body[data-npv="focus"] .np-tabs [data-tab="focus"], body[data-npv="rev"] .np-tabs [data-tab="rev"], body[data-npv="setups"] .np-tabs [data-tab="setups"], body[data-npv="fvg"] .np-tabs [data-tab="fvg"], body[data-npv="ai"] .np-tabs [data-tab="ai"], body[data-npv="watch"] .np-tabs [data-tab="watch"], body[data-npv="bell"] .np-tabs [data-tab="bell"], body[data-npv="ema"] .np-tabs [data-tab="ema"], body[data-npv="bt"] .np-tabs [data-tab="bt"] { background:var(--np-ink) !important; color:var(--np-bg); }
   .np-day-ai.wait, button.np-day-ai.wait { background:#777 !important; }
   /* fora da edição: indicadores + Fibonacci + mostrar/esconder linhas; dentro da edição: só as ferramentas de desenho (Linha, Canal, Íman) */
-  .chartbox.editing #lineTools { display:none !important; }   /* as linhas desenham-se fora da edição da estrutura */
+  .chartbox.editing #lineTools { display:none !important; }
+  #lineTools { display:none !important; }   /* as ferramentas estão na barra vertical à esquerda */
+  #drawBar { position:absolute; left:0; width:38px; z-index:6; display:flex; flex-direction:column; align-items:center; gap:2px; padding:4px 0; background:var(--np-bg, var(--bg)); border-right:1px solid var(--np-ln, var(--line, #ddd)); overflow-y:auto; scrollbar-width:none; }
+  #drawBar button { width:32px; height:30px; border:0; border-radius:6px; background:none; color:inherit; font-size:16px; cursor:pointer; line-height:1; padding:0; flex:none; }
+  #drawBar button:hover { background:rgba(128,128,128,.15); } #drawBar button.on { background:rgba(30,136,229,.22); box-shadow:inset 0 0 0 1px #1e88e5; }
+  #drawBar .dbsep { width:24px; height:1px; background:var(--np-ln, #ccc); margin:4px 0; flex:none; }
+  .chartbox #chart { margin-left:38px; }
+  .chartbox.editing #drawBar { opacity:.35; pointer-events:none; }
+  #drawMenu { display:none; }
+  .fibdlg { position:fixed; z-index:10000; inset:0; background:rgba(0,0,0,.35); display:flex; align-items:center; justify-content:center; }
+  .fibdlg > div { background:var(--np-bg, #fff); color:var(--np-ink, #111); border-radius:10px; padding:16px; width:min(560px, 94vw); max-height:88vh; overflow:auto; box-shadow:0 10px 40px rgba(0,0,0,.35); font-size:14px; }
+  .fibdlg .lv { display:grid; grid-template-columns:repeat(2, 1fr); gap:6px 18px; margin:10px 0; } .fibdlg .lv label { display:flex; gap:6px; align-items:center; }
+  .fibdlg .lv input[type=text] { width:80px; } .fibdlg .lv input[type=color] { width:34px; height:24px; padding:0; border:0; background:none; }
+  .fibdlg .bt { display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; margin-top:10px; } .fibdlg button, .fibdlg select, .fibdlg input { font:inherit; }
+   /* as linhas desenham-se fora da edição da estrutura */
   .chartbox.editing #rngBtn, .chartbox.editing #emaBtn, .chartbox.editing #smaBtn, .chartbox.editing #kcBtn, .chartbox.editing #pocDBtn, .chartbox.editing #pocWBtn, .chartbox.editing #obBtn, .chartbox.editing #kzBtn, .chartbox.editing #fibBtn, .chartbox.editing #lineBtn { display:none !important; }
   #lineTools [data-und] { display:none !important; }   /* o Desfazer da barra de cima já desfaz também as linhas */
   .dq { font-size:12px; margin-left:4px; cursor:help; } .dq.ok { color:var(--np-green, #2e7d32); } .dq.warn { color:#c58a00; } .dq.bad { color:var(--np-red); font-weight:700; }
@@ -829,6 +845,21 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   .rcrow.locked .rclk { background:#c62828; border-color:#c62828; color:#fff; font-weight:700; opacity:1; } .rcrow.locked { background:rgba(198,40,40,.07); } .rcrow.locked b::after { content:' 🔒'; font-size:11px; }
   .rchead { display:flex; gap:6px; font-size:11px; letter-spacing:.06em; text-transform:uppercase; opacity:.6; padding:4px 0; border-bottom:1px solid rgba(128,128,128,.25); } .rchead .rcpts { font-weight:400; }
   .rcfoot { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:10px; } .rcfoot #rcGo { margin-left:auto; }
+  #mcWrap { display:none; position:absolute; z-index:5; flex-direction:column; gap:2px; border-left:1px solid var(--np-ln, var(--line, #ccc)); }
+  #mcWrap .mcp { position:relative; flex:1; min-height:0; display:flex; flex-direction:column; border-bottom:1px solid var(--np-ln, var(--line, #ccc)); }
+  #mcWrap .mct { font-size:12px; padding:3px 8px; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:none; } #mcWrap .mct:hover { background:rgba(30,136,229,.12); }
+  #mcWrap .mcc { flex:1; min-height:0; position:relative; } #mcWrap .mco { position:absolute; left:0; right:0; bottom:0; top:22px; width:100%; height:calc(100% - 22px); pointer-events:none; z-index:3; }
+  .chartbox.max.multi #chart { margin-right:42%; }
+  .chartbox:not(.max) #mcBtn { display:none; }
+  @media (hover:none) and (pointer:coarse) { #mcBtn { display:none !important; } }
+  #pgMenuBtn { display:none; }
+  .chartbox.max #pgMenuBtn { display:flex; align-items:center; justify-content:center; position:absolute; top:4px; left:4px; z-index:7; width:34px; height:32px; border:0; border-radius:8px; background:none; color:inherit; font-size:20px; cursor:pointer; }
+  .chartbox.max #pgMenuBtn:hover { background:rgba(128,128,128,.18); }
+  .chartbox.max .tabbar { padding-left:42px; }
+  #pgMenu { position:absolute; top:40px; left:4px; z-index:30; min-width:210px; }
+  #symQ { display:none; position:absolute; z-index:40; left:50%; top:70px; transform:translateX(-50%); width:min(440px, 92%); background:var(--np-bg, #fff); color:var(--np-ink, #111); border:1px solid #1e88e5; border-radius:10px; box-shadow:0 10px 36px rgba(0,0,0,.3); padding:8px; }
+  #symQ.open { display:block; } #symQ input { width:100%; box-sizing:border-box; font:inherit; font-size:16px; padding:8px 10px; border:1px solid var(--np-ln, #ccc); border-radius:6px; background:transparent; color:inherit; }
+  #symQs div { padding:6px 10px; border-radius:6px; cursor:pointer; font-size:14px; display:flex; justify-content:space-between; gap:10px; } #symQs div.on, #symQs div:hover { background:rgba(30,136,229,.16); } #symQs small { opacity:.6; }
   #sideP { display:none; }
   .chartbox.max.sidep { padding-right:330px; }
   .chartbox.max.sidep #maxX { right:338px; }
@@ -845,6 +876,8 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   #sideP .sp-it .t { flex:1; min-width:0; } #sideP .sp-it .d { font-size:12.5px; opacity:.85; margin-top:1px; } #sideP .sp-it .m { font-size:11.5px; opacity:.6; margin-top:1px; }
   #sideP .sp-it .x { border:0; background:none; cursor:pointer; font-size:14px; opacity:.6; padding:2px 4px; } #sideP .sp-it .x:hover { opacity:1; }
   #sideP .sp-it .cnt { display:inline-block; min-width:16px; text-align:center; font-size:11px; font-weight:700; padding:0 4px; border-radius:8px; background:var(--np-ink, var(--text)); color:var(--np-bg, var(--bg)); }
+  #sideP .sp-row .pr { text-align:right; font-variant-numeric:tabular-nums; font-size:13px; } #sideP .sp-tools button.on { background:var(--np-ink, #111); color:var(--np-bg, #fff); } #sideP .sp-tabs button { padding:5px 2px; font-size:12.5px; }
+  .alsum { margin-top:10px; padding:8px 12px; border:1px solid var(--np-ln, var(--line, #ddd)); border-radius:8px; font-size:13px; line-height:1.7; }
   #sideP .sp-empty { padding:14px 10px; opacity:.6; font-size:13px; } #sideP .sp-foot { font-size:11px; opacity:.55; padding:4px 10px; border-top:1px solid var(--np-ln, var(--line)); }
   #sideP .bellN { display:inline-block; min-width:16px; padding:0 4px; border-radius:8px; background:#e53935; color:#fff; font-size:11px; }
   @media (hover:none) and (pointer:coarse) { #sideP .sp-foot { display:none; } }
@@ -966,7 +999,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 1dez 22h05</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 2dez 14h35</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -1018,6 +1051,10 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     <ul>
       <li><b>Entrar:</b> a app abre sempre na página de login (email e password; “Criar conta” e “Esqueci-me da password”). A sessão fica guardada no aparelho. <b>Sair</b> (no cabeçalho) volta à página de login.</li>
       <li><b>Gravação:</b> marcas, favoritos e definições ficam neste aparelho e na tua conta, iguais em todos os aparelhos. Quando o mesmo gráfico tem versões diferentes no aparelho e na conta, fica a alterada mais recentemente.</li>
+      <li><b>O gráfico é o ecrã principal</b> (como no TradingView): a app abre no separador onde estavas, com o mesmo ativo, timeframe e zoom (desliga em Definições → “Abrir a app no gráfico”). As outras páginas estão no <b>☰</b>. <b>Escreve em cima do gráfico</b> para mudar de ativo (ex.: “btc”, “ouro”) ou de timeframe (D, W, M, 4H, 1H, 15, 5) e carrega Enter.</li>
+      <li><b>Barra de desenho à esquerda</b>: diagonal (Alt+T), horizontal = alerta de preço (Alt+H), vertical (Alt+V), canal, zona, Fibonacci (Alt+F) com os teus modelos (Algo Simétrico, Algo Institucional, Algo Simétrico 2 — ⚙ níveis para mudar), lápis, texto, régua (ou Shift + arrastar), íman, esconder e apagar tudo. Delete apaga o desenho escolhido; Ctrl+Z desfaz.</li>
+      <li><b>Alertas</b>: as diagonais, canais, zonas e horizontais nascem com <b>☑ Preço</b> (avisa quando o preço lhes toca) e <b>☑ ICT</b> (avisa quando o preço as varre e forma o padrão sweep → quebra → FVG). O ICT das linhas procura o padrão nos timeframes de Alertas → 🧲 ICT → “As tuas linhas” (por defeito 4H e Diário); as linhas de antes de 2/12 ficaram com o ICT desligado. Cor: laranja = Preço + ICT · amarelo = só Preço · roxo = só ICT · cinzento = só desenho. Ficam no gráfico depois de disparar (✓, mais claras) e voltam a avisar quando o preço se afasta e regressa — arrasta-as para outro preço ou apaga-as. Por defeito só na app; <b>📲</b> manda também para o Telegram (o padrão de cada lista escolhe-se em Alertas → Por ativo). Cada desenho só aparece no timeframe onde o fizeste (TF ▾ para mostrar noutros).</li>
+      <li><b>Painel 📋</b> à direita do gráfico: Disparados, Ativos, Sinais e Lista (os favoritos com preço e variação) — carrega num para o gráfico mudar ali mesmo; ↑ ↓ passa ao seguinte. <b>▢ 1 / ◫ 2 / ⊞ 4</b>: o gráfico principal com 1 ou 3 timeframes do mesmo ativo ao lado (a cruz do rato anda junta; carrega no título de um para o abrir).</li>
       <li><b>Cópias de segurança</b> (Definições → Conta e dados): a app guarda uma cópia das marcações por dia, antes de juntar com a conta e antes de repor uma cópia (ficam as 10 mais recentes, neste aparelho). <b>Repor</b> volta a essa cópia — as marcações atuais são guardadas antes, por isso podes voltar atrás.</li>
       <li><b>Dados:</b> cripto da Binance (ex.: BTCUSDT, PAXGUSDT). Ações e ETFs pelo nome ou ticker (ex.: apple, GLD). Metais: escreve <b>ouro / gold</b>, <b>prata / silver</b>, <b>platina / platinum</b>, <b>paládio / palladium</b> ou <b>metais</b> — são os futuros contínuos (GC=F, SI=F, PL=F, PA=F): sem velas ao fim de semana, pequenos saltos na troca de contrato, e histórico curto no 5m/15m. A estrutura usa só velas <b>fechadas</b>; as percentagens usam o preço atual. Horas no fuso do teu aparelho.</li>
       <li><b>Exportar velas</b> (Definições → Conta e dados): descarrega as velas do timeframe que estás a ver — serve para afinar a app com o Claude.</li>
@@ -1203,12 +1240,30 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   </div>
   <div class="chartbox">
     <div id="sideP"></div>
+    <button type="button" id="pgMenuBtn" title="Páginas: Sinais, Favoritos, Setups, Alertas, Definições…">☰</button><div id="pgMenu" class="palmenu"></div>
+    <div id="symQ"><input type="text" id="symQi" autocomplete="off" spellcheck="false" placeholder="Ativo (ex.: BTC, ouro) ou timeframe (D, W, M, 4H, 1H, 15, 5)"><div id="symQs"></div></div>
     <button type="button" id="maxX" title="Fechar o gráfico (Esc)" aria-label="Fechar o gráfico">✕</button>
     <div id="tabBar" class="tabbar"></div>
-    <div class="chartbar"><span id="symNav"><button type="button" class="lyr" id="prevSym" title="Ativo anterior">‹</button><button type="button" class="lyr" id="nextSym" title="Ativo seguinte">›</button></span><span id="chartTitle"></span><span id="tfbar"></span><span id="cbRight"><button type="button" id="posChart" class="lyr" title="Abri posição neste ativo (fica na watch list)">📌</button><button id="dispBtn" class="lyr" style="display:none;background:#f5c518;color:#111;font-weight:600" title="Este timeframe tem uma quebra em disputa no movimento recente">⚖ Decidir disputa</button><button id="tgExt" class="lyr">Tendência principal</button><button id="tgInt" class="lyr" style="margin-left:0">Movimento recente</button><button id="editBtn" class="lyr" style="margin-left:0">✎ Editar estrutura</button><button id="undoBtn" class="lyr" style="margin-left:0" title="Desfaz a última alteração neste timeframe (desde a última gravação)">↶ Desfazer</button><button id="redoBtn" class="lyr" style="margin-left:0;display:none" title="Refaz o que desfizeste">↷ Refazer</button><button id="saveBtn" class="lyr" style="margin-left:0;display:none" title="Grava as alterações no aparelho e na conta">💾 Gravado</button><button id="clearBtn" class="lyr" style="margin-left:0" title="Apaga a estrutura do scanner neste timeframe para a construíres de raiz">🧹 Apagar estrutura</button><button id="resetBtn" class="lyr" style="margin-left:0" title="Apaga as tuas marcas deste timeframe e volta ao que a app calcula sozinha">↺ Voltar ao automático</button><button id="sidePBtn" class="lyr" style="margin-left:0" title="Painel de alertas à direita: disparados, ativos e sinais — carrega num para o abrir aqui (↑ ↓ passa ao seguinte)">📋 Painel</button><button id="maxBtn" class="lyr cbclose">⤢ Gráfico maior</button></span><span class="cbreak"></span><button id="importBtn" class="lyr" style="margin-left:0;display:none" title="Acrescenta ao movimento recente os pontos da tendência principal que lhe faltam">⤓ Importar da principal</button><button id="rngBtn" class="lyr" style="margin-left:0" title="Mostrar / esconder as caixas do dia anterior e da semana anterior (as das sessões Ásia e Londres continuam)">▭ Dia/Sem ant.</button><button id="emaBtn" class="lyr" style="margin-left:0" title="Mostrar / esconder a EMA 8 (azul-claro) e a EMA 21 (laranja)"><span style="color:#00e5ff">▬</span><span style="color:#ff9100">▬</span> EMA 8/21</button><button id="smaBtn" class="lyr" style="margin-left:0" title="Mostrar / esconder as SMA 50 (cinza), 100 (roxo) e 200 (amarelo)"><span style="color:#e6e6e6">▬</span><span style="color:#b388ff">▬</span><span style="color:#ffd600">▬</span> SMA 50/100/200</button><button id="kcBtn" class="lyr" style="margin-left:0" title="Mostrar / esconder o canal de Keltner: EMA 20 ± 3 ATR (ATR de 10)"><span style="color:#64b5f6">▬</span> Keltner ±3ATR</button><button id="pocDBtn" class="lyr" style="margin-left:0" title="Mostrar / esconder o POC diário (preço com mais volume de cada dia) — só visual"><span style="color:#ff80ab">▬</span> POC D</button><button id="pocWBtn" class="lyr" style="margin-left:0" title="Mostrar / esconder o POC semanal (preço com mais volume de cada semana) — só visual"><span style="color:#c6ff00">▬</span> POC S</button><button id="obBtn" class="lyr" style="margin-left:0" title="Mostrar / esconder os order blocks por mitigar deste timeframe (só os que estão a menos de 15% do preço): a última vela contrária antes do impulso que partiu estrutura. Azul = de compra, roxo = de venda; “origem” = o da base da perna"><span style="color:#4287f5">▭</span> OB</button><button id="paBtn" class="lyr" style="margin-left:0" title="Criar um alerta de preço: carrega aqui e depois clica no gráfico, à altura do preço que queres (Esc cancela). Também podes usar o botão direito no gráfico.">🔔 Alerta</button><button id="ictBtn" class="lyr" style="margin-left:0" title="Padrões ICT (sweep → quebra rápida → FVG) neste timeframe, nas tuas linhas/canais/zonas e na estrutura — só nos ativos e timeframes escolhidos em Alertas → 🧲 ICT: roxo = liquidez varrida e sweep; tracejado = quebra; caixa = FVG de entrada (verde segurou, vermelho falhou, cinzento não voltou ou à espera). Janelas por timeframe em Definições.">ICT</button><button id="kzBtn" class="lyr" style="margin-left:0" title="Mostrar / esconder as killzones (Ásia, Londres, Nova Iorque) — só em 1H e abaixo">⏱ Killzones</button><label id="sensBox" class="lyr sensbox" title="Quantos pontos tem a tendência principal deste ativo neste grupo de timeframes (só para este ativo): 1 = mais pontos, 5 = menos"><span>Pontos</span><select id="sensSel"></select></label><button id="fibBtn" class="lyr" style="margin-left:0" title="Mostrar / esconder as Fibonacci automáticas deste timeframe (escala log): entrada ótima 61,8–65%, 78,6% e os alvos (−0,236/−0,268 · −0,618/−0,65 · −1/−1,032). Roxo = Fibonacci anterior (só alvos); cinzento ✔ = alvo já atingido">ϕ Fibonacci</button><button id="lineBtn" class="lyr" style="margin-left:0" title="Desenhar linhas diagonais e canais paralelos (com alerta opcional)">📐 Linhas</button><span id="lineTools"><button class="lyr" data-lm="line" style="margin-left:0" title="Linha (Alt+T): carrega no 1.º ponto e depois no 2.º (acaba aí; ⟶ no menu prolonga-a). Nasce com o 🔔 ligado">／ Linha</button><button class="lyr" data-lm="hline" style="margin-left:0" title="Linha horizontal (Alt+H): um clique à altura do preço. Nasce com o 🔔 ligado">― Horizontal</button><button class="lyr" data-lm="chan" style="margin-left:0" title="Canal paralelo: 2 pontos para a linha de base e o 3.º no outro lado">▱ Canal</button><button class="lyr" data-lm="rect" style="margin-left:0" title="Zona (retângulo): carrega num canto e depois no canto oposto. Fica prolongada para a direita. Conta como duas linhas (a de cima e a de baixo), como um canal">▭ Zona</button><button class="lyr" data-mag="1" style="margin-left:0" title="Íman: os pontos colam ao máximo/mínimo da vela mais perto">🧲</button><button class="lyr" data-und="1" style="margin-left:0" title="Desfazer (Ctrl+Z)">↶</button></span></div>
+    <div class="chartbar"><span id="symNav"><button type="button" class="lyr" id="prevSym" title="Ativo anterior">‹</button><button type="button" class="lyr" id="nextSym" title="Ativo seguinte">›</button></span><span id="chartTitle"></span><span id="tfbar"></span><span id="cbRight"><button type="button" id="posChart" class="lyr" title="Abri posição neste ativo (fica na watch list)">📌</button><button id="dispBtn" class="lyr" style="display:none;background:#f5c518;color:#111;font-weight:600" title="Este timeframe tem uma quebra em disputa no movimento recente">⚖ Decidir disputa</button><button id="tgExt" class="lyr">Tendência principal</button><button id="tgInt" class="lyr" style="margin-left:0">Movimento recente</button><button id="editBtn" class="lyr" style="margin-left:0">✎ Editar estrutura</button><button id="undoBtn" class="lyr" style="margin-left:0" title="Desfaz a última alteração neste timeframe (desde a última gravação)">↶ Desfazer</button><button id="redoBtn" class="lyr" style="margin-left:0;display:none" title="Refaz o que desfizeste">↷ Refazer</button><button id="saveBtn" class="lyr" style="margin-left:0;display:none" title="Grava as alterações no aparelho e na conta">💾 Gravado</button><button id="clearBtn" class="lyr" style="margin-left:0" title="Apaga a estrutura do scanner neste timeframe para a construíres de raiz">🧹 Apagar estrutura</button><button id="resetBtn" class="lyr" style="margin-left:0" title="Apaga as tuas marcas deste timeframe e volta ao que a app calcula sozinha">↺ Voltar ao automático</button><button type="button" id="mcBtn" class="lyr" style="margin-left:0" title="Vários gráficos: o principal + 1 ou 3 do mesmo ativo noutros timeframes (a cruz do rato anda junta; carrega num para o abrir)">▢ 1</button><button id="sidePBtn" class="lyr" style="margin-left:0" title="Painel de alertas à direita: disparados, ativos e sinais — carrega num para o abrir aqui (↑ ↓ passa ao seguinte)">📋 Painel</button><button id="maxBtn" class="lyr cbclose">⤢ Gráfico maior</button></span><span class="cbreak"></span><button id="importBtn" class="lyr" style="margin-left:0;display:none" title="Acrescenta ao movimento recente os pontos da tendência principal que lhe faltam">⤓ Importar da principal</button><button id="rngBtn" class="lyr" style="margin-left:0" title="Mostrar / esconder as caixas do dia anterior e da semana anterior (as das sessões Ásia e Londres continuam)">▭ Dia/Sem ant.</button><button id="emaBtn" class="lyr" style="margin-left:0" title="Mostrar / esconder a EMA 8 (azul-claro) e a EMA 21 (laranja)"><span style="color:#00e5ff">▬</span><span style="color:#ff9100">▬</span> EMA 8/21</button><button id="smaBtn" class="lyr" style="margin-left:0" title="Mostrar / esconder as SMA 50 (cinza), 100 (roxo) e 200 (amarelo)"><span style="color:#e6e6e6">▬</span><span style="color:#b388ff">▬</span><span style="color:#ffd600">▬</span> SMA 50/100/200</button><button id="kcBtn" class="lyr" style="margin-left:0" title="Mostrar / esconder o canal de Keltner: EMA 20 ± 3 ATR (ATR de 10)"><span style="color:#64b5f6">▬</span> Keltner ±3ATR</button><button id="pocDBtn" class="lyr" style="margin-left:0" title="Mostrar / esconder o POC diário (preço com mais volume de cada dia) — só visual"><span style="color:#ff80ab">▬</span> POC D</button><button id="pocWBtn" class="lyr" style="margin-left:0" title="Mostrar / esconder o POC semanal (preço com mais volume de cada semana) — só visual"><span style="color:#c6ff00">▬</span> POC S</button><button id="obBtn" class="lyr" style="margin-left:0" title="Mostrar / esconder os order blocks por mitigar deste timeframe (só os que estão a menos de 15% do preço): a última vela contrária antes do impulso que partiu estrutura. Azul = de compra, roxo = de venda; “origem” = o da base da perna"><span style="color:#4287f5">▭</span> OB</button><button id="paBtn" class="lyr" style="margin-left:0" title="Criar um alerta de preço: carrega aqui e depois clica no gráfico, à altura do preço que queres (Esc cancela). Também podes usar o botão direito no gráfico.">🔔 Alerta</button><button id="ictBtn" class="lyr" style="margin-left:0" title="Padrões ICT (sweep → quebra rápida → FVG) neste timeframe, nas tuas linhas/canais/zonas e na estrutura — só nos ativos e timeframes escolhidos em Alertas → 🧲 ICT: roxo = liquidez varrida e sweep; tracejado = quebra; caixa = FVG de entrada (verde segurou, vermelho falhou, cinzento não voltou ou à espera). Janelas por timeframe em Definições.">ICT</button><button id="kzBtn" class="lyr" style="margin-left:0" title="Mostrar / esconder as killzones (Ásia, Londres, Nova Iorque) — só em 1H e abaixo">⏱ Killzones</button><label id="sensBox" class="lyr sensbox" title="Quantos pontos tem a tendência principal deste ativo neste grupo de timeframes (só para este ativo): 1 = mais pontos, 5 = menos"><span>Pontos</span><select id="sensSel"></select></label><button id="fibBtn" class="lyr" style="margin-left:0" title="Mostrar / esconder as Fibonacci automáticas deste timeframe (escala log): entrada ótima 61,8–65%, 78,6% e os alvos (−0,236/−0,268 · −0,618/−0,65 · −1/−1,032). Roxo = Fibonacci anterior (só alvos); cinzento ✔ = alvo já atingido">ϕ Fibonacci</button><button id="lineBtn" class="lyr" style="margin-left:0" title="Desenhar linhas diagonais e canais paralelos (com alerta opcional)">📐 Linhas</button><span id="lineTools"><button class="lyr" data-lm="line" style="margin-left:0" title="Linha (Alt+T): carrega no 1.º ponto e depois no 2.º (acaba aí; ⟶ no menu prolonga-a). Nasce com o 🔔 ligado">／ Linha</button><button class="lyr" data-lm="hline" style="margin-left:0" title="Linha horizontal (Alt+H): um clique à altura do preço. Nasce com o 🔔 ligado">― Horizontal</button><button class="lyr" data-lm="chan" style="margin-left:0" title="Canal paralelo: 2 pontos para a linha de base e o 3.º no outro lado">▱ Canal</button><button class="lyr" data-lm="rect" style="margin-left:0" title="Zona (retângulo): carrega num canto e depois no canto oposto. Fica prolongada para a direita. Conta como duas linhas (a de cima e a de baixo), como um canal">▭ Zona</button><button class="lyr" data-mag="1" style="margin-left:0" title="Íman: os pontos colam ao máximo/mínimo da vela mais perto">🧲</button><button class="lyr" data-und="1" style="margin-left:0" title="Desfazer (Ctrl+Z)">↶</button></span></div>
     <div id="editHint" class="edithint"><div id="rangeHint" style="display:none;background:#64b5f6;color:#0b1520;padding:3px 8px;border-radius:4px;margin-bottom:4px;font-weight:600"></div><b>✎ A editar: <span id="editLayerName" style="background:#f5c518;color:#111;padding:0 6px;border-radius:3px"></span></b><button class="helplink" id="editHelp">Ajuda</button><div id="editWarn" style="display:none;margin-top:4px;background:#fff3cd;color:#5c4400;padding:4px 8px;border-radius:4px;font-size:12px"></div></div>
     <div id="fibInfo" class="small"></div>
-    <div id="chart"><div id="editMenu" class="editmenu"></div><div id="lineHint" class="linehint"></div><div id="lineMenu" class="linemenu"><button data-mal="1" title="Ligar/desligar o alerta desta linha">🔔</button><button data-mdel="1" title="Apagar a linha de todos os timeframes (Delete). Para a tirar só de um timeframe, desmarca a caixa dele">🗑</button><button data-mext="1" title="Prolongar para a direita">⟶</button><button data-mic="1" title="ICT ligado (aceso): a app vigia esta linha (ou o topo e o fundo do canal/zona) à procura do padrão sweep → quebra rápida → FVG, nos ativos e timeframes escolhidos em Alertas → 🧲 ICT. Carrega para excluir esta linha">ICT</button><span class="lnmtf"></span></div></div>
+    <div id="drawBar" title="">
+      <button data-lm="" title="Cursor (Esc)">↖</button>
+      <button data-lm="line" title="Linha diagonal (Alt+T) — nasce com alerta de Preço e ICT">／</button>
+      <button data-lm="hline" title="Linha horizontal = alerta de preço (Alt+H)">―</button>
+      <button data-lm="vline" title="Linha vertical (Alt+V)">│</button>
+      <button data-lm="chan" title="Canal paralelo — nasce com alerta de Preço e ICT">▱</button>
+      <button data-lm="rect" title="Zona (retângulo) — nasce com alerta de Preço e ICT">▭</button>
+      <button data-lm="fib" title="Fibonacci (Alt+F) — com os teus modelos de níveis">φ</button>
+      <button data-lm="pen" title="Lápis: rabisca com o rato carregado">✎</button>
+      <button data-lm="text" title="Texto">T</button>
+      <button data-lm="ruler" title="Régua: mede % e velas entre dois pontos (Shift + arrastar também mede)">📏</button>
+      <span class="dbsep"></span>
+      <button data-dmag="1" title="Íman: cola aos máximos/mínimos das velas">🧲</button>
+      <button data-dhide="1" title="Esconder / mostrar os desenhos">👁</button>
+      <button data-dclr="1" title="Apagar todos os desenhos deste gráfico (deste timeframe)">🗑</button>
+    </div>
+    <div id="chart"><div id="editMenu" class="editmenu"></div><div id="lineHint" class="linehint"></div><div id="drawMenu" class="linemenu"></div><div id="lineMenu" class="linemenu"><label class="lnck" data-mal="1" title="Preço: avisa quando o preço tocar nesta linha (Alt+A)"><input type="checkbox" tabindex="-1">Preço</label><label class="lnck" data-mic="1" title="ICT: avisa quando o preço varrer esta linha e formar o padrão sweep → quebra rápida → FVG (15m/1H/4H, ou os timeframes de Alertas → 🧲 ICT)"><input type="checkbox" tabindex="-1">ICT</label><button data-mtg="1" title="📲 Também no Telegram">📲</button><span class="lnmtf"></span><button data-mext="1" title="Prolongar para a direita">⟶</button><button data-mdel="1" title="Apagar (Delete)">🗑</button></div></div>
     <div id="linePanel"></div>
     <div class="legend">
       <span><i class="sw" style="background:#ff3b3b"></i><span id="lgLim1">limite da tendência principal</span></span>
@@ -1421,6 +1476,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <div class="field"><div>Horário das killzones<small>Cripto e ações: Ásia 01:00–05:00, Londres 07:00–10:00, NY 13:30–16:00 (hora UK). ICT clássico (forex/futuros): Ásia 01:00–05:00, Londres 07:00–10:00, NY 12:00–15:00, fecho de Londres 15:00–17:00. Seguem sempre a hora de Nova Iorque, por isso acertam-se sozinhas com a mudança de hora.</small></div><select id="setKzProf"><option value="cripto">Cripto e ações</option><option value="ict">ICT clássico</option></select></div>
   <div class="field"><div>Killzones no gráfico<small>faixas de fundo em 1H e abaixo; o botão “⏱ Killzones” na barra do gráfico liga e desliga todas</small></div><span><label class="chk"><input id="setKzA" type="checkbox"> Ásia</label> <label class="chk"><input id="setKzL" type="checkbox"> Londres</label> <label class="chk"><input id="setKzN" type="checkbox"> Nova Iorque</label></span></div>
   <div class="field"><div>Ajustar sessões à mão (opcional, hora de Nova Iorque)<small>Deixa vazio para usar o horário escolhido acima. Formato: asia:20-24, londres:2-5, ny:8.5-11 (8.5 = 8h30)</small></div><input id="setSess" type="text" placeholder="vazio = automático"></div>
+  <div class="field"><div>Abrir a app no gráfico<small>como no TradingView: a app abre no gráfico do separador onde estavas (mesmo ativo, timeframe e zoom); as outras páginas estão no ☰</small></div><span><label class="chk"><input id="setStartChart" type="checkbox"> abrir no gráfico</label></span></div>
   <div class="field"><div>Painel do RSI no gráfico<small>desligado: as velas ocupam o espaço todo (as divergências continuam na coluna Div. e nas análises IA)</small></div><span><label class="chk"><input id="setRsiPane" type="checkbox"> mostrar o painel do RSI por baixo das velas (só no computador)</label></span></div>
   <div class="field"><div>Divergências RSI: velas de cada lado<small>um fundo/topo do RSI tem de ser o mais baixo/alto das n velas antes e depois (TradingView usa 5). Mais baixo = mais divergências; mais alto = menos e mais fortes</small></div><input id="setDivPiv" type="number" min="2" max="15"></div>
   <h3 class="sethead">Tabela e setups</h3>
@@ -4630,9 +4686,107 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     markersApi = LWC.createSeriesMarkers(candleSeries, []);
     overlay = document.createElement('canvas'); overlay.className = 'overlay'; el.appendChild(overlay);
     ctx2d = overlay.getContext('2d');
-    const loop = () => { draw(); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+    const loop = () => { draw(); try { mcFrame(); } catch (e) {} requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+    chart.subscribeCrosshairMove((pa) => { try { if (mc.panes.length) mcCross('main', pa); } catch (e) {} });
   }
 
+  // ---------- vários gráficos lado a lado (como as janelas do TradingView): o principal + 1 ou 3 do mesmo ativo noutros timeframes ----------
+  // só leitura: velas, limite/topo da perna, HH/HL/LH/LL, as tuas linhas/canais/zonas desse timeframe; a cruz do rato anda junta; carregar num deles passa-o para o principal
+  const MC_CHAIN = ['1M', '1w', '1d', '4h', '1h', '15m', '5m'];
+  const mc = { panes: [], wrap: null, sync: false };
+  const mcN = () => (sideMob() ? 0 : +settings.multi || 0);
+  function mcTfs() {
+    const n = mcN(); if (!n) return [];
+    const main = selectedTf === '4hc' ? '4h' : selectedTf, avail = MC_CHAIN.filter((id) => !tfHid(id) && (data[id] || id === main));
+    let i = avail.indexOf(main); if (i < 0) i = 2;
+    const pick = n === 2 ? [i - 1] : [i - 2, i - 1, i + 1];
+    const out = []; for (const k of pick) { let j = k; while (j >= 0 && j < avail.length && (avail[j] === main || out.includes(avail[j]))) j += k < i ? -1 : 1; if (j < 0) j = avail.findIndex((x) => x !== main && !out.includes(x)); if (j >= 0 && j < avail.length && avail[j] !== main && !out.includes(avail[j])) out.push(avail[j]); }
+    return out;
+  }
+  function mcBuild() {
+    const box = $('.chartbox'), want = mcTfs(), on = box && box.classList.contains('max') && want.length > 0;
+    box && box.classList.toggle('multi', !!on);
+    if (!on) { if (mc.wrap) mc.wrap.style.display = 'none'; return; }
+    if (!mc.wrap) { mc.wrap = document.createElement('div'); mc.wrap.id = 'mcWrap'; box.appendChild(mc.wrap); }
+    mc.wrap.style.display = 'flex';
+    while (mc.panes.length > want.length) { const p = mc.panes.pop(); try { p.chart.remove(); } catch (e) {} p.el.remove(); }
+    const light = document.body.classList.contains('light');
+    while (mc.panes.length < want.length) {
+      const el = document.createElement('div'); el.className = 'mcp'; el.innerHTML = '<div class="mct"></div><div class="mcc"></div><canvas class="mco"></canvas>'; mc.wrap.appendChild(el);
+      const ch = LWC.createChart(el.querySelector('.mcc'), { autoSize: true, layout: { background: { color: light ? '#ffffff' : '#0f1216' }, textColor: light ? '#4a5563' : '#aab2bd', fontFamily: 'Inter, system-ui, sans-serif', fontSize: 10 }, grid: { vertLines: { color: light ? '#f3f4f6' : '#171b21' }, horzLines: { color: light ? '#f3f4f6' : '#171b21' } }, rightPriceScale: { borderColor: light ? '#d5dae0' : '#2a313b', mode: 1 }, timeScale: { borderColor: light ? '#d5dae0' : '#2a313b', timeVisible: true, rightOffset: 4, tickMarkFormatter: (t, type) => { const d = new Date(t * 1000); return type === 0 ? String(d.getFullYear()) : type === 1 ? d.toLocaleString('pt-PT', { month: 'short' }) : type === 2 ? String(d.getDate()) : d.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }); } }, crosshair: { mode: 0 }, localization: { locale: 'pt-PT', timeFormatter: (t) => new Date(t * 1000).toLocaleString('pt-PT', { day: '2-digit', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' }) } });
+      const se = ch.addSeries(LWC.CandlestickSeries, { upColor: '#26a69a', downColor: '#ef5350', borderVisible: false, wickUpColor: '#26a69a', wickDownColor: '#ef5350', priceLineVisible: false });
+      const P = { el, chart: ch, se, mk: LWC.createSeriesMarkers(se, []), key: '', tf: null, pl: [], cv: el.querySelector('.mco') };
+      P.cx = P.cv.getContext('2d');
+      el.querySelector('.mct').addEventListener('click', () => { if (P.tf) selectTf(P.tf); });
+      el.addEventListener('dblclick', () => { if (P.tf) selectTf(P.tf); });
+      ch.subscribeCrosshairMove((pa) => mcCross(P, pa));
+      mc.panes.push(P);
+    }
+    mc.panes.forEach((P, k) => { if (P.tf !== want[k]) { P.tf = want[k]; P.key = ''; } });
+    mcPlace();
+  }
+  function mcPlace() {
+    const box = $('.chartbox'), c = $('#chart'); if (!mc.wrap || !box || !c || mc.wrap.style.display === 'none') return;
+    const left = c.offsetLeft + c.offsetWidth + 2, padR = parseFloat(getComputedStyle(box).paddingRight) || 0;
+    Object.assign(mc.wrap.style, { top: c.offsetTop + 'px', height: c.offsetHeight + 'px', left: left + 'px', width: Math.max(120, box.clientWidth - padR - left) + 'px' });
+  }
+  // dados e desenhos de cada painel (só refaz as velas quando mudam)
+  function mcFrame() {
+    if (!mc.panes.length || !mc.wrap || mc.wrap.style.display === 'none') return;
+    for (const P of mc.panes) {
+      const d = data[P.tf]; const t = P.el.querySelector('.mct');
+      if (!d || !d.candles || !d.candles.length) { t.textContent = `${tfLabel(P.tf)} · a carregar…`; continue; }
+      const cs = d.candles, k = symbol + '|' + P.tf + '|' + cs.length + '|' + cs[cs.length - 1].c;
+      if (P.key !== k) {
+        const first = !P.key.startsWith(symbol + '|' + P.tf + '|'); P.key = k;
+        P.se.setData(cs.map((c) => ({ time: c.tt || Math.floor(c.t / 1000), open: c.o, high: c.h, low: c.l, close: c.c })));
+        const sn = d.ext && d.ext.snap, cl = d.closed || [];
+        P.pl.forEach((x) => { try { P.se.removePriceLine(x); } catch (e) {} }); P.pl = [];
+        if (sn && sn.trend) { P.pl.push(P.se.createPriceLine({ price: sn.protected, color: '#ff3b3b', lineWidth: 2, lineStyle: 0, title: 'limite', axisLabelVisible: true })); P.pl.push(P.se.createPriceLine({ price: sn.extreme, color: '#9aa4b1', lineWidth: 1, lineStyle: 2, title: '', axisLabelVisible: false })); }
+        try { const sw = ((d.ext && d.ext.res && d.ext.res.swings) || []).filter((s) => cl[s.i] && s.label && s.label.length === 2).slice(-14);
+          P.mk.setMarkers(sw.map((s) => ({ time: cl[s.i].tt || Math.floor(cl[s.i].t / 1000), position: s.type === 'H' ? 'aboveBar' : 'belowBar', color: s.label === 'HH' || s.label === 'HL' ? '#26a69a' : '#ef5350', shape: s.type === 'H' ? 'arrowDown' : 'arrowUp', text: s.label })).sort((a, b) => a.time - b.time)); } catch (e) {}
+        if (first) { try { P.chart.timeScale().setVisibleLogicalRange({ from: cs.length - 90, to: cs.length + 4 }); } catch (e) {} }
+        t.innerHTML = `<b>${tfLabel(P.tf)}</b>${sn && sn.trend ? ` · ${sn.trend === 1 ? '▲' : '▼'} ${sn.label || ''} · correção ${(sn.pullback || 0).toFixed(0)}%` : ''} <span class="mu">— carrega para abrir</span>`;
+      }
+      mcLines(P, d);
+    }
+  }
+  // as tuas linhas/canais/zonas que aparecem neste timeframe (sem pegas, só para ver)
+  function mcLines(P, d) {
+    const cv = P.cv, W = cv.clientWidth, H = cv.clientHeight, dpr = window.devicePixelRatio || 1; if (!W || !H) return;
+    if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    const g = P.cx; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    if (!linesOn()) return;
+    const cs = d.candles, ts = P.chart.timeScale(), sw = ts.width();
+    const X = (t) => { const lg = idxIn(cs, t); if (lg == null) return null; const i = Math.floor(lg), x0 = ts.logicalToCoordinate(i), x1 = ts.logicalToCoordinate(i + 1); return x0 == null ? null : x1 == null ? x0 : x0 + (x1 - x0) * (lg - i); };
+    const Y = (p) => P.se.priceToCoordinate(p);
+    g.save(); g.beginPath(); g.rect(0, 0, sw, H); g.clip();
+    for (const l of userLines().filter((x) => lnTfsOf(x).includes(P.tf) && lnLive(x))) {
+      const ta = l.hz ? cs[0].t : Math.min(l.t1, l.t2), tEnd = cs[cs.length - 1].t + (TF_MS0[P.tf] || 864e5) * 6, tb = lnExt(l) ? tEnd : Math.max(l.t1, l.t2);
+      g.strokeStyle = lnCol(l); g.lineWidth = 1.2;
+      for (const o of l.type === 'chan' ? [0, l.off || 0] : [0]) { g.beginPath(); let st = false; for (let k = 0; k <= 24; k++) { const t = ta + (tb - ta) * k / 24, x = X(t), y = Y(lnVal(l, t, o, cs)); if (x == null || y == null) continue; st ? g.lineTo(x, y) : g.moveTo(x, y); st = true; } g.stroke(); }
+    }
+    if (mc.ch && mc.ch.P !== P && mc.ch.y != null) { g.strokeStyle = 'rgba(30,136,229,.6)'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(0, mc.ch.yP(P)); g.lineTo(sw, mc.ch.yP(P)); g.stroke(); g.setLineDash([]); }
+    g.restore();
+  }
+  // a cruz do rato: o mesmo instante e o mesmo preço em todos os gráficos
+  function mcCross(src, pa) {
+    if (mc.sync) return; mc.sync = true;
+    try {
+      const fromMain = src === 'main', se0 = fromMain ? candleSeries : src.se;
+      if (!pa || !pa.time || !pa.point) { mc.panes.forEach((P) => { if (P !== src) try { P.chart.clearCrosshairPosition(); } catch (e) {} }); if (!fromMain) try { chart.clearCrosshairPosition(); } catch (e) {} mc.ch = null; return; }
+      const price = se0.coordinateToPrice(pa.point.y), t = pa.time * 1000;
+      const near = (cs, t) => { let lo = 0, hi = cs.length - 1; if (!cs.length) return null; if (t < cs[0].t) return cs[0]; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (cs[m].t <= t) lo = m; else hi = m - 1; } return cs[lo]; };
+      mc.panes.forEach((P) => { if (P === src) return; const d = data[P.tf]; const c = d && d.candles && near(d.candles, t); if (c) try { P.chart.setCrosshairPosition(price, c.tt || Math.floor(c.t / 1000), P.se); } catch (e) {} });
+      if (!fromMain) { const d = data[selectedTf]; const c = d && d.candles && near(d.candles, t); if (c) try { chart.setCrosshairPosition(price, c.tt || Math.floor(c.t / 1000), candleSeries); } catch (e) {} }
+      mc.ch = null;
+    } finally { mc.sync = false; }
+  }
+  function mcToggle() {
+    const n = +settings.multi || 0; settings.multi = n === 0 ? 2 : n === 2 ? 4 : 0; save('mss_settings4', settings);
+    const b = $('#mcBtn'); if (b) { b.classList.toggle('on', settings.multi > 0); b.textContent = settings.multi === 4 ? '⊞ 4' : settings.multi === 2 ? '◫ 2' : '▢ 1'; }
+    mcBuild();
+  }
   // painel do RSI: existe fora do modo edição; no modo edição sai para as velas ocuparem tudo
   let rsiOn = true;
   function ensureRsi(on) {
@@ -4731,7 +4885,8 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
         shape: s.type === 'H' ? 'arrowDown' : 'arrowUp', text: `${inh ? (edE ? '↓' : '') : s.anchor ? '⚓' : s.manual ? '✎' : ''}${s.label === 'H' ? 'topo' : s.label === 'L' ? 'fundo' : s.label}` }; }).concat(inact).sort((a, b) => a.time - b.time));
     priceLines.forEach((p) => candleSeries.removePriceLine(p)); priceLines = [];
     const add = (price, color, title, style, w) => priceLines.push(candleSeries.createPriceLine({ price, color, title, lineWidth: w || 1, lineStyle: style, axisLabelVisible: true }));
-    pAl(symbol).forEach((p) => add(p.p, '#ffb300', '🔔 ' + (p.name || 'alerta') + (p.rep === 'always' ? ' (sempre)' : ''), 1, 1));   // alertas de preço
+    pAl(symbol).forEach((p) => add(p.p, '#ffb300', '🔔 ' + (p.name || 'alerta') + (p.rep === 'always' ? ' (sempre)' : ''), 1, 1));   // alertas de preço (antigos)
+    if (linesOn()) userLines().filter((l) => l.hz && lnHere(l)).forEach((l) => { try { priceLines.push(candleSeries.createPriceLine({ price: l.p1, color: lnCol(l), title: l.alert ? '🔔' : '', lineVisible: false, axisLabelVisible: true })); } catch (e) {} });   // etiqueta no eixo dos alertas de preço
     const x = d.ext.snap, n = d.int.snap;
     if (vE() && x.trend) {
       add(x.protected, '#ff3b3b', uniOn(settings) ? 'limite (estrutura)' : 'limite (tendência principal)', 0, 2);
@@ -4767,14 +4922,17 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   let ictCache = { key: '', pats: [] };
   // o que o ICT vigia: as tuas linhas/canais/zonas com "ICT" ligado (neste timeframe) e as categorias automáticas ligadas em Definições
   function ictOpts(sym, id, d, cl) {
-    const A = settings.ictAuto || {}, on = ((settings.ictA || {})[sym] || []).includes(id), lines = [];
-    if (!on) return { off: true, n: 0 };
-    for (const l of userLines(sym).filter((x) => !x.ictOff)) {
+    const tab = ((settings.ictA || {})[sym] || []).length > 0, on = ((settings.ictA || {})[sym] || []).includes(id), lines = [];
+    // sem a tabela ICT para este ativo: o ICT vigia só as tuas linhas com ICT ligado, no 15m/1H/4H (igual ao vigia)
+    const lnOnly = !tab && (Array.isArray(settings.ictLnTfs) ? settings.ictLnTfs : ['4h', '1d']).includes(id) && userLines(sym).some((x) => lnIct(x) && lnLive(x));
+    if (!on && !lnOnly) return { off: true, n: 0 };
+    const A = lnOnly ? {} : settings.ictAuto || {};
+    for (const l of userLines(sym).filter((x) => (lnOnly ? lnIct(x) : !x.ictOff))) {
       const lcs = (sym === symbol && data[l.tf] && data[l.tf].candles) || undefined, t0 = Math.min(l.t1, l.t2), t1 = Math.max(l.t1, l.t2), ext = lnExt(l);
       const nm = l.type === 'chan' ? (l.rect ? 'a tua zona' : 'o teu canal') : 'a tua linha', tl = lnTfsOf(l).map(tfLabel).join('/');
       for (const off of l.type === 'chan' ? [0, l.off || 0] : [0]) lines.push({ ty: `${nm} ${tl}${l.name ? ' · ' + l.name : ''}`, v: (t) => (t < t0 || (!ext && t > t1) ? NaN : lnVal(l, t, off, lcs)) });
     }
-    const levels = MSS_AMD.structLevels((k) => data[k], id, Array.isArray(settings.ictRecent) ? settings.ictRecent : ['4h'], ((settings.ictMin || {})[sym]) || 'own');
+    const levels = lnOnly ? [] : MSS_AMD.structLevels((k) => data[k], id, Array.isArray(settings.ictRecent) ? settings.ictRecent : ['4h'], ((settings.ictMin || {})[sym]) || 'own');
     return { auto: { fr: !!A.fr, htf: !!A.htf, per: !!A.per, kz: !!A.kz, eq: !!A.eq }, levels, lines, n: lines.length + levels.length + ['fr', 'htf', 'per', 'kz'].filter((k) => A[k]).length };
   }
   function ictPats(d, cl) {
@@ -4787,7 +4945,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   }
   function drawIct(g, d, cl, X, Y, paneW, ts) {
     const P = ictPats(d, cl);
-    if (ictPats.none) { g.fillStyle = 'rgba(126,87,194,0.95)'; g.font = '12px Inter, system-ui, sans-serif'; g.textBaseline = 'top'; g.fillText(ictPats.none === 'off' ? `ICT desligado neste ativo no ${tfLabel(selectedTf)} — liga-o em Alertas → 🧲 ICT` : 'ICT: não há linhas nem estrutura para vigiar neste gráfico', 10, 70); g.textBaseline = 'alphabetic'; return; }
+    if (ictPats.none) { g.fillStyle = 'rgba(126,87,194,0.95)'; g.font = '12px Inter, system-ui, sans-serif'; g.textBaseline = 'top'; g.fillText(ictPats.none === 'off' ? `ICT desligado neste ativo no ${tfLabel(selectedTf)} — liga-o em Alertas → 🧲 ICT (ou liga o ICT numa linha: vigia-a nos timeframes de “As tuas linhas”, na mesma página)` : 'ICT: não há linhas nem estrutura para vigiar neste gráfico', 10, 70); g.textBaseline = 'alphabetic'; return; }
     if (!P.length) return;
     const vr = ts.getVisibleLogicalRange() || { from: 0, to: cl.length };
     const XX = (i) => { const x = X(Math.min(i, cl.length)); return x == null ? null : x; };
@@ -5264,9 +5422,10 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   function setLines(ls, undoable) {
     setTimeout(lnSavedFlash, 0);
     settings.lines = settings.lines || {};
-    if (undoable !== false) { (lineUndo[symbol] = lineUndo[symbol] || []).push(JSON.stringify(userLines())); if (editMode) { hist.push({ t: 'l', sym: symbol }); rhist.length = 0; } lineRedo[symbol] = []; }   // as linhas desfazem-se com Ctrl+Z também fora da edição
+    if (undoable !== false) { try { lastUK = 'l'; } catch (e) {} (lineUndo[symbol] = lineUndo[symbol] || []).push(JSON.stringify(userLines())); if (editMode) { hist.push({ t: 'l', sym: symbol }); rhist.length = 0; } lineRedo[symbol] = []; }   // as linhas desfazem-se com Ctrl+Z também fora da edição
     if (lineUndo[symbol] && lineUndo[symbol].length > 40) lineUndo[symbol].shift();
     settings.lines[symbol] = ls; save('mss_settings4', settings); renderLinePanel(); try { updateEditUi(); } catch (e) {}
+    clearTimeout(setLines._t); setLines._t = setTimeout(() => { try { if (!lineDrag && drawState) renderChart(true); } catch (e) {} }, 60);   // etiquetas do eixo e cores
   }
   function lineUndoDo() { const st = lineUndo[symbol]; if (!st || !st.length) return; settings.lines[symbol] = JSON.parse(st.pop()); lineSel = null; save('mss_settings4', settings); renderLinePanel(); }
   // espaço médio entre velas (para lá da primeira/última vela): nas ações conta só os dias de bolsa, senão as linhas dobravam ao passar a última vela
@@ -5338,18 +5497,22 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       if ([x1, x2, y1, y2].every((v) => v != null)) { g.save(); g.setLineDash([5, 4]); g.strokeStyle = 'rgba(120,120,120,.85)'; g.fillStyle = 'rgba(120,120,120,.07)'; g.lineWidth = 1.2; g.fillRect(x1, y1, x2 - x1, y2 - y1); g.strokeRect(x1, y1, x2 - x1, y2 - y1); g.setLineDash([]); g.fillStyle = 'rgba(110,110,110,.95)'; g.font = '11px Inter, sans-serif'; g.fillText('↔ lateralização' + (bx.state === 'up' ? ' · saiu ▲' : bx.state === 'down' ? ' · saiu ▼' : ''), x1 + 4, y1 - 4); g.restore(); } } } } catch (e) {}
     const ls = linesOn() ? userLines().filter(lnHere) : [];
     const pv = linePreview(); if (pv) ls.push(pv);
+    const fired = lnFiredSet();
     for (const l of ls) {
       const G = lineGeom(l); if (G.segs.some((p) => p.some((v) => v == null))) continue;
-      const sel = lineSel === l.id || l === pv, PL = G.polys;
-      g.strokeStyle = l.alert ? '#f5c518' : '#64b5f6'; g.lineWidth = sel ? 2.2 : 1.5; g.setLineDash(l === pv ? [6, 4] : []);
-      if (l.type === 'chan') { g.fillStyle = 'rgba(100,181,246,0.08)'; g.beginPath(); PL[0].forEach((q, k) => (k ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); PL[1].slice().reverse().forEach((q) => g.lineTo(q[0], q[1])); g.closePath(); g.fill(); }
+      const sel = lineSel === l.id || l === pv, PL = G.polys, col = l === pv ? '#ff9800' : lnCol(l), fd = fired.has(l.id);
+      g.save(); if (fd && !sel) g.globalAlpha = 0.55;
+      g.strokeStyle = col; g.lineWidth = sel ? 2.2 : !l.alert && l.ictOff ? 1 : 1.5; g.setLineDash(l === pv ? [6, 4] : []);
+      if (l.type === 'chan') { g.fillStyle = col + '14'; g.beginPath(); PL[0].forEach((q, k) => (k ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); PL[1].slice().reverse().forEach((q) => g.lineTo(q[0], q[1])); g.closePath(); g.fill(); }
       PL.forEach((P) => { g.beginPath(); P.forEach((q, k) => (k ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.stroke(); }); g.setLineDash([]);
-      if (l.alert && !sel) { g.font = '11px Inter, sans-serif'; g.fillText('🔔', PL[0][0][0] + 4, PL[0][0][1] - 4); }
+      if ((l.alert || fd) && !sel && l !== pv) { g.font = '11px Inter, sans-serif'; g.fillStyle = col; const q = l.hz ? [Math.max(4, (PL[0][PL[0].length - 1][0] || 60) - 70), PL[0][0][1]] : PL[0][0]; g.fillText((fd ? '✓ disparou ' : '') + (l.alert ? '🔔' : '') + (l.name ? ' ' + l.name : ''), q[0] + 4, q[1] - 4); }
+      g.restore();
       if (sel && l !== pv) [G.h1, G.h2, G.h3].filter(Boolean).forEach((h) => { g.fillStyle = '#fff'; g.strokeStyle = '#1e88e5'; g.lineWidth = 2; g.beginPath(); g.arc(h[0], h[1], 6, 0, 7); g.fill(); g.stroke(); });
     }
     const Y = (p) => candleSeries.priceToCoordinate(p), X = (t) => xOfLg(idxOfT(t));
-    g.fillStyle = '#f5c518'; linePts.forEach((p) => { const x = X(p.t), y = Y(p.p); if (x != null && y != null) { g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill(); } });
+    g.fillStyle = '#ff9800'; linePts.forEach((p) => { const x = X(p.t), y = Y(p.p); if (x != null && y != null) { g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill(); } });
     positionLineMenu();
+    try { drawDraws(g); } catch (e) {}
   }
   // a linha "de borracha" que segue o rato enquanto se desenha
   function linePreview() {
@@ -5359,21 +5522,22 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     if (linePts.length === 1) { if (lineHover.t === a.t) return null; return { id: '_pv', type: 'line', tf: lnSel(), t1: a.t, p1: a.p, t2: lineHover.t, p2: lineHover.p, ext: false }; }
     const b = linePts[1], l = { id: '_pv', type: 'chan', tf: lnSel(), t1: a.t, p1: a.p, t2: b.t, p2: b.p, ext: false }; const [F] = lnF(l); l.off = F(lineHover.p) - F(lnVal(l, lineHover.t, 0)); return l;
   }
-  const LINE_HINT = { hline: ['Linha horizontal: carrega à altura do preço'], rect: ['Zona: carrega num canto', 'Zona: mexe o rato e carrega no canto oposto'], line: ['Diagonal: carrega no 1.º ponto', 'Diagonal: mexe o rato e carrega no 2.º ponto'], chan: ['Canal: carrega no 1.º ponto da linha de base', 'Canal: carrega no 2.º ponto da linha de base', 'Canal: mexe o rato até ao outro lado do canal e carrega'] };
+  const LINE_HINT = { vline: ['Linha vertical: carrega no sítio'], fib: ['Fibonacci: carrega no 1.º ponto (o 1)', 'Fibonacci: carrega no 2.º ponto (o 0)'], pen: ['Lápis: carrega e arrasta para rabiscar'], text: ['Texto: carrega onde o queres pôr'], ruler: ['Régua: carrega no 1.º ponto', 'Régua: carrega no 2.º ponto (Esc fecha)'], hline: ['Linha horizontal: carrega à altura do preço'], rect: ['Zona: carrega num canto', 'Zona: mexe o rato e carrega no canto oposto'], line: ['Diagonal: carrega no 1.º ponto', 'Diagonal: mexe o rato e carrega no 2.º ponto'], chan: ['Canal: carrega no 1.º ponto da linha de base', 'Canal: carrega no 2.º ponto da linha de base', 'Canal: mexe o rato até ao outro lado do canal e carrega'] };
   function lineHintUi() {
     const el = $('#lineHint'); if (!el) return;
     const sel = lineSel && userLines().find((l) => l.id === lineSel);
-    el.innerHTML = lineMode ? `${LINE_HINT[lineMode][Math.min(linePts.length, LINE_HINT[lineMode].length - 1)]} · <a href="#" data-lc="1">cancelar (Esc)</a>` : '';
+    el.innerHTML = lineMode ? `${LINE_HINT[lineMode][Math.min(lineMode === 'ruler' ? (ruler && ruler.a ? 1 : 0) : linePts.length, LINE_HINT[lineMode].length - 1)]} · <a href="#" data-lc="1">cancelar (Esc)</a>` : '';
     el.style.display = el.innerHTML ? 'block' : 'none';
     const c = el.querySelector('[data-lc]'); if (c) c.addEventListener('click', (e) => { e.preventDefault(); setLineMode(null); });
   }
   function setLineMode(m) {
     if (m && !linesOn()) { settings.linesOn = true; save('mss_settings4', settings); try { updateEditUi(); } catch (e) {} }
-    lineMode = m || null; linePts = []; lineHover = null; if (m) lineSel = null;
+    lineMode = m || null; linePts = []; lineHover = null; if (m) { lineSel = null; drawSel = null; } if (m !== 'ruler' && !(ruler && ruler.b)) ruler = null;
     try { chart.applyOptions({ handleScroll: !m, handleScale: !m }); } catch (e) {}
     lineToolsUi(); lineHintUi(); renderLinePanel();
   }
   function lineToolsUi() {
+    try { drawBarUi(); } catch (e) {}
     const tb = $('#lineTools'); if (!tb) return;
     tb.querySelectorAll('[data-lm]').forEach((b) => b.classList.toggle('on', b.dataset.lm === lineMode));
     const mg = tb.querySelector('[data-mag]'); if (mg) mg.classList.toggle('on', !!settings.lineMag);
@@ -5382,6 +5546,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   function lineClick(param) {
     if (!param.point || !data[selectedTf]) return;
     const q = ptAt(param.point.x, param.point.y); if (!q) return;
+    if (['vline', 'fib', 'pen', 'text', 'ruler'].includes(lineMode)) { drawClick(q); return; }
     linePts.push(q);
     const need = lineMode === 'chan' ? 3 : lineMode === 'hline' ? 1 : 2;   // zona (retângulo): 2 cantos · horizontal: 1 clique
     if (linePts.length < need) { lineHintUi(); return; }
@@ -5389,7 +5554,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     if (lineMode === 'hline') b = { t: a.t + (TF_MS0[selectedTf] || 864e5) * 10, p: a.p };
     if (b.t === a.t) { linePts = [a]; return; }
     const now0 = Date.now(), l = { id: 'l' + now0.toString(36), type: lineMode === 'rect' ? 'chan' : 'line' === lineMode || lineMode === 'hline' ? 'line' : lineMode, tf: lnSel(), tfs: [lnSel()], t1: a.t, p1: a.p, t2: b.t, p2: lineMode === 'rect' ? a.p : b.p, ext: lineMode === 'rect' || lineMode === 'hline', pct: null, at: now0,
-      alert: true, alAt: now0, alMode: settings.bellMode || 'both', alRep: settings.bellRep === 'always' ? 'always' : 'once' };   // as linhas nascem com o 🔔 ligado
+      alert: true, alAt: now0, ictOff: false };   // nascem a vigiar o preço e o ICT; o Telegram segue a lista do ativo (📲 na mini-barra muda só esta linha)
     if (lineMode === 'hline') l.hz = true;
     if (lineMode === 'rect') { const [F] = lnF(l); l.rect = true; l.off = F(b.p) - F(a.p); }   // zona = canal horizontal (duas linhas: a de cima e a de baixo)
     else if (lineMode === 'chan') { const [F] = lnF(l); l.off = F(c.p) - F(lnVal(l, c.t, 0)); }
@@ -5410,24 +5575,228 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     const m = $('#lineMenu'); if (!m) return;
     const l = lineSel && !lineMode && linesOn() && userLines().find((x) => x.id === lineSel && lnHere(x));
     if (!l || lineDrag) { m.style.display = 'none'; m.dataset.for = ''; return; }
-    const fk = l.id + '|' + lnTfsOf(l).join(',') + '|' + lnSel() + '|' + (l.alert ? 1 : 0) + (l.alMode || '') + (l.alRep || '') + '|' + (l.ictOff ? 1 : 0);
+    const fk = l.id + '|' + lnTfsOf(l).join(',') + '|' + lnSel();
     if ((m.dataset.for || '').split('|')[0] !== l.id) m.classList.remove('tfopen');
     if (m.dataset.for !== fk) {   // caixas dos timeframes e opções do 🔔 (só redesenha quando muda)
       m.dataset.for = fk;
-      m.querySelector('.lnmtf').innerHTML = `${l.alert ? `<select data-mmode="${l.id}" title="Onde chega o aviso quando o preço tocar a linha">${bellOpts(BELL_MODE, l.alMode || 'both')}</select><select data-mrep="${l.id}" title="Uma vez: ao disparar, o 🔔 desliga-se (a linha fica). Sempre: volta a avisar depois de o preço se afastar">${bellOpts(BELL_REP, l.alRep === 'always' ? 'always' : 'once')}</select>` : ''}<button type="button" class="lntfb" data-mtfx="1" title="Em que timeframes esta linha aparece (e é vigiada)">TF ${lnTfsOf(l).length > 1 ? lnTfsOf(l).length : tfLabel(lnTfsOf(l)[0] || l.tf)} ▾</button><span class="lntfw">${lnTfBoxes(l, 'data-mtf')}</span><span class="lnsaved"></span>`;
+      m.querySelector('.lnmtf').innerHTML = `<button type="button" class="lntfb" data-mtfx="1" title="Em que timeframes esta linha aparece (e é vigiada)">TF ${lnTfsOf(l).length > 1 ? lnTfsOf(l).length : tfLabel(lnTfsOf(l)[0] || l.tf)} ▾</button><span class="lntfw">${lnTfBoxes(l, 'data-mtf')}</span><span class="lnsaved"></span>`;
       { const xb = m.querySelector('[data-mtfx]'); ['pointerdown', 'mousedown'].forEach((ev) => xb.addEventListener(ev, (e) => e.stopPropagation())); xb.addEventListener('click', (e) => { e.stopPropagation(); m.classList.toggle('tfopen'); positionLineMenu(); }); }
       m.querySelectorAll('[data-mtf]').forEach((i) => i.addEventListener('change', () => lineToggleTf(i.dataset.mtf, i.dataset.ltf, i.checked)));
-      m.querySelectorAll('[data-mmode],[data-mrep]').forEach((sel) => { ['keydown', 'pointerdown', 'mousedown', 'click'].forEach((ev) => sel.addEventListener(ev, (e) => e.stopPropagation()));
-        sel.addEventListener('change', () => setLines(userLines().map((x) => (x.id === l.id ? Object.assign({}, x, sel.dataset.mmode ? { alMode: sel.value } : { alRep: sel.value }) : x)), false)); });
     }
     m.style.display = 'flex';
     { let x = 8, y = 44; try { const G = lineGeom(l), el = $('#chart'), W = el.clientWidth, P = [G.h1, G.h2, G.h3].filter((h) => h && h[0] != null && h[1] != null && h[0] >= 0 && h[0] <= W);   // perto da linha, como no TradingView
         if (P.length) { const top = P.reduce((a, h) => (h[1] < a[1] ? h : a)); const mw = m.offsetWidth || 300, mh = m.offsetHeight || 34; x = Math.max(4, Math.min(W - mw - 70, top[0] - mw / 2)); y = top[1] - mh - 14; if (y < 4) y = Math.min(el.clientHeight - mh - 4, top[1] + 16); } } catch (e) {}
       m.style.left = x + 'px'; m.style.top = y + 'px'; }
-    m.querySelector('[data-mal]').classList.toggle('on', !!l.alert); m.querySelector('[data-mic]').classList.toggle('on', !l.ictOff);
+    m.querySelector('[data-mal] input').checked = !!l.alert; m.querySelector('[data-mic] input').checked = lnIct(l);
+    { const tb = m.querySelector('[data-mtg]'), on = lnTgOf(l); tb.classList.toggle('on', on); tb.title = on ? '📲 Também no Telegram — carrega para só na app' : 'Só na app — carrega para também receber no Telegram'; }
     const xb = m.querySelector('[data-mext]'); xb.classList.toggle('on', lnExt(l)); xb.title = lnExt(l) ? 'Prolongada para a direita — carrega para acabar no 2.º ponto' : 'Acaba no 2.º ponto (sem alerta depois dele) — carrega para prolongar para a direita';
   }
-  function lineBellToggle() { setLines(userLines().map((l) => (l.id === lineSel ? Object.assign({}, l, { alert: !l.alert }, !l.alert ? { alAt: Date.now(), alMode: l.alMode || settings.bellMode || 'both', alRep: l.alRep || (settings.bellRep === 'always' ? 'always' : 'once') } : {}) : l))); try { renderChart(true); } catch (e) {} }
+  function lineBellToggle(id) { id = id || lineSel; setLines(userLines().map((l) => (l.id === id ? Object.assign({}, l, { alert: !l.alert }, !l.alert ? { alAt: Date.now() } : {}) : l))); try { renderChart(true); } catch (e) {} }
+  function lineIctToggle(id) { id = id || lineSel; setLines(userLines().map((l) => (l.id === id ? Object.assign({}, l, { ictOff: lnIct(l) }) : l))); try { renderChart(true); } catch (e) {} }
+  // uma vez: as linhas de antes desta versão ficam com o ICT desligado (as novas nascem com ele ligado)
+  function lnIctMigrate() {
+    if (settings.lnIctMig) return; const cut = Date.UTC(2026, 11, 2, 14, 0), L = Object.assign({}, settings.lines || {});
+    for (const s in L) L[s] = (L[s] || []).map((l) => (l.ictOff == null && !((l.at || 0) >= cut) ? Object.assign({}, l, { ictOff: true }) : l.ictOff == null ? Object.assign({}, l, { ictOff: false }) : l));
+    settings.lines = L; settings.lnIctMig = 1; save('mss_settings4', settings);
+  }
+  // 📲: esta linha também no Telegram? (por defeito segue a caixa "Linhas e alertas de preço no Telegram" do ativo/lista, em Alertas)
+  const lnTgDef = (sym) => { try { return !!alEff(alCfg(), sym || symbol).lnt; } catch (e) { return false; } };
+  const lnTgOf = (l, sym) => (l.tg != null ? !!l.tg : lnTgDef(sym));
+  function lineTgToggle(id) { id = id || lineSel; setLines(userLines().map((l) => { if (l.id !== id) return l; const v = !lnTgOf(l), o = Object.assign({}, l); if (v === lnTgDef()) delete o.tg; else o.tg = v; return o; }), false); try { renderChart(true); } catch (e) {} }
+  // cor de cada desenho pelo que vigia: Preço + ICT laranja · só Preço amarelo · só ICT roxo · nada cinzento
+  const lnIct = (l) => l.ictOff === false;   // ICT ligado (as linhas antigas ficaram desligadas)
+  const lnCol = (l) => (l.alert && lnIct(l) ? '#ff9800' : l.alert ? '#f5c518' : lnIct(l) ? '#ab47bc' : '#78909c');
+  // já disparou desde a última vez que foi posta/arrastada? (fica no gráfico, mais clara, com ✓)
+  function lnFiredSet() { const out = new Set(); try { for (const f of bellFired()) if (f.kind === 'line' && f.sym === symbol) { const l = userLines().find((x) => x.id === f.id); if (l && f.t >= (l.alAt || l.at || 0)) out.add(f.id); } } catch (e) {} return out; }
+  // ---------- desenhos sem alerta (barra vertical): linha vertical, Fibonacci com modelos, lápis, texto; e a régua (não se grava) ----------
+  // ficam em settings.draws[ativo] (o vigia não os vê); cada um só no timeframe onde foi feito (d.tf)
+  const FIB_TPL0 = [
+    { id: 'sim', name: 'Algo Simétrico', lv: [[0.382, '#f6cb8c'], [0.618, '#f6cb8c'], [0.468, '#b4e2dd'], [0.65, '#e04848'], [-0.236, '#66b05f'], [-0.268, '#7cc07a'], [-0.618, '#d63a6a'], [-0.65, '#3d63f2'], [0.532, '#cfe6cf'], [-1.032, '#f9e85c'], [-1, '#f9e85c'], [0.5, '#9adbe8'], [0.35, '#e88080']] },
+    { id: 'inst', name: 'Algo Institucional', lv: [[0.918, '#f9e85c'], [0.886, '#f9e85c'], [0.818, '#b4e2dd'], [0.786, '#b4e2dd'], [0.75, '#3f9e8a'], [0.718, '#3f9e8a'], [-0.236, '#e8862e'], [-0.268, '#e8862e'], [-0.618, '#e04848'], [-0.65, '#e04848'], [-1, '#ffffff'], [-1.032, '#ffffff']] },
+    { id: 'sim2', name: 'Algo Simétrico 2', lv: [[-1.032, '#d63a6a'], [-1, '#d63a6a'], [-0.918, '#f9e85c'], [-0.886, '#f9e85c'], [-0.818, '#3f9e8a'], [-0.786, '#3f9e8a'], [-0.65, '#6a3db8'], [-0.618, '#6a3db8'], [-0.532, '#b0b4bc'], [-0.5, '#b0b4bc'], [-0.268, '#5bc0d8'], [-0.236, '#5bc0d8'], [2.032, '#d63a6a'], [2, '#d63a6a'], [1.918, '#f9e85c'], [1.886, '#f9e85c'], [1.818, '#3f9e8a'], [1.786, '#3f9e8a'], [1.65, '#6a3db8'], [1.618, '#6a3db8'], [1.532, '#b0b4bc'], [1.5, '#b0b4bc'], [1.268, '#5bc0d8'], [1.236, '#5bc0d8']] },
+  ];
+  const fibTpls = () => (Array.isArray(settings.fibTpls) && settings.fibTpls.length ? settings.fibTpls : FIB_TPL0);
+  const fibTpl = (id) => fibTpls().find((x) => x.id === id) || fibTpls().find((x) => x.id === settings.fibTplDef) || fibTpls()[0];
+  const isDark = () => !document.body.classList.contains('light');
+  const fibCol = (c) => (/^#f{6}$/i.test(c) && !isDark() ? '#616161' : c);
+  let drawSel = null, dDrag = null, penPts = null, ruler = null, lastUK = 'l';
+  const drawUndo = {};
+  const userDraws = (sym) => ((settings.draws || {})[sym || symbol] || []);
+  const dHere = (d) => d.tf === lnSel();
+  function setDraws(ds, undoable) {
+    settings.draws = settings.draws || {};
+    if (undoable !== false) { (drawUndo[symbol] = drawUndo[symbol] || []).push(JSON.stringify(userDraws())); if (drawUndo[symbol].length > 40) drawUndo[symbol].shift(); lastUK = 'd'; }
+    settings.draws[symbol] = ds; save('mss_settings4', settings);
+  }
+  function drawUndoDo() { const st = drawUndo[symbol]; if (!st || !st.length) return false; settings.draws = settings.draws || {}; settings.draws[symbol] = JSON.parse(st.pop()); drawSel = null; save('mss_settings4', settings); if (!st.length) lastUK = 'l'; return true; }
+  // nível f de uma Fibonacci manual: 1 no 1.º ponto, 0 no 2.º (escala log, como as linhas)
+  const fibAt = (d, f) => { const lg = d.p1 > 0 && d.p2 > 0, F = lg ? Math.log : (x) => x, FI = lg ? Math.exp : (x) => x; return FI(F(d.p2) + f * (F(d.p1) - F(d.p2))); };
+  function drawDraws(g) {
+    if (!data[selectedTf]) return;
+    const ts = chart.timeScale(), Y = (p) => candleSeries.priceToCoordinate(p), X = (t) => xOfLg(idxOfT(t)), W = ts.width(), el = $('#chart'), H = el.clientHeight;
+    const ds = linesOn() ? userDraws().filter(dHere) : [];
+    const pv = drawPreview(); if (pv) ds.push(pv);
+    g.save(); g.font = '11px Inter, sans-serif';
+    for (const d of ds) {
+      const sel = drawSel === d.id || d === pv;
+      if (d.type === 'vline') { const x = X(d.t1); if (x == null) continue; g.strokeStyle = '#90a4ae'; g.lineWidth = sel ? 2 : 1; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); if (sel) dotAt(g, x, 14); continue; }
+      if (d.type === 'text') { const x = X(d.t1), y = Y(d.p1); if (x == null || y == null) continue; g.font = '13px Inter, sans-serif'; g.fillStyle = d.col || (isDark() ? '#e0e0e0' : '#263238'); g.fillText(d.txt || '', x, y); if (sel) { const w = g.measureText(d.txt || '').width; g.strokeStyle = '#1e88e5'; g.strokeRect(x - 3, y - 15, w + 6, 20); } g.font = '11px Inter, sans-serif'; continue; }
+      if (d.type === 'pen') { const P = (d.pts || []).map((q) => [X(q[0]), Y(q[1])]).filter((q) => q[0] != null && q[1] != null); if (P.length < 2) continue; g.strokeStyle = d.col || '#ef6c00'; g.lineWidth = sel ? 2.6 : 1.8; g.lineJoin = 'round'; g.beginPath(); P.forEach((q, k) => (k ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.stroke(); continue; }
+      if (d.type === 'fib') {
+        const x1 = X(d.t1), x2 = X(d.t2), y1 = Y(d.p1), y2 = Y(d.p2); if ([x1, x2, y1, y2].some((v) => v == null)) continue;
+        const xa = Math.min(x1, x2), tp = fibTpl(d.tpl), lvs = tp.lv.slice().concat([[1, '#9e9e9e'], [0, '#9e9e9e']]);
+        g.setLineDash([4, 4]); g.strokeStyle = 'rgba(150,150,150,.9)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.setLineDash([]);
+        // zonas: níveis seguidos com a mesma cor (ex.: 0,618–0,65) ficam preenchidos
+        const sorted = tp.lv.slice().sort((a, b) => a[0] - b[0]);
+        for (let k = 1; k < sorted.length; k++) if (sorted[k][1] === sorted[k - 1][1] && Math.abs(sorted[k][0] - sorted[k - 1][0]) <= 0.12) { const ya = Y(fibAt(d, sorted[k - 1][0])), yb = Y(fibAt(d, sorted[k][0])); if (ya != null && yb != null) { g.fillStyle = fibCol(sorted[k][1]) + '22'; g.fillRect(xa, Math.min(ya, yb), W - xa, Math.abs(yb - ya)); } }
+        for (const [lv, c] of lvs) { const p = fibAt(d, lv), y = Y(p); if (y == null || y < -50 || y > H + 50) continue; g.strokeStyle = fibCol(c); g.lineWidth = lv === 0 || lv === 1 ? 1 : sel ? 1.6 : 1.1; g.beginPath(); g.moveTo(xa, y); g.lineTo(W, y); g.stroke(); g.fillStyle = fibCol(c); g.fillText(`${String(lv).replace('.', ',')} (${fmt(p)})`, xa + 2, y - 2); }
+        if (sel && d !== pv) { dotAt(g, x1, y1); dotAt(g, x2, y2); }
+      }
+    }
+    if (ruler && ruler.a) {   // régua: caixa com a variação
+      const b = ruler.b || lineHover; if (b) { const xa = X(ruler.a.t), xb = X(b.t), ya = Y(ruler.a.p), yb = Y(b.p);
+        if ([xa, xb, ya, yb].every((v) => v != null)) { const up = b.p >= ruler.a.p, col = up ? '38,166,154' : '239,83,80', ia = idxOfT(ruler.a.t), ib = idxOfT(b.t), nb = Math.round(ib - ia), dt = b.t - ruler.a.t;
+          g.fillStyle = `rgba(${col},.15)`; g.fillRect(Math.min(xa, xb), Math.min(ya, yb), Math.abs(xb - xa), Math.abs(yb - ya)); g.strokeStyle = `rgba(${col},.9)`; g.strokeRect(Math.min(xa, xb), Math.min(ya, yb), Math.abs(xb - xa), Math.abs(yb - ya));
+          const pc = (b.p - ruler.a.p) / ruler.a.p * 100, dd = Math.abs(dt) / 864e5, txt = `${pc >= 0 ? '+' : ''}${pc.toFixed(2).replace('.', ',')}% · ${fmt(b.p - ruler.a.p)} · ${Math.abs(nb)} velas · ${dd >= 1 ? Math.round(dd) + ' dias' : Math.round(Math.abs(dt) / 36e5) + ' h'}`;
+          g.font = '12px Inter, sans-serif'; const w = g.measureText(txt).width + 12, bx = Math.min(Math.max(4, (xa + xb) / 2 - w / 2), W - w - 4), by = Math.max(4, Math.min(ya, yb) - 26);
+          g.fillStyle = `rgba(${col},.95)`; g.fillRect(bx, by, w, 20); g.fillStyle = '#fff'; g.fillText(txt, bx + 6, by + 14); } } }
+    if (penPts && penPts.length > 1) { g.strokeStyle = '#ef6c00'; g.lineWidth = 1.8; g.beginPath(); penPts.forEach((q, k) => { const x = X(q[0]), y = Y(q[1]); if (x == null || y == null) return; k ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); }
+    g.restore();
+    positionDrawMenu();
+  }
+  function dotAt(g, x, y) { g.fillStyle = '#fff'; g.strokeStyle = '#1e88e5'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); g.stroke(); }
+  function drawPreview() {
+    if (lineMode !== 'fib' || !lineHover || linePts.length !== 1) return null;
+    const a = linePts[0]; return { id: '_pv', type: 'fib', tf: lnSel(), t1: a.t, p1: a.p, t2: lineHover.t, p2: lineHover.p, tpl: settings.fibTplDef };
+  }
+  // clique com uma ferramenta de desenho ativa (devolve true se tratou)
+  function drawClick(q) {
+    const now0 = Date.now(), base = { id: 'd' + now0.toString(36), tf: lnSel(), at: now0 };
+    if (lineMode === 'vline') { setDraws(userDraws().concat(Object.assign(base, { type: 'vline', t1: q.t }))); drawSel = base.id; setLineMode(null); drawSel = base.id; return true; }
+    if (lineMode === 'text') { const txt = prompt('Texto:'); if (txt && txt.trim()) { setDraws(userDraws().concat(Object.assign(base, { type: 'text', t1: q.t, p1: q.p, txt: txt.trim().slice(0, 120) }))); } setLineMode(null); drawSel = base.id; return true; }
+    if (lineMode === 'ruler') { if (!ruler || ruler.b) ruler = { a: q }; else { ruler.b = q; setLineMode(null); } lineHintUi(); return true; }
+    if (lineMode === 'fib') { linePts.push(q); if (linePts.length < 2) { lineHintUi(); return true; } const [a, b] = linePts; if (a.t === b.t && a.p === b.p) { linePts = [a]; return true; }
+      setDraws(userDraws().concat(Object.assign(base, { type: 'fib', t1: a.t, p1: a.p, t2: b.t, p2: b.p, tpl: fibTpl(settings.fibTplDef).id }))); setLineMode(null); drawSel = base.id; return true; }
+    return lineMode === 'pen';
+  }
+  function drawHit(x, y) {
+    if (!linesOn() || !data[selectedTf]) return null;
+    const Y = (p) => candleSeries.priceToCoordinate(p), X = (t) => xOfLg(idxOfT(t)), W = chart.timeScale().width();
+    for (const d of userDraws().filter(dHere).slice().reverse()) {
+      if (d.type === 'vline') { const xx = X(d.t1); if (xx != null && Math.abs(xx - x) < 6) return { d, part: 'move' }; }
+      else if (d.type === 'text') { const xx = X(d.t1), yy = Y(d.p1); if (xx != null && yy != null && x >= xx - 4 && x <= xx + 8 * (d.txt || '').length + 8 && y >= yy - 16 && y <= yy + 5) return { d, part: 'move' }; }
+      else if (d.type === 'pen') { const P = (d.pts || []).map((q) => [X(q[0]), Y(q[1])]); for (let k = 1; k < P.length; k++) { const [a, b] = [P[k - 1], P[k]]; if (a.concat(b).some((v) => v == null)) continue; const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, u = Math.max(0, Math.min(1, ((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / (L * L))); if (Math.hypot(a[0] + u * (b[0] - a[0]) - x, a[1] + u * (b[1] - a[1]) - y) < 6) return { d, part: 'move' }; } }
+      else if (d.type === 'fib') { const x1 = X(d.t1), x2 = X(d.t2), y1 = Y(d.p1), y2 = Y(d.p2); if ([x1, x2, y1, y2].some((v) => v == null)) continue;
+        if (drawSel === d.id) { if (Math.hypot(x1 - x, y1 - y) < 10) return { d, part: 'p1' }; if (Math.hypot(x2 - x, y2 - y) < 10) return { d, part: 'p2' }; }
+        if (x >= Math.min(x1, x2) - 4 && x <= W) { for (const [lv] of fibTpl(d.tpl).lv.concat([[0], [1]])) { const yy = Y(fibAt(d, lv)); if (yy != null && Math.abs(yy - y) < 5) return { d, part: 'move' }; } } }
+    }
+    return null;
+  }
+  function positionDrawMenu() {
+    const m = $('#drawMenu'); if (!m) return;
+    const d = drawSel && !lineMode && linesOn() && userDraws().find((x) => x.id === drawSel && dHere(x));
+    if (!d || dDrag) { m.style.display = 'none'; m.dataset.for = ''; return; }
+    const fk = d.id + '|' + (d.tpl || '') + '|' + fibTpls().map((t) => t.id + t.name).join();
+    if (m.dataset.for !== fk) {
+      m.dataset.for = fk;
+      m.innerHTML = `${d.type === 'fib' ? `<select data-dtpl title="Modelo de níveis">${fibTpls().map((t) => `<option value="${t.id}" ${t.id === fibTpl(d.tpl).id ? 'selected' : ''}>${npEsc(t.name)}</option>`).join('')}</select><button data-dfe title="Ver e mudar os níveis e as cores dos modelos">⚙ níveis</button>` : ''}${d.type === 'text' ? '<button data-dte title="Mudar o texto">✎ texto</button>' : ''}<button data-ddel title="Apagar (Delete)">🗑</button>`;
+      ['pointerdown', 'mousedown', 'keydown'].forEach((ev) => m.addEventListener(ev, (e) => e.stopPropagation()));
+      const ts = m.querySelector('[data-dtpl]'); if (ts) ts.addEventListener('change', () => { setDraws(userDraws().map((x) => (x.id === d.id ? Object.assign({}, x, { tpl: ts.value }) : x))); settings.fibTplDef = ts.value; save('mss_settings4', settings); });
+      const fe = m.querySelector('[data-dfe]'); if (fe) fe.addEventListener('click', () => fibDlg(fibTpl(d.tpl).id));
+      const te = m.querySelector('[data-dte]'); if (te) te.addEventListener('click', () => { const t = prompt('Texto:', d.txt || ''); if (t != null) setDraws(userDraws().map((x) => (x.id === d.id ? Object.assign({}, x, { txt: t.trim().slice(0, 120) }) : x))); });
+      m.querySelector('[data-ddel]').addEventListener('click', () => { setDraws(userDraws().filter((x) => x.id !== d.id)); drawSel = null; });
+    }
+    m.style.display = 'flex';
+    try { const Y = (p) => candleSeries.priceToCoordinate(p), X = (t) => xOfLg(idxOfT(t)), el = $('#chart'), W = el.clientWidth;
+      let x = X(d.t1), y = d.type === 'vline' ? 30 : d.type === 'pen' ? Math.min(...(d.pts || [[0, d.p1]]).map((q) => Y(q[1]) || 9e9)) : d.type === 'fib' ? Math.min(Y(d.p1), Y(d.p2)) : Y(d.p1);
+      if (d.type === 'pen' && d.pts && d.pts.length) x = X(d.pts[0][0]);
+      const mw = m.offsetWidth || 200, mh = m.offsetHeight || 34; x = Math.max(4, Math.min(W - mw - 70, (x || 40) - mw / 2)); y = (y || 60) - mh - 16; if (y < 4) y = 50;
+      m.style.left = x + 'px'; m.style.top = y + 'px'; } catch (e) {}
+  }
+  // janela dos modelos de Fibonacci (como no TradingView): níveis ligados/desligados, valor e cor; gravar, novo modelo, repor
+  function fibDlg(tid) {
+    const tpls = JSON.parse(JSON.stringify(fibTpls())); let cur = tpls.find((t) => t.id === tid) || tpls[0];
+    const w = document.createElement('div'); w.className = 'fibdlg';
+    const draw = () => {
+      const rows = cur.lv.map(([v, c], k) => `<label><input type="checkbox" data-fon="${k}" checked><input type="text" data-fv="${k}" value="${String(v).replace('.', ',')}"><input type="color" data-fc="${k}" value="${c}"></label>`).join('');
+      w.innerHTML = `<div><b>Fibonacci · modelos</b><div style="margin-top:8px">Modelo: <select data-fsel>${tpls.map((t) => `<option value="${t.id}" ${t === cur ? 'selected' : ''}>${npEsc(t.name)}</option>`).join('')}</select> <input type="text" data-fname value="${npEsc(cur.name)}" style="width:170px" title="Nome do modelo"></div>
+        <div class="lv">${rows}</div><button data-fadd>+ nível</button> <span class="mu small">1 = 1.º ponto que carregaste · 0 = o 2.º · negativos = para lá do 0 (alvos). Níveis seguidos com a mesma cor ficam preenchidos. Desmarca para tirar.</span>
+        <div class="bt"><button data-fnew>Novo modelo (cópia)</button><button data-fdef>Usar por defeito</button><button data-freset>Repor os 3 modelos</button><button data-fx>Cancelar</button><button data-fok style="font-weight:600">Gravar</button></div></div>`;
+      const sync = () => { const lv = []; w.querySelectorAll('[data-fv]').forEach((i) => { const k = +i.dataset.fv; if (!w.querySelector(`[data-fon="${k}"]`).checked) return; const v = +String(i.value).replace(',', '.'); if (isFinite(v)) lv.push([v, w.querySelector(`[data-fc="${k}"]`).value]); }); cur.lv = lv; cur.name = (w.querySelector('[data-fname]').value || cur.name).slice(0, 40); };
+      w.querySelector('[data-fsel]').addEventListener('change', (e) => { sync(); cur = tpls.find((t) => t.id === e.target.value); draw(); });
+      w.querySelector('[data-fadd]').addEventListener('click', () => { sync(); cur.lv.push([0.5, '#9adbe8']); draw(); });
+      w.querySelector('[data-fnew]').addEventListener('click', () => { sync(); const n = { id: 't' + Date.now().toString(36), name: cur.name + ' (cópia)', lv: JSON.parse(JSON.stringify(cur.lv)) }; tpls.push(n); cur = n; draw(); });
+      w.querySelector('[data-fdef]').addEventListener('click', () => { settings.fibTplDef = cur.id; save('mss_settings4', settings); });
+      w.querySelector('[data-freset]').addEventListener('click', () => { if (!confirm('Repor os 3 modelos originais? Os teus modelos e mudanças perdem-se.')) return; settings.fibTpls = null; save('mss_settings4', settings); w.remove(); try { renderChart(true); } catch (e) {} });
+      w.querySelector('[data-fx]').addEventListener('click', () => w.remove());
+      w.querySelector('[data-fok]').addEventListener('click', () => { sync(); settings.fibTpls = tpls; save('mss_settings4', settings); w.remove(); const m = $('#drawMenu'); if (m) m.dataset.for = ''; try { renderChart(true); } catch (e) {} });
+    };
+    draw(); document.body.appendChild(w);
+    w.addEventListener('pointerdown', (e) => { if (e.target === w) w.remove(); });
+  }
+  function drawBarUi() {
+    const b = $('#drawBar'); if (!b) return;
+    b.querySelectorAll('[data-lm]').forEach((x) => x.classList.toggle('on', (x.dataset.lm || null) === (lineMode || null) && (!!lineMode || !ruler)));
+    const mg = b.querySelector('[data-dmag]'); if (mg) mg.classList.toggle('on', !!settings.lineMag);
+    const hd = b.querySelector('[data-dhide]'); if (hd) { hd.classList.toggle('on', !linesOn()); hd.title = linesOn() ? 'Esconder os desenhos' : 'Mostrar os desenhos (estão escondidos)'; }
+  }
+  function placeDrawBar() {
+    const b = $('#drawBar'), c = $('#chart'), box = $('.chartbox'); if (!b || !c || !box) return;
+    b.style.top = c.offsetTop + 'px'; b.style.height = c.offsetHeight + 'px';
+  }
+  function initDraws() {
+    const b = $('#drawBar'), el = $('#chart'); if (!b) return;
+    b.querySelectorAll('[data-lm]').forEach((x) => x.addEventListener('click', () => { const m = x.dataset.lm || null; ruler = null; setLineMode(m && m === lineMode ? null : m); }));
+    b.querySelector('[data-dmag]').addEventListener('click', () => { settings.lineMag = !settings.lineMag; save('mss_settings4', settings); lineToolsUi(); });
+    b.querySelector('[data-dhide]').addEventListener('click', () => { settings.linesOn = !linesOn(); save('mss_settings4', settings); lineSel = drawSel = null; lineToolsUi(); try { updateEditUi(); renderChart(true); } catch (e) {} });
+    b.querySelector('[data-dclr]').addEventListener('click', () => {
+      const nL = userLines().filter(lnHere).length, nD = userDraws().filter(dHere).length; if (!nL && !nD) return;
+      if (!confirm(`Apagar ${nL + nD} desenho${nL + nD > 1 ? 's' : ''} deste gráfico (${tfLabel(selectedTf)})? As linhas com alerta também saem.`)) return;
+      setLines(userLines().filter((l) => !lnHere(l))); setDraws(userDraws().filter((d) => !dHere(d))); lineSel = drawSel = null;
+    });
+    try { new ResizeObserver(placeDrawBar).observe(el); new ResizeObserver(placeDrawBar).observe($('.chartbox')); } catch (e) {}
+    placeDrawBar();
+    const pos = (ev) => { const r = el.getBoundingClientRect(); return { x: ev.clientX - r.left, y: ev.clientY - r.top }; };
+    // lápis: carrega e arrasta
+    el.addEventListener('pointerdown', (ev) => {
+      if (lineMode !== 'pen' || ev.button !== 0 || !data[selectedTf]) return;
+      const q = ptAt(pos(ev).x, pos(ev).y); if (!q) return; penPts = [[q.t, q.p]]; ev.stopPropagation(); ev.preventDefault();
+    }, true);
+    el.addEventListener('pointermove', (ev) => { if (!penPts) return; const q = ptAt(pos(ev).x, pos(ev).y); if (q) penPts.push([q.t, q.p]); });
+    window.addEventListener('pointerup', () => {
+      if (!penPts) return; const P = penPts; penPts = null;
+      if (P.length > 2) { const id = 'd' + Date.now().toString(36); setDraws(userDraws().concat([{ id, type: 'pen', tf: lnSel(), at: Date.now(), pts: P.filter((q, k) => k % 2 === 0 || k === P.length - 1) }])); }
+    });
+    // régua rápida: Shift + arrastar
+    el.addEventListener('pointerdown', (ev) => { if (!ev.shiftKey || lineMode || ev.button !== 0 || !data[selectedTf]) return; const q = ptAt(pos(ev).x, pos(ev).y); if (!q) return; ruler = { a: q, drag: true }; ev.stopPropagation(); ev.preventDefault(); try { chart.applyOptions({ handleScroll: false, handleScale: false }); } catch (e) {} }, true);
+    el.addEventListener('pointermove', (ev) => { if (ruler && !ruler.b) lineHover = ptAt(pos(ev).x, pos(ev).y); });
+    window.addEventListener('pointerup', (ev) => { if (ruler && ruler.drag && !ruler.b) { ruler.b = lineHover; ruler.drag = false; try { chart.applyOptions({ handleScroll: true, handleScale: true }); } catch (e) {} } });
+    // selecionar / arrastar desenhos (as linhas com alerta têm prioridade)
+    el.addEventListener('pointerdown', (ev) => {
+      if (lineMode || ev.shiftKey || !data[selectedTf] || ev.button > 0 || ev.target.closest('#lineMenu, #lineHint, #editMenu, #drawMenu')) return;
+      if (ruler && ruler.b) { ruler = null; }
+      const p = pos(ev); if (lineHit(p.x, p.y)) { drawSel = null; return; }
+      const h = drawHit(p.x, p.y);
+      if (!h) { drawSel = null; return; }
+      drawSel = h.d.id; lineSel = null; lineHintUi();
+      ev.stopPropagation(); ev.preventDefault(); suppressClick = true; setTimeout(() => { suppressClick = false; }, 400);
+      const ds = userDraws().map((x) => JSON.parse(JSON.stringify(x))), d = ds.find((x) => x.id === h.d.id);
+      dDrag = { d, part: h.part, orig: JSON.parse(JSON.stringify(d)), start: ptAt(p.x, p.y), ds, before: JSON.stringify(userDraws()) };
+      try { chart.applyOptions({ handleScroll: false, handleScale: false }); } catch (e) {}
+      settings.draws[symbol] = ds;
+    }, true);
+    el.addEventListener('pointermove', (ev) => {
+      if (!dDrag) return; const q = ptAt(pos(ev).x, pos(ev).y); if (!q || !dDrag.start) return; const d = dDrag.d, o = dDrag.orig, dt = q.t - dDrag.start.t, dp = q.p / dDrag.start.p;
+      if (dDrag.part === 'p1') { d.t1 = q.t; d.p1 = q.p; } else if (dDrag.part === 'p2') { d.t2 = q.t; d.p2 = q.p; }
+      else { if (o.t1 != null) d.t1 = o.t1 + dt; if (o.t2 != null) d.t2 = o.t2 + dt; if (o.p1 != null) d.p1 = o.p1 * dp; if (o.p2 != null) d.p2 = o.p2 * dp; if (o.pts) d.pts = o.pts.map((z) => [z[0] + dt, z[1] * dp]); }
+      ev.preventDefault();
+    });
+    window.addEventListener('pointerup', () => {
+      if (!dDrag) return; const D = dDrag; dDrag = null; try { chart.applyOptions({ handleScroll: true, handleScale: true }); } catch (e) {}
+      const now = JSON.stringify(D.ds); settings.draws[symbol] = JSON.parse(D.before); if (now !== D.before) setDraws(D.ds);
+    });
+    el.addEventListener('dblclick', (ev) => { const p = pos(ev), h = drawHit(p.x, p.y); if (!h) return; if (h.d.type === 'fib') fibDlg(fibTpl(h.d.tpl).id); else if (h.d.type === 'text') { const t = prompt('Texto:', h.d.txt || ''); if (t != null) setDraws(userDraws().map((x) => (x.id === h.d.id ? Object.assign({}, x, { txt: t.trim().slice(0, 120) }) : x))); } });
+  }
   const chartVisible = () => { const b = $('.chartbox'); return !!(b && b.getClientRects().length && data[selectedTf]); };
   function initLines() {
     const el = $('#chart');
@@ -5465,7 +5834,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       const pm = document.getElementById('pAlMenu'); if (pm) pm.style.display = 'none';
       noCtx = true; setTimeout(() => { noCtx = false; }, 1500);
       ev.stopPropagation(); ev.preventDefault();
-      const ls = userLines().map((x) => Object.assign({}, x)), c = Object.assign({}, h.l, { id: 'l' + Date.now().toString(36), alert: false, name: '', at: Date.now() });
+      const ls = userLines().map((x) => Object.assign({}, x)), c = Object.assign({}, h.l, { id: 'l' + Date.now().toString(36), alert: true, alAt: Date.now(), ictOff: false, name: '', at: Date.now() });
       ls.push(c);
       lineDrag = { l: c, part: 'move', orig: Object.assign({}, c), start: st, ls, before: JSON.stringify(userLines()), dup: true };
       try { chart.applyOptions({ handleScroll: false, handleScale: false }); } catch (e) {}
@@ -5475,7 +5844,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       if (lineMode || !data[selectedTf] || ev.button > 0 || ev.target.closest('#lineMenu, #lineHint, #editMenu')) return;
       const p = pos(ev), h = lineHit(p.x, p.y);
       if (!h) { if (lineSel) { lineSel = null; lineHintUi(); } return; }
-      lineSel = h.l.id; lineHintUi();
+      lineSel = h.l.id; drawSel = null; lineHintUi();
       ev.stopPropagation(); ev.preventDefault();
       suppressClick = true; setTimeout(() => { suppressClick = false; }, 400);   // o clique na linha não edita a estrutura
       const ls = userLines().map((x) => Object.assign({}, x)), l = ls.find((x) => x.id === h.l.id);
@@ -5492,7 +5861,8 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
         if (d.l.t1 !== d.orig.t1 || d.l.p1 !== d.orig.p1) { setLines(d.ls); lineSel = d.l.id; lineHintUi(); }
         return;
       }
-      if (JSON.stringify(d.ls) !== d.before) { settings.lines[symbol] = JSON.parse(d.before); setLines(d.ls); suppressClick = true; setTimeout(() => { suppressClick = false; }, 300); }
+      if (JSON.stringify(d.ls) !== d.before) { settings.lines[symbol] = JSON.parse(d.before); if (d.l.alert) d.l.alAt = Date.now();   // mudou de sítio: o alerta volta a armar
+        setLines(d.ls); suppressClick = true; setTimeout(() => { suppressClick = false; }, 300); }
       else settings.lines[symbol] = JSON.parse(d.before);
     });
     el.addEventListener('click', (ev) => {   // cliques ao desenhar (cada clique conta, mesmo rápidos)
@@ -5503,27 +5873,33 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     document.addEventListener('keydown', (e) => {
       if (/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) return;
       if (e.key === 'Escape' && lineDrag && lineDrag.dup) { settings.lines[symbol] = JSON.parse(lineDrag.before); lineDrag = null; try { chart.applyOptions({ handleScroll: true, handleScale: true }); } catch (er) {} return; }
-      if (e.key === 'Escape' && (lineMode || lineSel)) { setLineMode(null); lineSel = null; lineHintUi(); }
+      if (e.key === 'Escape' && (lineMode || lineSel || drawSel || ruler)) { setLineMode(null); lineSel = null; drawSel = null; ruler = null; lineHintUi(); }
+      else if ((e.key === 'Delete' || e.key === 'Backspace') && drawSel && !lineMode) { e.preventDefault(); setDraws(userDraws().filter((x) => x.id !== drawSel)); drawSel = null; }
+      else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !editMode && chartVisible() && lastUK === 'd' && drawUndo[symbol] && drawUndo[symbol].length) { e.preventDefault(); drawUndoDo(); }
       else if ((e.key === 'Delete' || e.key === 'Backspace') && lineSel && !lineMode && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || '')) { e.preventDefault(); lineDelete(lineSel); lineSel = null; lineHintUi(); }
       else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && editMode && !$('#editMenu').innerHTML) { e.preventDefault(); if (e.shiftKey) redoAll(); else undoAll(); }
       else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !editMode && chartVisible() && lineUndo[symbol] && lineUndo[symbol].length) { e.preventDefault(); lineUndoDo(); try { renderChart(true); } catch (er) {} }
       // atalhos como no TradingView: Alt+T linha · Alt+H horizontal · Alt+A alerta (na linha escolhida, ou alerta de preço)
-      else if (e.altKey && !e.ctrlKey && !e.metaKey && chartVisible() && ['KeyT', 'KeyH', 'KeyA'].includes(e.code)) {
+      else if (e.altKey && !e.ctrlKey && !e.metaKey && chartVisible() && ['KeyT', 'KeyH', 'KeyA', 'KeyV', 'KeyF'].includes(e.code)) {
         e.preventDefault();
-        if (e.code === 'KeyT') setLineMode(lineMode === 'line' ? null : 'line');
+        if (e.code === 'KeyV') setLineMode(lineMode === 'vline' ? null : 'vline');
+        else if (e.code === 'KeyF') setLineMode(lineMode === 'fib' ? null : 'fib');
+        else if (e.code === 'KeyT') setLineMode(lineMode === 'line' ? null : 'line');
         else if (e.code === 'KeyH') setLineMode(lineMode === 'hline' ? null : 'hline');
         else if (lineSel && userLines().some((l) => l.id === lineSel)) lineBellToggle();
         else { const b = $('#paBtn'); if (b) b.click(); }
       }
     });
     const m = $('#lineMenu');
-    m.querySelector('[data-mal]').addEventListener('click', () => lineBellToggle());
+    m.querySelector('[data-mal]').addEventListener('click', (e) => { e.preventDefault(); lineBellToggle(); });
+    m.querySelector('[data-mtg]').addEventListener('click', () => lineTgToggle());
     m.querySelector('[data-mdel]').addEventListener('click', () => { lineDelete(lineSel); lineSel = null; lineHintUi(); });
-    m.querySelector('[data-mic]').addEventListener('click', () => { setLines(userLines().map((l) => (l.id === lineSel ? Object.assign({}, l, { ictOff: !l.ictOff, ict: undefined, ictTfs: undefined }) : l))); });
+    m.querySelector('[data-mic]').addEventListener('click', (e) => { e.preventDefault(); lineIctToggle(); });
     m.querySelector('[data-mext]').addEventListener('click', () => { setLines(userLines().map((l) => (l.id === lineSel ? Object.assign({}, l, { ext: !lnExt(l) }) : l))); });
     $('#lineTools').querySelectorAll('[data-lm]').forEach((b) => b.addEventListener('click', () => setLineMode(b.dataset.lm === lineMode ? null : b.dataset.lm)));
     $('#lineTools').querySelector('[data-mag]').addEventListener('click', () => { settings.lineMag = !settings.lineMag; save('mss_settings4', settings); lineToolsUi(); });
     $('#lineTools').querySelector('[data-und]').addEventListener('click', lineUndoDo);
+    try { initDraws(); } catch (e) { console.error(e); }
   }
   function renderLinePanel() {
     const box = $('#linePanel'); if (!box) return; lineToolsUi();
@@ -5876,6 +6252,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     const box = $('.chartbox'), wasMax = box.classList.contains('max'), on = force != null ? force : !wasMax;
     box.classList.toggle('max', on); $('#maxBtn').textContent = on ? '✕ Fechar' : '⤢ Gráfico maior';
     if (on) { if (settings.sideOn && !sideMob()) sideShow(true); } else box.classList.remove('sidep', 'sidemob');
+    setTimeout(() => { try { mcBuild(); } catch (e) {} }, 150);
     setTimeout(() => { try { if (rsiOn && chart.panes()[1]) chart.panes()[1].setHeight(Math.max(110, Math.round($('#chart').clientHeight * 0.2))); } catch (e) {} }, 150);   // RSI com ~20% da altura
     let navOk = false; try { navOk = !navPop && document.body.dataset.np === '1'; } catch (e) {}
     if (navOk && !on && wasMax && chartOrigin) {   // gráfico aberto direto de uma página (Quadro, Em foco, Reversões, Jornal): fechar volta sempre a essa página
@@ -6247,7 +6624,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   }
   const lnSel = () => (selectedTf === '4hc' ? '4h' : selectedTf);   // as tuas linhas no 4H de contexto ficam no 4H (são as mesmas velas)
   document.addEventListener('click', (e) => { if (e.target && e.target.id === 'posChart') posDialog(symbol); });
-  function selectTf(id) { if (id === '4h' && settings.c4On && uniOn(settings) && data['4hc']) id = '4hc'; const changed = id !== selectedTf; selectedTf = id; save('mss_tf', id === '4hc' ? '4h' : id); try { tabSyncTf(); } catch (e) {} closeMenu(); if (uniOn(settings)) { editLayer = uniL(id); try { updateEditUi(); } catch (e) {} } try { sensUi(); } catch (e) {} if (changed && chart) { try { chart.priceScale('right').applyOptions({ autoScale: true }); } catch (e) {} } if (!data[id]) loadAll(); else { renderTable(); renderPrev(); renderChart(false); } updateEditUi(); }
+  function selectTf(id) { if (id === '4h' && settings.c4On && uniOn(settings) && data['4hc']) id = '4hc'; const changed = id !== selectedTf; setTimeout(() => { try { mcBuild(); } catch (e) {} }, 0); selectedTf = id; save('mss_tf', id === '4hc' ? '4h' : id); try { tabSyncTf(); } catch (e) {} closeMenu(); if (uniOn(settings)) { editLayer = uniL(id); try { updateEditUi(); } catch (e) {} } try { sensUi(); } catch (e) {} if (changed && chart) { try { chart.priceScale('right').applyOptions({ autoScale: true }); } catch (e) {} } if (!data[id]) loadAll(); else { renderTable(); renderPrev(); renderChart(false); } updateEditUi(); }
   function recomputeAll() { for (const id of Object.keys(data)) data[id] = computeTf(data[id].candles, id); renderTable(); renderConfluence(); renderPrev(); renderChart(true); }
 
   // ---------- definições ----------
@@ -6276,7 +6653,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     $('#setExt').value = settings.extAtr; $('#setInt').value = settings.intAtr; $('#setSwF').value = settings.swFloor == null ? 1 : settings.swFloor;
     { const ps = Object.assign({ ctx: 1, mid: 1, trig: 1 }, settings.priSens || {}); $('#setPriCtx').innerHTML = SENS_OPT(0, +ps.ctx); $('#setPriMid').innerHTML = SENS_OPT(0, +ps.mid); $('#setPriTrig').innerHTML = SENS_OPT(0, +ps.trig); }
     $('#setUni').checked = uniOn(settings); const uniVis = () => { const on = $('#setUni').checked; document.querySelectorAll('.uniopt').forEach((x) => { x.style.display = on ? '' : 'none'; }); document.querySelectorAll('.prionly').forEach((x) => { x.style.display = on ? 'none' : ''; }); }; uniVis(); $('#setUni').onchange = uniVis; const us = Object.assign({}, UNI2_DEF, settings.uniSens || {}); $('#setSensCtx').innerHTML = SENS_OPT(0, +us.ctx); $('#setSensTrig').innerHTML = SENS_OPT(0, +us.trig);
-    $('#setVol').value = settings.volMult; $('#setRecent').value = settings.recent; $('#setRefresh').checked = settings.refresh; $('#setPrev').checked = settings.prevLevels; $('#setDayStart').value = settings.dayStart || 'ny'; $('#setRsiPane').checked = !!settings.rsiPane; $('#setSess').value = settings.sessions || ''; $('#setKzProf').value = settings.kzProfile || 'cripto'; $('#setRLondon').checked = settings.showLondonR !== false; $('#setRDay').checked = settings.showDayR !== false; $('#setRWeek').checked = settings.showWeekR !== false; $('#setRAsia').checked = settings.showAsiaR !== false; $('#setKzA').checked = settings.kzAsia !== false; $('#setKzL').checked = settings.kzLondon !== false; $('#setKzN').checked = settings.kzNy !== false; $('#setDispInt').checked = settings.dispInt; $('#setDispExt').checked = settings.dispExt; $('#setDispAtr').value = settings.dispAtr; $('#setCont').value = settings.contBars; $('#setFvgMin').value = settings.fvgMinAtr; $('#setContAtr').value = settings.contAtr; $('#setMargin').value = settings.closeMarginAtr; $('#setAccept').value = settings.acceptBars; $('#setFail').value = settings.failBars; $('#setFailTf').value = settings.failByTf || ''; $('#setDivPiv').value = settings.divPivot || 5; $('#setRangeTol').value = settings.rangeTolByTf || ''; $('#setLegRatio').value = settings.legRatio; $('#setFloor').value = settings.floorAtr; $('#setMinRR').value = settings.minRR; $('#setFee').value = settings.feePct; $('#setBuf').value = settings.stopBufAtr;
+    $('#setVol').value = settings.volMult; $('#setRecent').value = settings.recent; $('#setRefresh').checked = settings.refresh; $('#setPrev').checked = settings.prevLevels; $('#setDayStart').value = settings.dayStart || 'ny'; $('#setStartChart').checked = settings.startChart !== false; $('#setRsiPane').checked = !!settings.rsiPane; $('#setSess').value = settings.sessions || ''; $('#setKzProf').value = settings.kzProfile || 'cripto'; $('#setRLondon').checked = settings.showLondonR !== false; $('#setRDay').checked = settings.showDayR !== false; $('#setRWeek').checked = settings.showWeekR !== false; $('#setRAsia').checked = settings.showAsiaR !== false; $('#setKzA').checked = settings.kzAsia !== false; $('#setKzL').checked = settings.kzLondon !== false; $('#setKzN').checked = settings.kzNy !== false; $('#setDispInt').checked = settings.dispInt; $('#setDispExt').checked = settings.dispExt; $('#setDispAtr').value = settings.dispAtr; $('#setCont').value = settings.contBars; $('#setFvgMin').value = settings.fvgMinAtr; $('#setContAtr').value = settings.contAtr; $('#setMargin').value = settings.closeMarginAtr; $('#setAccept').value = settings.acceptBars; $('#setFail').value = settings.failBars; $('#setFailTf').value = settings.failByTf || ''; $('#setDivPiv').value = settings.divPivot || 5; $('#setRangeTol').value = settings.rangeTolByTf || ''; $('#setLegRatio').value = settings.legRatio; $('#setFloor').value = settings.floorAtr; $('#setMinRR').value = settings.minRR; $('#setFee').value = settings.feePct; $('#setBuf').value = settings.stopBufAtr;
     const opts = (sel) => TFS.map((t) => `<option value="${t.id}" ${t.id === sel ? 'selected' : ''}>${t.label}</option>`).join('');
     $('#setSetups').innerHTML = (settings.setups || []).map((x, k) => `<div class="setrow"><input type="checkbox" data-k="${k}" class="su-on" ${x.on ? 'checked' : ''}><input type="text" class="su-name" data-k="${k}" value="${x.name}"><select class="su-ctx" data-k="${k}" title="contexto">${opts(ctxOf(x))}</select><span class="muted">·</span><select class="su-zone" data-k="${k}">${opts(x.zone)}</select><span class="muted">→</span><select class="su-trig" data-k="${k}">${opts(x.trig)}</select></div>`).join('');
     $('#setLiq').innerHTML = TFS.map((t) => `<label class="chk"><input type="checkbox" value="${t.id}" ${(settings.liqTfs || []).includes(t.id) ? 'checked' : ''}> ${t.label}</label>`).join('');
@@ -6352,7 +6729,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     settings = Object.assign({}, settings, { priSens: { ctx: +$('#setPriCtx').value, mid: +$('#setPriMid').value, trig: +$('#setPriTrig').value }, uniStruct: $('#setUni').checked, uniSens: { ctx: +$('#setSensCtx').value, trig: +$('#setSensTrig').value },
       confirm: +$('#setConfirm').value, lockBars: +$('#setLock').value,
       extAtr: +$('#setExt').value, intAtr: +$('#setInt').value, swFloor: Math.max(0, +$('#setSwF').value || 0), volMult: +$('#setVol').value,
-      recent: +$('#setRecent').value, refresh: $('#setRefresh').checked, prevLevels: $('#setPrev').checked, dayStart: $('#setDayStart').value, rsiPane: $('#setRsiPane').checked, sessions: $('#setSess').value, kzProfile: $('#setKzProf').value, showLondonR: $('#setRLondon').checked, showDayR: $('#setRDay').checked, showWeekR: $('#setRWeek').checked, showAsiaR: $('#setRAsia').checked, kzAsia: $('#setKzA').checked, kzLondon: $('#setKzL').checked, kzNy: $('#setKzN').checked, dispInt: $('#setDispInt').checked, dispExt: $('#setDispExt').checked, dispAtr: +$('#setDispAtr').value, contBars: +$('#setCont').value, fvgMinAtr: +$('#setFvgMin').value, contAtr: +$('#setContAtr').value, closeMarginAtr: +$('#setMargin').value, acceptBars: +$('#setAccept').value, failBars: +$('#setFail').value, failByTf: $('#setFailTf').value, rangeTolByTf: $('#setRangeTol').value, divPivot: Math.max(2, Math.min(15, +$('#setDivPiv').value || 5)), legRatio: +$('#setLegRatio').value, floorAtr: +$('#setFloor').value, minRR: +$('#setMinRR').value, feePct: +$('#setFee').value, stopBufAtr: +$('#setBuf').value,
+      recent: +$('#setRecent').value, refresh: $('#setRefresh').checked, prevLevels: $('#setPrev').checked, dayStart: $('#setDayStart').value, rsiPane: $('#setRsiPane').checked, startChart: $('#setStartChart').checked, sessions: $('#setSess').value, kzProfile: $('#setKzProf').value, showLondonR: $('#setRLondon').checked, showDayR: $('#setRDay').checked, showWeekR: $('#setRWeek').checked, showAsiaR: $('#setRAsia').checked, kzAsia: $('#setKzA').checked, kzLondon: $('#setKzL').checked, kzNy: $('#setKzN').checked, dispInt: $('#setDispInt').checked, dispExt: $('#setDispExt').checked, dispAtr: +$('#setDispAtr').value, contBars: +$('#setCont').value, fvgMinAtr: +$('#setFvgMin').value, contAtr: +$('#setContAtr').value, closeMarginAtr: +$('#setMargin').value, acceptBars: +$('#setAccept').value, failBars: +$('#setFail').value, failByTf: $('#setFailTf').value, rangeTolByTf: $('#setRangeTol').value, divPivot: Math.max(2, Math.min(15, +$('#setDivPiv').value || 5)), legRatio: +$('#setLegRatio').value, floorAtr: +$('#setFloor').value, minRR: +$('#setMinRR').value, feePct: +$('#setFee').value, stopBufAtr: +$('#setBuf').value,
       tfs: [...document.querySelectorAll('#setTfs input:checked')].map((i) => i.value),
       liqTfs: [...document.querySelectorAll('#setLiq input:checked')].map((i) => i.value),
       setups: (settings.setups || []).map((x, k) => ({ name: document.querySelector(`.su-name[data-k="${k}"]`).value || x.name, ctx: document.querySelector(`.su-ctx[data-k="${k}"]`).value, zone: document.querySelector(`.su-zone[data-k="${k}"]`).value, trig: document.querySelector(`.su-trig[data-k="${k}"]`).value, on: document.querySelector(`.su-on[data-k="${k}"]`).checked })),
@@ -6371,7 +6748,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
 
   // ---------- alertas no Telegram: página de escolhas (o vigia no Google Apps Script lê-as da conta) ----------
   const AL_DEF = { on: true, tgToken: '', tgChat: '', relay: '', setupOn: true, confOn: true, setups: {}, minPull: 50, fOnlyFvg: false, fOnlyStrong: false, fOnlyVol: false, fOnlyCtx: false, fvgOn: true, kzOn: true, kzLondon: true, kzNy: true, kzAsia: true, kzDay: true, kzLon: true, weekOn: true, dayOn: false, weekSweep: true, weekClose: true, brkOn: true, brkTfs: ['1M', '1w', '1d'], brkBos: false, rzOn: true, rzTfs: ['1M', '1w', '1d'], rzPct: 2, emaOn: true, fvgrOn: true, fvgtOn: true, fvgdOn: true, fvgxOn: true, fvgxMin: 1, fvgxTfs: ['1M', '1w', '1d', '4hc', '1h'], fvglOn: true, fvglTfs: ['1M', '1w', '1d', '4hc', '1h'], fvglPct: 0.5, earnOn: true, earnDays: 2, lineAll: false, linePct: 0, nearOn: true, nearTfs: ['1M', '1w', '1d', '4h'], nearTfsR: ['1M', '1w', '1d'], nearPct: { '1Y': 8, '6M': 6, '3M': 5, '1M': 5, '1w': 3, '1d': 2, '4h': 1 }, nearInv: true, nearCont: false, cgKey: '',
-    smaOn: true, smaTfs: ['1w', '1d'], smaPre: 0, smaRearm: 5, tgtOn: true, tgtPct: 1, lineOn: true, fibOn: false, fibTfs: ['1w', '1d'], fib786: false, fibStar: false, kcAlOn: false, kcTfs: ['1M', '1w', '1d'], revOn: false, revTfs: ['4h', '1d', '1w', '1M'], revMin: 5,
+    smaOn: true, smaTfs: ['1w', '1d'], smaPre: 0, smaRearm: 5, tgtOn: true, tgtPct: 1, lineOn: true, lnTgOn: false, fibOn: false, fibTfs: ['1w', '1d'], fib786: false, fibStar: false, kcAlOn: false, kcTfs: ['1M', '1w', '1d'], revOn: false, revTfs: ['4h', '1d', '1w', '1M'], revMin: 5,
     forA: { setup: true, fvg: true, kz: true, week: true, near: true, sma: true, tgt: true, line: true, brk: true, rz: true, ema: true, fvgx: true, fvgl: true, fvgr: true, fvgt: true, fvgd: true }, forR: { setup: false, fvg: false, kz: false, week: false, near: true, sma: false, tgt: false, line: true, brk: true, rz: false, ema: false, fvgx: false, fvgl: true, fvgr: false, fvgt: false, fvgd: false }, };
   const AL_CHK = { alFvgr: 'fvgrOn', alFvgt: 'fvgtOn', alFvgd: 'fvgdOn', alFvgx: 'fvgxOn', alFvgl: 'fvglOn', alEarn: 'earnOn', alLineAll: 'lineAll', alEma: 'emaOn', alRz: 'rzOn', alBrk: 'brkOn', alBrkBos: 'brkBos', alConf: 'confOn', alTgt: 'tgtOn', alLine: 'lineOn', alFib786: 'fib786', alFibStar: 'fibStar', alSma: 'smaOn', alOn: 'on', alSetup: 'setupOn', alFFvg: 'fOnlyFvg', alFStrong: 'fOnlyStrong', alFVol: 'fOnlyVol', alFCtx: 'fOnlyCtx', alFvg: 'fvgOn', alKz: 'kzOn', alKzL: 'kzLondon', alKzN: 'kzNy', alKzA: 'kzAsia', alKzD: 'kzDay', alKzLo: 'kzLon', alWk: 'weekOn', alDy: 'dayOn', alNear: 'nearOn', alNearI: 'nearInv', alNearC: 'nearCont', alWkS: 'weekSweep', alWkC: 'weekClose' };
   let alDraft = null;
@@ -6431,7 +6808,7 @@ function motor_() {
     catch (e) { m.innerHTML = ''; }
   }
   // ---------- alertas por ativo ----------
-  const AK_FIX = [['brk', 'Quebra confirmada'], ['rz', 'Zona de reversão ⭐'], ['ema', 'Cruzamento EMA 8/21 (Diário)'], ['fvgx', 'Primeiro FVG contrário'], ['fvgl', 'FVG colado a linha tua'], ['fvgr', '⚡ Pronto pela reação (FVG)'], ['fvgt', '⚠ Pronto pelo topo/fundo (FVG)'], ['fvg', 'FVG no pullback'], ['kz', 'Killzones'], ['week', 'Liquidez dia/semana'], ['near', 'Perto da inversão'], ['sma', 'SMA 200'], ['tgt', 'Perto do alvo'], ['line', 'Linhas e canais'], ['fibz', 'Zona de entrada (Fib)'], ['kc', 'Keltner (fecho)'], ['rev', 'Reversão provável']];
+  const AK_FIX = [['brk', 'Quebra confirmada'], ['rz', 'Zona de reversão ⭐'], ['ema', 'Cruzamento EMA 8/21 (Diário)'], ['fvgx', 'Primeiro FVG contrário'], ['fvgl', 'FVG colado a linha tua'], ['fvgr', '⚡ Pronto pela reação (FVG)'], ['fvgt', '⚠ Pronto pelo topo/fundo (FVG)'], ['fvg', 'FVG no pullback'], ['kz', 'Killzones'], ['week', 'Liquidez dia/semana'], ['near', 'Perto da inversão'], ['sma', 'SMA 200'], ['tgt', 'Perto do alvo'], ['lnt', '📲 Linhas e alertas de preço no Telegram'], ['fibz', 'Zona de entrada (Fib)'], ['kc', 'Keltner (fecho)'], ['rev', 'Reversão provável']];
   const alKeys = () => (settings.setups || []).filter((x) => x.on).map((x) => ['su:' + x.name, 'Setup · ' + x.name]).concat(AK_FIX);
   // o que vale hoje para um ativo (escolhas por ativo, senão as gerais)
   function alEff(A, sym) {
@@ -6439,7 +6816,7 @@ function motor_() {
     for (const [k] of alKeys()) {
       if (p[k] != null) { out[k] = !!p[k]; continue; }
       if (k.indexOf('su:') === 0) out[k] = !!A.setupOn && g.setup !== false && (A.setups || {})[k.slice(3)] !== false;
-      else out[k] = (k === 'week' ? !!(A.weekOn || A.dayOn) : !!A[{ ema: 'emaOn', rz: 'rzOn', brk: 'brkOn', fvg: 'fvgOn', kz: 'kzOn', near: 'nearOn', sma: 'smaOn', tgt: 'tgtOn', line: 'lineOn', fibz: 'fibOn', kc: 'kcAlOn', rev: 'revOn', fvgx: 'fvgxOn', fvgl: 'fvglOn', fvgr: 'fvgrOn', fvgt: 'fvgtOn', fvgd: 'fvgdOn' }[k]]) && g[k] !== false;
+      else out[k] = (k === 'week' ? !!(A.weekOn || A.dayOn) : !!A[{ ema: 'emaOn', rz: 'rzOn', brk: 'brkOn', fvg: 'fvgOn', kz: 'kzOn', near: 'nearOn', sma: 'smaOn', tgt: 'tgtOn', line: 'lineOn', lnt: 'lnTgOn', fibz: 'fibOn', kc: 'kcAlOn', rev: 'revOn', fvgx: 'fvgxOn', fvgl: 'fvglOn', fvgr: 'fvgrOn', fvgt: 'fvgtOn', fvgd: 'fvgdOn' }[k]]) && g[k] !== false;
     }
     return out;
   }
@@ -6524,6 +6901,9 @@ function motor_() {
         lt.querySelectorAll('[data-ictl]').forEach((i) => i.addEventListener('change', () => { const at = ord.indexOf(i.dataset.ictl); i.closest('tr').querySelectorAll('[data-ictl]').forEach((x) => { const j = ord.indexOf(x.dataset.ictl); if (!i.checked && j > at) x.checked = false; if (i.checked && j < at) x.checked = true; }); push(i.closest('tr')); }));
         lt.querySelectorAll('[data-iclm]').forEach((s) => s.addEventListener('change', () => push(s.closest('tr'))));
         lt.querySelectorAll('[data-ictla]').forEach((b) => b.addEventListener('click', () => { b.closest('tr').querySelectorAll('[data-ictl]').forEach((i) => { i.checked = b.dataset.ictla === '1'; }); push(b.closest('tr')); })); }
+      { let lr = $('#ictLnRow'); if (!lr) { lr = document.createElement('div'); lr.id = 'ictLnRow'; lr.className = 'field'; lr.style.display = 'block'; r.parentNode.insertBefore(lr, $('#ictLTbl') || r); }
+        const LT = Array.isArray(settings.ictLnTfs) ? settings.ictLnTfs : ['4h', '1d'];
+        lr.innerHTML = `<div style="margin:2px 0 4px"><b>As tuas linhas</b> <span class="muted small">— nos ativos sem tabela, o ICT vigia só as tuas linhas/canais/zonas/alertas de preço com ICT ligado, nestes timeframes (o padrão forma-se nas velas destes timeframes; a linha pode ter sido desenhada em qualquer um). Os avisos ficam só na app, salvo 📲.</span></div>${T5.map(([k, t]) => `<label style="margin-right:10px"><input type="checkbox" data-iln="${k}"${LT.includes(k) ? ' checked' : ''}> ${t}</label>`).join('')}`; }
       const q = $('#ictRecRow'), R = Array.isArray(settings.ictRecent) ? settings.ictRecent : ['4h'];
       if (q) q.innerHTML = 'Movimento recente também na estrutura de: ' + T5.map(([k, t]) => `<label style="margin-right:8px"><input type="checkbox" data-irc="${k}"${R.includes(k) ? ' checked' : ''}> ${t}</label>`).join(''); }
   }
@@ -6531,6 +6911,7 @@ function motor_() {
     { const A = {}; document.querySelectorAll('[data-ia]').forEach((i) => { A[i.dataset.ia] = i.checked; }); if (document.querySelector('[data-ia]')) settings.ictAuto = A; }
     if (document.querySelector('#ictTbl tr[data-is]')) { const IA = {}, MN = {}; document.querySelectorAll('#ictTbl tr[data-is]').forEach((tr) => { const t = [...tr.querySelectorAll('[data-ict]:checked')].map((i) => i.dataset.ict); if (t.length) IA[tr.dataset.is] = t; const m = tr.querySelector('[data-icm]'); if (m && m.value !== 'own') MN[tr.dataset.is] = m.value; }); settings.ictA = IA; settings.ictMin = MN; }
     { const rows = document.querySelectorAll('#ictLTbl tr[data-il]'); if (rows.length) { const IL = Object.assign({}, settings.ictL || {}); rows.forEach((tr) => { if (tr.dataset.touched || IL[tr.dataset.il]) IL[tr.dataset.il] = { tfs: [...tr.querySelectorAll('[data-ictl]:checked')].map((i) => i.dataset.ictl), min: tr.querySelector('[data-iclm]').value }; }); settings.ictL = IL; } }
+    if (document.querySelector('[data-iln]')) settings.ictLnTfs = [...document.querySelectorAll('[data-iln]:checked')].map((i) => i.dataset.iln);
     if (document.querySelector('[data-irc]')) settings.ictRecent = [...document.querySelectorAll('[data-irc]:checked')].map((i) => i.dataset.irc);
   }
   function openAlerts() {
@@ -7781,6 +8162,23 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     const P = Object.assign({}, settings.pAlerts || {}); if (list.length) P[s] = list; else delete P[s]; settings.pAlerts = P;
     save('mss_settings4', settings); if (s === symbol && drawState) { try { renderChart(true); } catch (e) {} } bellBadge(); if (npView === 'bell') npRenderBell();
   }
+  // alerta de preço = linha horizontal com o Preço ligado, só no timeframe onde foi criada (arrasta-se para mudar o preço)
+  function hzAdd(p) {
+    if (!(p > 0) || !data[selectedTf]) return null;
+    const now0 = Date.now(), tf = lnSel(), cs = data[selectedTf].candles, t1 = cs.length ? cs[Math.max(0, cs.length - 30)].t : now0;
+    const l = { id: 'l' + now0.toString(36), type: 'line', hz: true, tf, tfs: [tf], t1, p1: +p, t2: t1 + (TF_MS0[selectedTf] || 864e5) * 10, p2: +p, ext: true, pct: null, at: now0, alert: true, alAt: now0, ictOff: false };
+    setLines(userLines().concat(l)); lineSel = l.id; lineHintUi(); try { renderChart(true); } catch (e) {}
+    if (!(settings.favs || []).includes(symbol)) setTimeout(() => alert('Alerta criado. Atenção: este ativo não está nos favoritos — o vigia só vê os favoritos; com a app aberta, a app avisa na mesma.'), 50);
+    return l;
+  }
+  // os alertas de preço antigos passam a linhas horizontais (uma vez)
+  function pAlMigrate() {
+    const P = settings.pAlerts || {}; if (!Object.keys(P).length) return;
+    const L = Object.assign({}, settings.lines || {});
+    for (const s in P) for (const p of P[s] || []) { if (!(p.p > 0)) continue; const at = p.at || Date.now();
+      L[s] = (L[s] || []).concat([{ id: 'l' + (p.id || at.toString(36)), type: 'line', hz: true, tf: '1d', tfs: ['1w', '1d', '4h', '1h'], t1: at - 30 * 864e5, p1: p.p, t2: at - 20 * 864e5, p2: p.p, ext: true, pct: null, at, alert: true, alAt: at, name: p.name || '' }]); }
+    settings.lines = L; settings.pAlerts = {}; save('mss_settings4', settings);
+  }
   function pAlAdd(s, p) { pAlSet(s, pAl(s).concat([{ id: 'p' + Date.now().toString(36), p: +p, at: Date.now(), mode: settings.bellMode || 'both', rep: settings.bellRep === 'always' ? 'always' : 'once', name: '' }])); }
   const bellOpts = (L, v) => L.map(([k, t]) => `<option value="${k}"${k === v ? ' selected' : ''}>${t}</option>`).join('');
   function bellFired() {
@@ -7815,7 +8213,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
   function bellOpenAt(f) {
     if (!sideMob()) { settings.sideOn = true; sideTab = 'fired'; sideCur = 'f|' + f.k; }
     try { sideMarkRead(f.k); } catch (e) {}
-    const tf = f.kind === 'line' && TF_IDS.includes(f.tf) ? f.tf : TF_IDS.includes(f.ctf) ? f.ctf : '1h';
+    const tf = (f.kind === 'line' || f.kind === 'ict') && TF_IDS.includes(f.tf) ? f.tf : TF_IDS.includes(f.ctf) ? f.ctf : '1h';
     selectedTf = tf; save('mss_tf', selectedTf); npKeepTf = true; npOpenChart(f.sym);
     const t0 = Date.now(), w = setInterval(() => {
       if (Date.now() - t0 > 15000) { clearInterval(w); return; }
@@ -7826,16 +8224,22 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
   }
   // com a app aberta: de minuto a minuto, os alertas "Só na app" e "Telegram + app"
   const bellLast = {}; let bellBusy = false;
+  // filtro Todos · Preço · ICT (aba 🔔 Alertas e painel 📋)
+  const alFlt = () => (['p', 'i'].includes(settings.alFlt) ? settings.alFlt : 'all');
+  const fltA = (it) => { const k = alFlt(); return k === 'all' || (k === 'p' ? it.kind === 'price' || it.prc : it.ict); };
+  const fltF = (f) => { const k = alFlt(); return k === 'all' || (k === 'i' ? f.kind === 'ict' : f.kind !== 'ict'); };
+  const fltBtns = (attr) => [['all', 'Todos'], ['p', '🔔 Preço'], ['i', '🧲 ICT']].map(([k, t]) => `<button ${attr}="${k}" class="${alFlt() === k ? 'on' : ''}">${t}</button>`).join('');
+  const firedTxt = (f) => (f.kind === 'price' ? `tocou o preço ${fmt(f.v)}` : f.kind === 'ict' ? `🧲 ${f.what || 'padrão ICT'} (nível ${fmt(f.v)})` : `tocou ${f.what || 'a tua linha'} em ${fmt(f.v)}`);
   function bellArmed() {
     const out = [], now = Date.now();
     for (const s in settings.pAlerts || {}) for (const p of pAl(s)) out.push({ s, kind: 'price', a: p, once: p.rep !== 'always', mode: p.mode || 'both', k: s + '|' + p.id + '|' + (p.at || 0), from: p.at || 0 });
-    for (const s in settings.lines || {}) for (const l of (settings.lines[s] || []).filter((l) => l.alert && lnLive(l, now))) out.push({ s, kind: 'line', a: l, once: l.alRep !== 'always', mode: l.alMode || 'both', k: s + '|' + l.id + '|' + (l.alAt || l.at || 0), from: l.alAt || l.at || 0 });
+    for (const s in settings.lines || {}) for (const l of (settings.lines[s] || []).filter((l) => (l.alert || l.ictOff === false) && lnLive(l, now))) out.push({ s, kind: 'line', a: l, prc: !!l.alert, ict: l.ictOff === false, once: false, mode: 'both', k: s + '|' + l.id + '|' + (l.alAt || l.at || 0), from: l.alAt || l.at || 0 });   // ficam no gráfico depois de disparar (o vigia regista os disparos)
     return out;
   }
   async function bellCheck() {
     if (bellBusy) return; bellBusy = true;
     try {
-      const now = Date.now(), items = bellArmed().filter((x) => x.mode !== 'tg'), syms = [...new Set(items.map((x) => x.s))], seenB = load('mss_bellSeen', {});
+      const now = Date.now(), items = bellArmed().filter((x) => x.mode !== 'tg' && (x.kind === 'price' || x.prc)), syms = [...new Set(items.map((x) => x.s))], seenB = load('mss_bellSeen', {});
       for (const s of syms) {
         let cs = null, ctf = '1m';
         try { if (isCrypto(s)) cs = await klinesRaw(s, '1m', 15); } catch (e) {}
@@ -7854,7 +8258,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
           if (!it.once && seenB[it.k] && now - seenB[it.k] < 15 * 60e3) continue;   // "sempre": no máximo um aviso a cada 15 min
           seenB[it.k] = now; save('mss_bellSeen', seenB);
           let what = '';
-          if (it.kind === 'line') { const l = it.a; if (l.type === 'chan') { const a0 = lnVal(l, now, 0), b0 = lnVal(l, now, l.off || 0); what = (hit.off ? b0 : a0) >= Math.max(a0, b0) ? 'o teto do teu canal' : 'o chão do teu canal'; } else what = 'a tua diagonal'; }
+          if (it.kind === 'line') { const l = it.a; if (l.hz) what = 'o teu alerta de preço'; else if (l.type === 'chan') { const a0 = lnVal(l, now, 0), b0 = lnVal(l, now, l.off || 0); what = (hit.off ? b0 : a0) >= Math.max(a0, b0) ? 'o teto do teu canal' : 'o chão do teu canal'; } else what = 'a tua diagonal'; }
           const f = { k: it.once ? it.k : it.k + '|' + hit.c.t, sym: s, kind: it.kind, id: it.a.id, alAt: it.from, v: hit.v, t: hit.c.t, tf: it.kind === 'line' ? it.a.tf : null, ctf, name: it.a.name || '', what, mode: it.mode, once: it.once, at: now, src: 'app' };
           bellToast(f);
           if (it.mode === 'app') { settings.firedApp = [f].concat(settings.firedApp || []).slice(0, 100); save('mss_settings4', settings); bellDisarm([f]); }
@@ -7870,43 +8274,57 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     npRender(); window.scrollTo(0, 0); navPush({ v: 'bell' });
   }
   let npBellSub = 'act';
+  // resumo de tudo o que a app vigia, no topo da página 🔔 Alertas
+  function bellSummary(act0) {
+    const L = act0.filter((x) => x.kind === 'line'), nP = act0.filter((x) => x.kind === 'price' || x.prc).length, nI = L.filter((x) => x.ict).length, nA = new Set(act0.map((x) => x.s)).size;
+    const nT = Object.keys(settings.ictA || {}).filter((s) => ((settings.ictA || {})[s] || []).length && (settings.favs || []).includes(s)).length, LT = (Array.isArray(settings.ictLnTfs) ? settings.ictLnTfs : ['4h', '1d']).map(tfLabel).join(' + ') || 'nenhum';
+    let sig = 0; try { sig = sigActive().length; } catch (e) {}
+    return `<div class="alsum"><div><b>${act0.length}</b> desenhos a vigiar em ${nA} ativo${nA === 1 ? '' : 's'} — <b>${nP}</b> com 🔔 Preço · <b>${nI}</b> com 🧲 ICT (${LT}) <a href="#" data-sumgo="act">ver</a></div>
+      <div><b>${nT}</b> ativo${nT === 1 ? '' : 's'} com a tabela 🧲 ICT (estrutura + linhas) <a href="#" data-sumgo="i">ver</a></div>
+      <div><b>${(settings.favs || []).length}</b> favoritos com os alertas automáticos (setups, quebras, FVG…) — o que vai também para o Telegram escolhe-se por ativo/lista <a href="#" data-sumgo="a">ver</a> · <b>${sig}</b> sinais válidos agora <a href="#" data-sumgo="sig">ver</a></div></div>`;
+  }
   function npRenderBell() {
     const box = $('#npBell'); if (!box) return;
-    const now = Date.now(), act = bellArmed().filter((x) => x.kind === 'price'), sub = npBellSub;
-    const fired = bellFired(), seenT = +settings.firedSeen || 0;
+    const now = Date.now(), act0 = bellArmed(), act = act0.filter(fltA).sort((a, b) => nm(a.s).localeCompare(nm(b.s)) || b.from - a.from), sub = npBellSub;
+    const fired0 = bellFired(), fired = fired0.filter(fltF), seenT = +settings.firedSeen || 0;
     const priceOf = (s) => (favData[s] && favData[s].price) || (s === dataSym && data[selectedTf] ? data[selectedTf].price : null);
     const lvl = (it) => { if (it.kind === 'price') return it.a.p; const l = it.a, cs = favData[it.s] && favData[it.s].tfs[l.tf] && favData[it.s].tfs[l.tf].candles; return l.type === 'chan' ? [lnVal(l, now, 0, cs), lnVal(l, now, l.off || 0, cs)] : lnVal(l, now, 0, cs); };
     const dist = (v, s) => { const P = priceOf(s); return P && v > 0 ? `<span class="mu small">${pct((v - P) / P * 100, true)}</span>` : ''; };
-    const aRow = (it) => { const s = it.s, a = it.a, v = lvl(it), isP = it.kind === 'price', ty = isP ? 'Preço' : a.type === 'chan' ? 'Canal' : 'Diagonal';
+    const aRow = (it) => { const s = it.s, a = it.a, v = lvl(it), isP = it.kind === 'price', ty = isP || a.hz ? 'Alerta de preço' : a.type === 'chan' ? (a.rect ? 'Zona' : 'Canal') : 'Diagonal';
       const lv = Array.isArray(v) ? `${fmt(Math.max(...v))} ${dist(Math.max(...v), s)}<br>${fmt(Math.min(...v))} ${dist(Math.min(...v), s)}` : isP ? `<input type="number" step="any" data-bp="${npEsc(s)}|${a.id}" value="${a.p}" style="width:110px"> ${dist(v, s)}` : `${fmt(v)} ${dist(v, s)}`;
       return `<tr><td class="nm"><a href="#" class="np-chi" data-bch="${npEsc(s)}" data-btf="${isP ? '' : a.tf}" title="Abrir o gráfico">📈</a><a href="#" data-open="${npEsc(s)}"><b>${npEsc(nm(s))}</b></a>${nm(s) !== s ? `<div class="mu" style="font-size:11px;margin-left:24px">${s}</div>` : ''}${(settings.favs || []).includes(s) ? '' : '<div class="small" style="color:var(--np-red)">não é favorito: o vigia não o vê</div>'}</td>
         <td>${ty}${isP ? '' : `<div class="mu small">${tfLabel(a.tf)}</div>`}</td><td class="small">${lv}</td>
-        <td><select data-bm="${it.kind}|${npEsc(s)}|${a.id}">${bellOpts(BELL_MODE, it.mode)}</select></td>
-        <td><select data-br="${it.kind}|${npEsc(s)}|${a.id}">${bellOpts(BELL_REP, it.once ? 'once' : 'always')}</select></td>
+        <td>${isP ? '' : `<label class="small" style="margin-right:6px"><input type="checkbox" data-bpp="${npEsc(s)}|${a.id}" ${a.alert ? 'checked' : ''}> Preço</label>`}${isP ? '' : `<label class="small"><input type="checkbox" data-bi="${npEsc(s)}|${a.id}" ${lnIct(a) ? 'checked' : ''}> ICT</label>`}</td>
+        <td>${isP ? '' : `<label class="small"><input type="checkbox" data-bt="${npEsc(s)}|${a.id}" ${lnTgOf(a, s) ? 'checked' : ''}> 📲</label>`}</td>
         <td><input type="text" data-bn="${it.kind}|${npEsc(s)}|${a.id}" value="${npEsc(a.name || '')}" placeholder="nome (opcional)" style="width:140px"></td>
-        <td><button data-bdel="${it.kind}|${npEsc(s)}|${a.id}" title="${isP ? 'Apagar o alerta' : 'Desligar o 🔔 (a linha fica no gráfico)'}">${isP ? '🗑' : '🔕'}</button></td></tr>`; };
+        <td><button data-bdel="${it.kind}|${npEsc(s)}|${a.id}" title="${isP || a.hz ? 'Apagar o alerta' : 'Desligar o alerta de preço (a linha fica no gráfico)'}">${isP || a.hz ? '🗑' : '🔕'}</button></td></tr>`; };
     const fRow = (f) => `<tr class="${f.at > seenT ? 'bnew' : ''}"><td class="small" style="white-space:nowrap">${new Date(f.at).toLocaleString('pt-PT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</td>
       <td class="nm"><a href="#" data-open="${npEsc(f.sym)}"><b>${npEsc(nm(f.sym))}</b></a></td>
-      <td>${f.kind === 'price' ? `tocou o preço <b>${fmt(f.v)}</b>` : `tocou ${npEsc(f.what || 'a tua linha')} em <b>${fmt(f.v)}</b>`}${f.name ? `<div class="mu small">${npEsc(f.name)}</div>` : ''}</td>
-      <td class="small">${(BELL_MODE.find(([k]) => k === f.mode) || [0, ''])[1]}${f.once ? '' : ' · sempre'}</td>
+      <td>${npEsc(firedTxt(f))}${f.tf ? ` <span class="mu small">· ${tfLabel(f.tf)}</span>` : ''}${f.name ? `<div class="mu small">${npEsc(f.name)}</div>` : ''}</td>
+      <td class="small">${f.kind === 'ict' ? '🧲 ICT' : '🔔 Preço'}</td>
       <td><a href="#" class="np-chi" data-bfo="${npEsc(f.k)}" title="Abrir o gráfico no momento do toque">📈 ver</a></td><td><button data-bfd="${npEsc(f.k)}" title="Apagar do histórico">🗑</button></td></tr>`;
     const nNew = fired.filter((f) => f.at > seenT).length;
-    box.innerHTML = `<div class="bhead"><div><h2>🔔 Alertas</h2><div class="sub">${sub === 'fired' ? 'Os alertas que já tocaram — de preço e das tuas linhas e canais' : 'Os teus alertas de preço · toque exato (a sombra da vela conta) · cria um com o botão direito no gráfico → “🔔 Criar alerta aqui”. Os 🔔 das linhas e canais ligam-se e mudam-se no menu da linha (carrega nela no gráfico).'}</div></div>
-      <div class="np-ff"><button data-bsub="act" class="${sub === 'act' ? 'on' : ''}">Alertas de preço (${act.length})</button><button data-bsub="fired" class="${sub === 'fired' ? 'on' : ''}">Disparados (${fired.length})${nNew ? ` <span class="bellN">${nNew}</span>` : ''}</button></div></div>
+    box.innerHTML = `<div class="bhead"><div><h2>🔔 Alertas</h2><div class="sub">${sub === 'fired' ? 'Os alertas que já tocaram — de preço e das tuas linhas e canais' : 'Todos os alertas a vigiar: alertas de preço (linhas horizontais), diagonais, canais e zonas · toque exato (a sombra da vela conta) · cria um com o botão direito no gráfico → “🔔 Criar alerta aqui”, ou carrega numa linha para mudar Preço / ICT / 📲.'}</div></div>
+      <div class="np-ff"><button data-bsub="act" class="${sub === 'act' ? 'on' : ''}">Ativos (${act0.length})</button><button data-bsub="fired" class="${sub === 'fired' ? 'on' : ''}">Disparados (${fired0.length})${nNew ? ` <span class="bellN">${nNew}</span>` : ''}</button></div></div>
+      ${bellSummary(act0)}
+      <div class="np-ff" style="margin-top:10px">${fltBtns('data-bflt')}</div>
       ${sub === 'fired' ? `<div style="margin-top:12px">${fired.length ? '<button id="bellClr" style="font:inherit;font-size:13px;padding:3px 10px">limpar tudo</button>' : ''}</div>
-      <div class="revwrap" style="margin-top:8px"><table class="revtbl belltbl"><tr><th>Quando</th><th>Ativo</th><th>O quê</th><th>Entrega</th><th></th><th></th></tr>${fired.map(fRow).join('') || '<tr><td colspan="6" class="mu">Ainda nada disparou.</td></tr>'}</table></div>`
-      : `<div class="revwrap" style="margin-top:12px"><table class="revtbl belltbl"><tr><th>Ativo</th><th>Tipo</th><th>Nível · distância</th><th>Entrega</th><th>Repetir</th><th>Nome</th><th></th></tr>${act.map(aRow).join('') || '<tr><td colspan="7" class="mu">Nenhum alerta de preço. Cria um com o botão direito no gráfico → “🔔 Criar alerta aqui”.</td></tr>'}</table></div>
-      <p class="mu" style="font-size:12px;margin:6px 0 0">Uma vez: ao disparar, o alerta sai do gráfico. Sempre: volta a avisar depois de o preço se afastar. Para novos alertas (e linhas novas): <select id="bellDef">${bellOpts(BELL_MODE, settings.bellMode || 'both')}</select> <select id="bellDefR">${bellOpts(BELL_REP, settings.bellRep === 'always' ? 'always' : 'once')}</select></p>`}`;
+      <div class="revwrap" style="margin-top:8px"><table class="revtbl belltbl"><tr><th>Quando</th><th>Ativo</th><th>O quê</th><th>Tipo</th><th></th><th></th></tr>${fired.map(fRow).join('') || '<tr><td colspan="6" class="mu">Ainda nada disparou.</td></tr>'}</table></div>`
+      : `<div class="revwrap" style="margin-top:12px"><table class="revtbl belltbl"><tr><th>Ativo</th><th>Tipo</th><th>Nível · distância</th><th></th><th></th><th>Nome</th><th></th></tr>${act.map(aRow).join('') || '<tr><td colspan="7" class="mu">Nenhum alerta. Cria um com o botão direito no gráfico → “🔔 Criar alerta aqui”, ou desenha uma linha/canal/zona.</td></tr>'}</table></div>
+      <p class="mu" style="font-size:12px;margin:6px 0 0">Os alertas ficam no gráfico depois de disparar e voltam a avisar quando o preço se afastar e regressar — apaga-os ou arrasta-os quando já não servirem. Por defeito só avisam na app; o 📲 manda também para o Telegram (o padrão de cada ativo/lista escolhe-se em Alertas → Por ativo → “📲 Linhas e alertas de preço no Telegram”).</p>`}`;
     box.querySelectorAll('[data-bsub]').forEach((b) => b.addEventListener('click', () => { npBellSub = b.dataset.bsub; npRenderBell(); }));
+    box.querySelectorAll('[data-bflt]').forEach((b) => b.addEventListener('click', () => { settings.alFlt = b.dataset.bflt; save('mss_settings4', settings); npRenderBell(); try { sideRender(); } catch (e) {} }));
+    box.querySelectorAll('[data-bpp]').forEach((i) => i.addEventListener('change', () => updA('line|' + i.dataset.bpp, (a) => { a.alert = i.checked; if (i.checked) a.alAt = Date.now(); return a; })));
+    box.querySelectorAll('[data-sumgo]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); const g = a.dataset.sumgo; if (g === 'act' || g === 'fired') { npBellSub = g; npRenderBell(); return; } if (g === 'sig') { const b = document.querySelector('#npTabs [data-tab="feed"]'); if (b) b.click(); return; } try { openAlerts(); alSetTab(g); } catch (er) {} }));
     const find = (key) => { const [kind, s, id] = key.split('|'); return { kind, s, id }; };
     const updA = (key, fn) => { const { kind, s, id } = find(key);
       if (kind === 'price') pAlSet(s, pAl(s).map((p) => (p.id === id ? fn(Object.assign({}, p)) : p)));
       else { const L = Object.assign({}, settings.lines || {}); L[s] = (L[s] || []).map((l) => (l.id === id ? fn(Object.assign({}, l)) : l)); settings.lines = L; save('mss_settings4', settings); if (s === symbol && drawState) { try { renderChart(true); positionLineMenu(); } catch (e) {} } npRenderBell(); } };
-    box.querySelectorAll('[data-bm]').forEach((i) => i.addEventListener('change', () => updA(i.dataset.bm, (a) => { if (a.p != null) a.mode = i.value; else a.alMode = i.value; return a; })));
-    box.querySelectorAll('[data-br]').forEach((i) => i.addEventListener('change', () => updA(i.dataset.br, (a) => { if (a.p != null) a.rep = i.value; else a.alRep = i.value; return a; })));
+    box.querySelectorAll('[data-bi]').forEach((i) => i.addEventListener('change', () => updA('line|' + i.dataset.bi, (a) => { a.ictOff = !i.checked; return a; })));
+    box.querySelectorAll('[data-bt]').forEach((i) => i.addEventListener('change', () => { const [s] = i.dataset.bt.split('|'); updA('line|' + i.dataset.bt, (a) => { if (i.checked === lnTgDef(s)) delete a.tg; else a.tg = i.checked; return a; }); }));
     box.querySelectorAll('[data-bn]').forEach((i) => i.addEventListener('change', () => updA(i.dataset.bn, (a) => { a.name = i.value.trim().slice(0, 60); return a; })));
     box.querySelectorAll('[data-bp]').forEach((i) => i.addEventListener('change', () => { const [s, id] = i.dataset.bp.split('|'), v = +String(i.value).replace(',', '.'); if (v > 0) pAlSet(s, pAl(s).map((p) => (p.id === id ? Object.assign({}, p, { p: v, at: Date.now() }) : p))); }));
-    box.querySelectorAll('[data-bdel]').forEach((b) => b.addEventListener('click', () => { const { kind, s, id } = find(b.dataset.bdel); if (kind === 'price') pAlSet(s, pAl(s).filter((p) => p.id !== id)); else updA(b.dataset.bdel, (l) => { l.alert = false; return l; }); }));
+    box.querySelectorAll('[data-bdel]').forEach((b) => b.addEventListener('click', () => { const { kind, s, id } = find(b.dataset.bdel); if (kind === 'price') pAlSet(s, pAl(s).filter((p) => p.id !== id)); else { const l = ((settings.lines || {})[s] || []).find((x) => x.id === id); if (l && l.hz) { const L = Object.assign({}, settings.lines); L[s] = L[s].filter((x) => x.id !== id); settings.lines = L; save('mss_settings4', settings); if (s === symbol && drawState) { try { renderChart(true); } catch (e) {} } npRenderBell(); } else updA(b.dataset.bdel, (l2) => { l2.alert = false; return l2; }); } }));
     box.querySelectorAll('[data-bfd]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.bfd; settings.firedDel = (settings.firedDel || []).filter((x) => x !== k).concat([k]).slice(-300); settings.firedApp = (settings.firedApp || []).filter((x) => x.k !== k); save('mss_settings4', settings); bellBadge(); npRenderBell(); }));
     box.querySelectorAll('[data-bfo]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); const f = fired.find((x) => x.k === a.dataset.bfo); if (f) bellOpenAt(f); }));
     box.querySelectorAll('[data-bch]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); if (a.dataset.btf) { selectedTf = a.dataset.btf; save('mss_tf', selectedTf); npKeepTf = true; } npOpenChart(a.dataset.bch); }));
@@ -7933,6 +8351,8 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
   }
   const sideOpen = () => { const b = $('.chartbox'); return !!(b && b.classList.contains('sidep') && b.classList.contains('max')); };
   // abre ativo + timeframe no gráfico sem o fechar; opcional: escolhe a linha e mostra o momento do toque
+  // troca instantânea: os favoritos já têm as velas e a estrutura calculadas em fundo — o gráfico mostra-as logo e depois atualiza
+  function stashSeed(s) { try { const f = favData[s]; if (!s || s === symbol || !f || !f.tfs || !Object.keys(f.tfs).length) return; const c = symStash.get(s); if (c && Date.now() - c.at < 30 * 60e3) return; const d = {}; for (const id in f.tfs) if (f.tfs[id] && f.tfs[id].candles && f.tfs[id].ext) d[id] = f.tfs[id]; if (Object.keys(d).length) symStash.set(s, { d, at: Date.now() }); } catch (e) {} }
   function sideGo(sym, tf, o) {
     o = o || {}; tf = TF_IDS.includes(tf) ? tf : selectedTf;
     if (tf === '4h' || tf === '4hc') { settings.c4On = tf === '4hc'; save('mss_settings4', settings); }
@@ -7954,7 +8374,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
       if (editMode) { clearHistory(); setEdit(false); }
       lineSel = null; setLineMode(null);
       if (sym === symbol) { selectTf(tfg); after(); sideRender(); return; }
-      selectedTf = tfg; save('mss_tf', selectedTf);
+      selectedTf = tfg; save('mss_tf', selectedTf); stashSeed(sym);
       tabRoute(sym, tfg); swapSym(sym); renderTabs();
       try { npMountDetail(); npRender(); } catch (e) {}
       try { if (history.state && history.state.s) history.replaceState(Object.assign({}, history.state, { s: sym }), ''); } catch (e) {}
@@ -7966,24 +8386,31 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
   }
   function sideRender() {
     const box = $('#sideP'); if (!box || !$('.chartbox').classList.contains('sidep')) return;
-    const now = Date.now(), rd = firedRead(), fired = bellFired(), armed = bellArmed();
+    const now = Date.now(), rd = firedRead(), fired0 = bellFired(), armed0 = bellArmed(), fired = fired0.filter(fltF), armed = armed0.filter(fltA);
     let sig = []; try { sig = sigActive().concat(divSigs()); } catch (e) {}
     const gOfSym = {}; sig.forEach((x) => { (gOfSym[x.sym] = gOfSym[x.sym] || new Set()).add(x.g); });
     sig.sort((p, q) => (gOfSym[q.sym].size - gOfSym[p.sym].size) || q.at - p.at);
-    const nNew = fired.filter((f) => firedIsNew(f, rd)).length;
+    const nNew = fired0.filter((f) => firedIsNew(f, rd)).length;
     const hm = (t) => new Date(t).toLocaleString('pt-PT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-    const tfOfF = (f) => (f.kind === 'line' && TF_IDS.includes(f.tf) ? f.tf : TF_IDS.includes(f.ctf) ? f.ctf : '1h');
+    const tfOfF = (f) => ((f.kind === 'line' || f.kind === 'ict') && TF_IDS.includes(f.tf) ? f.tf : TF_IDS.includes(f.ctf) ? f.ctf : '1h');
     let rows = '', items = [], tools = '';
     if (sideTab === 'fired') {
       items = fired.map((f) => ({ k: 'f|' + f.k, go: () => { sideMarkRead(f.k); sideGo(f.sym, tfOfF(f), { t: f.t, line: f.kind === 'line' ? f.id : null }); } }));
-      rows = fired.map((f) => `<div class="sp-it${firedIsNew(f, rd) ? ' new' : ''}${sideCur === 'f|' + f.k ? ' cur' : ''}" data-sk="f|${npEsc(f.k)}"><div class="t"><b>${npEsc(nm(f.sym))}</b> · ${tfLabel(tfOfF(f))}<div class="d">${f.kind === 'price' ? `tocou o preço ${fmt(f.v)}` : `tocou ${npEsc(f.what || 'a tua linha')} em ${fmt(f.v)}`}${f.name ? ' · ' + npEsc(f.name) : ''}</div><div class="m">${hm(f.at)}${f.once ? '' : ' · sempre'}</div></div><button class="x" data-sfd="${npEsc(f.k)}" title="Apagar do histórico">🗑</button></div>`).join('') || '<div class="sp-empty">Ainda nada disparou.</div>';
-      tools = fired.length ? `<button data-sclr="read" title="Apaga do histórico os que já viste (os destacados ficam)">limpar vistos</button><button data-sclr="all">limpar tudo</button>` : '';
+      rows = fired.map((f) => `<div class="sp-it${firedIsNew(f, rd) ? ' new' : ''}${sideCur === 'f|' + f.k ? ' cur' : ''}" data-sk="f|${npEsc(f.k)}"><div class="t"><b>${npEsc(nm(f.sym))}</b> · ${tfLabel(tfOfF(f))}<div class="d">${npEsc(firedTxt(f))}${f.name && f.kind !== 'ict' ? ' · ' + npEsc(f.name) : ''}</div><div class="m">${hm(f.at)}</div></div><button class="x" data-sfd="${npEsc(f.k)}" title="Apagar do histórico">🗑</button></div>`).join('') || '<div class="sp-empty">Ainda nada disparou.</div>';
+      tools = fltBtns('data-sflt') + (fired0.length ? `<span style="flex:1"></span><button data-sclr="read" title="Apaga do histórico os que já viste (os destacados ficam)">limpar vistos</button><button data-sclr="all">limpar tudo</button>` : '');
     } else if (sideTab === 'act') {
       const lv = (it) => { const l = it.a; if (it.kind === 'price') return fmt(l.p); const cs = favData[it.s] && favData[it.s].tfs && favData[it.s].tfs[l.tf] && favData[it.s].tfs[l.tf].candles; try { return l.type === 'chan' ? `${fmt(lnVal(l, now, 0, cs))} / ${fmt(lnVal(l, now, l.off || 0, cs))}` : fmt(lnVal(l, now, 0, cs)); } catch (e) { return ''; } };
-      const ty = (it) => (it.kind === 'price' ? 'Preço' : it.a.hz ? 'Horizontal' : it.a.type === 'chan' ? (it.a.rect ? 'Zona' : 'Canal') : 'Diagonal');
+      const ty = (it) => (it.kind === 'price' || it.a.hz ? 'Alerta de preço' : it.a.type === 'chan' ? (it.a.rect ? 'Zona' : 'Canal') : 'Diagonal');
+      tools = fltBtns('data-sflt');
       const A = armed.slice().sort((p, q) => nm(p.s).localeCompare(nm(q.s)) || (q.from - p.from));
       items = A.map((it) => ({ k: 'a|' + it.k, go: () => sideGo(it.s, it.kind === 'line' ? it.a.tf : selectedTf, { line: it.kind === 'line' ? it.a.id : null }) }));
-      rows = A.map((it) => `<div class="sp-it${sideCur === 'a|' + it.k ? ' cur' : ''}" data-sk="a|${npEsc(it.k)}"><div class="t"><b>${npEsc(nm(it.s))}</b> · ${ty(it)}${it.kind === 'line' ? ' · ' + tfLabel(it.a.tf) : ''}<div class="d">${lv(it)}${it.a.name ? ' · ' + npEsc(it.a.name) : ''}</div><div class="m">${(BELL_MODE.find(([k]) => k === it.mode) || [0, ''])[1]} · ${it.once ? 'uma vez' : 'sempre'}${(settings.favs || []).includes(it.s) ? '' : ' · <span style="color:var(--np-red)">não é favorito</span>'}</div></div><button class="x" data-sad="${it.kind}|${npEsc(it.s)}|${npEsc(it.a.id)}" title="${it.kind === 'price' ? 'Apagar o alerta' : 'Desligar o 🔔 (a linha fica)'}">${it.kind === 'price' ? '🗑' : '🔕'}</button></div>`).join('') || '<div class="sp-empty">Nenhum alerta ativo.</div>';
+      rows = A.map((it) => `<div class="sp-it${sideCur === 'a|' + it.k ? ' cur' : ''}" data-sk="a|${npEsc(it.k)}"><div class="t"><b>${npEsc(nm(it.s))}</b> · ${ty(it)}${it.kind === 'line' ? ' · ' + tfLabel(it.a.tf) : ''}<div class="d">${lv(it)}${it.a.name ? ' · ' + npEsc(it.a.name) : ''}</div><div class="m">${it.kind === 'line' ? [it.a.alert ? '🔔 Preço' : '', lnIct(it.a) ? '🧲 ICT' : '', lnTgOf(it.a, it.s) ? '📲' : 'só app'].filter(Boolean).join(' · ') : ''}${(settings.favs || []).includes(it.s) ? '' : ' · <span style="color:var(--np-red)">não é favorito</span>'}</div></div><button class="x" data-sad="${it.kind}|${npEsc(it.s)}|${npEsc(it.a.id)}"  title="${it.kind === 'price' || it.a.hz ? 'Apagar o alerta' : 'Desligar o alerta de preço (a linha fica)'}">${it.kind === 'price' || it.a.hz ? '🗑' : '🔕'}</button></div>`).join('') || '<div class="sp-empty">Nenhum alerta ativo.</div>';
+    } else if (sideTab === 'lst') {   // a watch list do TradingView: os favoritos (ou uma lista), com preço e variação do dia; carregar troca o gráfico e mantém o timeframe
+      const lk = settings.sideLst || 'all', Ls = lsAll(), lst = Ls.find((x) => x.id === lk), syms = (settings.favs || []).filter((s) => !lst || (lst.syms || []).includes(s));
+      tools = `<button data-slst="all" class="${!lst ? 'on' : ''}">Todos</button>${Ls.map((x) => `<button data-slst="${x.id}" class="${lst && lst.id === x.id ? 'on' : ''}" title="${npEsc(x.name || '')}">${npEsc(x.ch || x.name || '?')}</button>`).join('')}`;
+      items = syms.map((s) => ({ k: 'l|' + s, go: () => sideGo(s, selectedTf === '4hc' ? '4h' : selectedTf) }));
+      rows = syms.map((s) => { let ch = null; try { ch = npInfo(s).chg; } catch (e) {} const px = favData[s] && favData[s].price, k = 'l|' + s, cur = s === symbol;
+        return `<div class="sp-it sp-row${sideCur === k || (cur && !sideCur) ? ' cur' : ''}" data-sk="${npEsc(k)}"><div class="t"><b>${npEsc(nm(s))}</b>${lsTags(s)}<div class="m">${npEsc(s)}</div></div><div class="pr"><div>${px != null ? fmt(px) : '…'}</div><div style="color:${ch == null ? 'inherit' : ch >= 0 ? 'var(--np-green, #26a69a)' : 'var(--np-red, #ef5350)'}">${ch == null ? '' : (ch >= 0 ? '+' : '') + ch.toFixed(2).replace('.', ',') + '%'}</div></div></div>`; }).join('') || '<div class="sp-empty">Sem favoritos nesta lista.</div>';
     } else {
       const lab = (g) => (SIG_G.find((x) => x[0] === g) || [g, g])[1];
       items = sig.map((x) => ({ k: 's|' + x.sym + '|' + x.kind + '|' + x.tf + '|' + (x.su || ''), go: () => sideGo(x.sym, x.tf) }));
@@ -7991,7 +8418,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
         return `<div class="sp-it${sideCur === k ? ' cur' : ''}" data-sk="${npEsc(k)}"><div class="t"><b>${npEsc(nm(x.sym))}</b> · ${npEsc(lab(x.g))} · ${sigTfL(x.tf, x.sym)}${gOfSym[x.sym].size > 1 ? ` <span class="cnt" title="alertas diferentes válidos neste ativo">${gOfSym[x.sym].size}</span>` : ''}<div class="d">${npEsc(ln[1] || ln[0] || '')}</div><div class="m">${agoTxt(x.at)}${x.tg ? ' · 📲' : ''}</div></div></div>`; }).join('') || '<div class="sp-empty">Nenhum sinal válido agora.</div>';
     }
     sideItems = items;
-    box.innerHTML = `<div class="sp-h"><div class="sp-tabs"><button data-stab="fired" class="${sideTab === 'fired' ? 'on' : ''}">Disparados${nNew ? ` <span class="bellN">${nNew}</span>` : ''}</button><button data-stab="act" class="${sideTab === 'act' ? 'on' : ''}">Ativos <span class="n">${armed.length}</span></button><button data-stab="sig" class="${sideTab === 'sig' ? 'on' : ''}">Sinais <span class="n">${new Set(sig.map((x) => x.sym)).size}</span></button></div><button class="sp-x" data-sclose="1" title="Fechar o painel">✕</button></div>
+    box.innerHTML = `<div class="sp-h"><div class="sp-tabs"><button data-stab="fired" class="${sideTab === 'fired' ? 'on' : ''}">Disparados${nNew ? ` <span class="bellN">${nNew}</span>` : ''}</button><button data-stab="act" class="${sideTab === 'act' ? 'on' : ''}">Ativos <span class="n">${armed0.length}</span></button><button data-stab="sig" class="${sideTab === 'sig' ? 'on' : ''}">Sinais <span class="n">${new Set(sig.map((x) => x.sym)).size}</span></button><button data-stab="lst" class="${sideTab === 'lst' ? 'on' : ''}">Lista</button></div><button class="sp-x" data-sclose="1" title="Fechar o painel">✕</button></div>
       ${tools ? `<div class="sp-tools">${tools}</div>` : ''}<div class="sp-list">${rows}</div><div class="sp-foot">↑ ↓ passa ao anterior / seguinte</div>`;
     box.querySelectorAll('[data-stab]').forEach((b) => b.addEventListener('click', () => { sideTab = b.dataset.stab; settings.sideTab = sideTab; save('mss_settings4', settings); sideRender(); }));
     box.querySelector('[data-sclose]').addEventListener('click', () => sideShow(false));
@@ -7999,8 +8426,10 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     box.querySelectorAll('[data-sfd]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); const k = b.dataset.sfd; settings.firedDel = (settings.firedDel || []).filter((x) => x !== k).concat([k]).slice(-300); settings.firedApp = (settings.firedApp || []).filter((x) => x.k !== k); save('mss_settings4', settings); bellBadge(); sideRender(); if (npView === 'bell') npRenderBell(); }));
     box.querySelectorAll('[data-sad]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); const [kind, sy, id] = b.dataset.sad.split('|');
       if (kind === 'price') pAlSet(sy, pAl(sy).filter((p) => p.id !== id));
-      else { const L = Object.assign({}, settings.lines || {}); L[sy] = (L[sy] || []).map((l) => (l.id === id ? Object.assign({}, l, { alert: false }) : l)); settings.lines = L; save('mss_settings4', settings); if (sy === symbol) { try { renderChart(true); positionLineMenu(); } catch (er) {} } }
+      else { const L = Object.assign({}, settings.lines || {}); L[sy] = (L[sy] || []).map((l) => (l.id === id ? (l.hz ? null : Object.assign({}, l, { alert: false })) : l)).filter(Boolean); settings.lines = L; save('mss_settings4', settings); if (sy === symbol) { try { renderChart(true); positionLineMenu(); } catch (er) {} } }
       sideRender(); }));
+    box.querySelectorAll('[data-sflt]').forEach((b) => b.addEventListener('click', () => { settings.alFlt = b.dataset.sflt; save('mss_settings4', settings); sideRender(); if (npView === 'bell') npRenderBell(); }));
+    box.querySelectorAll('[data-slst]').forEach((b) => b.addEventListener('click', () => { settings.sideLst = b.dataset.slst; save('mss_settings4', settings); sideCur = null; sideRender(); }));
     box.querySelectorAll('[data-sclr]').forEach((b) => b.addEventListener('click', () => {
       if (b.dataset.sclr === 'all') { if (!confirm('Apagar todo o histórico de alertas disparados?')) return; settings.firedClr = Date.now(); settings.firedApp = []; settings.firedDel = []; }
       else { const rd2 = firedRead(), del = fired.filter((f) => !firedIsNew(f, rd2)).map((f) => f.k); settings.firedDel = (settings.firedDel || []).concat(del).slice(-300); settings.firedApp = (settings.firedApp || []).filter((x) => !del.includes(x.k)); }
@@ -8008,20 +8437,30 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     const cur = box.querySelector('.sp-it.cur'); if (cur) cur.scrollIntoView({ block: 'nearest' });
   }
   function sideStep(d) {
-    if (!sideItems.length) return; let i = sideItems.findIndex((x) => x.k === sideCur); i = i < 0 ? (d > 0 ? 0 : sideItems.length - 1) : Math.max(0, Math.min(sideItems.length - 1, i + d));
+    if (!sideItems.length) return; let i = sideItems.findIndex((x) => x.k === sideCur); if (i < 0 && sideTab === 'lst') i = sideItems.findIndex((x) => x.k === 'l|' + symbol); i = i < 0 ? (d > 0 ? 0 : sideItems.length - 1) : Math.max(0, Math.min(sideItems.length - 1, i + d));
     const it = sideItems[i]; sideCur = it.k; it.go(); sideRender();
+    const nx = sideItems[i + d]; if (nx && nx.k.startsWith('l|')) stashSeed(nx.k.slice(2));   // o seguinte fica pronto a abrir
   }
   // menu do botão direito no gráfico: criar um alerta de preço (ou apagar o que está debaixo do rato)
   function pAlMenu(ev) {
     const el = $('#chart'), r = el.getBoundingClientRect(), y = ev.clientY - r.top; let price = null;
     try { price = candleSeries.coordinateToPrice(y); } catch (e) {} if (!(price > 0)) return false;
     let m = $('#pAlMenu'); if (!m) { m = document.createElement('div'); m.id = 'pAlMenu'; m.className = 'palmenu'; document.body.appendChild(m); }
-    const near = pAl(symbol).find((p) => { try { return Math.abs(candleSeries.priceToCoordinate(p.p) - y) <= 6; } catch (e) { return false; } });
+    const hit = lineHit(ev.clientX - r.left, y), near = hit && hit.l;
     const dec = price >= 1000 ? 2 : price >= 1 ? 4 : 6, pr = +price.toFixed(dec);
-    m.innerHTML = `<button data-pa="1">🔔 Criar alerta aqui · ${fmt(pr)}</button>${near ? `<button data-pd="${near.id}">🗑 Apagar o alerta ${fmt(near.p)}</button>` : ''}`;
-    m.style.display = 'block'; m.style.left = Math.min(ev.clientX, innerWidth - 240) + 'px'; m.style.top = Math.min(ev.clientY, innerHeight - 90) + 'px';
-    m.querySelector('[data-pa]').addEventListener('click', () => { m.style.display = 'none'; pAlAdd(symbol, pr); if (!(settings.favs || []).includes(symbol)) alert('Alerta criado. Atenção: este ativo não está nos favoritos — o vigia (Telegram) só vê os favoritos; com a app aberta, a app avisa na mesma.'); });
-    const d = m.querySelector('[data-pd]'); if (d) d.addEventListener('click', () => { m.style.display = 'none'; pAlSet(symbol, pAl(symbol).filter((p) => p.id !== d.dataset.pd)); });
+    if (near) {   // em cima de um alerta/linha: só as opções dele (já existe — não há "criar")
+      const nm = near.hz ? `alerta ${fmt(near.p1)}` : near.type === 'chan' ? (near.rect ? 'zona' : 'canal') : 'diagonal';
+      m.innerHTML = `<div class="pmh">${nm}</div><label><input type="checkbox" data-pp ${near.alert ? 'checked' : ''}> Preço</label><label><input type="checkbox" data-pi ${lnIct(near) ? 'checked' : ''}> ICT</label><label><input type="checkbox" data-pt ${lnTgOf(near) ? 'checked' : ''}> 📲 Telegram</label><button data-pd="1">🗑 Apagar</button>`;
+      lineSel = near.id; lineHintUi();
+    } else m.innerHTML = `<button data-pa="1">🔔 Criar alerta aqui · ${fmt(pr)}</button>`;
+    m.style.display = 'block'; m.style.left = Math.min(ev.clientX, innerWidth - 240) + 'px'; m.style.top = Math.min(ev.clientY, innerHeight - 160) + 'px';
+    const pa = m.querySelector('[data-pa]'); if (pa) pa.addEventListener('click', () => { m.style.display = 'none'; hzAdd(pr); });
+    if (near) {
+      m.querySelector('[data-pp]').addEventListener('change', () => lineBellToggle(near.id));
+      m.querySelector('[data-pi]').addEventListener('change', () => lineIctToggle(near.id));
+      m.querySelector('[data-pt]').addEventListener('change', () => lineTgToggle(near.id));
+      m.querySelector('[data-pd]').addEventListener('click', () => { m.style.display = 'none'; lineDelete(near.id); lineSel = null; lineHintUi(); });
+    }
     const close = (e) => { if (!m.contains(e.target)) { m.style.display = 'none'; document.removeEventListener('pointerdown', close, true); } };
     setTimeout(() => document.addEventListener('pointerdown', close, true), 0);
     return true;
@@ -8841,7 +9280,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     box.querySelectorAll('[data-open]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); npOpenAsset(a.dataset.open); }));
     box.querySelectorAll('[data-chart]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); selectedTf = a.dataset.tf; save('mss_tf', selectedTf); npKeepTf = true; npOpenChart(a.dataset.chart); }));
   }
-  function npRender() { if (document.body.dataset.np !== '1') return; lsMigrate(); if (npView === 'feed') { npRenderRail(); npRenderFocus(); npRenderFeed(); } else if (npView === 'board') npRenderBoard(); else if (npView === 'focus') npRenderFocusAll(); else if (npView === 'rev') npRenderRev(); else if (npView === 'setups') npRenderSetups(); else if (npView === 'fvg') npRenderFvg(); else if (npView === 'bell') npRenderBell(); else if (npView === 'ema') npRenderEma(); else if (npView === 'bt') npRenderBt(); else if (npView === 'ai') npRenderAiTab(); else if (npView === 'watch') npRenderWatch(); else npRenderAssetHead(); npSyncStatus(); }
+  function npRender() { if (document.body.dataset.np !== '1') return; lsMigrate(); try { pAlMigrate(); lnIctMigrate(); } catch (e) {} if (npView === 'feed') { npRenderRail(); npRenderFocus(); npRenderFeed(); } else if (npView === 'board') npRenderBoard(); else if (npView === 'focus') npRenderFocusAll(); else if (npView === 'rev') npRenderRev(); else if (npView === 'setups') npRenderSetups(); else if (npView === 'fvg') npRenderFvg(); else if (npView === 'bell') npRenderBell(); else if (npView === 'ema') npRenderEma(); else if (npView === 'bt') npRenderBt(); else if (npView === 'ai') npRenderAiTab(); else if (npView === 'watch') npRenderWatch(); else npRenderAssetHead(); npSyncStatus(); }
   function npBack() {
     if (npFrom === 'board') { npShowBoard(); setTimeout(() => window.scrollTo(0, npBoardY), 30); }
     else if (npFrom === 'focus') { npShowFocusAll(); setTimeout(() => window.scrollTo(0, npBoardY), 30); }
@@ -9283,6 +9722,82 @@ Usa só os números destes dados.`;
   const tabCur = () => tabsL().find((t) => t.id === tabAct) || null;
   // guarda onde estava o gráfico do separador ativo (por tempo, para servir mesmo com velas novas)
   function tabKeepPos() { const t = tabCur(); if (!t || !chart || !drawState) return; try { const r = chart.timeScale().getVisibleRange(); if (r) { tabPos[t.id] = { from: r.from, to: r.to, tf: t.tf }; save('mss_tabPos', tabPos); } } catch (e) {} }
+
+  // ---------- como no TradingView: o gráfico é o ecrã principal ----------
+  // ☰ páginas (fecha o gráfico e abre a página) · escrever em cima do gráfico abre a pesquisa de ativo/timeframe
+  const PG = [['feed', 'Sinais'], ['board', 'Favoritos'], ['focus', 'Em foco'], ['rev', 'Reversões'], ['setups', 'Setups'], ['fvg', 'FVG'], ['ema', 'EMA 8/21 D'], ['ai', 'Análise IA'], ['bell', '🔔 Alertas'], ['bt', '📊 Backtest'], ['_set', '⚙ Definições'], ['_help', 'Ajuda']];
+  function pgGo(id) {
+    const m = $('#pgMenu'); if (m) m.style.display = 'none';
+    if (editMode) { requestExitEdit(); if (editMode) return; }
+    tabKeepPos();
+    const box = $('.chartbox'); if (box && box.classList.contains('max')) { chartOrigin = null; npChartDirect = false; chartFromFav = false; const g = navPop; navPop = true; toggleMax(false); navPop = g; }
+    if (id === '_set') { const b = $('#gear'); if (b) b.click(); return; }
+    if (id === '_help') { const b = $('#helpBtn'); if (b) b.click(); return; }
+    const b = document.querySelector(`#npTabs [data-tab="${id}"]`); if (b) b.click();
+  }
+  const TF_KEYS = { d: '1d', '1d': '1d', w: '1w', '1w': '1w', m: '1M', '1m': '1M', '4h': '4h', 4: '4h', 240: '4h', '1h': '1h', 1: '1h', 60: '1h', 15: '15m', '15m': '15m', 5: '5m', '5m': '5m', '3m': '3M', '6m': '6M', y: '1Y', '1y': '1Y' };
+  let symQk = 0;
+  function symQOpen(ch) {
+    const w = $('#symQ'), i = $('#symQi'); if (!w || !i) return;
+    w.classList.add('open'); i.value = ch || ''; i.focus(); symQRender();
+  }
+  function symQClose() { const w = $('#symQ'); if (w) w.classList.remove('open'); }
+  function symQItems() {
+    const q = ($('#symQi').value || '').trim(), ql = q.toLowerCase(), out = [];
+    if (!q) return out;
+    const tf = TF_KEYS[ql]; if (tf && TFS.some((t) => t.id === tf) && !tfHid(tf)) out.push({ tf, txt: `Timeframe ${tfLabel(tf)}` });
+    const favs = settings.favs || [], sc = (s) => { const n = nm(s).toLowerCase(), x = s.toLowerCase(); return x === ql || n === ql ? 0 : x.startsWith(ql) || n.startsWith(ql) ? 1 : x.includes(ql) || n.includes(ql) ? 2 : 9; };
+    favs.map((s) => [s, sc(s)]).filter((x) => x[1] < 9).sort((a, b) => a[1] - b[1] || nm(a[0]).localeCompare(nm(b[0]))).slice(0, 8).forEach(([s]) => out.push({ s, txt: nm(s), sub: s }));
+    if (!out.some((x) => x.s && x.s.toLowerCase() === ql)) { const ns = normSym(q); if (ns) out.push({ s: ns, txt: ns, sub: 'abrir este símbolo' }); }
+    return out;
+  }
+  function symQRender() {
+    const L = symQItems(); symQk = Math.min(symQk, Math.max(0, L.length - 1));
+    $('#symQs').innerHTML = L.map((x, k) => `<div data-k="${k}" class="${k === symQk ? 'on' : ''}"><span>${npEsc(x.txt)}</span><small>${npEsc(x.sub || '')}</small></div>`).join('');
+    $('#symQs').querySelectorAll('[data-k]').forEach((d) => d.addEventListener('mousedown', (e) => { e.preventDefault(); symQPick(L[+d.dataset.k]); }));
+  }
+  function symQPick(x) {
+    symQClose(); if (!x) return;
+    if (x.tf) { selectTf(x.tf); return; }
+    tabKeepPos(); sideGo(x.s, selectedTf === '4hc' ? '4h' : selectedTf);
+  }
+  function initChartHome() {
+    const mb = $('#pgMenuBtn'), m = $('#pgMenu'); if (!mb || !m) return;
+    m.innerHTML = PG.map(([id, t]) => `<button data-pg="${id}">${t}</button>`).join('');
+    m.querySelectorAll('[data-pg]').forEach((b) => b.addEventListener('click', () => pgGo(b.dataset.pg)));
+    mb.addEventListener('click', (e) => { e.stopPropagation(); m.style.display = m.style.display === 'block' ? 'none' : 'block'; });
+    document.addEventListener('pointerdown', (e) => { if (m.style.display === 'block' && !m.contains(e.target) && e.target !== mb) m.style.display = 'none'; });
+    const i = $('#symQi');
+    i.addEventListener('input', () => { symQk = 0; symQRender(); });
+    i.addEventListener('keydown', (e) => {
+      const L = symQItems();
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); symQClose(); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); symQk = Math.min(L.length - 1, symQk + 1); symQRender(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); symQk = Math.max(0, symQk - 1); symQRender(); }
+      else if (e.key === 'Enter') { e.preventDefault(); symQPick(L[symQk]); }
+    });
+    i.addEventListener('blur', () => setTimeout(symQClose, 150));
+    // escrever em cima do gráfico (sem estar numa caixa de texto) abre a pesquisa
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1 || !/[\p{L}\p{N}=^.]/u.test(e.key)) return;
+      if (/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '') || document.activeElement && document.activeElement.isContentEditable) return;
+      const box = $('.chartbox'); if (!box || !box.classList.contains('max') || editMode || lineMode || $('#symQ').classList.contains('open') || document.querySelector('.fibdlg, dialog[open]')) return;
+      e.preventDefault(); symQOpen(e.key);
+    });
+    // o gráfico lembra-se de onde estava em cada separador ao fechar a app
+    const keep = () => { try { tabKeepPos(); } catch (e) {} };
+    window.addEventListener('pagehide', keep); document.addEventListener('visibilitychange', () => { if (document.hidden) keep(); });
+    setInterval(() => { const b = $('.chartbox'); if (b && b.classList.contains('max')) keep(); }, 30e3);
+  }
+  // ao abrir a app: o gráfico do separador onde estavas, no mesmo timeframe e zoom
+  function chartHomeBoot() {
+    if (settings.startChart === false) return;
+    const t = tabCur() || tabsL()[0]; const s = t ? t.s : symbol; if (!s) return;
+    if (t) { tabAct = t.id; selectedTf = t.tf || '1d'; save('mss_tf', selectedTf); npKeepTf = true; }
+    npOpenChart(s);
+    const p = t && tabPos[t.id];
+    if (p && p.tf === t.tf) { const t0 = Date.now(); const w = setInterval(() => { if (Date.now() - t0 > 20000) { clearInterval(w); return; } if (dataSym === s && data[selectedTf] && drawState) { clearInterval(w); setTimeout(() => { try { chart.timeScale().setVisibleRange({ from: p.from, to: p.to }); } catch (e) {} }, 250); } }, 150); }
+  }
   // um ativo aberto de fora da barra (listas, setups, alertas): vai para o separador fixo desse ativo, se houver; senão para o separador de trabalho
   // abrir um ativo (listas, setups, favoritos, alertas): troca o ativo no separador em que estás (como no TradingView); sem separadores, cria um
   function tabRoute(s, tf) {
@@ -9502,7 +10017,7 @@ Usa só os números destes dados.`;
         if (tf && TF_IDS.includes(tf)) { selectedTf = tf; save('mss_tf', tf); npKeepTf = true; }
         if (v === 'ai') aiAlert = { sym: a, at: +u.get('al') || 0, kind: u.get('k') || '', h: u.get('h') || '' };
         setTimeout(() => { if (v === 'chart') npOpenChart(a); else npOpenAsset(a); if (aiAlert) setTimeout(aiBannerUi, 500); }, 300);
-      }
+      } else setTimeout(() => { try { chartHomeBoot(); } catch (e) { console.error(e); } }, 400);
     } catch (e) {}
   }
 
@@ -9694,8 +10209,7 @@ Usa só os números destes dados.`;
       document.addEventListener('pointerdown', (ev) => { if (!paPick || ev.button !== 0) return; const el = $('#chart'); if (!el.contains(ev.target)) { if (!pb.contains(ev.target)) off(); return; }
         const r = el.getBoundingClientRect(); let price = null; try { price = candleSeries.coordinateToPrice(ev.clientY - r.top); } catch (e) {}
         ev.preventDefault(); ev.stopPropagation(); off(); if (!(price > 0)) return;
-        const pr = +price.toFixed(price >= 1000 ? 2 : price >= 1 ? 4 : 6); pAlAdd(symbol, pr);
-        if (!(settings.favs || []).includes(symbol)) alert('Alerta criado. Atenção: este ativo não está nos favoritos — o vigia (Telegram) só vê os favoritos; com a app aberta, a app avisa.'); }, true); }
+        const pr = +price.toFixed(price >= 1000 ? 2 : price >= 1 ? 4 : 6); hzAdd(pr); }, true); }
     $('#ictBtn').addEventListener('click', () => { settings.ictOn = !settings.ictOn; save('mss_settings4', settings); updateEditUi(); renderChart(true); });
     $('#kzBtn').addEventListener('click', () => { settings.kzOn = !settings.kzOn; save('mss_settings4', settings); updateEditUi(); renderChart(true); });
     $('#dispBtn').addEventListener('click', () => decideDispute(selectedTf));
@@ -9722,8 +10236,11 @@ Usa só os números destes dados.`;
     });
     $('#maxBtn').addEventListener('click', () => toggleMax());
     $('#maxX').addEventListener('click', () => toggleMax(false));
-    sideTab = ['fired', 'act', 'sig'].includes(settings.sideTab) ? settings.sideTab : 'fired';
-    $('#sidePBtn').addEventListener('click', () => sideShow(!$('.chartbox').classList.contains('sidep')));
+    try { initChartHome(); } catch (e) { console.error(e); }
+    sideTab = ['fired', 'act', 'sig', 'lst'].includes(settings.sideTab) ? settings.sideTab : 'fired';
+    $('#sidePBtn').addEventListener('click', () => { sideShow(!$('.chartbox').classList.contains('sidep')); setTimeout(() => { try { mcPlace(); } catch (e) {} }, 60); });
+    { const b = $('#mcBtn'); b.addEventListener('click', mcToggle); const n = +settings.multi || 0; b.classList.toggle('on', n > 0); b.textContent = n === 4 ? '⊞ 4' : n === 2 ? '◫ 2' : '▢ 1'; }
+    try { new ResizeObserver(() => { try { mcPlace(); } catch (e) {} }).observe($('#chart')); } catch (e) {}
     document.addEventListener('keydown', (e) => { if (!sideOpen() || e.altKey || e.ctrlKey || e.metaKey || !['ArrowUp', 'ArrowDown'].includes(e.key) || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '') || lineMode || lineDrag) return; e.preventDefault(); sideStep(e.key === 'ArrowDown' ? 1 : -1); });
     setInterval(() => { if (sideOpen() && sideTab !== 'fired') sideRender(); }, 60e3);
     $('#csvBtn').addEventListener('click', exportCsv);
