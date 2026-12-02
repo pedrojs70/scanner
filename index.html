@@ -370,9 +370,10 @@
   .np-syninfo { flex-basis:100%; font-size:12px; color:var(--np-mu); margin-top:8px; line-height:1.5; }
   .linehint { display:none; position:absolute; left:8px; bottom:34px; top:auto; z-index:6; background:#f5c518; color:#111; font-size:12.5px; padding:5px 9px; border-radius:3px; pointer-events:auto; }
   .linehint a { color:#111; }
-  .linemenu { display:none; position:absolute; z-index:6; gap:4px; align-items:center; flex-wrap:wrap; max-width:440px; background:var(--panel, #fff); border:1px solid #1e88e5; border-radius:4px; padding:3px; }
+  .linemenu { display:none; position:absolute; z-index:6; gap:4px; align-items:center; flex-wrap:wrap; max-width:560px; background:var(--panel, #fff); border:1px solid #1e88e5; border-radius:4px; padding:3px; }
   .linemenu .lnck { display:inline-flex; align-items:center; gap:3px; font-size:13px; padding:2px 6px; cursor:pointer; user-select:none; border-radius:3px; } .linemenu .lnck:hover { background:rgba(128,128,128,.15); } .linemenu .lnck input { margin:0; pointer-events:none; }
-  .linemenu button { border:0; background:transparent; cursor:pointer; font-size:15px; padding:2px 6px; opacity:.55; } .linemenu button.on, .linemenu [data-mdel] { opacity:1; }
+  .linemenu button { border:0; background:transparent; cursor:pointer; font-size:15px; padding:2px 6px; opacity:.55; border-radius:4px; } .linemenu button.on, .linemenu [data-mdel] { opacity:1; }
+  .linemenu [data-mext], .linemenu [data-mtg] { border:1px dashed rgba(128,128,128,.6); font-size:13px; } .linemenu [data-mext].on, .linemenu [data-mtg].on { background:#1e88e5; color:#fff; border:1px solid #1e88e5; opacity:1; }
   #linePanel { display:none; padding:8px 10px; border-top:1px solid var(--line, #2a313b); font-size:13px; }
   #linePanel.open { display:block; }
   #linePanel .lphead button { margin:0 !important; }
@@ -824,7 +825,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   #drawBar .dbsep { width:24px; height:1px; background:var(--np-ln, #ccc); margin:4px 0; flex:none; }
   .chartbox #chart { margin-left:38px; }
   .chartbox.editing #drawBar { opacity:.35; pointer-events:none; }
-  #drawMenu { display:none; }
+  #drawMenu { display:none; } #drawMenu button { opacity:1; border:1px solid rgba(128,128,128,.35); font-size:13px; margin:1px; }
   .fibdlg { position:fixed; z-index:10000; inset:0; background:rgba(0,0,0,.35); display:flex; align-items:center; justify-content:center; }
   .fibdlg > div { background:var(--np-bg, #fff); color:var(--np-ink, #111); border-radius:10px; padding:16px; width:min(560px, 94vw); max-height:88vh; overflow:auto; box-shadow:0 10px 40px rgba(0,0,0,.35); font-size:14px; }
   .fibdlg .lv { display:grid; grid-template-columns:repeat(2, 1fr); gap:6px 18px; margin:10px 0; } .fibdlg .lv label { display:flex; gap:6px; align-items:center; }
@@ -999,13 +1000,13 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 2dez 14h35</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 2dez 18h26</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
   <div class="np-bar"><form id="npSearch" autocomplete="off" style="position:relative"><span class="np-sic" aria-hidden="true">⌕</span><input id="npQ" type="search" placeholder="Abrir ou juntar ativo…" aria-label="Abrir ou juntar ativo" spellcheck="false" autocomplete="off" data-lpignore="true" data-1p-ignore="true"><button type="button" id="npQX" class="np-qx" title="Apagar" aria-label="Apagar">✕</button><div id="npSug" class="sug"></div></form><a href="#" id="npMulti" class="np-multi" title="Colar ou importar a lista de rácios do TradingView e juntar todos de uma vez (também serve para ativos individuais)">＋ Adicionar rácios</a>
     <div id="npFilters" class="np-filters"><button data-f="today" class="on">Hoje</button><button data-f="week">Esta semana</button></div></div>
-  <nav id="npTabs" class="np-tabs" aria-label="Páginas"><button type="button" data-tab="feed">Sinais</button><button type="button" data-tab="board">Favoritos</button><button type="button" data-tab="focus">Em foco</button><button type="button" data-tab="rev">Reversões</button><button type="button" data-tab="setups">Setups</button><button type="button" data-tab="fvg">FVG</button><button type="button" data-tab="ema">EMA 8/21 D</button><button type="button" data-tab="ai">Análise IA</button><button type="button" data-tab="bell">🔔 Alertas</button><button type="button" data-tab="bt" class="np-tab-bt">📊 Backtest</button></nav>
+  <nav id="npTabs" class="np-tabs" aria-label="Páginas"><button type="button" data-tab="chart" title="O gráfico, no separador onde estavas (mesmo ativo, timeframe e zoom)">📈 Gráfico</button><button type="button" data-tab="feed">Sinais</button><button type="button" data-tab="board">Favoritos</button><button type="button" data-tab="focus">Em foco</button><button type="button" data-tab="rev">Reversões</button><button type="button" data-tab="setups">Setups</button><button type="button" data-tab="fvg">FVG</button><button type="button" data-tab="ema">EMA 8/21 D</button><button type="button" data-tab="ai">Análise IA</button><button type="button" data-tab="bell">🔔 Alertas</button><button type="button" data-tab="bt" class="np-tab-bt">📊 Backtest</button></nav>
   <div id="npStrip"></div>
   <div class="np-cols">
     <aside id="npRail"></aside>
@@ -1052,7 +1053,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       <li><b>Entrar:</b> a app abre sempre na página de login (email e password; “Criar conta” e “Esqueci-me da password”). A sessão fica guardada no aparelho. <b>Sair</b> (no cabeçalho) volta à página de login.</li>
       <li><b>Gravação:</b> marcas, favoritos e definições ficam neste aparelho e na tua conta, iguais em todos os aparelhos. Quando o mesmo gráfico tem versões diferentes no aparelho e na conta, fica a alterada mais recentemente.</li>
       <li><b>O gráfico é o ecrã principal</b> (como no TradingView): a app abre no separador onde estavas, com o mesmo ativo, timeframe e zoom (desliga em Definições → “Abrir a app no gráfico”). As outras páginas estão no <b>☰</b>. <b>Escreve em cima do gráfico</b> para mudar de ativo (ex.: “btc”, “ouro”) ou de timeframe (D, W, M, 4H, 1H, 15, 5) e carrega Enter.</li>
-      <li><b>Barra de desenho à esquerda</b>: diagonal (Alt+T), horizontal = alerta de preço (Alt+H), vertical (Alt+V), canal, zona, Fibonacci (Alt+F) com os teus modelos (Algo Simétrico, Algo Institucional, Algo Simétrico 2 — ⚙ níveis para mudar), lápis, texto, régua (ou Shift + arrastar), íman, esconder e apagar tudo. Delete apaga o desenho escolhido; Ctrl+Z desfaz.</li>
+      <li><b>Barra de desenho à esquerda</b>: ⬚ caixa (marca uma zona — datas e preços — que aparece em todos os timeframes, sem alertas; ✎ nome e TF ▾ na mini-barra), diagonal (Alt+T), horizontal = alerta de preço (Alt+H), vertical (Alt+V), canal, zona, Fibonacci (Alt+F) com os teus modelos (Algo Periférico, Algo Institucional, Algo Simétrico — ⚙ níveis para mudar), lápis, texto, régua (ou Shift + arrastar), íman, esconder e apagar tudo. Delete apaga o desenho escolhido; Ctrl+Z desfaz.</li>
       <li><b>Alertas</b>: as diagonais, canais, zonas e horizontais nascem com <b>☑ Preço</b> (avisa quando o preço lhes toca) e <b>☑ ICT</b> (avisa quando o preço as varre e forma o padrão sweep → quebra → FVG). O ICT das linhas procura o padrão nos timeframes de Alertas → 🧲 ICT → “As tuas linhas” (por defeito 4H e Diário); as linhas de antes de 2/12 ficaram com o ICT desligado. Cor: laranja = Preço + ICT · amarelo = só Preço · roxo = só ICT · cinzento = só desenho. Ficam no gráfico depois de disparar (✓, mais claras) e voltam a avisar quando o preço se afasta e regressa — arrasta-as para outro preço ou apaga-as. Por defeito só na app; <b>📲</b> manda também para o Telegram (o padrão de cada lista escolhe-se em Alertas → Por ativo). Cada desenho só aparece no timeframe onde o fizeste (TF ▾ para mostrar noutros).</li>
       <li><b>Painel 📋</b> à direita do gráfico: Disparados, Ativos, Sinais e Lista (os favoritos com preço e variação) — carrega num para o gráfico mudar ali mesmo; ↑ ↓ passa ao seguinte. <b>▢ 1 / ◫ 2 / ⊞ 4</b>: o gráfico principal com 1 ou 3 timeframes do mesmo ativo ao lado (a cruz do rato anda junta; carrega no título de um para o abrir).</li>
       <li><b>Cópias de segurança</b> (Definições → Conta e dados): a app guarda uma cópia das marcações por dia, antes de juntar com a conta e antes de repor uma cópia (ficam as 10 mais recentes, neste aparelho). <b>Repor</b> volta a essa cópia — as marcações atuais são guardadas antes, por isso podes voltar atrás.</li>
@@ -1254,6 +1255,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       <button data-lm="vline" title="Linha vertical (Alt+V)">│</button>
       <button data-lm="chan" title="Canal paralelo — nasce com alerta de Preço e ICT">▱</button>
       <button data-lm="rect" title="Zona (retângulo) — nasce com alerta de Preço e ICT">▭</button>
+      <button data-lm="box" title="Caixa: marca uma zona do gráfico (datas e preços) que aparece em todos os timeframes — por exemplo, uma zona do 4H vista no 5m. Sem alertas">⬚</button>
       <button data-lm="fib" title="Fibonacci (Alt+F) — com os teus modelos de níveis">φ</button>
       <button data-lm="pen" title="Lápis: rabisca com o rato carregado">✎</button>
       <button data-lm="text" title="Texto">T</button>
@@ -5522,7 +5524,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     if (linePts.length === 1) { if (lineHover.t === a.t) return null; return { id: '_pv', type: 'line', tf: lnSel(), t1: a.t, p1: a.p, t2: lineHover.t, p2: lineHover.p, ext: false }; }
     const b = linePts[1], l = { id: '_pv', type: 'chan', tf: lnSel(), t1: a.t, p1: a.p, t2: b.t, p2: b.p, ext: false }; const [F] = lnF(l); l.off = F(lineHover.p) - F(lnVal(l, lineHover.t, 0)); return l;
   }
-  const LINE_HINT = { vline: ['Linha vertical: carrega no sítio'], fib: ['Fibonacci: carrega no 1.º ponto (o 1)', 'Fibonacci: carrega no 2.º ponto (o 0)'], pen: ['Lápis: carrega e arrasta para rabiscar'], text: ['Texto: carrega onde o queres pôr'], ruler: ['Régua: carrega no 1.º ponto', 'Régua: carrega no 2.º ponto (Esc fecha)'], hline: ['Linha horizontal: carrega à altura do preço'], rect: ['Zona: carrega num canto', 'Zona: mexe o rato e carrega no canto oposto'], line: ['Diagonal: carrega no 1.º ponto', 'Diagonal: mexe o rato e carrega no 2.º ponto'], chan: ['Canal: carrega no 1.º ponto da linha de base', 'Canal: carrega no 2.º ponto da linha de base', 'Canal: mexe o rato até ao outro lado do canal e carrega'] };
+  const LINE_HINT = { box: ['Caixa: carrega num canto', 'Caixa: carrega no canto oposto'], vline: ['Linha vertical: carrega no sítio'], fib: ['Fibonacci: carrega no 1.º ponto (o 1)', 'Fibonacci: carrega no 2.º ponto (o 0)'], pen: ['Lápis: carrega e arrasta para rabiscar'], text: ['Texto: carrega onde o queres pôr'], ruler: ['Régua: carrega no 1.º ponto', 'Régua: carrega no 2.º ponto (Esc fecha)'], hline: ['Linha horizontal: carrega à altura do preço'], rect: ['Zona: carrega num canto', 'Zona: mexe o rato e carrega no canto oposto'], line: ['Diagonal: carrega no 1.º ponto', 'Diagonal: mexe o rato e carrega no 2.º ponto'], chan: ['Canal: carrega no 1.º ponto da linha de base', 'Canal: carrega no 2.º ponto da linha de base', 'Canal: mexe o rato até ao outro lado do canal e carrega'] };
   function lineHintUi() {
     const el = $('#lineHint'); if (!el) return;
     const sel = lineSel && userLines().find((l) => l.id === lineSel);
@@ -5546,14 +5548,14 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   function lineClick(param) {
     if (!param.point || !data[selectedTf]) return;
     const q = ptAt(param.point.x, param.point.y); if (!q) return;
-    if (['vline', 'fib', 'pen', 'text', 'ruler'].includes(lineMode)) { drawClick(q); return; }
+    if (['vline', 'fib', 'box', 'pen', 'text', 'ruler'].includes(lineMode)) { drawClick(q); return; }
     linePts.push(q);
     const need = lineMode === 'chan' ? 3 : lineMode === 'hline' ? 1 : 2;   // zona (retângulo): 2 cantos · horizontal: 1 clique
     if (linePts.length < need) { lineHintUi(); return; }
     let [a, b, c] = linePts;
     if (lineMode === 'hline') b = { t: a.t + (TF_MS0[selectedTf] || 864e5) * 10, p: a.p };
     if (b.t === a.t) { linePts = [a]; return; }
-    const now0 = Date.now(), l = { id: 'l' + now0.toString(36), type: lineMode === 'rect' ? 'chan' : 'line' === lineMode || lineMode === 'hline' ? 'line' : lineMode, tf: lnSel(), tfs: [lnSel()], t1: a.t, p1: a.p, t2: b.t, p2: lineMode === 'rect' ? a.p : b.p, ext: lineMode === 'rect' || lineMode === 'hline', pct: null, at: now0,
+    const now0 = Date.now(), l = { id: 'l' + now0.toString(36), type: lineMode === 'rect' ? 'chan' : 'line' === lineMode || lineMode === 'hline' ? 'line' : lineMode, tf: lnSel(), tfs: [lnSel()], t1: a.t, p1: a.p, t2: b.t, p2: lineMode === 'rect' ? a.p : b.p, ext: lineMode === 'hline', pct: null, at: now0,
       alert: true, alAt: now0, ictOff: false };   // nascem a vigiar o preço e o ICT; o Telegram segue a lista do ativo (📲 na mini-barra muda só esta linha)
     if (lineMode === 'hline') l.hz = true;
     if (lineMode === 'rect') { const [F] = lnF(l); l.rect = true; l.off = F(b.p) - F(a.p); }   // zona = canal horizontal (duas linhas: a de cima e a de baixo)
@@ -5589,7 +5591,9 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       m.style.left = x + 'px'; m.style.top = y + 'px'; }
     m.querySelector('[data-mal] input').checked = !!l.alert; m.querySelector('[data-mic] input').checked = lnIct(l);
     { const tb = m.querySelector('[data-mtg]'), on = lnTgOf(l); tb.classList.toggle('on', on); tb.title = on ? '📲 Também no Telegram — carrega para só na app' : 'Só na app — carrega para também receber no Telegram'; }
-    const xb = m.querySelector('[data-mext]'); xb.classList.toggle('on', lnExt(l)); xb.title = lnExt(l) ? 'Prolongada para a direita — carrega para acabar no 2.º ponto' : 'Acaba no 2.º ponto (sem alerta depois dele) — carrega para prolongar para a direita';
+    const xb = m.querySelector('[data-mext]'); xb.style.display = l.hz ? 'none' : '';   // alerta de preço: vale sempre para a frente
+    xb.classList.toggle('on', lnExt(l)); xb.textContent = lnExt(l) ? '⟶ prolongada' : '⊢ acaba no 2.º ponto';
+    xb.title = lnExt(l) ? 'Prolongada para a direita: vigia daqui para a frente — carrega para acabar no 2.º ponto' : 'Acaba no 2.º ponto: depois dele já não dá alertas — carrega para prolongar para a direita';
   }
   function lineBellToggle(id) { id = id || lineSel; setLines(userLines().map((l) => (l.id === id ? Object.assign({}, l, { alert: !l.alert }, !l.alert ? { alAt: Date.now() } : {}) : l))); try { renderChart(true); } catch (e) {} }
   function lineIctToggle(id) { id = id || lineSel; setLines(userLines().map((l) => (l.id === id ? Object.assign({}, l, { ictOff: lnIct(l) }) : l))); try { renderChart(true); } catch (e) {} }
@@ -5611,18 +5615,20 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   // ---------- desenhos sem alerta (barra vertical): linha vertical, Fibonacci com modelos, lápis, texto; e a régua (não se grava) ----------
   // ficam em settings.draws[ativo] (o vigia não os vê); cada um só no timeframe onde foi feito (d.tf)
   const FIB_TPL0 = [
-    { id: 'sim', name: 'Algo Simétrico', lv: [[0.382, '#f6cb8c'], [0.618, '#f6cb8c'], [0.468, '#b4e2dd'], [0.65, '#e04848'], [-0.236, '#66b05f'], [-0.268, '#7cc07a'], [-0.618, '#d63a6a'], [-0.65, '#3d63f2'], [0.532, '#cfe6cf'], [-1.032, '#f9e85c'], [-1, '#f9e85c'], [0.5, '#9adbe8'], [0.35, '#e88080']] },
+    { id: 'sim', name: 'Algo Periférico', lv: [[0.382, '#f6cb8c'], [0.618, '#f6cb8c'], [0.468, '#b4e2dd'], [0.65, '#e04848'], [-0.236, '#66b05f'], [-0.268, '#7cc07a'], [-0.618, '#d63a6a'], [-0.65, '#3d63f2'], [0.532, '#cfe6cf'], [-1.032, '#f9e85c'], [-1, '#f9e85c'], [0.5, '#9adbe8'], [0.35, '#e88080']] },
     { id: 'inst', name: 'Algo Institucional', lv: [[0.918, '#f9e85c'], [0.886, '#f9e85c'], [0.818, '#b4e2dd'], [0.786, '#b4e2dd'], [0.75, '#3f9e8a'], [0.718, '#3f9e8a'], [-0.236, '#e8862e'], [-0.268, '#e8862e'], [-0.618, '#e04848'], [-0.65, '#e04848'], [-1, '#ffffff'], [-1.032, '#ffffff']] },
-    { id: 'sim2', name: 'Algo Simétrico 2', lv: [[-1.032, '#d63a6a'], [-1, '#d63a6a'], [-0.918, '#f9e85c'], [-0.886, '#f9e85c'], [-0.818, '#3f9e8a'], [-0.786, '#3f9e8a'], [-0.65, '#6a3db8'], [-0.618, '#6a3db8'], [-0.532, '#b0b4bc'], [-0.5, '#b0b4bc'], [-0.268, '#5bc0d8'], [-0.236, '#5bc0d8'], [2.032, '#d63a6a'], [2, '#d63a6a'], [1.918, '#f9e85c'], [1.886, '#f9e85c'], [1.818, '#3f9e8a'], [1.786, '#3f9e8a'], [1.65, '#6a3db8'], [1.618, '#6a3db8'], [1.532, '#b0b4bc'], [1.5, '#b0b4bc'], [1.268, '#5bc0d8'], [1.236, '#5bc0d8']] },
+    { id: 'sim2', name: 'Algo Simétrico', lv: [[-1.032, '#d63a6a'], [-1, '#d63a6a'], [-0.918, '#f9e85c'], [-0.886, '#f9e85c'], [-0.818, '#3f9e8a'], [-0.786, '#3f9e8a'], [-0.65, '#6a3db8'], [-0.618, '#6a3db8'], [-0.532, '#b0b4bc'], [-0.5, '#b0b4bc'], [-0.268, '#5bc0d8'], [-0.236, '#5bc0d8'], [2.032, '#d63a6a'], [2, '#d63a6a'], [1.918, '#f9e85c'], [1.886, '#f9e85c'], [1.818, '#3f9e8a'], [1.786, '#3f9e8a'], [1.65, '#6a3db8'], [1.618, '#6a3db8'], [1.532, '#b0b4bc'], [1.5, '#b0b4bc'], [1.268, '#5bc0d8'], [1.236, '#5bc0d8']] },
   ];
-  const fibTpls = () => (Array.isArray(settings.fibTpls) && settings.fibTpls.length ? settings.fibTpls : FIB_TPL0);
+  const fibTpls = () => { const T = Array.isArray(settings.fibTpls) && settings.fibTpls.length ? settings.fibTpls : FIB_TPL0;
+    if (T !== FIB_TPL0 && !settings.fibNm2) { T.forEach((t) => { if (t.id === 'sim' && t.name === 'Algo Simétrico') t.name = 'Algo Periférico'; if (t.id === 'sim2' && t.name === 'Algo Simétrico 2') t.name = 'Algo Simétrico'; }); settings.fibNm2 = 1; }   // nomes corrigidos
+    return T; };
   const fibTpl = (id) => fibTpls().find((x) => x.id === id) || fibTpls().find((x) => x.id === settings.fibTplDef) || fibTpls()[0];
   const isDark = () => !document.body.classList.contains('light');
   const fibCol = (c) => (/^#f{6}$/i.test(c) && !isDark() ? '#616161' : c);
   let drawSel = null, dDrag = null, penPts = null, ruler = null, lastUK = 'l';
   const drawUndo = {};
   const userDraws = (sym) => ((settings.draws || {})[sym || symbol] || []);
-  const dHere = (d) => d.tf === lnSel();
+  const dHere = (d) => (d.type === 'box' ? !Array.isArray(d.tfs) || d.tfs.includes(lnSel()) : d.tf === lnSel());   // a caixa aparece em todos os timeframes (ou nos escolhidos)
   function setDraws(ds, undoable) {
     settings.draws = settings.draws || {};
     if (undoable !== false) { (drawUndo[symbol] = drawUndo[symbol] || []).push(JSON.stringify(userDraws())); if (drawUndo[symbol].length > 40) drawUndo[symbol].shift(); lastUK = 'd'; }
@@ -5642,6 +5648,15 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       if (d.type === 'vline') { const x = X(d.t1); if (x == null) continue; g.strokeStyle = '#90a4ae'; g.lineWidth = sel ? 2 : 1; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); if (sel) dotAt(g, x, 14); continue; }
       if (d.type === 'text') { const x = X(d.t1), y = Y(d.p1); if (x == null || y == null) continue; g.font = '13px Inter, sans-serif'; g.fillStyle = d.col || (isDark() ? '#e0e0e0' : '#263238'); g.fillText(d.txt || '', x, y); if (sel) { const w = g.measureText(d.txt || '').width; g.strokeStyle = '#1e88e5'; g.strokeRect(x - 3, y - 15, w + 6, 20); } g.font = '11px Inter, sans-serif'; continue; }
       if (d.type === 'pen') { const P = (d.pts || []).map((q) => [X(q[0]), Y(q[1])]).filter((q) => q[0] != null && q[1] != null); if (P.length < 2) continue; g.strokeStyle = d.col || '#ef6c00'; g.lineWidth = sel ? 2.6 : 1.8; g.lineJoin = 'round'; g.beginPath(); P.forEach((q, k) => (k ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.stroke(); continue; }
+      if (d.type === 'box') {
+        let x1 = X(d.t1), x2 = X(d.t2); const y1 = Y(d.p1), y2 = Y(d.p2); if ([x1, x2, y1, y2].some((v) => v == null)) continue;
+        if (Math.abs(x2 - x1) < 2) { const m = (x1 + x2) / 2; x1 = m - 1; x2 = m + 1; }
+        const c = d.col || '#7e57c2', xa = Math.min(x1, x2), ya = Math.min(y1, y2), w = Math.abs(x2 - x1), h = Math.max(1, Math.abs(y2 - y1));
+        g.fillStyle = c + '26'; g.fillRect(xa, ya, w, h); g.strokeStyle = c; g.lineWidth = sel ? 2 : 1; g.setLineDash(d === pv ? [5, 4] : []); g.strokeRect(xa, ya, w, h); g.setLineDash([]);
+        if (d.name) { g.fillStyle = c; g.font = '12px Inter, sans-serif'; g.fillText(d.name, xa + 4, ya + 14); g.font = '11px Inter, sans-serif'; }
+        if (sel && d !== pv) { dotAt(g, x1, y1); dotAt(g, x2, y2); }
+        continue;
+      }
       if (d.type === 'fib') {
         const x1 = X(d.t1), x2 = X(d.t2), y1 = Y(d.p1), y2 = Y(d.p2); if ([x1, x2, y1, y2].some((v) => v == null)) continue;
         const xa = Math.min(x1, x2), tp = fibTpl(d.tpl), lvs = tp.lv.slice().concat([[1, '#9e9e9e'], [0, '#9e9e9e']]);
@@ -5666,8 +5681,8 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   }
   function dotAt(g, x, y) { g.fillStyle = '#fff'; g.strokeStyle = '#1e88e5'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); g.stroke(); }
   function drawPreview() {
-    if (lineMode !== 'fib' || !lineHover || linePts.length !== 1) return null;
-    const a = linePts[0]; return { id: '_pv', type: 'fib', tf: lnSel(), t1: a.t, p1: a.p, t2: lineHover.t, p2: lineHover.p, tpl: settings.fibTplDef };
+    if (!['fib', 'box'].includes(lineMode) || !lineHover || linePts.length !== 1) return null;
+    const a = linePts[0]; return { id: '_pv', type: lineMode, tf: lnSel(), t1: a.t, p1: a.p, t2: lineHover.t, p2: lineHover.p, tpl: settings.fibTplDef };
   }
   // clique com uma ferramenta de desenho ativa (devolve true se tratou)
   function drawClick(q) {
@@ -5675,6 +5690,10 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     if (lineMode === 'vline') { setDraws(userDraws().concat(Object.assign(base, { type: 'vline', t1: q.t }))); drawSel = base.id; setLineMode(null); drawSel = base.id; return true; }
     if (lineMode === 'text') { const txt = prompt('Texto:'); if (txt && txt.trim()) { setDraws(userDraws().concat(Object.assign(base, { type: 'text', t1: q.t, p1: q.p, txt: txt.trim().slice(0, 120) }))); } setLineMode(null); drawSel = base.id; return true; }
     if (lineMode === 'ruler') { if (!ruler || ruler.b) ruler = { a: q }; else { ruler.b = q; setLineMode(null); } lineHintUi(); return true; }
+    if (lineMode === 'box') { linePts.push(q); if (linePts.length < 2) { lineHintUi(); return true; } const [a, b] = linePts; if (a.t === b.t || a.p === b.p) { linePts = [a]; return true; }
+      setDraws(userDraws().concat(Object.assign(base, { type: 'box', t1: a.t, p1: a.p, t2: b.t, p2: b.p }))); setLineMode(null); drawSel = base.id;
+      const nm0 = prompt('Nome da caixa (opcional, aparece dentro dela):', ''); if (nm0 && nm0.trim()) setDraws(userDraws().map((x) => (x.id === base.id ? Object.assign({}, x, { name: nm0.trim().slice(0, 60) }) : x)), false);
+      return true; }
     if (lineMode === 'fib') { linePts.push(q); if (linePts.length < 2) { lineHintUi(); return true; } const [a, b] = linePts; if (a.t === b.t && a.p === b.p) { linePts = [a]; return true; }
       setDraws(userDraws().concat(Object.assign(base, { type: 'fib', t1: a.t, p1: a.p, t2: b.t, p2: b.p, tpl: fibTpl(settings.fibTplDef).id }))); setLineMode(null); drawSel = base.id; return true; }
     return lineMode === 'pen';
@@ -5686,6 +5705,9 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       if (d.type === 'vline') { const xx = X(d.t1); if (xx != null && Math.abs(xx - x) < 6) return { d, part: 'move' }; }
       else if (d.type === 'text') { const xx = X(d.t1), yy = Y(d.p1); if (xx != null && yy != null && x >= xx - 4 && x <= xx + 8 * (d.txt || '').length + 8 && y >= yy - 16 && y <= yy + 5) return { d, part: 'move' }; }
       else if (d.type === 'pen') { const P = (d.pts || []).map((q) => [X(q[0]), Y(q[1])]); for (let k = 1; k < P.length; k++) { const [a, b] = [P[k - 1], P[k]]; if (a.concat(b).some((v) => v == null)) continue; const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, u = Math.max(0, Math.min(1, ((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / (L * L))); if (Math.hypot(a[0] + u * (b[0] - a[0]) - x, a[1] + u * (b[1] - a[1]) - y) < 6) return { d, part: 'move' }; } }
+      else if (d.type === 'box') { const x1 = X(d.t1), x2 = X(d.t2), y1 = Y(d.p1), y2 = Y(d.p2); if ([x1, x2, y1, y2].some((v) => v == null)) continue;
+        if (drawSel === d.id) { if (Math.hypot(x1 - x, y1 - y) < 10) return { d, part: 'p1' }; if (Math.hypot(x2 - x, y2 - y) < 10) return { d, part: 'p2' }; }
+        const xa = Math.min(x1, x2) - 3, xb = Math.max(x1, x2) + 3, ya = Math.min(y1, y2) - 3, yb = Math.max(y1, y2) + 3; if (x >= xa && x <= xb && y >= ya && y <= yb) return { d, part: 'move' }; }
       else if (d.type === 'fib') { const x1 = X(d.t1), x2 = X(d.t2), y1 = Y(d.p1), y2 = Y(d.p2); if ([x1, x2, y1, y2].some((v) => v == null)) continue;
         if (drawSel === d.id) { if (Math.hypot(x1 - x, y1 - y) < 10) return { d, part: 'p1' }; if (Math.hypot(x2 - x, y2 - y) < 10) return { d, part: 'p2' }; }
         if (x >= Math.min(x1, x2) - 4 && x <= W) { for (const [lv] of fibTpl(d.tpl).lv.concat([[0], [1]])) { const yy = Y(fibAt(d, lv)); if (yy != null && Math.abs(yy - y) < 5) return { d, part: 'move' }; } } }
@@ -5696,15 +5718,19 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     const m = $('#drawMenu'); if (!m) return;
     const d = drawSel && !lineMode && linesOn() && userDraws().find((x) => x.id === drawSel && dHere(x));
     if (!d || dDrag) { m.style.display = 'none'; m.dataset.for = ''; return; }
-    const fk = d.id + '|' + (d.tpl || '') + '|' + fibTpls().map((t) => t.id + t.name).join();
+    const fk = d.id + '|' + (d.tpl || '') + '|' + fibTpls().map((t) => t.id + t.name).join() + '|' + JSON.stringify(d.tfs || null) + (d.name || '');
     if (m.dataset.for !== fk) {
       m.dataset.for = fk;
-      m.innerHTML = `${d.type === 'fib' ? `<select data-dtpl title="Modelo de níveis">${fibTpls().map((t) => `<option value="${t.id}" ${t.id === fibTpl(d.tpl).id ? 'selected' : ''}>${npEsc(t.name)}</option>`).join('')}</select><button data-dfe title="Ver e mudar os níveis e as cores dos modelos">⚙ níveis</button>` : ''}${d.type === 'text' ? '<button data-dte title="Mudar o texto">✎ texto</button>' : ''}<button data-ddel title="Apagar (Delete)">🗑</button>`;
+      m.innerHTML = `${d.type === 'fib' ? `<select data-dtpl title="Modelo de níveis">${fibTpls().map((t) => `<option value="${t.id}" ${t.id === fibTpl(d.tpl).id ? 'selected' : ''}>${npEsc(t.name)}</option>`).join('')}</select><button data-dfe title="Ver e mudar os níveis e as cores dos modelos">⚙ níveis</button>` : ''}${d.type === 'text' ? '<button data-dte title="Mudar o texto">✎ texto</button>' : ''}${d.type === 'box' ? `<button data-dbn title="Nome da caixa">✎ nome</button><button data-dbt title="Em que timeframes aparece">TF ${Array.isArray(d.tfs) ? d.tfs.length : 'todos'} ▾</button><span class="dbtf" style="display:none;width:100%">${LN_TFS().map((id) => `<label style="margin-right:6px;font-size:12px"><input type="checkbox" data-dbf="${id}" ${!Array.isArray(d.tfs) || d.tfs.includes(id) ? 'checked' : ''}>${tfLabel(id)}</label>`).join('')}</span>` : ''}<button data-ddel title="Apagar (Delete)">🗑</button>`;
       ['pointerdown', 'mousedown', 'keydown'].forEach((ev) => m.addEventListener(ev, (e) => e.stopPropagation()));
       const ts = m.querySelector('[data-dtpl]'); if (ts) ts.addEventListener('change', () => { setDraws(userDraws().map((x) => (x.id === d.id ? Object.assign({}, x, { tpl: ts.value }) : x))); settings.fibTplDef = ts.value; save('mss_settings4', settings); });
       const fe = m.querySelector('[data-dfe]'); if (fe) fe.addEventListener('click', () => fibDlg(fibTpl(d.tpl).id));
       const te = m.querySelector('[data-dte]'); if (te) te.addEventListener('click', () => { const t = prompt('Texto:', d.txt || ''); if (t != null) setDraws(userDraws().map((x) => (x.id === d.id ? Object.assign({}, x, { txt: t.trim().slice(0, 120) }) : x))); });
       m.querySelector('[data-ddel]').addEventListener('click', () => { setDraws(userDraws().filter((x) => x.id !== d.id)); drawSel = null; });
+      const bn = m.querySelector('[data-dbn]'); if (bn) bn.addEventListener('click', () => { const t = prompt('Nome da caixa:', d.name || ''); if (t != null) setDraws(userDraws().map((x) => (x.id === d.id ? Object.assign({}, x, { name: t.trim().slice(0, 60) }) : x))); });
+      const bt = m.querySelector('[data-dbt]'); if (bt) bt.addEventListener('click', () => { const w = m.querySelector('.dbtf'); w.style.display = w.style.display === 'none' ? 'block' : 'none'; });
+      m.querySelectorAll('[data-dbf]').forEach((i) => i.addEventListener('change', () => { const on = [...m.querySelectorAll('[data-dbf]:checked')].map((x) => x.dataset.dbf); if (!on.includes(lnSel())) on.push(lnSel());
+        const all = LN_TFS().every((id) => on.includes(id)); setDraws(userDraws().map((x) => { if (x.id !== d.id) return x; const o = Object.assign({}, x); if (all) delete o.tfs; else o.tfs = on; return o; })); m.dataset.for = ''; setTimeout(() => { const w = m.querySelector('.dbtf'); if (w) w.style.display = 'block'; }, 0); }));
     }
     m.style.display = 'flex';
     try { const Y = (p) => candleSeries.priceToCoordinate(p), X = (t) => xOfLg(idxOfT(t)), el = $('#chart'), W = el.clientWidth;
@@ -9790,8 +9816,8 @@ Usa só os números destes dados.`;
     setInterval(() => { const b = $('.chartbox'); if (b && b.classList.contains('max')) keep(); }, 30e3);
   }
   // ao abrir a app: o gráfico do separador onde estavas, no mesmo timeframe e zoom
-  function chartHomeBoot() {
-    if (settings.startChart === false) return;
+  function chartHomeBoot(force) {
+    if (settings.startChart === false && !force) return;
     const t = tabCur() || tabsL()[0]; const s = t ? t.s : symbol; if (!s) return;
     if (t) { tabAct = t.id; selectedTf = t.tf || '1d'; save('mss_tf', selectedTf); npKeepTf = true; }
     npOpenChart(s);
@@ -9983,7 +10009,7 @@ Usa só os números destes dados.`;
     $('#npHome').addEventListener('click', (e) => { e.preventDefault(); npShowFeed(); });
     document.querySelectorAll('#npFilters button').forEach((b) => b.addEventListener('click', () => npSetFilter(b.dataset.f)));
     const q = $('#npQ'), sug = $('#npSug');
-    document.querySelectorAll('#npTabs [data-tab]').forEach((b) => b.addEventListener('click', () => { const t = b.dataset.tab; npOnly = null; if (t === 'board') npShowBoard(); else if (t === 'focus') npShowFocusAll(); else if (t === 'rev') npShowRev(); else if (t === 'setups') npShowSetups(); else if (t === 'fvg') npShowFvg(); else if (t === 'bell') npShowBell(); else if (t === 'ema') npShowEma(); else if (t === 'bt') npShowBt(); else if (t === 'ai') npShowAiTab(); else if (t === 'watch') npShowWatch(); else npShowFeed(); }));
+    document.querySelectorAll('#npTabs [data-tab]').forEach((b) => b.addEventListener('click', () => { const t = b.dataset.tab; if (t === 'chart') { try { chartHomeBoot(true); } catch (e) {} return; } npOnly = null; if (t === 'board') npShowBoard(); else if (t === 'focus') npShowFocusAll(); else if (t === 'rev') npShowRev(); else if (t === 'setups') npShowSetups(); else if (t === 'fvg') npShowFvg(); else if (t === 'bell') npShowBell(); else if (t === 'ema') npShowEma(); else if (t === 'bt') npShowBt(); else if (t === 'ai') npShowAiTab(); else if (t === 'watch') npShowWatch(); else npShowFeed(); }));
     const qx = $('#npQX'), qxSync = () => $('#npSearch').classList.toggle('has', !!q.value);
     q.addEventListener('input', qxSync); qx.addEventListener('mousedown', (e) => e.preventDefault());
     qx.addEventListener('click', () => { clearTimeout(tq); q.value = ''; sug.style.display = 'none'; qxSync(); q.focus(); });
