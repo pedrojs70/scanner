@@ -149,6 +149,8 @@
     .chartbar button.lyr:disabled { opacity:.4; cursor:default; }
   }
   .overlay { position:absolute; left:0; top:0; pointer-events:none; z-index:3; }
+  #axPlus { position:absolute; z-index:6; display:none; width:20px; height:20px; padding:0; border-radius:4px; border:1px solid #1e88e5; background:#1e88e5; color:#fff; font:700 15px/18px Inter, system-ui, sans-serif; text-align:center; cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,.25); }
+  #axPlus:hover { background:#1565c0; }
   .legend { display:flex; flex-wrap:wrap; gap:14px; padding:8px 12px; color:var(--muted); font-size:12px; border-top:1px solid var(--line); }
   .sw { display:inline-block; width:14px; height:3px; vertical-align:middle; margin-right:5px; }
   #help { display:none; margin-top:14px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:6px 18px; color:#c8ced6; }
@@ -1000,7 +1002,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 2dez 19h24</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 2dez 19h36</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -1053,6 +1055,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       <li><b>Entrar:</b> a app abre sempre na página de login (email e password; “Criar conta” e “Esqueci-me da password”). A sessão fica guardada no aparelho. <b>Sair</b> (no cabeçalho) volta à página de login.</li>
       <li><b>Gravação:</b> marcas, favoritos e definições ficam neste aparelho e na tua conta, iguais em todos os aparelhos. Quando o mesmo gráfico tem versões diferentes no aparelho e na conta, fica a alterada mais recentemente.</li>
       <li><b>O gráfico é o ecrã principal</b> (como no TradingView): a app abre no separador onde estavas, com o mesmo ativo, timeframe e zoom (desliga em Definições → “Abrir a app no gráfico”). As outras páginas estão no <b>☰</b>. <b>Escreve em cima do gráfico</b> para mudar de ativo (ex.: “btc”, “ouro”) ou de timeframe (D, W, M, 4H, 1H, 15, 5) e carrega Enter.</li>
+      <li><b>+ no eixo dos preços</b>: passa o rato (ou toca) no gráfico e carrega no <b>+</b> azul junto ao eixo — cria o alerta de preço nesse nível. <b>Alt+A</b> faz o mesmo no preço onde está o rato.</li>
       <li><b>👁 Estrutura</b> (Alt+S) esconde os HH/HL/LH/LL, quebras, limite, zonas e sweeps para leres o gráfico; tudo continua a funcionar por trás e os FVG ficam. <b>↶ ↷</b> no fundo da barra de desenho (Ctrl+Z / Ctrl+Y) desfazem e refazem o que fizeste nos desenhos e alertas.</li>
       <li><b>Barra de desenho à esquerda</b>: ⬚ caixa (marca uma zona — datas e preços — que aparece em todos os timeframes, sem alertas; ✎ nome e TF ▾ na mini-barra), diagonal (Alt+T), horizontal = alerta de preço (Alt+H), vertical (Alt+V), canal, zona, Fibonacci (Alt+F) com os teus modelos (Algo Periférico, Algo Institucional, Algo Simétrico — ⚙ níveis para mudar), lápis, texto, régua (ou Shift + arrastar), íman, esconder e apagar tudo. Delete apaga o desenho escolhido; Ctrl+Z desfaz.</li>
       <li><b>Alertas</b>: as diagonais, canais, zonas e horizontais nascem com <b>☑ Preço</b> (avisa quando o preço lhes toca) e <b>☑ ICT</b> (avisa quando o preço as varre e forma o padrão sweep → quebra → FVG). O ICT das linhas procura o padrão nos timeframes de Alertas → 🧲 ICT → “As tuas linhas” (por defeito 4H e Diário); as linhas de antes de 2/12 ficaram com o ICT desligado. Cor: laranja = Preço + ICT · amarelo = só Preço · roxo = só ICT · cinzento = só desenho. Ficam no gráfico depois de disparar (✓, mais claras) e voltam a avisar quando o preço se afasta e regressa — arrasta-as para outro preço ou apaga-as. Por defeito só na app; <b>📲</b> manda também para o Telegram (o padrão de cada lista escolhe-se em Alertas → Por ativo). Cada desenho só aparece no timeframe onde o fizeste (TF ▾ para mostrar noutros).</li>
@@ -4694,6 +4697,32 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     ctx2d = overlay.getContext('2d');
     const loop = () => { draw(); try { mcFrame(); } catch (e) {} requestAnimationFrame(loop); }; requestAnimationFrame(loop);
     chart.subscribeCrosshairMove((pa) => { try { if (mc.panes.length) mcCross('main', pa); } catch (e) {} });
+    axPlusInit(el);
+  }
+  // ---------- "+" no eixo dos preços (como no TradingView): um clique esquerdo cria o alerta de preço nesse nível ----------
+  let axY = null;   // posição vertical do rato no gráfico das velas (null = fora)
+  function axPrice() { if (axY == null || !candleSeries) return null; const p = candleSeries.coordinateToPrice(axY); return p > 0 ? p : null; }
+  function axPlusInit(el) {
+    const b = document.createElement('button'); b.type = 'button'; b.id = 'axPlus'; b.textContent = '+'; b.title = 'Criar alerta de preço aqui (Alt+A)'; el.appendChild(b);
+    let hideT = null, onBtn = false;
+    const paneH = () => { try { return chart.panes()[0].getHeight(); } catch (e) { return el.clientHeight - 30; } };
+    const place = (y) => {
+      if (editMode || !data[selectedTf] || y == null || y < 4 || y > paneH() - 4) { if (!onBtn) { axY = null; b.style.display = 'none'; } return; }
+      axY = y; clearTimeout(hideT);
+      const p = axPrice(); if (!p) { b.style.display = 'none'; return; }
+      b.style.left = (chart.timeScale().width() - 22) + 'px'; b.style.top = (y - 10) + 'px'; b.style.display = 'block';
+      b.title = `Criar alerta de preço em ${fmt(p)} (Alt+A)`;
+    };
+    const yOf = (ev) => { const r = el.getBoundingClientRect(), q = ev.touches ? ev.touches[0] || ev.changedTouches[0] : ev; return q ? { x: q.clientX - r.left, y: q.clientY - r.top } : null; };
+    el.addEventListener('mousemove', (ev) => { if (ev.target === b) return; const q = yOf(ev); if (q) place(q.y); });
+    el.addEventListener('touchstart', (ev) => { if (ev.target === b) return; const q = yOf(ev); if (q) place(q.y); }, { passive: true });
+    el.addEventListener('touchmove', (ev) => { const q = yOf(ev); if (q) place(q.y); }, { passive: true });
+    el.addEventListener('mouseleave', () => { hideT = setTimeout(() => { if (!onBtn) { axY = null; b.style.display = 'none'; } }, 150); });
+    b.addEventListener('mouseenter', () => { onBtn = true; clearTimeout(hideT); });
+    b.addEventListener('mouseleave', () => { onBtn = false; });
+    const stop = (ev) => { ev.stopPropagation(); };
+    ['mousedown', 'mouseup', 'touchstart', 'touchend', 'pointerdown', 'pointerup', 'contextmenu', 'dblclick'].forEach((k) => b.addEventListener(k, stop, k.startsWith('touch') ? { passive: true } : false));
+    b.addEventListener('click', (ev) => { ev.stopPropagation(); ev.preventDefault(); const p = axPrice(); if (!p) return; hzAdd(p); b.style.display = 'none'; onBtn = false; });
   }
 
   // ---------- vários gráficos lado a lado (como as janelas do TradingView): o principal + 1 ou 3 do mesmo ativo noutros timeframes ----------
@@ -5932,6 +5961,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
         else if (e.code === 'KeyT') setLineMode(lineMode === 'line' ? null : 'line');
         else if (e.code === 'KeyH') setLineMode(lineMode === 'hline' ? null : 'hline');
         else if (lineSel && userLines().some((l) => l.id === lineSel)) lineBellToggle();
+        else if (axPrice()) hzAdd(axPrice());   // alerta de preço no nível do rato
         else { const b = $('#paBtn'); if (b) b.click(); }
       }
     });
