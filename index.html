@@ -821,7 +821,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   #lineTools { display:none !important; }   /* as ferramentas estão na barra vertical à esquerda */
   #drawBar { position:absolute; left:0; width:38px; z-index:6; display:flex; flex-direction:column; align-items:center; gap:2px; padding:4px 0; background:var(--np-bg, var(--bg)); border-right:1px solid var(--np-ln, var(--line, #ddd)); overflow-y:auto; scrollbar-width:none; }
   #drawBar button { width:32px; height:30px; border:0; border-radius:6px; background:none; color:inherit; font-size:16px; cursor:pointer; line-height:1; padding:0; flex:none; }
-  #drawBar button:hover { background:rgba(128,128,128,.15); } #drawBar button.on { background:rgba(30,136,229,.22); box-shadow:inset 0 0 0 1px #1e88e5; }
+  #drawBar button:hover { background:rgba(128,128,128,.15); } #drawBar button:disabled { opacity:.3; cursor:default; } #drawBar button.on { background:rgba(30,136,229,.22); box-shadow:inset 0 0 0 1px #1e88e5; }
   #drawBar .dbsep { width:24px; height:1px; background:var(--np-ln, #ccc); margin:4px 0; flex:none; }
   .chartbox #chart { margin-left:38px; }
   .chartbox.editing #drawBar { opacity:.35; pointer-events:none; }
@@ -1000,7 +1000,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 2dez 18h26</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 2dez 18h57</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -1053,6 +1053,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       <li><b>Entrar:</b> a app abre sempre na página de login (email e password; “Criar conta” e “Esqueci-me da password”). A sessão fica guardada no aparelho. <b>Sair</b> (no cabeçalho) volta à página de login.</li>
       <li><b>Gravação:</b> marcas, favoritos e definições ficam neste aparelho e na tua conta, iguais em todos os aparelhos. Quando o mesmo gráfico tem versões diferentes no aparelho e na conta, fica a alterada mais recentemente.</li>
       <li><b>O gráfico é o ecrã principal</b> (como no TradingView): a app abre no separador onde estavas, com o mesmo ativo, timeframe e zoom (desliga em Definições → “Abrir a app no gráfico”). As outras páginas estão no <b>☰</b>. <b>Escreve em cima do gráfico</b> para mudar de ativo (ex.: “btc”, “ouro”) ou de timeframe (D, W, M, 4H, 1H, 15, 5) e carrega Enter.</li>
+      <li><b>👁 Estrutura</b> (Alt+S) esconde os HH/HL/LH/LL, quebras, limite, zonas e sweeps para leres o gráfico; tudo continua a funcionar por trás e os FVG ficam. <b>↶ ↷</b> no fundo da barra de desenho (Ctrl+Z / Ctrl+Y) desfazem e refazem o que fizeste nos desenhos e alertas.</li>
       <li><b>Barra de desenho à esquerda</b>: ⬚ caixa (marca uma zona — datas e preços — que aparece em todos os timeframes, sem alertas; ✎ nome e TF ▾ na mini-barra), diagonal (Alt+T), horizontal = alerta de preço (Alt+H), vertical (Alt+V), canal, zona, Fibonacci (Alt+F) com os teus modelos (Algo Periférico, Algo Institucional, Algo Simétrico — ⚙ níveis para mudar), lápis, texto, régua (ou Shift + arrastar), íman, esconder e apagar tudo. Delete apaga o desenho escolhido; Ctrl+Z desfaz.</li>
       <li><b>Alertas</b>: as diagonais, canais, zonas e horizontais nascem com <b>☑ Preço</b> (avisa quando o preço lhes toca) e <b>☑ ICT</b> (avisa quando o preço as varre e forma o padrão sweep → quebra → FVG). O ICT das linhas procura o padrão nos timeframes de Alertas → 🧲 ICT → “As tuas linhas” (por defeito 4H e Diário); as linhas de antes de 2/12 ficaram com o ICT desligado. Cor: laranja = Preço + ICT · amarelo = só Preço · roxo = só ICT · cinzento = só desenho. Ficam no gráfico depois de disparar (✓, mais claras) e voltam a avisar quando o preço se afasta e regressa — arrasta-as para outro preço ou apaga-as. Por defeito só na app; <b>📲</b> manda também para o Telegram (o padrão de cada lista escolhe-se em Alertas → Por ativo). Cada desenho só aparece no timeframe onde o fizeste (TF ▾ para mostrar noutros).</li>
       <li><b>Painel 📋</b> à direita do gráfico: Disparados, Ativos, Sinais e Lista (os favoritos com preço e variação) — carrega num para o gráfico mudar ali mesmo; ↑ ↓ passa ao seguinte. <b>▢ 1 / ◫ 2 / ⊞ 4</b>: o gráfico principal com 1 ou 3 timeframes do mesmo ativo ao lado (a cruz do rato anda junta; carrega no título de um para o abrir).</li>
@@ -1245,7 +1246,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     <div id="symQ"><input type="text" id="symQi" autocomplete="off" spellcheck="false" placeholder="Ativo (ex.: BTC, ouro) ou timeframe (D, W, M, 4H, 1H, 15, 5)"><div id="symQs"></div></div>
     <button type="button" id="maxX" title="Fechar o gráfico (Esc)" aria-label="Fechar o gráfico">✕</button>
     <div id="tabBar" class="tabbar"></div>
-    <div class="chartbar"><span id="symNav"><button type="button" class="lyr" id="prevSym" title="Ativo anterior">‹</button><button type="button" class="lyr" id="nextSym" title="Ativo seguinte">›</button></span><span id="chartTitle"></span><span id="tfbar"></span><span id="cbRight"><button type="button" id="posChart" class="lyr" title="Abri posição neste ativo (fica na watch list)">📌</button><button id="dispBtn" class="lyr" style="display:none;background:#f5c518;color:#111;font-weight:600" title="Este timeframe tem uma quebra em disputa no movimento recente">⚖ Decidir disputa</button><button id="tgExt" class="lyr">Tendência principal</button><button id="tgInt" class="lyr" style="margin-left:0">Movimento recente</button><button id="editBtn" class="lyr" style="margin-left:0">✎ Editar estrutura</button><button id="undoBtn" class="lyr" style="margin-left:0" title="Desfaz a última alteração neste timeframe (desde a última gravação)">↶ Desfazer</button><button id="redoBtn" class="lyr" style="margin-left:0;display:none" title="Refaz o que desfizeste">↷ Refazer</button><button id="saveBtn" class="lyr" style="margin-left:0;display:none" title="Grava as alterações no aparelho e na conta">💾 Gravado</button><button id="clearBtn" class="lyr" style="margin-left:0" title="Apaga a estrutura do scanner neste timeframe para a construíres de raiz">🧹 Apagar estrutura</button><button id="resetBtn" class="lyr" style="margin-left:0" title="Apaga as tuas marcas deste timeframe e volta ao que a app calcula sozinha">↺ Voltar ao automático</button><button type="button" id="mcBtn" class="lyr" style="margin-left:0" title="Vários gráficos: o principal + 1 ou 3 do mesmo ativo noutros timeframes (a cruz do rato anda junta; carrega num para o abrir)">▢ 1</button><button id="sidePBtn" class="lyr" style="margin-left:0" title="Painel de alertas à direita: disparados, ativos e sinais — carrega num para o abrir aqui (↑ ↓ passa ao seguinte)">📋 Painel</button><button id="maxBtn" class="lyr cbclose">⤢ Gráfico maior</button></span><span class="cbreak"></span><button id="importBtn" class="lyr" style="margin-left:0;display:none" title="Acrescenta ao movimento recente os pontos da tendência principal que lhe faltam">⤓ Importar da principal</button><button id="rngBtn" class="lyr" style="margin-left:0" title="Mostrar / esconder as caixas do dia anterior e da semana anterior (as das sessões Ásia e Londres continuam)">▭ Dia/Sem ant.</button><button id="emaBtn" class="lyr" style="margin-left:0" title="Mostrar / esconder a EMA 8 (azul-claro) e a EMA 21 (laranja)"><span style="color:#00e5ff">▬</span><span style="color:#ff9100">▬</span> EMA 8/21</button><button id="smaBtn" class="lyr" style="margin-left:0" title="Mostrar / esconder as SMA 50 (cinza), 100 (roxo) e 200 (amarelo)"><span style="color:#e6e6e6">▬</span><span style="color:#b388ff">▬</span><span style="color:#ffd600">▬</span> SMA 50/100/200</button><button id="kcBtn" class="lyr" style="margin-left:0" title="Mostrar / esconder o canal de Keltner: EMA 20 ± 3 ATR (ATR de 10)"><span style="color:#64b5f6">▬</span> Keltner ±3ATR</button><button id="pocDBtn" class="lyr" style="margin-left:0" title="Mostrar / esconder o POC diário (preço com mais volume de cada dia) — só visual"><span style="color:#ff80ab">▬</span> POC D</button><button id="pocWBtn" class="lyr" style="margin-left:0" title="Mostrar / esconder o POC semanal (preço com mais volume de cada semana) — só visual"><span style="color:#c6ff00">▬</span> POC S</button><button id="obBtn" class="lyr" style="margin-left:0" title="Mostrar / esconder os order blocks por mitigar deste timeframe (só os que estão a menos de 15% do preço): a última vela contrária antes do impulso que partiu estrutura. Azul = de compra, roxo = de venda; “origem” = o da base da perna"><span style="color:#4287f5">▭</span> OB</button><button id="paBtn" class="lyr" style="margin-left:0" title="Criar um alerta de preço: carrega aqui e depois clica no gráfico, à altura do preço que queres (Esc cancela). Também podes usar o botão direito no gráfico.">🔔 Alerta</button><button id="ictBtn" class="lyr" style="margin-left:0" title="Padrões ICT (sweep → quebra rápida → FVG) neste timeframe, nas tuas linhas/canais/zonas e na estrutura — só nos ativos e timeframes escolhidos em Alertas → 🧲 ICT: roxo = liquidez varrida e sweep; tracejado = quebra; caixa = FVG de entrada (verde segurou, vermelho falhou, cinzento não voltou ou à espera). Janelas por timeframe em Definições.">ICT</button><button id="kzBtn" class="lyr" style="margin-left:0" title="Mostrar / esconder as killzones (Ásia, Londres, Nova Iorque) — só em 1H e abaixo">⏱ Killzones</button><label id="sensBox" class="lyr sensbox" title="Quantos pontos tem a tendência principal deste ativo neste grupo de timeframes (só para este ativo): 1 = mais pontos, 5 = menos"><span>Pontos</span><select id="sensSel"></select></label><button id="fibBtn" class="lyr" style="margin-left:0" title="Mostrar / esconder as Fibonacci automáticas deste timeframe (escala log): entrada ótima 61,8–65%, 78,6% e os alvos (−0,236/−0,268 · −0,618/−0,65 · −1/−1,032). Roxo = Fibonacci anterior (só alvos); cinzento ✔ = alvo já atingido">ϕ Fibonacci</button><button id="lineBtn" class="lyr" style="margin-left:0" title="Desenhar linhas diagonais e canais paralelos (com alerta opcional)">📐 Linhas</button><span id="lineTools"><button class="lyr" data-lm="line" style="margin-left:0" title="Linha (Alt+T): carrega no 1.º ponto e depois no 2.º (acaba aí; ⟶ no menu prolonga-a). Nasce com o 🔔 ligado">／ Linha</button><button class="lyr" data-lm="hline" style="margin-left:0" title="Linha horizontal (Alt+H): um clique à altura do preço. Nasce com o 🔔 ligado">― Horizontal</button><button class="lyr" data-lm="chan" style="margin-left:0" title="Canal paralelo: 2 pontos para a linha de base e o 3.º no outro lado">▱ Canal</button><button class="lyr" data-lm="rect" style="margin-left:0" title="Zona (retângulo): carrega num canto e depois no canto oposto. Fica prolongada para a direita. Conta como duas linhas (a de cima e a de baixo), como um canal">▭ Zona</button><button class="lyr" data-mag="1" style="margin-left:0" title="Íman: os pontos colam ao máximo/mínimo da vela mais perto">🧲</button><button class="lyr" data-und="1" style="margin-left:0" title="Desfazer (Ctrl+Z)">↶</button></span></div>
+    <div class="chartbar"><span id="symNav"><button type="button" class="lyr" id="prevSym" title="Ativo anterior">‹</button><button type="button" class="lyr" id="nextSym" title="Ativo seguinte">›</button></span><span id="chartTitle"></span><span id="tfbar"></span><span id="cbRight"><button type="button" id="posChart" class="lyr" title="Abri posição neste ativo (fica na watch list)">📌</button><button id="dispBtn" class="lyr" style="display:none;background:#f5c518;color:#111;font-weight:600" title="Este timeframe tem uma quebra em disputa no movimento recente">⚖ Decidir disputa</button><button id="tgExt" class="lyr">Tendência principal</button><button id="tgInt" class="lyr" style="margin-left:0">Movimento recente</button><button id="editBtn" class="lyr" style="margin-left:0">✎ Editar estrutura</button><button id="undoBtn" class="lyr" style="margin-left:0" title="Desfaz a última alteração neste timeframe (desde a última gravação)">↶ Desfazer</button><button id="redoBtn" class="lyr" style="margin-left:0;display:none" title="Refaz o que desfizeste">↷ Refazer</button><button id="saveBtn" class="lyr" style="margin-left:0;display:none" title="Grava as alterações no aparelho e na conta">💾 Gravado</button><button id="clearBtn" class="lyr" style="margin-left:0" title="Apaga a estrutura do scanner neste timeframe para a construíres de raiz">🧹 Apagar estrutura</button><button id="resetBtn" class="lyr" style="margin-left:0" title="Apaga as tuas marcas deste timeframe e volta ao que a app calcula sozinha">↺ Voltar ao automático</button><button type="button" id="mcBtn" class="lyr" style="margin-left:0" title="Vários gráficos: o principal + 1 ou 3 do mesmo ativo noutros timeframes (a cruz do rato anda junta; carrega num para o abrir)">▢ 1</button><button id="sidePBtn" class="lyr" style="margin-left:0" title="Painel de alertas à direita: disparados, ativos e sinais — carrega num para o abrir aqui (↑ ↓ passa ao seguinte)">📋 Painel</button><button id="maxBtn" class="lyr cbclose">⤢ Gráfico maior</button></span><span class="cbreak"></span><button id="importBtn" class="lyr" style="margin-left:0;display:none" title="Acrescenta ao movimento recente os pontos da tendência principal que lhe faltam">⤓ Importar da principal</button><button id="rngBtn" class="lyr" style="margin-left:0" title="Mostrar / esconder as caixas do dia anterior e da semana anterior (as das sessões Ásia e Londres continuam)">▭ Dia/Sem ant.</button><button id="emaBtn" class="lyr" style="margin-left:0" title="Mostrar / esconder a EMA 8 (azul-claro) e a EMA 21 (laranja)"><span style="color:#00e5ff">▬</span><span style="color:#ff9100">▬</span> EMA 8/21</button><button id="smaBtn" class="lyr" style="margin-left:0" title="Mostrar / esconder as SMA 50 (cinza), 100 (roxo) e 200 (amarelo)"><span style="color:#e6e6e6">▬</span><span style="color:#b388ff">▬</span><span style="color:#ffd600">▬</span> SMA 50/100/200</button><button id="kcBtn" class="lyr" style="margin-left:0" title="Mostrar / esconder o canal de Keltner: EMA 20 ± 3 ATR (ATR de 10)"><span style="color:#64b5f6">▬</span> Keltner ±3ATR</button><button id="pocDBtn" class="lyr" style="margin-left:0" title="Mostrar / esconder o POC diário (preço com mais volume de cada dia) — só visual"><span style="color:#ff80ab">▬</span> POC D</button><button id="pocWBtn" class="lyr" style="margin-left:0" title="Mostrar / esconder o POC semanal (preço com mais volume de cada semana) — só visual"><span style="color:#c6ff00">▬</span> POC S</button><button id="obBtn" class="lyr" style="margin-left:0" title="Mostrar / esconder os order blocks por mitigar deste timeframe (só os que estão a menos de 15% do preço): a última vela contrária antes do impulso que partiu estrutura. Azul = de compra, roxo = de venda; “origem” = o da base da perna"><span style="color:#4287f5">▭</span> OB</button><button id="paBtn" class="lyr" style="margin-left:0" title="Criar um alerta de preço: carrega aqui e depois clica no gráfico, à altura do preço que queres (Esc cancela). Também podes usar o botão direito no gráfico.">🔔 Alerta</button><button id="ictBtn" class="lyr" style="margin-left:0" title="Padrões ICT (sweep → quebra rápida → FVG) neste timeframe, nas tuas linhas/canais/zonas e na estrutura — só nos ativos e timeframes escolhidos em Alertas → 🧲 ICT: roxo = liquidez varrida e sweep; tracejado = quebra; caixa = FVG de entrada (verde segurou, vermelho falhou, cinzento não voltou ou à espera). Janelas por timeframe em Definições.">ICT</button><button id="kzBtn" class="lyr" style="margin-left:0" title="Mostrar / esconder as killzones (Ásia, Londres, Nova Iorque) — só em 1H e abaixo">⏱ Killzones</button><label id="sensBox" class="lyr sensbox" title="Quantos pontos tem a tendência principal deste ativo neste grupo de timeframes (só para este ativo): 1 = mais pontos, 5 = menos"><span>Pontos</span><select id="sensSel"></select></label><button id="fibBtn" class="lyr" style="margin-left:0" title="Mostrar / esconder as Fibonacci automáticas deste timeframe (escala log): entrada ótima 61,8–65%, 78,6% e os alvos (−0,236/−0,268 · −0,618/−0,65 · −1/−1,032). Roxo = Fibonacci anterior (só alvos); cinzento ✔ = alvo já atingido">ϕ Fibonacci</button><button id="stBtn" class="lyr on" style="margin-left:0" title="Mostrar / esconder a estrutura (HH/HL/LH/LL, quebras, limite e topo/fundo da perna, zonas de correção, sweeps) para leres o gráfico — continua a funcionar por trás: alertas, Sinais e setups não mudam. Os FVG ficam sempre. Alt+S">👁 Estrutura</button><button id="lineBtn" class="lyr" style="margin-left:0" title="Desenhar linhas diagonais e canais paralelos (com alerta opcional)">📐 Linhas</button><span id="lineTools"><button class="lyr" data-lm="line" style="margin-left:0" title="Linha (Alt+T): carrega no 1.º ponto e depois no 2.º (acaba aí; ⟶ no menu prolonga-a). Nasce com o 🔔 ligado">／ Linha</button><button class="lyr" data-lm="hline" style="margin-left:0" title="Linha horizontal (Alt+H): um clique à altura do preço. Nasce com o 🔔 ligado">― Horizontal</button><button class="lyr" data-lm="chan" style="margin-left:0" title="Canal paralelo: 2 pontos para a linha de base e o 3.º no outro lado">▱ Canal</button><button class="lyr" data-lm="rect" style="margin-left:0" title="Zona (retângulo): carrega num canto e depois no canto oposto. Fica prolongada para a direita. Conta como duas linhas (a de cima e a de baixo), como um canal">▭ Zona</button><button class="lyr" data-mag="1" style="margin-left:0" title="Íman: os pontos colam ao máximo/mínimo da vela mais perto">🧲</button><button class="lyr" data-und="1" style="margin-left:0" title="Desfazer (Ctrl+Z)">↶</button></span></div>
     <div id="editHint" class="edithint"><div id="rangeHint" style="display:none;background:#64b5f6;color:#0b1520;padding:3px 8px;border-radius:4px;margin-bottom:4px;font-weight:600"></div><b>✎ A editar: <span id="editLayerName" style="background:#f5c518;color:#111;padding:0 6px;border-radius:3px"></span></b><button class="helplink" id="editHelp">Ajuda</button><div id="editWarn" style="display:none;margin-top:4px;background:#fff3cd;color:#5c4400;padding:4px 8px;border-radius:4px;font-size:12px"></div></div>
     <div id="fibInfo" class="small"></div>
     <div id="drawBar" title="">
@@ -1264,6 +1265,9 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       <button data-dmag="1" title="Íman: cola aos máximos/mínimos das velas">🧲</button>
       <button data-dhide="1" title="Esconder / mostrar os desenhos">👁</button>
       <button data-dclr="1" title="Apagar todos os desenhos deste gráfico (deste timeframe)">🗑</button>
+      <span class="dbsep"></span>
+      <button data-gu="1" title="Desfazer (Ctrl+Z)" disabled>↶</button>
+      <button data-gr="1" title="Refazer (Ctrl+Y)" disabled>↷</button>
     </div>
     <div id="chart"><div id="editMenu" class="editmenu"></div><div id="lineHint" class="linehint"></div><div id="drawMenu" class="linemenu"></div><div id="lineMenu" class="linemenu"><label class="lnck" data-mal="1" title="Preço: avisa quando o preço tocar nesta linha (Alt+A)"><input type="checkbox" tabindex="-1">Preço</label><label class="lnck" data-mic="1" title="ICT: avisa quando o preço varrer esta linha e formar o padrão sweep → quebra rápida → FVG (15m/1H/4H, ou os timeframes de Alertas → 🧲 ICT)"><input type="checkbox" tabindex="-1">ICT</label><button data-mtg="1" title="📲 Também no Telegram">📲</button><span class="lnmtf"></span><button data-mext="1" title="Prolongar para a direita">⟶</button><button data-mdel="1" title="Apagar (Delete)">🗑</button></div></div>
     <div id="linePanel"></div>
@@ -4873,7 +4877,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     // etiquetas Bull / Bear no painel do RSI, no 2.º ponto de cada divergência
     if (rsiMarkers) rsiMarkers.setMarkers(divs.map((v) => ({ time: d.closed[v.b.i].tt, position: v.dir === 1 ? 'belowBar' : 'aboveBar', shape: v.dir === 1 ? 'arrowUp' : 'arrowDown', color: v.live ? (v.dir === 1 ? '#26a69a' : '#ef5350') : (v.dir === 1 ? '#26a69a88' : '#ef535088'), text: v.dir === 1 ? 'Bull' : 'Bear' })));
     // swings externos com letra (os internos são desenhados no overlay)
-    const sw = vE() ? d.ext.res.swings.slice(-400) : [];   // todos (a biblioteca só desenha os que estão à vista)
+    const sw = vE() && !stH() ? d.ext.res.swings.slice(-400) : [];   // todos (a biblioteca só desenha os que estão à vista)
     const dtf = drawState ? drawState.tf : selectedTf, inhL = uniOn(settings) ? uniL(dtf) : 'ext';
     const inhM = ((getEdits(dtf, false) || {})[inhL] || {}).inh || {};
     const edE = editMode && (uniOn(settings) || editLayer === 'ext');   // só a editar a principal: herdados com ↓ e preenchidos pela app esbatidos
@@ -4890,14 +4894,14 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     pAl(symbol).forEach((p) => add(p.p, '#ffb300', '🔔 ' + (p.name || 'alerta') + (p.rep === 'always' ? ' (sempre)' : ''), 1, 1));   // alertas de preço (antigos)
     if (linesOn()) userLines().filter((l) => l.hz && lnHere(l)).forEach((l) => { try { priceLines.push(candleSeries.createPriceLine({ price: l.p1, color: lnCol(l), title: l.alert ? '🔔' : '', lineVisible: false, axisLabelVisible: true })); } catch (e) {} });   // etiqueta no eixo dos alertas de preço
     const x = d.ext.snap, n = d.int.snap;
-    if (vE() && x.trend) {
+    if (vE() && !stH() && x.trend) {
       add(x.protected, '#ff3b3b', uniOn(settings) ? 'limite (estrutura)' : 'limite (tendência principal)', 0, 2);
       add(x.extreme, '#9aa4b1', x.trend === 1 ? 'topo da perna' : 'fundo da perna', 2);
       add(x.levels[50], '#ffd54f', '50%', 2); if (!settings.fibOn) add(x.levels[65], '#ff9800', '65%', 2); add(x.levels[918], '#ff5252', '91,8%', 2);
     }
 
-    if (vI() && n.trend) add(n.protected, '#ce93d8', 'limite (movimento recente)', 1, 1);
-    if (vI() && n.dispute) { const dn = n.dispute.dir === -1;
+    if (vI() && !stH() && n.trend) add(n.protected, '#ce93d8', 'limite (movimento recente)', 1, 1);
+    if (vI() && !stH() && n.dispute) { const dn = n.dispute.dir === -1;
       add(n.dispute.confirm, '#f5c518', `em disputa: quebra ${dn ? '▼' : '▲'} confirma se fechar ${dn ? 'abaixo' : 'acima'}`, 2, 1);
       add(n.dispute.sweep, '#f5c518', `em disputa: sweep se fechar ${dn ? 'acima' : 'abaixo'}`, 2, 1); }
     const q = !editMode && (settings.liqTfs || []).includes(selectedTf) ? liquidity(d) : null;
@@ -5045,7 +5049,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     // padrões ICT (botão ICT): nível varrido, sweep, quebra e FVG de entrada, com o resultado
     if (settings.ictOn && !editMode) try { drawIct(g, d, cl, X, Y, paneW, ts); } catch (e) {}
     const xs = d.ext.snap;
-    if (vE() && xs.trend && !editMode) {
+    if (vE() && !stH() && xs.trend && !editMode) {
       const x0 = X(d.ext.res.state.ext.i), y50 = Y(xs.levels[50]), y65 = Y(xs.levels[65]), y92 = Y(xs.levels[918]), yp = Y(xs.protected);
       const zone = (ya, yb, col) => { if (x0 != null && ya != null && yb != null) { g.fillStyle = col; g.fillRect(x0, Math.min(ya, yb), paneW - x0, Math.abs(yb - ya)); } };
       zone(y50, y65, 'rgba(255,213,79,0.07)'); zone(y65, y92, 'rgba(255,152,0,0.08)'); zone(y92, yp, 'rgba(255,82,82,0.10)');
@@ -5087,10 +5091,10 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       }
       g.setLineDash([]);
     };
-    if (vE()) rejected(d.ext.res);
-    if (vI()) rejected(d.int.res);
-    if (vE()) breaks(d.ext.res, false);
-    if (vI()) {
+    if (vE() && !stH()) rejected(d.ext.res);
+    if (vI() && !stH()) rejected(d.int.res);
+    if (vE() && !stH()) breaks(d.ext.res, false);
+    if (vI() && !stH()) {
       breaks(d.int.res, true);
       // swings internos: ponto pequeno com rótulo
       g.font = '9px Inter, system-ui, sans-serif'; g.textAlign = 'center';
@@ -5131,7 +5135,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     }
     // troços manual / automático da camada à vista: linha vertical tracejada onde começa cada um
     {
-      const segs = (vE() ? d.ext.res.segs : d.int.res.segs) || [];
+      const segs = stH() ? [] : (vE() ? d.ext.res.segs : d.int.res.segs) || [];
       g.font = '10px Inter, system-ui, sans-serif'; g.textAlign = 'left';
       if (autoDrag && autoDrag.x != null) {   // a arrastar a linha do automático
         g.strokeStyle = 'rgba(100,181,246,1)'; g.lineWidth = 2; g.setLineDash([6, 4]);
@@ -5161,8 +5165,8 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
         g.moveTo(x - size, y - size); g.lineTo(x + size, y + size); g.moveTo(x + size, y - size); g.lineTo(x - size, y + size); g.stroke();
       }
     };
-    if (vI()) sweeps(d.int.res, 3.5);
-    if (vE()) sweeps(d.ext.res, 5.5);
+    if (vI() && !stH()) sweeps(d.int.res, 3.5);
+    if (vE() && !stH()) sweeps(d.ext.res, 5.5);
     g.restore();
   }
 
@@ -5424,7 +5428,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   function setLines(ls, undoable) {
     setTimeout(lnSavedFlash, 0);
     settings.lines = settings.lines || {};
-    if (undoable !== false) { try { lastUK = 'l'; } catch (e) {} (lineUndo[symbol] = lineUndo[symbol] || []).push(JSON.stringify(userLines())); if (editMode) { hist.push({ t: 'l', sym: symbol }); rhist.length = 0; } lineRedo[symbol] = []; }   // as linhas desfazem-se com Ctrl+Z também fora da edição
+    if (undoable !== false) { try { lastUK = 'l'; gPush('l', JSON.stringify(userLines())); } catch (e) {} (lineUndo[symbol] = lineUndo[symbol] || []).push(JSON.stringify(userLines())); if (editMode) { hist.push({ t: 'l', sym: symbol }); rhist.length = 0; } lineRedo[symbol] = []; }   // as linhas desfazem-se com Ctrl+Z também fora da edição
     if (lineUndo[symbol] && lineUndo[symbol].length > 40) lineUndo[symbol].shift();
     settings.lines[symbol] = ls; save('mss_settings4', settings); renderLinePanel(); try { updateEditUi(); } catch (e) {}
     clearTimeout(setLines._t); setLines._t = setTimeout(() => { try { if (!lineDrag && drawState) renderChart(true); } catch (e) {} }, 60);   // etiquetas do eixo e cores
@@ -5606,7 +5610,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   // 📲: esta linha também no Telegram? (por defeito segue a caixa "Linhas e alertas de preço no Telegram" do ativo/lista, em Alertas)
   const lnTgDef = (sym) => { try { return !!alEff(alCfg(), sym || symbol).lnt; } catch (e) { return false; } };
   const lnTgOf = (l, sym) => (l.tg != null ? !!l.tg : lnTgDef(sym));
-  function lineTgToggle(id) { id = id || lineSel; setLines(userLines().map((l) => { if (l.id !== id) return l; const v = !lnTgOf(l), o = Object.assign({}, l); if (v === lnTgDef()) delete o.tg; else o.tg = v; return o; }), false); try { renderChart(true); } catch (e) {} }
+  function lineTgToggle(id) { id = id || lineSel; setLines(userLines().map((l) => { if (l.id !== id) return l; const v = !lnTgOf(l), o = Object.assign({}, l); if (v === lnTgDef()) delete o.tg; else o.tg = v; return o; })); try { renderChart(true); } catch (e) {} }
   // cor de cada desenho pelo que vigia: Preço + ICT laranja · só Preço amarelo · só ICT roxo · nada cinzento
   const lnIct = (l) => l.ictOff === false;   // ICT ligado (as linhas antigas ficaram desligadas)
   const lnCol = (l) => (l.alert && lnIct(l) ? '#ff9800' : l.alert ? '#f5c518' : lnIct(l) ? '#ab47bc' : '#78909c');
@@ -5631,7 +5635,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   const dHere = (d) => (d.type === 'box' ? !Array.isArray(d.tfs) || d.tfs.includes(lnSel()) : d.tf === lnSel());   // a caixa aparece em todos os timeframes (ou nos escolhidos)
   function setDraws(ds, undoable) {
     settings.draws = settings.draws || {};
-    if (undoable !== false) { (drawUndo[symbol] = drawUndo[symbol] || []).push(JSON.stringify(userDraws())); if (drawUndo[symbol].length > 40) drawUndo[symbol].shift(); lastUK = 'd'; }
+    if (undoable !== false) { gPush('d', JSON.stringify(userDraws())); (drawUndo[symbol] = drawUndo[symbol] || []).push(JSON.stringify(userDraws())); if (drawUndo[symbol].length > 40) drawUndo[symbol].shift(); lastUK = 'd'; }
     settings.draws[symbol] = ds; save('mss_settings4', settings);
   }
   function drawUndoDo() { const st = drawUndo[symbol]; if (!st || !st.length) return false; settings.draws = settings.draws || {}; settings.draws[symbol] = JSON.parse(st.pop()); drawSel = null; save('mss_settings4', settings); if (!st.length) lastUK = 'l'; return true; }
@@ -5761,7 +5765,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     w.addEventListener('pointerdown', (e) => { if (e.target === w) w.remove(); });
   }
   function drawBarUi() {
-    const b = $('#drawBar'); if (!b) return;
+    const b = $('#drawBar'); if (!b) return; try { gUi(); } catch (e) {}
     b.querySelectorAll('[data-lm]').forEach((x) => x.classList.toggle('on', (x.dataset.lm || null) === (lineMode || null) && (!!lineMode || !ruler)));
     const mg = b.querySelector('[data-dmag]'); if (mg) mg.classList.toggle('on', !!settings.lineMag);
     const hd = b.querySelector('[data-dhide]'); if (hd) { hd.classList.toggle('on', !linesOn()); hd.title = linesOn() ? 'Esconder os desenhos' : 'Mostrar os desenhos (estão escondidos)'; }
@@ -5773,6 +5777,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   function initDraws() {
     const b = $('#drawBar'), el = $('#chart'); if (!b) return;
     b.querySelectorAll('[data-lm]').forEach((x) => x.addEventListener('click', () => { const m = x.dataset.lm || null; ruler = null; setLineMode(m && m === lineMode ? null : m); }));
+    b.querySelector('[data-gu]').addEventListener('click', gUndoDo); b.querySelector('[data-gr]').addEventListener('click', gRedoDo);
     b.querySelector('[data-dmag]').addEventListener('click', () => { settings.lineMag = !settings.lineMag; save('mss_settings4', settings); lineToolsUi(); });
     b.querySelector('[data-dhide]').addEventListener('click', () => { settings.linesOn = !linesOn(); save('mss_settings4', settings); lineSel = drawSel = null; lineToolsUi(); try { updateEditUi(); renderChart(true); } catch (e) {} });
     b.querySelector('[data-dclr]').addEventListener('click', () => {
@@ -5823,6 +5828,18 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     });
     el.addEventListener('dblclick', (ev) => { const p = pos(ev), h = drawHit(p.x, p.y); if (!h) return; if (h.d.type === 'fib') fibDlg(fibTpl(h.d.tpl).id); else if (h.d.type === 'text') { const t = prompt('Texto:', h.d.txt || ''); if (t != null) setDraws(userDraws().map((x) => (x.id === h.d.id ? Object.assign({}, x, { txt: t.trim().slice(0, 120) }) : x))); } });
   }
+
+  // ---------- desfazer / refazer (fora da edição da estrutura): tudo o que fazes nos desenhos e alertas deste ativo ----------
+  const gU = {}, gR = {};
+  function gPush(k, snap) { const u = (gU[symbol] = gU[symbol] || []); u.push({ k, snap }); if (u.length > 80) u.shift(); gR[symbol] = []; setTimeout(gUi, 0); }
+  const gCur = (k) => JSON.stringify(k === 'l' ? userLines() : userDraws());
+  function gSet(k, snap) { if (k === 'l') { settings.lines = settings.lines || {}; settings.lines[symbol] = JSON.parse(snap); lineSel = null; renderLinePanel(); } else { settings.draws = settings.draws || {}; settings.draws[symbol] = JSON.parse(snap); drawSel = null; } save('mss_settings4', settings); try { renderChart(true); } catch (e) {} lineHintUi(); }
+  function gUndoDo() { const u = gU[symbol]; if (!u || !u.length) return; const h = u.pop(); (gR[symbol] = gR[symbol] || []).push({ k: h.k, snap: gCur(h.k) }); gSet(h.k, h.snap); gUi(); }
+  function gRedoDo() { const r = gR[symbol]; if (!r || !r.length) return; const h = r.pop(); (gU[symbol] = gU[symbol] || []).push({ k: h.k, snap: gCur(h.k) }); gSet(h.k, h.snap); gUi(); }
+  function gUi() { const b = $('#drawBar'); if (!b) return; const u = b.querySelector('[data-gu]'), r = b.querySelector('[data-gr]'); if (u) u.disabled = !(gU[symbol] || []).length; if (r) r.disabled = !(gR[symbol] || []).length; }
+  // esconder a estrutura (pontos, quebras, limite, zonas, sweeps) para ler o gráfico; os FVG, os teus desenhos e os indicadores ficam; os alertas continuam
+  const stH = () => !!settings.structHide && !editMode;
+  function structToggle() { settings.structHide = !settings.structHide; save('mss_settings4', settings); const b = $('#stBtn'); if (b) b.classList.toggle('on', !settings.structHide); try { renderChart(true); } catch (e) {} }
   const chartVisible = () => { const b = $('.chartbox'); return !!(b && b.getClientRects().length && data[selectedTf]); };
   function initLines() {
     const el = $('#chart');
@@ -5901,14 +5918,15 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       if (e.key === 'Escape' && lineDrag && lineDrag.dup) { settings.lines[symbol] = JSON.parse(lineDrag.before); lineDrag = null; try { chart.applyOptions({ handleScroll: true, handleScale: true }); } catch (er) {} return; }
       if (e.key === 'Escape' && (lineMode || lineSel || drawSel || ruler)) { setLineMode(null); lineSel = null; drawSel = null; ruler = null; lineHintUi(); }
       else if ((e.key === 'Delete' || e.key === 'Backspace') && drawSel && !lineMode) { e.preventDefault(); setDraws(userDraws().filter((x) => x.id !== drawSel)); drawSel = null; }
-      else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !editMode && chartVisible() && lastUK === 'd' && drawUndo[symbol] && drawUndo[symbol].length) { e.preventDefault(); drawUndoDo(); }
+      else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !editMode && chartVisible()) { e.preventDefault(); gUndoDo(); }
+      else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z')) && !editMode && chartVisible()) { e.preventDefault(); gRedoDo(); }
       else if ((e.key === 'Delete' || e.key === 'Backspace') && lineSel && !lineMode && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || '')) { e.preventDefault(); lineDelete(lineSel); lineSel = null; lineHintUi(); }
       else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && editMode && !$('#editMenu').innerHTML) { e.preventDefault(); if (e.shiftKey) redoAll(); else undoAll(); }
-      else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !editMode && chartVisible() && lineUndo[symbol] && lineUndo[symbol].length) { e.preventDefault(); lineUndoDo(); try { renderChart(true); } catch (er) {} }
       // atalhos como no TradingView: Alt+T linha · Alt+H horizontal · Alt+A alerta (na linha escolhida, ou alerta de preço)
-      else if (e.altKey && !e.ctrlKey && !e.metaKey && chartVisible() && ['KeyT', 'KeyH', 'KeyA', 'KeyV', 'KeyF'].includes(e.code)) {
+      else if (e.altKey && !e.ctrlKey && !e.metaKey && chartVisible() && ['KeyT', 'KeyH', 'KeyA', 'KeyV', 'KeyF', 'KeyS'].includes(e.code)) {
         e.preventDefault();
-        if (e.code === 'KeyV') setLineMode(lineMode === 'vline' ? null : 'vline');
+        if (e.code === 'KeyS') structToggle();
+        else if (e.code === 'KeyV') setLineMode(lineMode === 'vline' ? null : 'vline');
         else if (e.code === 'KeyF') setLineMode(lineMode === 'fib' ? null : 'fib');
         else if (e.code === 'KeyT') setLineMode(lineMode === 'line' ? null : 'line');
         else if (e.code === 'KeyH') setLineMode(lineMode === 'hline' ? null : 'hline');
@@ -10263,6 +10281,7 @@ Usa só os números destes dados.`;
     $('#maxBtn').addEventListener('click', () => toggleMax());
     $('#maxX').addEventListener('click', () => toggleMax(false));
     try { initChartHome(); } catch (e) { console.error(e); }
+    { const b = $('#stBtn'); if (b) { b.classList.toggle('on', !settings.structHide); b.addEventListener('click', structToggle); } }
     sideTab = ['fired', 'act', 'sig', 'lst'].includes(settings.sideTab) ? settings.sideTab : 'fired';
     $('#sidePBtn').addEventListener('click', () => { sideShow(!$('.chartbox').classList.contains('sidep')); setTimeout(() => { try { mcPlace(); } catch (e) {} }, 60); });
     { const b = $('#mcBtn'); b.addEventListener('click', mcToggle); const n = +settings.multi || 0; b.classList.toggle('on', n > 0); b.textContent = n === 4 ? '⊞ 4' : n === 2 ? '◫ 2' : '▢ 1'; }
