@@ -1002,13 +1002,13 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 2dez 19h36</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 3dez 20h24</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
   <div class="np-bar"><form id="npSearch" autocomplete="off" style="position:relative"><span class="np-sic" aria-hidden="true">⌕</span><input id="npQ" type="search" placeholder="Abrir ou juntar ativo…" aria-label="Abrir ou juntar ativo" spellcheck="false" autocomplete="off" data-lpignore="true" data-1p-ignore="true"><button type="button" id="npQX" class="np-qx" title="Apagar" aria-label="Apagar">✕</button><div id="npSug" class="sug"></div></form><a href="#" id="npMulti" class="np-multi" title="Colar ou importar a lista de rácios do TradingView e juntar todos de uma vez (também serve para ativos individuais)">＋ Adicionar rácios</a>
     <div id="npFilters" class="np-filters"><button data-f="today" class="on">Hoje</button><button data-f="week">Esta semana</button></div></div>
-  <nav id="npTabs" class="np-tabs" aria-label="Páginas"><button type="button" data-tab="chart" title="O gráfico, no separador onde estavas (mesmo ativo, timeframe e zoom)">📈 Gráfico</button><button type="button" data-tab="feed">Sinais</button><button type="button" data-tab="board">Favoritos</button><button type="button" data-tab="focus">Em foco</button><button type="button" data-tab="rev">Reversões</button><button type="button" data-tab="setups">Setups</button><button type="button" data-tab="fvg">FVG</button><button type="button" data-tab="ema">EMA 8/21 D</button><button type="button" data-tab="ai">Análise IA</button><button type="button" data-tab="bell">🔔 Alertas</button><button type="button" data-tab="bt" class="np-tab-bt">📊 Backtest</button></nav>
+  <nav id="npTabs" class="np-tabs" aria-label="Páginas"><button type="button" data-tab="chart" title="O gráfico, no separador onde estavas (mesmo ativo, timeframe e zoom)">📈 Gráfico</button><button type="button" data-tab="feed">Sinais</button><button type="button" data-tab="board">Favoritos</button><button type="button" data-tab="focus">Em foco</button><button type="button" data-tab="rev">Reversões</button><button type="button" data-tab="setups">Setups</button><button type="button" data-tab="fvg">FVG</button><button type="button" data-tab="ema">EMA 8/21 D</button><button type="button" data-tab="ai">Análise IA</button><button type="button" data-tab="watch" title="Os teus trades abertos e o histórico">📌 Trades</button><button type="button" data-tab="bell">🔔 Alertas</button><button type="button" data-tab="bt" class="np-tab-bt">📊 Backtest</button></nav>
   <div id="npStrip"></div>
   <div class="np-cols">
     <aside id="npRail"></aside>
@@ -1313,7 +1313,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
 </div></div>
 <div id="alerts" class="modal"><div class="dialog" style="width:min(1000px,97vw)">
   <button id="alX" class="dlgclose" title="Fechar">✕</button><h2>🔔 Alertas no Telegram</h2>
-  <div class="altabs"><button data-at="a" class="on">Por ativo</button><button data-at="g">Quadro</button><button data-at="s">Ajustes</button><button data-at="i">🧲 ICT</button></div>
+  <div class="altabs"><button data-at="a" class="on">Por ativo</button><button data-at="g">Quadro</button><button data-at="s">Ajustes</button><button data-at="i">🧲 ICT</button><button data-at="p">📌 Trades</button></div>
   <div id="alTabA" class="altab"></div>
   <div id="alTabG" class="altab" hidden></div>
   <div id="alTabP" class="altab" hidden></div>
@@ -1339,7 +1339,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <div id="alSetups" class="alrow"></div>
   <div class="field"><div>Correção mínima da zona<small>a zona só conta a partir desta correção (%)</small></div><input id="alMin" type="number" min="0" max="100" step="1"></div>
   <div class="alrow"><span class="muted small">Filtros extra (desligados = só informação na mensagem):</span><br>
-    <label class="chk"><input id="alFFvg" type="checkbox"> só com FVG</label> <label class="chk"><input id="alFStrong" type="checkbox"> só vela forte</label> <label class="chk"><input id="alFVol" type="checkbox"> só volume alto</label> <label class="chk"><input id="alFCtx" type="checkbox"> só contexto a favor</label></div>
+    <label class="chk"><input id="alFSync" type="checkbox"> só com 🔥 FVG em sintonia</label> <label class="chk"><input id="alFFvg" type="checkbox"> só com FVG</label> <label class="chk"><input id="alFStrong" type="checkbox"> só vela forte</label> <label class="chk"><input id="alFVol" type="checkbox"> só volume alto</label> <label class="chk"><input id="alFCtx" type="checkbox"> só contexto a favor</label></div>
   <label class="chk alline"><input id="alConf" type="checkbox"> <b>✅ Confirmação</b>: avisar quando, com o preço na zona de um setup (Swing, Longo prazo), a estrutura do timeframe logo abaixo da zona vira a favor — ex.: zona do Diário e o 4H fez CHoCH <span class="muted small">— não é o gatilho (esse é o 1H/4H, mais cedo): é o sinal de que o movimento ganhou força, uma segunda oportunidade com stop mais longe. (No modo antigo: o movimento recente do próprio timeframe da zona.)</span></label>
 
   <div hidden>
@@ -1355,9 +1355,10 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     <br><span class="muted small">Liquidez:</span> <label class="chk"><input id="alKzA" type="checkbox"> topo/fundo da Ásia</label> <label class="chk"><input id="alKzD" type="checkbox"> topo/fundo do dia anterior</label> <label class="chk"><input id="alKzLo" type="checkbox"> topo/fundo de Londres (na NY)</label>
     <br><span class="muted small">O horário é o das Definições (perfil das killzones).</span></div>
 
-  <h3 class="sethead">3 · Liquidez da semana / do dia anteriores <span class="muted small">(a qualquer hora)</span></h3>
+  <h3 class="sethead">3 · Liquidez do mês / da semana / do dia anteriores <span class="muted small">(a qualquer hora)</span></h3>
   <div class="algrp" data-g="week"></div>
   <div class="small muted">Avisar quando o máximo ou o mínimo é apanhado (decidido pelo fecho da vela de 1H):</div>
+  <label class="chk alline"><input id="alMo" type="checkbox"> topo/fundo do <b>mês</b> anterior</label>
   <label class="chk alline"><input id="alWk" type="checkbox"> topo/fundo da <b>semana</b> anterior</label>
   <label class="chk alline"><input id="alDy" type="checkbox"> topo/fundo do <b>dia</b> anterior <span class="muted small">(dá mais alertas; se for apanhado dentro de uma killzone, só chega o aviso do ponto 3)</span></label>
   <div class="alrow"><span class="muted small">Tipo:</span> <label class="chk"><input id="alWkS" type="checkbox"> 💧 sweep (fecha de volta para dentro)</label> <label class="chk"><input id="alWkC" type="checkbox"> com vela (fecha além)</label></div>
@@ -1374,11 +1375,6 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <label class="chk alline"><input id="alBrk" type="checkbox"> Avisar quando um fecho parte a estrutura do gráfico — CHoCH: a estrutura vira</label>
   <div class="alrow"><span class="muted small">Timeframes:</span> <span id="alBrkTfs"></span><br><label class="chk"><input id="alBrkBos" type="checkbox"> também BOS <span class="muted small">(quebra a favor — a tendência continua)</span></label></div>
 
-  <h3 class="sethead">4c · ⭐ Zona de reversão <span class="muted small">(Diário para cima)</span></h3>
-  <div class="algrp" data-g="rz"></div>
-  <label class="chk alline"><input id="alRz" type="checkbox"> Avisar quando o preço se aproxima de uma zona onde Fibonacci diferentes coincidem (perna atual, perna anterior, tendência)</label>
-  <div class="alrow"><span class="muted small">Timeframes:</span> <span id="alRzTfs"></span><br><span class="muted small">Distância à zona:</span> <input id="alRzPct" type="number" step="0.1" min="0.2" max="20" style="width:64px"> %</div>
-
   <h3 class="sethead">4d · Cruzamento EMA 8/21 <span class="muted small">(Diário, no fecho da vela)</span></h3>
   <div class="algrp" data-g="ema"></div>
   <label class="chk alline"><input id="alEma" type="checkbox"> Avisar quando a EMA 8 cruza a EMA 21 no Diário — 🟢 cruzamento de alta (bull: a 8 passa para cima da 21) ou 🔴 de baixa (bear: passa para baixo)</label>
@@ -1386,16 +1382,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <h3 class="sethead">4d+ · Setups pelos FVG <span class="muted small">(a mesma leitura da aba FVG; nos rácios desligados por defeito)</span></h3>
   <div class="algrp" data-g="fvgr"></div>
   <label class="chk alline"><input id="alFvgr" type="checkbox"> <b>⚡ Pronto pela reação</b> — o timeframe da zona está em zona, o preço tocou o FVG de desconto/prémio e o gatilho criou o 1.º FVG a favor depois de ≥ 2 contra. Sinal antecipado: ainda falta a quebra de estrutura.</label>
-  <div class="algrp" data-g="fvgt"></div>
-  <label class="chk alline"><input id="alFvgt" type="checkbox"> <b>⚠ Pronto pelo topo/fundo</b> — o timeframe da zona criou o 1.º FVG contra depois de uma perna limpa e o gatilho confirmou com o seu 1.º FVG contra (≥ 2 a favor antes). Contra a tendência, antes da estrutura.</label>
-  <div class="algrp" data-g="fvgd"></div>
-  <label class="chk alline"><input id="alFvgd" type="checkbox"> <b>🔥 Setup pronto + FVG em sintonia</b> — PRONTO normal (zona + quebra) que antes já tinha sido pronto pela reação. O sinal mais forte.</label>
-  <p class="small muted">Por ativo e por classe: separador “Por ativo” (e “Prioritários”). Cada sinal avisa uma vez.</p>
-
-  <h3 class="sethead">4e · Primeiro FVG contrário <span class="muted small">(no fecho da vela)</span></h3>
-  <div class="algrp" data-g="fvgx"></div>
-  <label class="chk alline"><input id="alFvgx" type="checkbox"> Avisar quando, depois de uma perna limpa (só FVG a favor), nasce o primeiro FVG contra — dentro da perna ou na correção, antes de o preço partir o limite. Pode ser sinal de que a subida/descida está a esgotar-se. O aviso diz também a contagem dos timeframes de baixo.</label>
-  <div class="alrow"><span class="muted small">Timeframes:</span> <span id="alFvgxTfs"></span><br><span class="muted small">Mínimo de FVG a favor na perna antes de avisar:</span> <select id="alFvgxMin"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>
+  <p class="small muted">Por ativo e por classe: separador “Por ativo”. Cada sinal avisa uma vez. O 🔥 <b>FVG em sintonia</b> (PRONTO que antes já tinha sido pronto pela reação) vem marcado no título do próprio PRONTO — e há o filtro “só com FVG em sintonia” no ponto 1.</p>
 
   <h3 class="sethead">4f · FVG colado a uma linha tua</h3>
   <div class="algrp" data-g="fvgl"></div>
@@ -1427,16 +1414,6 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <div class="algrp" data-g="line"></div>
   <label class="chk alline"><input id="alLine" type="checkbox"> Avisar quando o preço chega perto de uma linha diagonal ou de um lado de um canal (a distância escolhe-se em cada linha), e quando uma vela fecha fora de um canal</label>
   </div>
-
-  <h3 class="sethead">7 · Zona de entrada — Fibonacci <span class="muted small">(opcional · liga-se por ativo, no separador Por ativo)</span></h3>
-  <div class="small muted">Avisa uma vez por perna quando o preço entra na entrada ótima (0,618–0,65) da Fibonacci em curso, no sentido da tendência — mesmo sem quebra no timeframe de baixo. Diz se um alvo do timeframe de baixo cai na zona (⭐) e onde invalida.</div>
-  <div class="alrow"><span class="muted small">Timeframes:</span> <span id="alFibTfs"></span>
-    <br><label class="chk"><input id="alFib786" type="checkbox"> Avisar também na zona profunda (0,786)</label>
-    <br><label class="chk"><input id="alFibStar" type="checkbox"> Só com confluência ⭐ <span class="muted small">(só avisa se um alvo do timeframe logo abaixo cair dentro da zona — menos avisos, os mais fortes)</span></label></div>
-
-  <h3 class="sethead">8 · Keltner — fecho fora da banda <span class="muted small">(opcional · liga-se por ativo)</span></h3>
-  <div class="small muted">Avisa quando uma vela <b>fecha</b> acima de EMA 20 + 3 ATR ou abaixo de EMA 20 − 3 ATR (preço muito esticado). Uma vez por saída; volta a avisar depois de uma vela fechar do outro lado da linha do meio.</div>
-  <div class="alrow"><span class="muted small">Timeframes:</span> <span id="alKcTfs"></span></div>
 
   <h3 class="sethead">9 · Reversão provável <span class="muted small">(opcional · liga-se por ativo, no separador Por ativo)</span></h3>
   <div class="small muted">Avisa uma vez por perna quando um ativo está em zona de correção (≥ 50%) e junta pelo menos N destes sinais: Fib 0,618–0,786, ⭐ alvo do timeframe de baixo, FVG na zona, SMA 200, Keltner ±3ATR, 💧 sweep, linha tua, contexto do timeframe de cima — mesmo sem quebra. O vigia vê 8 sinais (a divergência RSI e a força relativa só aparecem na página Reversões prováveis).</div>
@@ -6822,12 +6799,12 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
 
 
   // ---------- alertas no Telegram: página de escolhas (o vigia no Google Apps Script lê-as da conta) ----------
-  const AL_DEF = { on: true, tgToken: '', tgChat: '', relay: '', setupOn: true, confOn: true, setups: {}, minPull: 50, fOnlyFvg: false, fOnlyStrong: false, fOnlyVol: false, fOnlyCtx: false, fvgOn: true, kzOn: true, kzLondon: true, kzNy: true, kzAsia: true, kzDay: true, kzLon: true, weekOn: true, dayOn: false, weekSweep: true, weekClose: true, brkOn: true, brkTfs: ['1M', '1w', '1d'], brkBos: false, rzOn: true, rzTfs: ['1M', '1w', '1d'], rzPct: 2, emaOn: true, fvgrOn: true, fvgtOn: true, fvgdOn: true, fvgxOn: true, fvgxMin: 1, fvgxTfs: ['1M', '1w', '1d', '4hc', '1h'], fvglOn: true, fvglTfs: ['1M', '1w', '1d', '4hc', '1h'], fvglPct: 0.5, earnOn: true, earnDays: 2, lineAll: false, linePct: 0, nearOn: true, nearTfs: ['1M', '1w', '1d', '4h'], nearTfsR: ['1M', '1w', '1d'], nearPct: { '1Y': 8, '6M': 6, '3M': 5, '1M': 5, '1w': 3, '1d': 2, '4h': 1 }, nearInv: true, nearCont: false, cgKey: '',
-    smaOn: true, smaTfs: ['1w', '1d'], smaPre: 0, smaRearm: 5, tgtOn: true, tgtPct: 1, lineOn: true, lnTgOn: false, fibOn: false, fibTfs: ['1w', '1d'], fib786: false, fibStar: false, kcAlOn: false, kcTfs: ['1M', '1w', '1d'], revOn: false, revTfs: ['4h', '1d', '1w', '1M'], revMin: 5,
-    forA: { setup: true, fvg: true, kz: true, week: true, near: true, sma: true, tgt: true, line: true, brk: true, rz: true, ema: true, fvgx: true, fvgl: true, fvgr: true, fvgt: true, fvgd: true }, forR: { setup: false, fvg: false, kz: false, week: false, near: true, sma: false, tgt: false, line: true, brk: true, rz: false, ema: false, fvgx: false, fvgl: true, fvgr: false, fvgt: false, fvgd: false }, };
-  const AL_CHK = { alFvgr: 'fvgrOn', alFvgt: 'fvgtOn', alFvgd: 'fvgdOn', alFvgx: 'fvgxOn', alFvgl: 'fvglOn', alEarn: 'earnOn', alLineAll: 'lineAll', alEma: 'emaOn', alRz: 'rzOn', alBrk: 'brkOn', alBrkBos: 'brkBos', alConf: 'confOn', alTgt: 'tgtOn', alLine: 'lineOn', alFib786: 'fib786', alFibStar: 'fibStar', alSma: 'smaOn', alOn: 'on', alSetup: 'setupOn', alFFvg: 'fOnlyFvg', alFStrong: 'fOnlyStrong', alFVol: 'fOnlyVol', alFCtx: 'fOnlyCtx', alFvg: 'fvgOn', alKz: 'kzOn', alKzL: 'kzLondon', alKzN: 'kzNy', alKzA: 'kzAsia', alKzD: 'kzDay', alKzLo: 'kzLon', alWk: 'weekOn', alDy: 'dayOn', alNear: 'nearOn', alNearI: 'nearInv', alNearC: 'nearCont', alWkS: 'weekSweep', alWkC: 'weekClose' };
+  const AL_DEF = { on: true, tgToken: '', tgChat: '', relay: '', setupOn: true, confOn: true, setups: {}, minPull: 50, fOnlyFvg: false, fOnlyStrong: false, fOnlyVol: false, fOnlyCtx: false, fOnlySync: false, fvgOn: true, kzOn: true, kzLondon: true, kzNy: true, kzAsia: true, kzDay: true, kzLon: true, weekOn: true, dayOn: false, monthOn: true, weekSweep: true, weekClose: true, brkOn: true, brkTfs: ['1M', '1w', '1d'], brkBos: false, emaOn: true, fvgrOn: true, fvgxMin: 1, posOn: true, posK: { zona: true, quebra: true, lim: true, stop: true, fvgx: true }, posTg: true, fvglOn: true, fvglTfs: ['1M', '1w', '1d', '4hc', '1h'], fvglPct: 0.5, earnOn: true, earnDays: 2, lineAll: false, linePct: 0, nearOn: true, nearTfs: ['1M', '1w', '1d', '4h'], nearTfsR: ['1M', '1w', '1d'], nearPct: { '1Y': 8, '6M': 6, '3M': 5, '1M': 5, '1w': 3, '1d': 2, '4h': 1 }, nearInv: true, nearCont: false, cgKey: '',
+    smaOn: true, smaTfs: ['1w', '1d'], smaPre: 0, smaRearm: 5, tgtOn: true, tgtPct: 1, lineOn: true, lnTgOn: false, revOn: false, revTfs: ['4h', '1d', '1w', '1M'], revMin: 5,
+    forA: { setup: true, fvg: true, kz: true, week: true, near: true, sma: true, tgt: true, line: true, brk: true, ema: true, fvgl: true, fvgr: true }, forR: { setup: false, fvg: false, kz: false, week: false, near: true, sma: false, tgt: false, line: true, brk: true, ema: false, fvgl: true, fvgr: false }, };
+  const AL_CHK = { alFvgr: 'fvgrOn', alFvgl: 'fvglOn', alEarn: 'earnOn', alLineAll: 'lineAll', alEma: 'emaOn', alBrk: 'brkOn', alBrkBos: 'brkBos', alConf: 'confOn', alTgt: 'tgtOn', alLine: 'lineOn', alSma: 'smaOn', alOn: 'on', alSetup: 'setupOn', alFFvg: 'fOnlyFvg', alFStrong: 'fOnlyStrong', alFVol: 'fOnlyVol', alFCtx: 'fOnlyCtx', alFSync: 'fOnlySync', alFvg: 'fvgOn', alKz: 'kzOn', alKzL: 'kzLondon', alKzN: 'kzNy', alKzA: 'kzAsia', alKzD: 'kzDay', alKzLo: 'kzLon', alWk: 'weekOn', alDy: 'dayOn', alMo: 'monthOn', alNear: 'nearOn', alNearI: 'nearInv', alNearC: 'nearCont', alWkS: 'weekSweep', alWkC: 'weekClose' };
   let alDraft = null;
-  const alCfg = () => Object.assign({}, AL_DEF, settings.alerts || {}, { per: JSON.parse(JSON.stringify((settings.alerts || {}).per || {})), perNew: (settings.alerts || {}).perNew ? Object.assign({}, settings.alerts.perNew) : null, forA: Object.assign({}, AL_DEF.forA, (settings.alerts || {}).forA || {}), forR: Object.assign({}, AL_DEF.forR, ((settings.alerts || {}).forRv2 && (settings.alerts || {}).forR) || {}), forRv2: 1, brkTfs: ((settings.alerts || {}).brkTfs || AL_DEF.brkTfs).slice(), rzTfs: ((settings.alerts || {}).rzTfs || AL_DEF.rzTfs).slice(), nearTfsR: ((settings.alerts || {}).nearTfsR || AL_DEF.nearTfsR).slice(), smaTfs: ((settings.alerts || {}).smaTfs || AL_DEF.smaTfs).slice(), fibTfs: ((settings.alerts || {}).fibTfs || AL_DEF.fibTfs).slice(), kcTfs: ((settings.alerts || {}).kcTfs || AL_DEF.kcTfs).slice(), revTfs: ((settings.alerts || {}).revTfs || AL_DEF.revTfs).slice(), setups: Object.assign({}, (settings.alerts || {}).setups || {}), nearTfs: ((settings.alerts || {}).nearTfs || AL_DEF.nearTfs).slice(), nearPct: Object.assign({}, AL_DEF.nearPct, (settings.alerts || {}).nearPct || {}) });
+  const alCfg = () => Object.assign({}, AL_DEF, settings.alerts || {}, { per: JSON.parse(JSON.stringify((settings.alerts || {}).per || {})), perNew: (settings.alerts || {}).perNew ? Object.assign({}, settings.alerts.perNew) : null, forA: Object.assign({}, AL_DEF.forA, (settings.alerts || {}).forA || {}), forR: Object.assign({}, AL_DEF.forR, ((settings.alerts || {}).forRv2 && (settings.alerts || {}).forR) || {}), forRv2: 1, brkTfs: ((settings.alerts || {}).brkTfs || AL_DEF.brkTfs).slice(), nearTfsR: ((settings.alerts || {}).nearTfsR || AL_DEF.nearTfsR).slice(), smaTfs: ((settings.alerts || {}).smaTfs || AL_DEF.smaTfs).slice(), revTfs: ((settings.alerts || {}).revTfs || AL_DEF.revTfs).slice(), setups: Object.assign({}, (settings.alerts || {}).setups || {}), nearTfs: ((settings.alerts || {}).nearTfs || AL_DEF.nearTfs).slice(), nearPct: Object.assign({}, AL_DEF.nearPct, (settings.alerts || {}).nearPct || {}) });
   const agoTxt = (ms) => { const m = Math.round((Date.now() - ms) / 6e4); return m < 1 ? 'agora mesmo' : m < 60 ? `há ${m} min` : m < 1440 ? `há ${Math.floor(m / 60)} h ${m % 60} min` : (Math.floor(m / 1440) === 1 ? 'há 1 dia' : `há ${Math.floor(m / 1440)} dias`); };
   function alChatUi() { $('#alChatSt').innerHTML = alDraft.tgChat ? `<span class="yes">✔ ligado (chat ${alDraft.tgChat})</span>` : '<span class="warn">ainda não ligado</span>'; }
   function alertCode() {
@@ -6883,7 +6860,7 @@ function motor_() {
     catch (e) { m.innerHTML = ''; }
   }
   // ---------- alertas por ativo ----------
-  const AK_FIX = [['brk', 'Quebra confirmada'], ['rz', 'Zona de reversão ⭐'], ['ema', 'Cruzamento EMA 8/21 (Diário)'], ['fvgx', 'Primeiro FVG contrário'], ['fvgl', 'FVG colado a linha tua'], ['fvgr', '⚡ Pronto pela reação (FVG)'], ['fvgt', '⚠ Pronto pelo topo/fundo (FVG)'], ['fvg', 'FVG no pullback'], ['kz', 'Killzones'], ['week', 'Liquidez dia/semana'], ['near', 'Perto da inversão'], ['sma', 'SMA 200'], ['tgt', 'Perto do alvo'], ['lnt', '📲 Linhas e alertas de preço no Telegram'], ['fibz', 'Zona de entrada (Fib)'], ['kc', 'Keltner (fecho)'], ['rev', 'Reversão provável']];
+  const AK_FIX = [['brk', 'Quebra confirmada'], ['ema', 'Cruzamento EMA 8/21 (Diário)'], ['fvgl', 'FVG colado a linha tua'], ['fvgr', '⚡ Pronto pela reação (FVG)'], ['fvg', 'FVG no pullback'], ['kz', 'Killzones'], ['week', 'Liquidez mês/semana/dia'], ['near', 'Perto da inversão'], ['sma', 'SMA 200'], ['tgt', 'Perto do alvo'], ['lnt', '📲 Linhas e alertas de preço no Telegram'], ['rev', 'Reversão provável']];
   const alKeys = () => (settings.setups || []).filter((x) => x.on).map((x) => ['su:' + x.name, 'Setup · ' + x.name]).concat(AK_FIX);
   // o que vale hoje para um ativo (escolhas por ativo, senão as gerais)
   function alEff(A, sym) {
@@ -6891,23 +6868,27 @@ function motor_() {
     for (const [k] of alKeys()) {
       if (p[k] != null) { out[k] = !!p[k]; continue; }
       if (k.indexOf('su:') === 0) out[k] = !!A.setupOn && g.setup !== false && (A.setups || {})[k.slice(3)] !== false;
-      else out[k] = (k === 'week' ? !!(A.weekOn || A.dayOn) : !!A[{ ema: 'emaOn', rz: 'rzOn', brk: 'brkOn', fvg: 'fvgOn', kz: 'kzOn', near: 'nearOn', sma: 'smaOn', tgt: 'tgtOn', line: 'lineOn', lnt: 'lnTgOn', fibz: 'fibOn', kc: 'kcAlOn', rev: 'revOn', fvgx: 'fvgxOn', fvgl: 'fvglOn', fvgr: 'fvgrOn', fvgt: 'fvgtOn', fvgd: 'fvgdOn' }[k]]) && g[k] !== false;
+      else out[k] = (k === 'week' ? !!(A.weekOn || A.dayOn || A.monthOn) : !!A[{ ema: 'emaOn', brk: 'brkOn', fvg: 'fvgOn', kz: 'kzOn', near: 'nearOn', sma: 'smaOn', tgt: 'tgtOn', line: 'lineOn', lnt: 'lnTgOn', rev: 'revOn', fvgl: 'fvglOn', fvgr: 'fvgrOn' }[k]]) && g[k] !== false;
     }
     return out;
   }
   let alSel = new Set(), alTab = 'a';
-  function alSetTab(t) { if (alTab === 'p' && t !== 'p') { const pk = document.querySelectorAll('#alTabP [data-pk]'); if (pk.length) { const on = {}; pk.forEach((i) => { on[i.dataset.pk] = i.checked; }); alDraft.pri = { on }; } } alTab = t; document.querySelectorAll('.altabs [data-at]').forEach((b) => b.classList.toggle('on', b.dataset.at === t)); $('#alTabA').hidden = t !== 'a'; $('#alTabG').hidden = t !== 'g'; $('#alTabS').hidden = t !== 's'; $('#alTabP').hidden = t !== 'p'; $('#alTabI').hidden = t !== 'i'; if (t === 'a') alRenderA(); if (t === 'g') alRenderG(); if (t === 'p') alRenderP(); }
-  // alertas PRIORITÁRIOS: o que os ativos da watch list recebem (substitui as escolhas normais para esses ativos)
+  function alSetTab(t) { if (alTab === 'p' && t !== 'p') alReadP(); alTab = t; document.querySelectorAll('.altabs [data-at]').forEach((b) => b.classList.toggle('on', b.dataset.at === t)); $('#alTabA').hidden = t !== 'a'; $('#alTabG').hidden = t !== 'g'; $('#alTabS').hidden = t !== 's'; $('#alTabP').hidden = t !== 'p'; $('#alTabI').hidden = t !== 'i'; if (t === 'a') alRenderA(); if (t === 'g') alRenderG(); if (t === 'p') alRenderP(); }
+  // 📌 Trades: os avisos das posições abertas (iguais para todas; os timeframes vêm do setup de cada posição)
+  const POS_K = [['zona', 'Zona contra — o preço entra numa zona do lado contrário (Mensal, Semanal, Diário e a zona do setup)'], ['quebra', 'Quebra contra no gatilho do setup'], ['lim', 'Topo/fundo da perna e perto do limite da zona'], ['stop', 'O meu stop / o meu alvo (se os puseste)'], ['fvgx', '<b>1.º FVG contrário</b> à posição — na zona do setup (aviso forte) e no gatilho (aviso cedo)']];
   function alRenderP() {
-    const box = $('#alTabP'), ks = alKeys().concat([['pos', '📌 Posições abertas (zona contra, quebra contra, topo/fundo da perna, limite, stop/alvo)']]), base = alEff(alDraft, '__ativo__'), on = (alDraft.pri && alDraft.pri.on) || {};
-    const W = (settings.watch || []).filter((s) => (settings.favs || []).includes(s));
-    box.innerHTML = `<p class="small" style="margin-top:0">Os ativos da <b>watch list</b> recebem os alertas escolhidos aqui, <b>em vez</b> das escolhas normais — por isso nunca chegam em duplicado. A mensagem começa por <b>🚨 ALERTA PRIORITÁRIO</b>. Quando um ativo sai da watch list, volta às escolhas normais. Os números (timeframes, distâncias…) são os dos Ajustes.</p>
-      <p class="small muted">Na watch list agora: ${W.length ? W.map((s) => npEsc(nm(s))).join(', ') : 'nenhum ativo'}.</p>
-      <div class="alpri">${ks.map(([k, t]) => { const v = on[k] != null ? on[k] : k === 'pos' ? true : !!base[k]; return `<label class="chk"><input type="checkbox" data-pk="${npEsc(k)}"${v ? ' checked' : ''}> ${t}</label>`; }).join('')}</div>
-      <p class="small"><button type="button" id="alPriAll" class="lt">ligar todos</button> <button type="button" id="alPriNone" class="lt">desligar todos</button></p>`;
-    const set = (f) => box.querySelectorAll('[data-pk]').forEach((i) => { i.checked = f(i.dataset.pk); });
-    $('#alPriAll').addEventListener('click', () => set(() => true));
-    $('#alPriNone').addEventListener('click', () => set(() => false));
+    const box = $('#alTabP'), K = Object.assign({}, AL_DEF.posK, alDraft.posK || {}), P = (settings.pos || []);
+    box.innerHTML = `<p class="small" style="margin-top:0">Avisos dos teus <b>trades abertos</b> (abres um na página do ativo → <b>📌 Abri posição</b>; vês e fechas na aba <b>📌 Trades</b>). Só avisam no sentido <b>contra</b> o teu trade e nos timeframes do <b>setup</b> que escolheste (Swing → Diário + 1H, Scalp → os do teu Scalp…). Mudas o setup do trade a qualquer momento na aba Trades.</p>
+      <p class="small muted">Trades abertos agora: ${P.length ? P.map((p) => `${npEsc(nm(p.sym))} ${p.dir === 1 ? '▲' : '▼'} ${npEsc(p.su || '')}`).join(' · ') : 'nenhum'}.</p>
+      <label class="chk albig alline"><input type="checkbox" id="alPosOn"${alDraft.posOn !== false ? ' checked' : ''}> Avisos dos trades abertos ligados</label>
+      <div class="alpri">${POS_K.map(([k, t]) => `<label class="chk alline"><input type="checkbox" data-pk="${k}"${K[k] !== false ? ' checked' : ''}> ${t}</label>`).join('')}</div>
+      <div class="alrow"><span class="muted small">1.º FVG contrário — mínimo de FVG a favor na perna antes de avisar:</span> <select id="alFvgxMin">${[1, 2, 3].map((n) => `<option value="${n}"${(+alDraft.fvgxMin || 1) === n ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
+      <label class="chk alline"><input type="checkbox" id="alPosTg"${alDraft.posTg !== false ? ' checked' : ''}> 📲 Também no Telegram <span class="muted small">(desligado = só na app, aba Sinais)</span></label>`;
+  }
+  function alReadP() {
+    const box = $('#alTabP'); if (!box || !box.querySelector('#alPosOn') || !alDraft) return;
+    const K = {}; box.querySelectorAll('[data-pk]').forEach((i) => { K[i.dataset.pk] = i.checked; });
+    alDraft.posK = K; alDraft.posOn = $('#alPosOn').checked; alDraft.posTg = $('#alPosTg').checked; alDraft.fvgxMin = Math.max(1, Math.min(3, +$('#alFvgxMin').value || 1));
   }
   // alertas que não existem para um ativo sem 15m/5m: setups com gatilho/zona nesses timeframes e as killzones (velas de 5m)
   const alHid = (k, s) => (k.indexOf('su:') === 0 ? suHid((settings.setups || []).find((x) => x.name === k.slice(3)), s) : k === 'kz' ? tfHid('5m', s) : false);
@@ -6996,18 +6977,14 @@ function motor_() {
     $('#alMin').value = alDraft.minPull;
     $('#alNearTfs').innerHTML = TFS.map((t) => `<span class="alnt"><label class="chk"><input type="checkbox" data-nt="${t.id}" ${alDraft.nearTfs.includes(t.id) ? 'checked' : ''}> ${tfLabel(t.id)}</label> <input type="number" data-np="${t.id}" min="0.1" max="30" step="0.1" value="${alDraft.nearPct[t.id] != null ? alDraft.nearPct[t.id] : 0.5}"><span class="muted small">%</span></span>`).join('');
     $('#alNearTfsR').innerHTML = ['1Y', '6M', '3M', '1M', '1w', '1d', '4h'].map((id) => `<label class="chk"><input type="checkbox" data-ntr="${id}" ${alDraft.nearTfsR.includes(id) ? 'checked' : ''}> ${tfLabel(id)}</label>`).join(' ');
-    $('#alRzTfs').innerHTML = ['1Y', '6M', '3M', '1M', '1w', '1d'].map((id) => `<label class="chk"><input type="checkbox" data-rzt="${id}" ${alDraft.rzTfs.includes(id) ? 'checked' : ''}> ${tfLabel(id)}</label>`).join(' '); $('#alRzPct').value = alDraft.rzPct != null ? alDraft.rzPct : AL_DEF.rzPct;
     $('#alBrkTfs').innerHTML = ['1Y', '6M', '3M', '1M', '1w', '1d', '4h'].map((id) => `<label class="chk"><input type="checkbox" data-bkt="${id}" ${alDraft.brkTfs.includes(id) ? 'checked' : ''}> ${tfLabel(id)}</label>`).join(' ');
     document.querySelectorAll('.algrp').forEach((b) => { const g = b.dataset.g; b.innerHTML = `<span>Vale para:</span><label><input type="checkbox" data-ga="${g}" ${(alDraft.forA[g] != null ? alDraft.forA[g] : AL_DEF.forA[g]) !== false ? 'checked' : ''}> ativos</label><label><input type="checkbox" data-gr="${g}" ${(alDraft.forR[g] != null ? alDraft.forR[g] : AL_DEF.forR[g]) !== false ? 'checked' : ''}> rácios (A÷B)</label>`; });
-    $('#alFibTfs').innerHTML = ['1M', '1w', '1d', '4h', '1h'].map((id) => `<label class="chk"><input type="checkbox" data-ft="${id}" ${alDraft.fibTfs.includes(id) ? 'checked' : ''}> ${tfLabel(id)}</label>`).join(' ');
     $('#alRevTfs').innerHTML = ['1h', '4h', '1d', '1w', '1M'].map((id) => `<label class="chk"><input type="checkbox" data-rvt="${id}" ${alDraft.revTfs.includes(id) ? 'checked' : ''}> ${tfLabel(id)}</label>`).join(' ');
     $('#alRevMin').value = alDraft.revMin || 5;
     const FXT = ['1M', '1w', '1d', '4hc', '1h'], fxl = (id) => (id === '4hc' ? '4H contexto' : tfLabel(id));
-    $('#alFvgxTfs').innerHTML = FXT.map((id) => `<label class="chk"><input type="checkbox" data-fxt="${id}" ${(alDraft.fvgxTfs || AL_DEF.fvgxTfs).includes(id) ? 'checked' : ''}> ${fxl(id)}</label>`).join(' ');
     $('#alFvglTfs').innerHTML = FXT.map((id) => `<label class="chk"><input type="checkbox" data-flt="${id}" ${(alDraft.fvglTfs || AL_DEF.fvglTfs).includes(id) ? 'checked' : ''}> ${fxl(id)}</label>`).join(' ');
-    $('#alFvgxMin').value = String(alDraft.fvgxMin || 1); $('#alFvglPct').value = alDraft.fvglPct != null ? alDraft.fvglPct : 0.5;
+    $('#alFvglPct').value = alDraft.fvglPct != null ? alDraft.fvglPct : 0.5;
     $('#alEarnD').value = alDraft.earnDays || 2; $('#alLinePct').value = alDraft.linePct || 0;
-    $('#alKcTfs').innerHTML = ['1M', '1w', '1d'].map((id) => `<label class="chk"><input type="checkbox" data-kt="${id}" ${alDraft.kcTfs.includes(id) ? 'checked' : ''}> ${tfLabel(id)}</label>`).join(' ');
     $('#alSmaTfs').innerHTML = ['1M', '1w', '1d', '4h', '1h'].map((id) => `<label class="chk"><input type="checkbox" data-st="${id}" ${alDraft.smaTfs.includes(id) ? 'checked' : ''}> ${tfLabel(id)}</label>`).join(' ');
     $('#alSmaPre').value = alDraft.smaPre; $('#alTgtPct').value = alDraft.tgtPct; $('#alSmaRe').value = alDraft.smaRearm;
     $('#alCg').value = alDraft.cgKey || ''; $('#alCgMsg').textContent = '';
@@ -7020,7 +6997,7 @@ function motor_() {
     alDraft.per = alDraft.per || {};
     if (!alDraft.perNew) alDraft.perNew = alEff(Object.assign({}, alDraft, { per: {} }), '__novo__');
     (settings.favs || []).forEach((s) => { if (!alDraft.per[s]) alDraft.per[s] = alEff(alDraft, s); });
-    ['setupOn', 'fvgOn', 'kzOn', 'nearOn', 'smaOn', 'tgtOn', 'lineOn'].forEach((k) => { alDraft[k] = true; }); if (!alDraft.weekOn && !alDraft.dayOn) alDraft.weekOn = true;
+    ['setupOn', 'fvgOn', 'kzOn', 'nearOn', 'smaOn', 'tgtOn', 'lineOn'].forEach((k) => { alDraft[k] = true; }); if (!alDraft.weekOn && !alDraft.dayOn && !alDraft.monthOn) { alDraft.weekOn = true; alDraft.monthOn = true; }
     alDraft.setups = {}; alDraft.forA = Object.assign({}, AL_DEF.forA); alDraft.forR = Object.assign({}, AL_DEF.forA);
     ['alSetup', 'alFvg', 'alKz', 'alNear', 'alSma', 'alTgt', 'alLine'].forEach((id) => { const i = $('#' + id); if (i) { i.checked = true; const l = i.closest('label'); if (l) l.style.display = 'none'; } });
     $('#alSetups').style.display = 'none';
@@ -7028,22 +7005,18 @@ function motor_() {
     if (!openAlerts.w) { openAlerts.w = 1; document.querySelectorAll('.altabs [data-at]').forEach((b) => b.addEventListener('click', () => alSetTab(b.dataset.at))); }
   }
   function readAlerts() {
-    { const pk = document.querySelectorAll('#alTabP [data-pk]'); if (pk.length) { const on = {}; pk.forEach((i) => { on[i.dataset.pk] = i.checked; }); alDraft.pri = { on }; } }
+    alReadP();
     for (const id in AL_CHK) alDraft[AL_CHK[id]] = $('#' + id).checked;
     alDraft.minPull = Math.max(0, Math.min(100, +$('#alMin').value || 50));
     document.querySelectorAll('[data-np]').forEach((i) => { const v = +String(i.value).replace(',', '.'); if (v > 0) alDraft.nearPct[i.dataset.np] = Math.min(30, v); });
     alDraft.nearTfs = [...document.querySelectorAll('[data-nt]')].filter((i) => i.checked).map((i) => i.dataset.nt);
     alDraft.nearTfsR = [...document.querySelectorAll('[data-ntr]')].filter((i) => i.checked).map((i) => i.dataset.ntr);
-    alDraft.rzTfs = [...document.querySelectorAll('[data-rzt]')].filter((i) => i.checked).map((i) => i.dataset.rzt); alDraft.rzPct = Math.max(0.2, Math.min(20, +String($('#alRzPct').value).replace(',', '.') || AL_DEF.rzPct));
     alDraft.brkTfs = [...document.querySelectorAll('[data-bkt]')].filter((i) => i.checked).map((i) => i.dataset.bkt); alDraft.forRv2 = 1;
-    alDraft.fibTfs = [...document.querySelectorAll('[data-ft]')].filter((i) => i.checked).map((i) => i.dataset.ft);
     alDraft.revTfs = [...document.querySelectorAll('[data-rvt]')].filter((i) => i.checked).map((i) => i.dataset.rvt);
     alDraft.revMin = Math.max(1, Math.min(8, Math.round(+$('#alRevMin').value || 5)));
-    alDraft.fvgxTfs = [...document.querySelectorAll('[data-fxt]')].filter((i) => i.checked).map((i) => i.dataset.fxt);
     alDraft.fvglTfs = [...document.querySelectorAll('[data-flt]')].filter((i) => i.checked).map((i) => i.dataset.flt);
-    alDraft.fvgxMin = Math.max(1, Math.min(3, +$('#alFvgxMin').value || 1)); alDraft.fvglPct = Math.max(0.1, Math.min(3, +String($('#alFvglPct').value).replace(',', '.') || 0.5));
+    alDraft.fvglPct = Math.max(0.1, Math.min(3, +String($('#alFvglPct').value).replace(',', '.') || 0.5));
     alDraft.earnDays = Math.max(1, Math.min(10, Math.round(+$('#alEarnD').value || 2))); alDraft.linePct = Math.max(0, Math.min(10, +String($('#alLinePct').value).replace(',', '.') || 0));
-    alDraft.kcTfs = [...document.querySelectorAll('[data-kt]')].filter((i) => i.checked).map((i) => i.dataset.kt);
     alDraft.smaTfs = [...document.querySelectorAll('[data-st]')].filter((i) => i.checked).map((i) => i.dataset.st);
     alDraft.smaPre = Math.max(0, Math.min(20, +String($('#alSmaPre').value).replace(',', '.') || 0));
     alDraft.smaRearm = Math.max(0.5, Math.min(50, +String($('#alSmaRe').value).replace(',', '.') || 5));
@@ -7176,11 +7149,12 @@ function motor_() {
   const lsOf = (s) => lsAll().filter((L) => (L.syms || []).includes(s));
   const lsTags = (s) => lsOf(s).map((L) => `<span class="np-lt" title="Na lista ${npEsc(L.name)}">${npEsc(L.ch)}</span>`).join('');
   function lsMigrate() {
-    if (settings.posBak) { delete settings.posBak; save('mss_settings4', settings); }   // a posição guardada da watch list antiga sai (pedido do Richy)
+    if (settings.posBak) { delete settings.posBak; save('mss_settings4', settings); }
+    if (settings.watch || (settings.alerts && settings.alerts.pri)) { delete settings.watch; if (settings.alerts) { delete settings.alerts.pri; ['rzOn', 'rzTfs', 'rzPct', 'fvgtOn', 'fvgdOn', 'fvgxOn', 'fvgxTfs', 'fibOn', 'fibTfs', 'fib786', 'fibStar', 'kcAlOn', 'kcTfs'].forEach((k) => delete settings.alerts[k]); } save('mss_settings4', settings); }   // watch list e alertas prioritários saíram (3 dez 2026)   // a posição guardada da watch list antiga sai (pedido do Richy)
     if (settings.listsV) return;
     const f = settings.favs || [], mk = (id, name, ch, g) => ({ id, name, ch, syms: f.filter((s) => npGroup(s) === g) });
     settings.lists = [mk('Lc', 'Cripto', 'C', 'c'), mk('La', 'Ações/futuros', 'A', 's'), mk('Lr', 'Rácios', 'R', 'r')].filter((L) => L.syms.length);
-    settings.watch = []; settings.pos = []; settings.listsV = 1; save('mss_settings4', settings);
+    settings.pos = []; settings.listsV = 1; save('mss_settings4', settings);
   }
   function lsToggle(s, id, on) {
     const L = lsAll().find((x) => x.id === id); if (!L) return;
@@ -7594,7 +7568,7 @@ ${AI_DAY_FORMAT}`;
     return parts.join(' · ');
   }
   // ---------- SINAIS: uma sub-aba por alerta, cada ativo fica enquanto o sinal for válido; "Todos" = ranking pela confluência ----------
-  const SIG_G = [['setup', 'Setups', ['setup', 'fvgd', 'conf']], ['ict', '🧲 ICT', ['ict']], ['brk', 'Quebra confirmada', ['brk']], ['rev', 'Reversão provável', ['rev']], ['div', 'Divergência RSI', ['div']], ['rz', 'Zona de reversão ⭐', ['rz']], ['ema', 'Cruzamento EMA 8/21', ['ema']], ['fvgx', '1.º FVG contrário', ['fvgx']], ['fvgl', 'FVG colado a linha tua', ['fvgl']], ['fvgr', '⚡ Pronto pela reação', ['fvgr']], ['fvgt', '⚠ Pronto pelo topo/fundo', ['fvgt']], ['fvg', 'FVG no pullback', ['fvg']], ['kz', 'Killzones', ['kz']], ['week', 'Liquidez dia/semana', ['week', 'day']], ['near', 'Perto da inversão', ['near']], ['sma', 'SMA 200', ['sma']], ['tgt', 'Perto do alvo', ['tgt']], ['line', 'Linhas e alertas de preço', ['line', 'palert']], ['fibz', 'Zona de entrada (Fib)', ['fibz']], ['kc', 'Keltner', ['kc']], ['earn', 'Resultados', ['earn']]];
+  const SIG_G = [['setup', 'Setups', ['setup', 'conf']], ['pos', '📌 Trades abertos', ['pos']], ['ict', '🧲 ICT', ['ict']], ['brk', 'Quebra confirmada', ['brk']], ['rev', 'Reversão provável', ['rev']], ['div', 'Divergência RSI', ['div']], ['ema', 'Cruzamento EMA 8/21', ['ema']], ['fvgl', 'FVG colado a linha tua', ['fvgl']], ['fvgr', '⚡ Pronto pela reação', ['fvgr']], ['fvg', 'FVG no pullback', ['fvg']], ['kz', 'Killzones', ['kz']], ['week', 'Liquidez mês/semana/dia', ['month', 'week', 'day']], ['near', 'Perto da inversão', ['near']], ['sma', 'SMA 200', ['sma']], ['tgt', 'Perto do alvo', ['tgt']], ['line', 'Linhas e alertas de preço', ['line', 'palert']], ['earn', 'Resultados', ['earn']]];
   const SIG_GOF = {}; SIG_G.forEach(([g, , ks]) => ks.forEach((k) => { SIG_GOF[k] = g; }));
   const SIG_EXP = { '5m': 12 * 36e5, '15m': 12 * 36e5, '1h': 2 * 864e5, '4h': 5 * 864e5, '4hc': 5 * 864e5, '1d': 14 * 864e5, '1w': 42 * 864e5, '1M': 120 * 864e5, '3M': 120 * 864e5, '6M': 120 * 864e5, '1Y': 120 * 864e5 };
   const SIG_STATE = new Set(['near', 'sma', 'rz', 'fibz', 'tgt', 'line', 'rev']);   // de estado: valem enquanto o preço ainda lá estiver
@@ -7687,7 +7661,7 @@ ${AI_DAY_FORMAT}`;
     } else {
       const L = act.filter((x) => x.g === npSigTab).sort((p, q) => (gOfSym[q.sym].size - gOfSym[p.sym].size) || q.at - p.at);
       html = L.map((x) => { const ln = String(x.text || '').split('\n').map(npStrip).filter((l) => l && !/^Preço agora/.test(l)), st = SIG_STATE.has(x.kind) ? 'ainda lá' : x.kind === 'div' ? 'só na app' : 'válido';
-        return `<div class="np-sig th">${th(x)}<div><div class="h">${x.kind === 'fvgd' ? '🔥 ' : ''}${symH(x.sym, x.tf)} · ${sigTfL(x.tf, x.sym)}${x.su ? ' · ' + npEsc(x.su) : ''}</div><div class="tx">${npEsc(ln[1] || ln[0] || '')}</div></div><div class="meta">${ago(x.at)}<br>${st}${x.tg ? ' · 📲' : ''}</div>${also(x.sym, x.g)}</div>`; }).join('') || `<div class="np-empty">Nenhum ativo com “${npEsc(lab(npSigTab))}” válido agora.</div>`;
+        return `<div class="np-sig th">${th(x)}<div><div class="h">${x.sync ? '🔥 ' : ''}${symH(x.sym, x.tf)} · ${sigTfL(x.tf, x.sym)}${x.su ? ' · ' + npEsc(x.su) : ''}</div><div class="tx">${npEsc(ln[1] || ln[0] || '')}</div></div><div class="meta">${ago(x.at)}<br>${st}${x.tg ? ' · 📲' : ''}</div>${also(x.sym, x.g)}</div>`; }).join('') || `<div class="np-empty">Nenhum ativo com “${npEsc(lab(npSigTab))}” válido agora.</div>`;
     }
     box.innerHTML = html;
     box.querySelectorAll('canvas.sgth').forEach((cv) => { try { sigThumb(cv, thumbs[+cv.dataset.th]); } catch (e) {} });
@@ -7816,9 +7790,7 @@ ${AI_DAY_FORMAT}`;
     return ` <span class="np-earn${d <= 7 ? ' hot' : ''}" title="Próxima apresentação de resultados${e.est ? ' — data ainda estimada pela Yahoo' : ' — data confirmada'}${e.t2 ? ` (entre ${dd} e ${new Date(e.t2).toLocaleDateString('pt-PT')})` : ''}. Um salto nesse dia pode atravessar a zona e o limite de uma vez.">📅 resultados ${dd}${e.est ? ' (estimativa)' : ''} · ${when}</span>`;
   }
   // ---------- WATCH LIST e POSIÇÕES (só favoritos; ficam na conta para o vigia) ----------
-  const wOn = (s) => (settings.watch || []).includes(s);
   const wIc = (s) => lsTags(s);   // (a watch list saiu: aqui mostram-se as letras das listas do ativo)
-  function wSet(s, on) { const w = (settings.watch || []).filter((x) => x !== s); if (on) w.push(s); settings.watch = w; save('mss_settings4', settings); npRender(); }
   let wMenu = null;
   const wMenuClose = () => { if (wMenu) { wMenu.remove(); wMenu = null; } };
   function wMenuOpen(s, x, y) {
@@ -7892,13 +7864,20 @@ ${AI_DAY_FORMAT}`;
       <div class="rw"><span>Setup</span><select class="ps">${sus.map((x) => `<option${x.name === su0 ? ' selected' : ''}>${npEsc(x.name)}</option>`).join('')}</select></div>
       <div class="rw"><span>O meu stop <i>(opcional)</i></span><input class="pst" inputmode="decimal" placeholder="—"></div>
       <div class="rw"><span>O meu alvo <i>(opcional)</i></span><input class="ptg" inputmode="decimal" placeholder="—"></div>
-      <p class="mu" style="font-size:12px;margin:6px 0 0">O ativo entra na watch list. O vigia avisa (alerta prioritário) quando o preço entra numa zona do lado contrário, quando há uma quebra contra no timeframe de quebra do setup, quando chega ao topo/fundo da perna, quando se aproxima do limite da zona e do teu stop/alvo.</p>`,
+      <p class="mu" style="font-size:12px;margin:6px 0 0">O trade fica na aba 📌 Trades. O vigia avisa (só contra o trade, nos timeframes do setup) quando o preço entra numa zona do lado contrário, quando há uma quebra contra no timeframe de quebra do setup, quando chega ao topo/fundo da perna, quando se aproxima do limite da zona e do teu stop/alvo, e no 1.º FVG contrário ao trade (na zona e no gatilho do setup).</p>`,
     (w) => { const p = numIn(w.querySelector('.pp').value); if (!p) { alert('Falta o preço de entrada.'); return false; }
       const dir = +w.querySelector('[name=pd]:checked').value, su = w.querySelector('.ps').value, st0 = (settings.setups || []).find((x) => x.name === su) || {};
       const x = favData[s] ? favSetup(s, st0) : null, st = x ? x.st : st0;
       const pos = { id: Date.now().toString(36), sym: s, dir, px: p, at: Date.now(), su, zone: st.zone, trig: st.trig, stop: numIn(w.querySelector('.pst').value), tgt: numIn(w.querySelector('.ptg').value) };
-      settings.pos = (settings.pos || []).concat([pos]); if (!wOn(s)) settings.watch = (settings.watch || []).concat([s]);
+      settings.pos = (settings.pos || []).concat([pos]);
       save('mss_settings4', settings); npRender(); });
+  }
+  // o trade mudou (ex.: Scalp → Swing): muda o setup e com ele os timeframes dos avisos; fica a nota da mudança
+  function posSetSetup(id, name) {
+    const p = (settings.pos || []).find((x) => x.id === id), st0 = (settings.setups || []).find((x) => x.name === name); if (!p || !st0 || p.su === name) return;
+    const x = favData[p.sym] ? favSetup(p.sym, st0) : null, st = x ? x.st : st0;
+    settings.pos = (settings.pos || []).map((q) => (q.id === id ? Object.assign({}, q, { su: name, zone: st.zone, trig: st.trig, suHist: (q.suHist || []).concat([{ from: q.su || '—', to: name, at: Date.now() }]) }) : q));
+    save('mss_settings4', settings); npRenderWatch();
   }
   function posClose(id) {
     const p = (settings.pos || []).find((x) => x.id === id); if (!p) return; const px = pxOf(p.sym);
@@ -7930,37 +7909,30 @@ ${AI_DAY_FORMAT}`;
   }
   function npRenderWatch() {
     const box = $('#npWatch'); if (!box) return;
-    const favs = settings.favs || [], W = (settings.watch || []).filter((s) => favs.includes(s)), P = (settings.pos || []).filter((p) => favs.includes(p.sym)), H = settings.posHist || [];
+    const favs = settings.favs || [], P = (settings.pos || []).filter((p) => favs.includes(p.sym)), H = settings.posHist || [];
     const days = (ms) => { const d = (Date.now() - ms) / 864e5; return d < 1 ? `${Math.max(1, Math.round(d * 24))} h` : `${Math.round(d)} dia${Math.round(d) === 1 ? '' : 's'}`; };
     const pc = (v) => `<b class="${v >= 0 ? 'up' : 'dn'}">${pct(v, true)}</b>`;
     const nmc = (s, tf) => `<a href="#" class="np-chi" data-chart="${s}"${tf ? ` data-tf="${tf}"` : ''} title="Abrir o gráfico">📈</a><a href="#" data-open="${s}"><b>${npEsc(nm(s))}</b></a>`;
     const posRows = P.map((p) => { const { px, o } = posState(p), r = px ? p.dir * (px - p.px) / p.px * 100 : null;
-      return `<tr><td class="nm">${nmc(p.sym, p.trig)}${earnB(p.sym, 30)}</td><td class="${p.dir === 1 ? 'upc' : 'dnc'}">${p.dir === 1 ? '▲ Long' : '▼ Short'}</td><td>${npEsc(p.su || '—')}<div class="mu" style="font-size:11px">${p.zone ? tfLabel(p.zone) + ' → ' + tfLabel(p.trig) : ''}</div></td>
+      return `<tr><td class="nm">${nmc(p.sym, p.trig)}${earnB(p.sym, 30)}</td><td class="${p.dir === 1 ? 'upc' : 'dnc'}">${p.dir === 1 ? '▲ Long' : '▼ Short'}</td><td><select class="np-psel" data-pset="${p.id}" title="Setup deste trade: decide os timeframes dos avisos. Muda-o se o trade mudar (ex.: Scalp → Swing)">${(settings.setups || []).filter((x) => x.on && !suHid(x, p.sym)).concat((settings.setups || []).some((x) => x.name === p.su && x.on) ? [] : [{ name: p.su || '—' }]).map((x) => `<option${x.name === p.su ? ' selected' : ''}>${npEsc(x.name)}</option>`).join('')}</select><div class="mu" style="font-size:11px">${p.zone ? tfLabel(p.zone) + ' → ' + tfLabel(p.trig) : ''}</div>${(p.suHist || []).map((h) => `<div class="mu" style="font-size:11px">${npEsc(h.from)} → ${npEsc(h.to)} em ${new Date(h.at).toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit' })}</div>`).join('')}</td>
         <td>${fmt(p.px)}<div class="mu" style="font-size:11px">há ${days(p.at)}</div></td><td>${px ? fmt(px) : '—'}</td><td>${r != null ? pc(r) : '—'}</td>
         <td style="font-size:12px">${p.stop ? `stop ${fmt(p.stop)}${px ? ` <span class="mu">(${pct((p.stop - px) / px * 100, true)})</span>` : ''}` : ''}${p.stop && p.tgt ? '<br>' : ''}${p.tgt ? `alvo ${fmt(p.tgt)}${px ? ` <span class="mu">(${pct((p.tgt - px) / px * 100, true)})</span>` : ''}` : ''}${!p.stop && !p.tgt ? '<span class="mu">—</span>' : ''}</td>
         <td style="text-align:left;font-size:12.5px">${o.map((x) => `<div class="${x.bad ? 'dnc' : 'upc'}">${x.t}</div>`).join('') || '<span class="mu">nada contra</span>'}</td>
         <td><button type="button" class="np-pb" data-pc="${p.id}">Fechar</button></td></tr>`; }).join('');
-    const wRows = W.map((s) => { const f = favData[s]; const sts = !f ? '<span class="mu">a carregar…</span>' : (settings.setups || []).filter((x) => x.on && !suHid(x, s)).map((st0) => { const x = favSetup(s, st0); if (!x || x.rank < 2) return '';
-        return `<div><b>${npEsc(st0.name)}</b> ${arC(x.dir)} ${x.rank >= 3 ? `${PRONTO.replace('pronto', 'pronto sm')} — zona no ${tfLabel(x.st.zone)} (${pct(x.z.pullback)}), já quebrou no ${tfLabel(x.st.trig)}${x.rsv && x.rsv.mode === 'counter' ? ` <span class="ev wn">⚠ contra o ${tfLabel(x.rsv.ctx)}</span>` : ''}` : npEsc(aiPhase(s, x))}</div>`; }).join('') || '<span class="mu">sem zona em nenhum setup</span>';
-      const la = ((npFeed && npFeed.log) || []).find((x) => x.sym === s), np = P.filter((p) => p.sym === s).length;
-      return `<tr data-wsym="${s}"><td class="nm">${nmc(s)}${np ? ` <span class="np-wi" title="Posição aberta">📌</span>` : ''}<div class="mu" style="font-size:11px">${f && f.price ? fmt(f.price) : ''}</div>${earnB(s, 45)}</td><td style="text-align:left;font-size:12.5px">${sts}</td><td>${emaDot(f && f.tfs)}</td>
-        <td style="font-size:12px">${la ? `${agoTxt(la.at)}<div class="mu">${npEsc(ALK[la.kind] || la.kind)}</div>` : '<span class="mu">—</span>'}</td><td><button type="button" class="np-pb lt" data-wx="${s}" title="Tirar da watch list">👁 ✕</button> <button type="button" class="np-pb lt" data-po="${s}" title="Abri posição">📌</button></td></tr>`; }).join('');
     // histórico e resumo dos teus trades
     const sum = (arr) => { const n = arr.length, w = arr.filter((h) => h.pct > 0), l = arr.filter((h) => h.pct <= 0), av = (a) => (a.length ? a.reduce((x, h) => x + h.pct, 0) / a.length : null);
       return n ? `${n} trade${n === 1 ? '' : 's'} · ${w.length} a ganhar (${Math.round(w.length / n * 100)}%) · ${l.length} a perder · ganho médio ${av(w) != null ? pc(av(w)) : '—'} · perda média ${av(l) != null ? pc(av(l)) : '—'} · total ${pc(arr.reduce((x, h) => x + h.pct, 0))}` : ''; };
     const by = (key, lab) => { const g = {}; H.forEach((h) => { const k = lab(h); (g[k] = g[k] || []).push(h); }); return Object.keys(g).map((k) => `<div><b>${npEsc(k)}:</b> ${sum(g[k])}</div>`).join(''); };
     const hRows = H.slice(0, 60).map((h) => `<tr><td class="nm" style="text-align:left"><a href="#" data-open="${h.sym}"><b>${npEsc(nm(h.sym))}</b></a></td><td class="${h.dir === 1 ? 'upc' : 'dnc'}">${h.dir === 1 ? '▲ Long' : '▼ Short'}</td><td>${npEsc(h.su || '—')}</td><td>${fmt(h.px)} → ${fmt(h.out)}</td><td>${pc(h.pct)}</td><td>${days(h.at).replace(/^há /, '')}${''}<div class="mu" style="font-size:11px">${new Date(h.outAt).toLocaleDateString('pt-PT')}</div></td><td><button type="button" class="np-pb lt" data-hx="${h.id}" title="Apagar do histórico">✕</button></td></tr>`).join('');
-    box.innerHTML = `<div class="bhead"><div><h2>Watch list</h2><div class="sub">os ativos que estás a seguir de perto e as tuas posições · junta ou tira qualquer favorito com o <b>botão direito</b> sobre o nome (no telemóvel: toque longo) · os alertas destes ativos chegam como <b>🚨 ALERTA PRIORITÁRIO</b></div></div></div>
-      <h3 class="np-h3">Posições abertas <span class="mu">(${P.length})</span></h3>
-      ${P.length ? `<div class="revwrap"><table class="revtbl wtbl"><tr><th>Ativo</th><th>Lado</th><th>Setup</th><th>Entrada</th><th>Agora</th><th>Resultado</th><th>Stop / alvo</th><th style="text-align:left">O que está a acontecer</th><th></th></tr>${posRows}</table></div>` : '<p class="mu">Nenhuma posição aberta. Usa “📌 Abri posição” na folha do ativo, no gráfico, na aba Setups ou com o botão direito sobre o nome.</p>'}
-      <h3 class="np-h3">A vigiar <span class="mu">(${W.length})</span></h3>
-      ${W.length ? `<div class="revwrap"><table class="revtbl wtbl"><tr><th>Ativo</th><th style="text-align:left">Setups em zona</th><th title="EMA 8/21 do Diário">EMA D 8/21</th><th>Último alerta</th><th></th></tr>${wRows}</table></div>` : '<p class="mu">Ainda não tens ativos na watch list. Carrega com o botão direito sobre o nome de um favorito, em qualquer aba.</p>'}
+    box.innerHTML = `<div class="bhead"><div><h2>📌 Trades</h2><div class="sub">os teus trades abertos · abres um na página do ativo (ou na aba Setups) com <b>📌 Abri posição</b> · o vigia avisa só no sentido <b>contra</b> o trade e nos timeframes do <b>setup</b> — se o trade mudar (ex.: Scalp → Swing) muda aqui o setup · o que avisar escolhe-se em 🔔 Alertas → 📌 Trades</div></div></div>
+      <h3 class="np-h3">Trades abertos <span class="mu">(${P.length})</span></h3>
+      ${P.length ? `<div class="revwrap"><table class="revtbl wtbl"><tr><th>Ativo</th><th>Lado</th><th>Setup</th><th>Entrada</th><th>Agora</th><th>Resultado</th><th>Stop / alvo</th><th style="text-align:left">O que está a acontecer</th><th></th></tr>${posRows}</table></div>` : '<p class="mu">Nenhum trade aberto. Usa “📌 Abri posição” na página do ativo ou na aba Setups.</p>'}
       <h3 class="np-h3">Os meus trades <span class="mu">(${H.length})</span></h3>
       ${H.length ? `<div class="np-hsum">${sum(H)}${by('su', (h) => h.su || '—')}${by('dir', (h) => (h.dir === 1 ? 'Long' : 'Short'))}</div><div class="revwrap"><table class="revtbl wtbl"><tr><th style="text-align:left">Ativo</th><th>Lado</th><th>Setup</th><th>Entrada → saída</th><th>Resultado</th><th>Duração</th><th></th></tr>${hRows}</table></div>` : '<p class="mu">Quando fechares uma posição, fica aqui com o resultado.</p>'}`;
     box.querySelectorAll('[data-open]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); npOpenAsset(a.dataset.open); }));
     box.querySelectorAll('[data-chart]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); if (a.dataset.tf) { selectedTf = a.dataset.tf; save('mss_tf', selectedTf); npKeepTf = true; } npOpenChart(a.dataset.chart); }));
     box.querySelectorAll('[data-pc]').forEach((b) => b.addEventListener('click', () => posClose(b.dataset.pc)));
-    box.querySelectorAll('[data-wx]').forEach((b) => b.addEventListener('click', () => wSet(b.dataset.wx, false)));
+    box.querySelectorAll('[data-pset]').forEach((sel) => sel.addEventListener('change', () => posSetSetup(sel.dataset.pset, sel.value)));
     box.querySelectorAll('[data-po]').forEach((b) => b.addEventListener('click', () => posDialog(b.dataset.po)));
     box.querySelectorAll('[data-hx]').forEach((b) => b.addEventListener('click', () => { if (!confirm('Apagar este trade do histórico?')) return; settings.posHist = (settings.posHist || []).filter((h) => h.id !== b.dataset.hx); save('mss_settings4', settings); npRenderWatch(); }));
   }
@@ -9612,7 +9584,7 @@ Usa só os números destes dados.`;
     return out;
   }
   const BOARD_TFS = [['1M', 'M'], ['1w', 'S'], ['1d', 'D'], ['4h', '4H']];
-  const ALK = { ict: 'Padrão ICT', ema: 'Cruzamento EMA 8/21', rz: 'Zona de reversão ⭐', brk: 'Quebra confirmada', tgt: 'Perto do alvo', line: 'Linha / canal', setup: 'Setup', conf: 'Confirmação', rev: 'Reversão', fvg: 'FVG', invalid: 'Invalidado', kz: 'Killzone', week: 'Liquidez', day: 'Liquidez', near: 'Perto da inversão', sma: 'SMA 200' };
+  const ALK = { ict: 'Padrão ICT', ema: 'Cruzamento EMA 8/21', pos: 'Trade aberto', month: 'Liquidez', brk: 'Quebra confirmada', tgt: 'Perto do alvo', line: 'Linha / canal', setup: 'Setup', conf: 'Confirmação', rev: 'Reversão', fvg: 'FVG', invalid: 'Invalidado', kz: 'Killzone', week: 'Liquidez', day: 'Liquidez', near: 'Perto da inversão', sma: 'SMA 200' };
   function npBoardRow(s) {
     const i = npInfo(s), f = i.f, T = (f && f.tfs) || {}, price = f && f.price, A = alCfg();
     const r = { s, price, chg: i.chg, rank: i.best ? i.best.rank * 1000 + (i.best.z.pullback || 0) : -1 };
@@ -9707,7 +9679,7 @@ Usa só os números destes dados.`;
     const h = $('#npAssetHead'); if (!h) return;
     const on = (settings.favs || []).includes(symbol), dd = data[selectedTf] || Object.values(data)[0];
     h.innerHTML = `<div><div class="np-kick">ATIVO</div><h2>${nmHtml(symbol, true)} <button class="np-ren" id="npMaxGo" title="Abrir já o gráfico maior (ao fechar voltas a esta página)">📈</button> <button class="np-ren" id="npRen" title="Mudar o nome que aparece (o ticker não muda)">✎</button></h2>${earnB(symbol)}</div><div><div class="px">${dd ? fmt(dd.price) : '…'}</div><div class="st"></div></div>
-      <div class="acts"><button id="npStar">${on ? '★ Nos favoritos' : '☆ Juntar aos favoritos'}</button>${on ? `<button id="npWatchB" title="Juntar / tirar da watch list">${wOn(symbol) ? '👁 Na watch list' : '👁 Vigiar'}</button><button id="npPosB" title="Abri posição neste ativo">📌 Abri posição</button><button id="npGoRev" title="Abre a aba Reversões só com este ativo">↗ Ver nas Reversões</button><button id="npGoSu" title="Abre a aba Setups só com este ativo">↗ Ver nos Setups</button><button id="npGoFv" title="Abre a aba FVG só com este ativo">↗ Ver nos FVG</button>${isRatio(symbol) ? '' : '<button id="npGoEma" title="Abre a aba EMA 8/21 D só com este ativo">↗ Ver na EMA 8/21 D</button>'}` : ''}${on ? '<button id="npReauto" title="Apaga todas as tuas marcas deste ativo e volta ao automático">⟲ Recriar gráfico em automático</button>' : ''}<button id="npAI" title="Copia um resumo completo deste ativo (todos os timeframes, setups, Fibonacci, liquidez, as tuas linhas e os rácios em que entra) para colares numa conversa com o Claude">📋 Copiar para IA</button> ${isSynth(symbol) ? '<button id="npImp" title="Escolhe os CSV exportados do TradingView (Mensal, Semanal, Diário, 4H, 1H) — podes escolher vários de uma vez">📥 Importar histórico (CSV)</button><input type="file" id="npImpF" accept=".csv,text/csv" multiple hidden>' : ''}${isRatio(symbol) ? `<button id="npInv" title="Abre o rácio ao contrário (${ratioLegs(symbol).reverse().join(' ÷ ')})">⇅ Inverter</button>` : ''}<button id="npBack" class="dark">← Voltar ${npFrom === 'board' ? 'aos favoritos' : npFrom === 'focus' ? 'ao Em foco' : npFrom === 'rev' ? 'às Reversões' : 'ao jornal'}</button></div>`;
+      <div class="acts"><button id="npStar">${on ? '★ Nos favoritos' : '☆ Juntar aos favoritos'}</button>${on ? `<button id="npPosB" title="Abri posição neste ativo">📌 Abri posição</button><button id="npGoRev" title="Abre a aba Reversões só com este ativo">↗ Ver nas Reversões</button><button id="npGoSu" title="Abre a aba Setups só com este ativo">↗ Ver nos Setups</button><button id="npGoFv" title="Abre a aba FVG só com este ativo">↗ Ver nos FVG</button>${isRatio(symbol) ? '' : '<button id="npGoEma" title="Abre a aba EMA 8/21 D só com este ativo">↗ Ver na EMA 8/21 D</button>'}` : ''}${on ? '<button id="npReauto" title="Apaga todas as tuas marcas deste ativo e volta ao automático">⟲ Recriar gráfico em automático</button>' : ''}<button id="npAI" title="Copia um resumo completo deste ativo (todos os timeframes, setups, Fibonacci, liquidez, as tuas linhas e os rácios em que entra) para colares numa conversa com o Claude">📋 Copiar para IA</button> ${isSynth(symbol) ? '<button id="npImp" title="Escolhe os CSV exportados do TradingView (Mensal, Semanal, Diário, 4H, 1H) — podes escolher vários de uma vez">📥 Importar histórico (CSV)</button><input type="file" id="npImpF" accept=".csv,text/csv" multiple hidden>' : ''}${isRatio(symbol) ? `<button id="npInv" title="Abre o rácio ao contrário (${ratioLegs(symbol).reverse().join(' ÷ ')})">⇅ Inverter</button>` : ''}<button id="npBack" class="dark">← Voltar ${npFrom === 'board' ? 'aos favoritos' : npFrom === 'focus' ? 'ao Em foco' : npFrom === 'rev' ? 'às Reversões' : 'ao jornal'}</button></div>`;
     $('#npBack').addEventListener('click', npBack);
     { const ord = npSorted(), k = ord.indexOf(symbol);
       if (k >= 0 && ord.length > 1) {   // setas fixas antes do nome (como no gráfico): nada muda de tamanho nem de lugar ao avançar
@@ -9729,7 +9701,7 @@ Usa só os números destes dados.`;
       const inf = document.createElement('div'); inf.className = 'np-syninfo'; inf.textContent = synthInfo(sym) || 'A ler o histórico guardado na conta…'; h.appendChild(inf);
       if (!synthCache[sym]) synthData(sym).then(() => { if (symbol === sym && npView === 'asset') inf.textContent = synthInfo(sym); }).catch((e) => { inf.textContent = e.message || String(e); });
     }
-    { const wb = $('#npWatchB'), pb = $('#npPosB'); if (wb) wb.addEventListener('click', () => wSet(symbol, !wOn(symbol))); if (pb) pb.addEventListener('click', () => posDialog(symbol)); }
+    { const pb = $('#npPosB'); if (pb) pb.addEventListener('click', () => posDialog(symbol)); }
     $('#npStar').addEventListener('click', () => { if ((settings.favs || []).includes(symbol)) { if (!removeFavOk(symbol)) return; settings.favs = settings.favs.filter((x) => x !== symbol); save('mss_settings4', settings); updateStar(); } else { addFavs([symbol]); if (!lsAll().some((L) => L.id === npKind) && lsAll().length) { const r = $('#npStar').getBoundingClientRect(); setTimeout(() => wMenuOpen(symbol, r.left, r.bottom + 4), 30); } } npRender(); });
     const ra = $('#npReauto'); if (ra) ra.addEventListener('click', () => recreateAuto(symbol));
   }
@@ -9800,7 +9772,7 @@ Usa só os números destes dados.`;
 
   // ---------- como no TradingView: o gráfico é o ecrã principal ----------
   // ☰ páginas (fecha o gráfico e abre a página) · escrever em cima do gráfico abre a pesquisa de ativo/timeframe
-  const PG = [['feed', 'Sinais'], ['board', 'Favoritos'], ['focus', 'Em foco'], ['rev', 'Reversões'], ['setups', 'Setups'], ['fvg', 'FVG'], ['ema', 'EMA 8/21 D'], ['ai', 'Análise IA'], ['bell', '🔔 Alertas'], ['bt', '📊 Backtest'], ['_set', '⚙ Definições'], ['_help', 'Ajuda']];
+  const PG = [['feed', 'Sinais'], ['board', 'Favoritos'], ['focus', 'Em foco'], ['rev', 'Reversões'], ['setups', 'Setups'], ['fvg', 'FVG'], ['ema', 'EMA 8/21 D'], ['ai', 'Análise IA'], ['watch', '📌 Trades'], ['bell', '🔔 Alertas'], ['bt', '📊 Backtest'], ['_set', '⚙ Definições'], ['_help', 'Ajuda']];
   function pgGo(id) {
     const m = $('#pgMenu'); if (m) m.style.display = 'none';
     if (editMode) { requestExitEdit(); if (editMode) return; }
