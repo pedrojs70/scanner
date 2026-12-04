@@ -145,9 +145,12 @@
     .chartbox .chartbar #editBtn::before, .chartbox .chartbar #maxBtn::before { content:''; position:absolute; left:-14px; top:3px; bottom:3px; width:1px; background:var(--line); pointer-events:none; }
     .chartbox .chartbar #dispBtn { order:3; margin-left:14px; }
     /* ferramentas de edição mais discretas: só ganham moldura ao passar o rato */
-    .chartbox:not(.editing) .chartbar #undoBtn, .chartbox:not(.editing) .chartbar #clearBtn, .chartbox:not(.editing) .chartbar #resetBtn { background:transparent; border-color:transparent; color:var(--muted); }
-    .chartbox:not(.editing) .chartbar #undoBtn:not(:disabled):hover, .chartbox:not(.editing) .chartbar #clearBtn:not(:disabled):hover, .chartbox:not(.editing) .chartbar #resetBtn:not(:disabled):hover { border-color:var(--line); color:var(--text); }
+    .chartbox:not(.editing) .chartbar #clearBtn, .chartbox:not(.editing) .chartbar #resetBtn { background:transparent; border-color:transparent; color:var(--muted); }
+    .chartbox:not(.editing) .chartbar #clearBtn:not(:disabled):hover, .chartbox:not(.editing) .chartbar #resetBtn:not(:disabled):hover { border-color:var(--line); color:var(--text); }
     .chartbar button.lyr:disabled { opacity:.4; cursor:default; }
+    /* ↶ ↷: com o mesmo aspeto dos outros botões (moldura, tamanho); sem nada para desfazer ficam esbatidos mas legíveis */
+    .chartbox .chartbar #undoBtn, .chartbox .chartbar #redoBtn { font-size:16px; font-weight:700; line-height:1; padding:4px 11px; min-width:36px; }
+    .chartbox .chartbar #undoBtn:disabled, .chartbox .chartbar #redoBtn:disabled { opacity:.55; }
   }
   .overlay { position:absolute; left:0; top:0; pointer-events:none; z-index:3; }
   #axPlus { position:absolute; z-index:6; display:none; width:20px; height:20px; padding:0; border-radius:4px; border:1px solid #1e88e5; background:#1e88e5; color:#fff; font:700 15px/18px Inter, system-ui, sans-serif; text-align:center; cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,.25); }
@@ -1009,7 +1012,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 4dez 13h52</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 4dez 13h58</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -1265,9 +1268,9 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       <button data-lm="line" title="Linha diagonal (Alt+T) — nasce com alerta de Preço e ICT">／</button>
       <button data-lm="hline" title="Linha horizontal = alerta de preço (Alt+H)">―</button>
       <button data-lm="vline" title="Linha vertical (Alt+V)">│</button>
-      <button data-lm="chan" title="Canal paralelo — nasce com alerta de Preço e ICT">▱</button>
-      <button data-lm="rect" title="Zona (retângulo) — nasce com alerta de Preço e ICT">▭</button>
-      <button data-lm="box" title="Caixa: marca uma zona do gráfico (datas e preços) que aparece em todos os timeframes — por exemplo, uma zona do 4H vista no 5m. Sem alertas">⬚</button>
+      <button data-lm="chan" title="Canal paralelo — nasce com alerta de Preço e ICT"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" style="display:block;margin:auto"><line x1="3.2" y1="10.3" x2="9.3" y2="4.2"/><line x1="8.7" y1="13.8" x2="14.8" y2="7.7"/><circle cx="2.4" cy="11.1" r="1.5"/><circle cx="10.1" cy="3.4" r="1.5"/><circle cx="7.9" cy="14.6" r="1.5"/><circle cx="15.6" cy="6.9" r="1.5"/></svg></button>
+      <button data-lm="rect" title="Zona de alerta (retângulo com linhas contínuas) — avisa no topo e no fundo; nasce com alerta de Preço e ICT">▭</button>
+      <button data-lm="box" title="Caixa guia (tracejada, roxa): marca uma zona do gráfico que aparece em todos os timeframes — por exemplo, uma zona do 4H vista no 5m. Sem alertas; cor e texto à escolha">⬚</button>
       <button data-lm="fib" title="Fibonacci (Alt+F) — com os teus modelos de níveis">φ</button>
       <button data-lm="pen" title="Lápis: rabisca com o rato carregado">✎</button>
       <button data-lm="text" title="Texto">T</button>
@@ -5658,6 +5661,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   let drawSel = null, dDrag = null, penPts = null, ruler = null, lastUK = 'l';
   const drawUndo = {};
   const userDraws = (sym) => ((settings.draws || {})[sym || symbol] || []);
+  const BOX_COLS = ['#7e57c2', '#1e88e5', '#26a69a', '#43a047', '#f5c518', '#fb8c00', '#e53935', '#90a4ae'];   // caixa guia: roxo de origem
   const dHere = (d) => (d.type === 'box' ? !Array.isArray(d.tfs) || d.tfs.includes(lnSel()) : d.tf === lnSel());   // a caixa aparece em todos os timeframes (ou nos escolhidos)
   function setDraws(ds, undoable) {
     settings.draws = settings.draws || {};
@@ -5682,7 +5686,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
         let x1 = X(d.t1), x2 = X(d.t2); const y1 = Y(d.p1), y2 = Y(d.p2); if ([x1, x2, y1, y2].some((v) => v == null)) continue;
         if (Math.abs(x2 - x1) < 2) { const m = (x1 + x2) / 2; x1 = m - 1; x2 = m + 1; }
         const c = d.col || '#7e57c2', xa = Math.min(x1, x2), ya = Math.min(y1, y2), w = Math.abs(x2 - x1), h = Math.max(1, Math.abs(y2 - y1));
-        g.fillStyle = c + '26'; g.fillRect(xa, ya, w, h); g.strokeStyle = c; g.lineWidth = sel ? 2 : 1; g.setLineDash(d === pv ? [5, 4] : []); g.strokeRect(xa, ya, w, h); g.setLineDash([]);
+        g.fillStyle = c + '1f'; g.fillRect(xa, ya, w, h); g.strokeStyle = c; g.lineWidth = sel ? 2 : 1.3; g.setLineDash([6, 4]); g.strokeRect(xa, ya, w, h); g.setLineDash([]);   // caixa guia: sempre tracejada
         if (d.name) { g.fillStyle = c; g.font = '12px Inter, sans-serif'; g.fillText(d.name, xa + 4, ya + 14); g.font = '11px Inter, sans-serif'; }
         if (sel && d !== pv) { dotAt(g, x1, y1); dotAt(g, x2, y2); }
         continue;
@@ -5722,7 +5726,6 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     if (lineMode === 'ruler') { if (!ruler || ruler.b) ruler = { a: q }; else { ruler.b = q; setLineMode(null); } lineHintUi(); return true; }
     if (lineMode === 'box') { linePts.push(q); if (linePts.length < 2) { lineHintUi(); return true; } const [a, b] = linePts; if (a.t === b.t || a.p === b.p) { linePts = [a]; return true; }
       setDraws(userDraws().concat(Object.assign(base, { type: 'box', t1: a.t, p1: a.p, t2: b.t, p2: b.p }))); setLineMode(null); drawSel = base.id;
-      const nm0 = prompt('Nome da caixa (opcional, aparece dentro dela):', ''); if (nm0 && nm0.trim()) setDraws(userDraws().map((x) => (x.id === base.id ? Object.assign({}, x, { name: nm0.trim().slice(0, 60) }) : x)), false);
       return true; }
     if (lineMode === 'fib') { linePts.push(q); if (linePts.length < 2) { lineHintUi(); return true; } const [a, b] = linePts; if (a.t === b.t && a.p === b.p) { linePts = [a]; return true; }
       setDraws(userDraws().concat(Object.assign(base, { type: 'fib', t1: a.t, p1: a.p, t2: b.t, p2: b.p, tpl: fibTpl(settings.fibTplDef).id }))); setLineMode(null); drawSel = base.id; return true; }
@@ -5748,16 +5751,17 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     const m = $('#drawMenu'); if (!m) return;
     const d = drawSel && !lineMode && linesOn() && userDraws().find((x) => x.id === drawSel && dHere(x));
     if (!d || dDrag) { m.style.display = 'none'; m.dataset.for = ''; return; }
-    const fk = d.id + '|' + (d.tpl || '') + '|' + fibTpls().map((t) => t.id + t.name).join() + '|' + JSON.stringify(d.tfs || null) + (d.name || '');
+    const fk = d.id + '|' + (d.tpl || '') + '|' + fibTpls().map((t) => t.id + t.name).join() + '|' + JSON.stringify(d.tfs || null) + (d.name || '') + '|' + (d.col || '');
     if (m.dataset.for !== fk) {
       m.dataset.for = fk;
-      m.innerHTML = `${d.type === 'fib' ? `<select data-dtpl title="Modelo de níveis">${fibTpls().map((t) => `<option value="${t.id}" ${t.id === fibTpl(d.tpl).id ? 'selected' : ''}>${npEsc(t.name)}</option>`).join('')}</select><button data-dfe title="Ver e mudar os níveis e as cores dos modelos">⚙ níveis</button>` : ''}${d.type === 'text' ? '<button data-dte title="Mudar o texto">✎ texto</button>' : ''}${d.type === 'box' ? `<button data-dbn title="Nome da caixa">✎ nome</button><button data-dbt title="Em que timeframes aparece">TF ${Array.isArray(d.tfs) ? d.tfs.length : 'todos'} ▾</button><span class="dbtf" style="display:none;width:100%">${LN_TFS().map((id) => `<label style="margin-right:6px;font-size:12px"><input type="checkbox" data-dbf="${id}" ${!Array.isArray(d.tfs) || d.tfs.includes(id) ? 'checked' : ''}>${tfLabel(id)}</label>`).join('')}</span>` : ''}<button data-ddel title="Apagar (Delete)">🗑</button>`;
+      m.innerHTML = `${d.type === 'fib' ? `<select data-dtpl title="Modelo de níveis">${fibTpls().map((t) => `<option value="${t.id}" ${t.id === fibTpl(d.tpl).id ? 'selected' : ''}>${npEsc(t.name)}</option>`).join('')}</select><button data-dfe title="Ver e mudar os níveis e as cores dos modelos">⚙ níveis</button>` : ''}${d.type === 'text' ? '<button data-dte title="Mudar o texto">✎ texto</button>' : ''}${d.type === 'box' ? `${BOX_COLS.map((c) => `<button data-dbc="${c}" title="Cor da caixa" style="width:18px;height:18px;padding:0;border-radius:50%;background:${c};opacity:1;margin:0 1px;box-shadow:${(d.col || BOX_COLS[0]) === c ? '0 0 0 2px var(--text, #fff)' : 'none'}"></button>`).join('')}<button data-dbn title="Escrever um texto dentro da caixa (opcional)">✎ texto</button><button data-dbt title="Em que timeframes aparece">TF ${Array.isArray(d.tfs) ? d.tfs.length : 'todos'} ▾</button><span class="dbtf" style="display:none;width:100%">${LN_TFS().map((id) => `<label style="margin-right:6px;font-size:12px"><input type="checkbox" data-dbf="${id}" ${!Array.isArray(d.tfs) || d.tfs.includes(id) ? 'checked' : ''}>${tfLabel(id)}</label>`).join('')}</span>` : ''}<button data-ddel title="Apagar (Delete)">🗑</button>`;
       ['pointerdown', 'mousedown', 'keydown'].forEach((ev) => m.addEventListener(ev, (e) => e.stopPropagation()));
       const ts = m.querySelector('[data-dtpl]'); if (ts) ts.addEventListener('change', () => { setDraws(userDraws().map((x) => (x.id === d.id ? Object.assign({}, x, { tpl: ts.value }) : x))); settings.fibTplDef = ts.value; save('mss_settings4', settings); });
       const fe = m.querySelector('[data-dfe]'); if (fe) fe.addEventListener('click', () => fibDlg(fibTpl(d.tpl).id));
       const te = m.querySelector('[data-dte]'); if (te) te.addEventListener('click', () => { const t = prompt('Texto:', d.txt || ''); if (t != null) setDraws(userDraws().map((x) => (x.id === d.id ? Object.assign({}, x, { txt: t.trim().slice(0, 120) }) : x))); });
       m.querySelector('[data-ddel]').addEventListener('click', () => { setDraws(userDraws().filter((x) => x.id !== d.id)); drawSel = null; });
-      const bn = m.querySelector('[data-dbn]'); if (bn) bn.addEventListener('click', () => { const t = prompt('Nome da caixa:', d.name || ''); if (t != null) setDraws(userDraws().map((x) => (x.id === d.id ? Object.assign({}, x, { name: t.trim().slice(0, 60) }) : x))); });
+      m.querySelectorAll('[data-dbc]').forEach((b) => b.addEventListener('click', () => { m.dataset.for = ''; setDraws(userDraws().map((x) => (x.id === d.id ? Object.assign({}, x, { col: b.dataset.dbc }) : x))); }));
+      const bn = m.querySelector('[data-dbn]'); if (bn) bn.addEventListener('click', () => { const t = prompt('Texto dentro da caixa (vazio = sem texto):', d.name || ''); if (t != null) setDraws(userDraws().map((x) => (x.id === d.id ? Object.assign({}, x, { name: t.trim().slice(0, 60) }) : x))); });
       const bt = m.querySelector('[data-dbt]'); if (bt) bt.addEventListener('click', () => { const w = m.querySelector('.dbtf'); w.style.display = w.style.display === 'none' ? 'block' : 'none'; });
       m.querySelectorAll('[data-dbf]').forEach((i) => i.addEventListener('change', () => { const on = [...m.querySelectorAll('[data-dbf]:checked')].map((x) => x.dataset.dbf); if (!on.includes(lnSel())) on.push(lnSel());
         const all = LN_TFS().every((id) => on.includes(id)); setDraws(userDraws().map((x) => { if (x.id !== d.id) return x; const o = Object.assign({}, x); if (all) delete o.tfs; else o.tfs = on; return o; })); m.dataset.for = ''; setTimeout(() => { const w = m.querySelector('.dbtf'); if (w) w.style.display = 'block'; }, 0); }));
