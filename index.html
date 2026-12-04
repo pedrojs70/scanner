@@ -1008,7 +1008,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 4dez 12h34</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 4dez 13h12</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -4698,12 +4698,15 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       b.title = `Criar alerta de preço em ${fmt(p)} (Alt+A)`;
     };
     const yOf = (ev) => { const r = el.getBoundingClientRect(), q = ev.touches ? ev.touches[0] || ev.changedTouches[0] : ev; return q ? { x: q.clientX - r.left, y: q.clientY - r.top } : null; };
-    el.addEventListener('mousemove', (ev) => { if (ev.target === b) return; const q = yOf(ev); if (q) place(q.y); });
+    let axT = null;   // tempo da vela debaixo do rato (para manter a cruz quando o rato passa para o +)
+    const keepCross = () => { const p = axPrice(); if (!p) return; let t = axT; if (t == null) { const d = data[selectedTf], c = d && d.candles && d.candles[d.candles.length - 1]; t = c ? (c.tt || Math.floor(c.t / 1000)) : null; } if (t != null) try { chart.setCrosshairPosition(p, t, candleSeries); } catch (e) {} };
+    el.addEventListener('mousemove', (ev) => { if (ev.target === b) { keepCross(); return; } const q = yOf(ev); if (q) { place(q.y); try { const t = chart.timeScale().coordinateToTime(q.x); if (t != null) axT = t; } catch (e) {} } });
     el.addEventListener('touchstart', (ev) => { if (ev.target === b) return; const q = yOf(ev); if (q) place(q.y); }, { passive: true });
     el.addEventListener('touchmove', (ev) => { const q = yOf(ev); if (q) place(q.y); }, { passive: true });
     el.addEventListener('mouseleave', () => { hideT = setTimeout(() => { if (!onBtn) { axY = null; b.style.display = 'none'; } }, 150); });
-    b.addEventListener('mouseenter', () => { onBtn = true; clearTimeout(hideT); });
-    b.addEventListener('mouseleave', () => { onBtn = false; });
+    b.addEventListener('mouseenter', () => { onBtn = true; clearTimeout(hideT); keepCross(); });
+    b.addEventListener('mousemove', () => keepCross());
+    b.addEventListener('mouseleave', () => { onBtn = false; });   // ao voltar ao gráfico a cruz segue outra vez o rato
     const stop = (ev) => { ev.stopPropagation(); };
     ['mousedown', 'mouseup', 'touchstart', 'touchend', 'pointerdown', 'pointerup', 'contextmenu', 'dblclick'].forEach((k) => b.addEventListener(k, stop, k.startsWith('touch') ? { passive: true } : false));
     b.addEventListener('click', (ev) => { ev.stopPropagation(); ev.preventDefault(); const p = axPrice(); if (!p) return; hzAdd(p); b.style.display = 'none'; onBtn = false; });
