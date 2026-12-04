@@ -254,6 +254,9 @@
   body:not([data-npv="bell"]) #npBell { display:none; }
   body[data-npv="ema"] #npFocus, body[data-npv="ema"] #npFilters, body[data-npv="ema"] #npFeedWrap, body[data-npv="ema"] #npRail { display:none; }
   body:not([data-npv="ema"]) #npEma { display:none; }
+  body:not([data-npv="div"]) #npDiv { display:none; }
+  body[data-npv="div"] #npFocus, body[data-npv="div"] #npFilters, body[data-npv="div"] #npFeedWrap, body[data-npv="div"] #npRail { display:none; }
+  body[data-np="1"][data-npv="div"] #np { max-width:none; }
   body[data-npv="res"] #npFocus, body[data-npv="res"] #npFilters, body[data-npv="res"] #npFeedWrap, body[data-npv="res"] #npRail { display:none; }
   body:not([data-npv="res"]) #npRes { display:none; }
   body[data-np="1"][data-npv="res"] #np { max-width:none; }
@@ -349,6 +352,11 @@
   .np-suw { margin:0; padding-left:18px; font-size:13.5px; line-height:1.7; }
   .np-suw a { color:var(--np-ink); }
   body[data-np="1"][data-npv="rev"] #np { max-width:none; }
+  #npDiv .bhead { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap; border-bottom:1px solid var(--np-ink); padding-bottom:8px; }
+  #npDiv .bhead h2 { font-family:Newsreader, Georgia, serif; font-size:34px; margin:0; line-height:1; }
+  #npDiv .bhead .sub { font-size:12.5px; color:var(--np-mu); margin-top:6px; }
+  #npDiv .revtbl td, #npDiv .revtbl th { text-align:left; } #npDiv .up { color:#2e7d32; font-weight:600; } #npDiv .dn { color:#c62828; font-weight:600; }
+  #npDiv .dvleg { font-size:12.5px; color:var(--np-mu); margin:10px 0 4px; line-height:1.6; }
   #npRev .bhead { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap; border-bottom:1px solid var(--np-ink); padding-bottom:8px; }
   #npRev .bhead h2 { font-family:Newsreader, Georgia, serif; font-size:34px; margin:0; line-height:1; }
   #npRev .bhead .sub { font-size:12.5px; color:var(--np-mu); margin-top:6px; }
@@ -828,7 +836,7 @@
 .tabbar .tadd { border:1px dashed var(--np-ln, var(--line)); background:none; border-radius:6px; padding:3px 10px; cursor:pointer; font-size:15px; color:inherit; flex:0 0 auto; }
 body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
  .ematbl .e7 { text-align:right; padding-left:6px !important; padding-right:6px !important; font-variant-numeric:tabular-nums; white-space:nowrap; } .ematbl th.e7 { font-size:11px; }
-  body[data-npv="feed"] .np-tabs [data-tab="feed"], body[data-npv="board"] .np-tabs [data-tab="board"], body[data-npv="focus"] .np-tabs [data-tab="focus"], body[data-npv="rev"] .np-tabs [data-tab="rev"], body[data-npv="setups"] .np-tabs [data-tab="setups"], body[data-npv="fvg"] .np-tabs [data-tab="fvg"], body[data-npv="ai"] .np-tabs [data-tab="ai"], body[data-npv="watch"] .np-tabs [data-tab="watch"], body[data-npv="bell"] .np-tabs [data-tab="bell"], body[data-npv="ema"] .np-tabs [data-tab="ema"], body[data-npv="res"] .np-tabs [data-tab="res"], body[data-npv="bt"] .np-tabs [data-tab="bt"] { background:var(--np-ink) !important; color:var(--np-bg); }
+  body[data-npv="feed"] .np-tabs [data-tab="feed"], body[data-npv="board"] .np-tabs [data-tab="board"], body[data-npv="focus"] .np-tabs [data-tab="focus"], body[data-npv="rev"] .np-tabs [data-tab="rev"], body[data-npv="setups"] .np-tabs [data-tab="setups"], body[data-npv="fvg"] .np-tabs [data-tab="fvg"], body[data-npv="ai"] .np-tabs [data-tab="ai"], body[data-npv="watch"] .np-tabs [data-tab="watch"], body[data-npv="bell"] .np-tabs [data-tab="bell"], body[data-npv="ema"] .np-tabs [data-tab="ema"], body[data-npv="div"] .np-tabs [data-tab="div"], body[data-npv="res"] .np-tabs [data-tab="res"], body[data-npv="bt"] .np-tabs [data-tab="bt"] { background:var(--np-ink) !important; color:var(--np-bg); }
   .np-day-ai.wait, button.np-day-ai.wait { background:#777 !important; }
   /* fora da edição: indicadores + Fibonacci + mostrar/esconder linhas; dentro da edição: só as ferramentas de desenho (Linha, Canal, Íman) */
   .chartbox.editing #lineTools { display:none !important; }
@@ -1014,13 +1022,13 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 4dez 21h36</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 4dez 22h01</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
   <div class="np-bar"><form id="npSearch" autocomplete="off" style="position:relative"><span class="np-sic" aria-hidden="true">⌕</span><input id="npQ" type="search" placeholder="Abrir ou juntar ativo…" aria-label="Abrir ou juntar ativo" spellcheck="false" autocomplete="off" data-lpignore="true" data-1p-ignore="true"><button type="button" id="npQX" class="np-qx" title="Apagar" aria-label="Apagar">✕</button><div id="npSug" class="sug"></div></form><a href="#" id="npMulti" class="np-multi" title="Colar ou importar a lista de rácios do TradingView e juntar todos de uma vez (também serve para ativos individuais)">＋ Adicionar rácios</a>
     <div id="npFilters" class="np-filters"><button data-f="today" class="on">Hoje</button><button data-f="week">Esta semana</button></div></div>
-  <nav id="npTabs" class="np-tabs" aria-label="Páginas"><button type="button" data-tab="chart" title="O gráfico, no separador onde estavas (mesmo ativo, timeframe e zoom)">📈 Gráfico</button><button type="button" data-tab="feed">Sinais</button><button type="button" data-tab="board">Favoritos</button><button type="button" data-tab="focus">Em foco</button><button type="button" data-tab="rev">Reversões</button><button type="button" data-tab="setups">Setups</button><button type="button" data-tab="fvg">FVG</button><button type="button" data-tab="ema">EMA 8/21 D</button><button type="button" data-tab="res" title="Os números das empresas: avaliação, margens, dívida, analistas, dividendos">💼 Resultados</button><button type="button" data-tab="ai">Análise IA</button><button type="button" data-tab="watch" title="Os teus trades abertos e o histórico">📌 Trades</button><button type="button" data-tab="bell">🔔 Alertas</button><button type="button" data-tab="bt" class="np-tab-bt">📊 Backtest</button></nav>
+  <nav id="npTabs" class="np-tabs" aria-label="Páginas"><button type="button" data-tab="chart" title="O gráfico, no separador onde estavas (mesmo ativo, timeframe e zoom)">📈 Gráfico</button><button type="button" data-tab="feed">Sinais</button><button type="button" data-tab="board">Favoritos</button><button type="button" data-tab="focus">Em foco</button><button type="button" data-tab="rev">Reversões</button><button type="button" data-tab="setups">Setups</button><button type="button" data-tab="fvg">FVG</button><button type="button" data-tab="ema">EMA 8/21 D</button><button type="button" data-tab="div" title="Os ativos da lista com divergência RSI ativa no timeframe que escolheres">Divergências</button><button type="button" data-tab="res" title="Os números das empresas: avaliação, margens, dívida, analistas, dividendos">💼 Resultados</button><button type="button" data-tab="ai">Análise IA</button><button type="button" data-tab="watch" title="Os teus trades abertos e o histórico">📌 Trades</button><button type="button" data-tab="bell">🔔 Alertas</button><button type="button" data-tab="bt" class="np-tab-bt">📊 Backtest</button></nav>
   <div id="npStrip"></div>
   <div class="np-cols">
     <aside id="npRail"></aside>
@@ -1034,6 +1042,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       <div id="npFvg"></div>
       <div id="npBell"></div>
       <div id="npEma"></div>
+      <div id="npDiv"></div>
       <div id="npRes"></div>
       <div id="npBt"></div>
       <div id="npAiTab"></div>
@@ -7193,7 +7202,7 @@ function motor_() {
   // a lista ativa: uma só para a app toda (como no TradingView); sem "Todos"
   const curL = () => { const Ls = lsAll(); let id = settings.curList || settings.sideLst; if (!Ls.some((L) => L.id === id)) id = Ls[0] ? Ls[0].id : null; return id; };
   const npInL = (s) => { const id = curL(); if (!id) return true; const L = lsAll().find((x) => x.id === id); return !!L && (L.syms || []).includes(s); };
-  function lsSelect(id) { if (!lsAll().some((L) => L.id === id) || id === settings.curList) return; settings.curList = settings.sideLst = id; save('mss_settings4', settings); try { sideCur = null; sideRender(); } catch (e) {} npRender(); }
+  function lsSelect(id) { if (!lsAll().some((L) => L.id === id) || id === settings.curList) return; settings.curList = settings.sideLst = id; save('mss_settings4', settings); try { sideCur = null; sideRender(); } catch (e) {} try { symNavUi(); } catch (e) {} npRender(); }
   document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-lsel]'); if (b) lsSelect(b.dataset.lsel); }, true);
   // 📈 dentro de uma linha que já é um link (Top do dia): abre o gráfico no timeframe da zona, sem abrir a folha do ativo
   document.addEventListener('click', (e) => { const c = e.target.closest && e.target.closest('[data-dchart]'); if (!c) return; e.preventDefault(); e.stopPropagation();
@@ -8690,6 +8699,58 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     box.querySelectorAll('[data-ech]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); selectedTf = '1d'; save('mss_tf', selectedTf); npKeepTf = true; npOpenChart(a.dataset.ech); }));
     box.querySelectorAll('[data-open]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); npOpenAsset(a.dataset.open); }));
   }
+  // ---------- 〰 DIVERGÊNCIAS: os ativos da lista com divergência RSI ativa no timeframe escolhido ----------
+  // o mesmo cálculo do gráfico, da coluna Div., das Reversões e da análise IA (divergences(d), "viva"): conta enquanto existir, sem limite de idade
+  const DV_TFS = ['1M', '1w', '1d', '4h', '1h'];
+  let npDivTf = '1d';
+  const dvData = (s, id) => { const f = favData[s] && favData[s].tfs; if (!f) return null; const d = id === '4h' ? f['4h'] || f['4hc'] : f[id]; return d && d.closed && d.candles ? d : null; };
+  const dvLive = (d) => { try { return divergences(d).filter((x) => x.live).pop() || null; } catch (e) { return null; } };
+  function dvRows() {
+    const out = [];
+    for (const s of settings.favs || []) for (const id of DV_TFS) {
+      const d = dvData(s, id); if (!d) continue; const v = dvLive(d); if (!v) continue;
+      const sn = d.ext && d.ext.snap, zone = !!(sn && sn.trend === v.dir && isFinite(sn.pullback) && sn.pullback >= 50);
+      out.push({ s, id, d, v, sn, zone, ago: d.closed.length - 1 - v.b.i, pr: d.price != null ? d.price : d.closed[d.closed.length - 1].c });
+    }
+    return out;
+  }
+  function npShowDiv() {
+    if (editMode) { requestExitEdit(); if (editMode) return; }
+    npView = 'div'; document.body.dataset.npv = 'div'; clearInterval(npPxTimer);
+    npRender(); window.scrollTo(0, 0); scanFavs(false); navPush({ v: 'div' });
+  }
+  function npRenderDiv() { npFQKeep('npDivQ', npRenderDiv0); }
+  function npRenderDiv0() {
+    const box = $('#npDiv'); if (!box) return;
+    const all = dvRows().filter((r) => npFavMatch(r.s, npFQ) && npInL(r.s)), list = all.filter((r) => r.id === npDivTf);
+    const cnt = (id) => all.filter((r) => r.id === id).length;
+    const others = (r) => all.filter((x) => x.s === r.s && x.id !== r.id).sort((a, b) => DV_TFS.indexOf(a.id) - DV_TFS.indexOf(b.id));
+    const dirT = (v) => (v.dir === 1 ? '<span class="up">🟢 positiva</span>' : '<span class="dn">🔴 negativa</span>');
+    const nmC = (r) => `<td class="nm"><a href="#" class="np-chi" data-dvch="${npEsc(r.s)}" data-tf="${r.id}" title="Abrir o gráfico no ${tfLabel(r.id)}">📈</a><a href="#" data-open="${npEsc(r.s)}"><b>${npEsc(nm(r.s))}</b></a>${wIc(r.s)}${nm(r.s) !== r.s ? `<div class="mu" style="font-size:11px;margin-left:24px">${r.s}</div>` : ''}</td>`;
+    const zC = (r) => { const sn = r.sn; if (!sn || !sn.trend) return '<td><span class="mu">—</span></td>';
+      if (r.zone) return `<td title="A tendência principal do ${tfLabel(r.id)} está em correção (≥ 50%) e a divergência é no sentido da tendência: a favor da reversão">⭐ <b>em zona</b><div class="mu small">${r.v.dir === 1 ? 'desconto' : 'premium'} · correção ${pct(sn.pullback)}</div></td>`;
+      return `<td class="small" title="Tendência principal do ${tfLabel(r.id)} e correção da perna"><span class="mu">não</span><div class="mu">tendência ${sn.trend === 1 ? 'a subir' : 'a descer'} · correção ${pct(sn.pullback)}</div></td>`; };
+    const oC = (r) => { const o = others(r); if (!o.length) return '<td><span class="mu">—</span></td>';
+      return `<td class="small">${o.map((x) => x.v.dir === r.v.dir ? `Divergência também no <b>${tfLabel(x.id)}</b>` : `<span class="wn">⚠ ${x.v.dir === 1 ? 'positiva' : 'negativa'} no <b>${tfLabel(x.id)}</b></span>`).join('<br>')}</td>`; };
+    const row = (r) => `<tr>${nmC(r)}<td>${dirT(r.v)}</td><td class="small"><b>${r.ago === 0 ? 'última vela' : r.ago === 1 ? 'há 1 vela' : `há ${r.ago} velas`}</b><div class="mu">2.º ${r.v.dir === 1 ? 'fundo' : 'topo'} · ${r.v.b.i - r.v.a.i} velas entre os dois</div></td>
+      <td class="small" title="Os dois ${r.v.dir === 1 ? 'fundos' : 'topos'} do preço">${fmt(r.v.a.p)} → ${fmt(r.v.b.p)}<div class="mu">${r.v.dir === 1 ? 'fundo mais baixo' : 'topo mais alto'} · agora ${pct((r.pr - r.v.b.p) / r.v.b.p * 100, true)}</div></td>
+      <td class="small" title="O RSI 14 nos dois pontos">${r.v.ra.toFixed(1).replace(".", ",")} → ${r.v.rb.toFixed(1).replace(".", ",")}<div class="mu">RSI ${r.v.dir === 1 ? 'a subir' : 'a descer'}</div></td>${zC(r)}${oC(r)}</tr>`;
+    const D_ = (c, th) => thS('dvg', c, th);
+    const head = `<tr>${D_('nm', '<th title="Ordem alfabética' + SRT_TIP + '">Ativo</th>')}${D_('dir', '<th title="🟢 positiva: o preço fez um fundo mais baixo e o RSI um fundo mais alto (a força vendedora a acabar) · 🔴 negativa: o preço fez um topo mais alto e o RSI um topo mais baixo (a força compradora a acabar). Ordenar: positivas primeiro' + SRT_TIP + '">Divergência</th>')}${D_('ago', '<th title="Há quantas velas foi o 2.º ponto da divergência. Conta enquanto o preço não passar esse ponto, por mais antiga que seja. Ordenar: as mais recentes primeiro' + SRT_TIP + '">Desde</th>')}${D_('pr', '<th title="Os dois pontos do preço e a distância do preço de agora ao 2.º. Ordenar: o preço mais perto do 2.º ponto primeiro' + SRT_TIP + '">Preço</th>')}${D_('rsi', '<th title="O RSI 14 nos dois pontos. Ordenar: a maior diferença primeiro' + SRT_TIP + '">RSI</th>')}${D_('zona', '<th title="⭐ em zona: a tendência principal deste timeframe está em correção (≥ 50%) e a divergência aponta para a reversão — positiva em zona de desconto, negativa em zona premium. É quando a divergência vale mais. Ordenar: em zona primeiro' + SRT_TIP + '">⭐ Em zona</th>')}${D_('oth', '<th title="Divergências ativas deste ativo noutros timeframes: no mesmo sentido, ou ⚠ no sentido contrário. Ordenar: mais timeframes a favor primeiro' + SRT_TIP + '">Noutros TF</th>')}</tr>`;
+    const DR = { nm: (r) => nm(r.s), dir: (r) => (r.v.dir === 1 ? 0 : 1), ago: (r) => r.ago, pr: (r) => Math.abs((r.pr - r.v.b.p) / r.v.b.p), rsi: (r) => -Math.abs(r.v.rb - r.v.ra), zona: (r) => (r.zone ? 0 : 1), oth: (r) => -others(r).filter((x) => x.v.dir === r.v.dir).length };
+    SRT_R.dvg = npRenderDiv0;
+    const base = list.slice().sort((a, b) => (a.zone === b.zone ? a.ago - b.ago : a.zone ? -1 : 1));
+    const nod = (settings.favs || []).filter((s) => npInL(s) && !dvData(s, npDivTf)).length;
+    box.innerHTML = `<div class="bhead"><div><h2>Divergências</h2><div class="sub">Divergência RSI 14 ativa em cada timeframe (o mesmo cálculo do gráfico, das Reversões e da análise IA) · aparece enquanto existir: sai quando o preço passa o 2.º ponto ou o RSI faz um ponto novo · ⭐ em zona primeiro, depois as mais recentes${nod ? ` · ${nod} sem dados neste timeframe ainda` : ''} · ${favProg || ''}</div></div></div>
+      ${npFQBox('npDivQ', 'Procurar (ex.: ouro, GC=F)…')}
+      <div class="revbar"><div class="np-ff">${DV_TFS.map((id) => `<button data-dvt="${id}" class="${npDivTf === id ? 'on' : ''}">${tfLabel(id)}<span>${cnt(id)}</span></button>`).join('')}</div></div>
+      <div class="dvleg">🟢 <b>positiva</b>: o preço faz um fundo mais baixo mas o RSI faz um fundo mais alto — a força vendedora está a acabar (possível subida) · 🔴 <b>negativa</b>: o preço faz um topo mais alto mas o RSI faz um topo mais baixo — a força compradora está a acabar (possível descida) · ⭐ <b>em zona</b>: a divergência aparece na zona de correção da tendência principal (positiva em desconto, negativa em premium) — é aí que vale mais; sozinha é um sinal fraco · pontos com ${Math.max(2, +settings.divPivot || 5)} velas de cada lado (Definições)</div>
+      <div class="revwrap"><table class="revtbl">${head}${srtList('dvg', base, DR).map(row).join('') || `<tr><td colspan="7" class="mu">${!Object.keys(favData).length ? 'a carregar os favoritos…' : `Nenhum ativo desta lista com divergência ativa no ${tfLabel(npDivTf)}.`}</td></tr>`}</table></div>`;
+    npFQWire('npDivQ', npRenderDiv0);
+    box.querySelectorAll('[data-dvt]').forEach((b) => b.addEventListener('click', () => { npDivTf = b.dataset.dvt; npRenderDiv0(); }));
+    box.querySelectorAll('[data-dvch]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); selectedTf = a.dataset.tf; save('mss_tf', selectedTf); npKeepTf = true; npOpenChart(a.dataset.dvch); }));
+    box.querySelectorAll('[data-open]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); npOpenAsset(a.dataset.open); }));
+  }
   // ---------- 💼 RESULTADOS: os números das empresas (Yahoo, pelo worker /fund; guardados 24 h no aparelho) ----------
   let fund = (() => { try { return JSON.parse(localStorage.getItem('mss_fund') || '{}'); } catch (e) { return {}; } })(), fundBusy = false, fundNoWk = false, fundProg = null, npResK = 'all', npResOpen = null;
   async function loadFund(force) {
@@ -9548,7 +9609,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     box.querySelectorAll('[data-open]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); npOpenAsset(a.dataset.open); }));
     box.querySelectorAll('[data-chart]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); selectedTf = a.dataset.tf; save('mss_tf', selectedTf); npKeepTf = true; npOpenChart(a.dataset.chart); }));
   }
-  function npRender() { if (document.body.dataset.np !== '1') return; lsMigrate(); try { pAlMigrate(); lnIctMigrate(); } catch (e) {} if (npView === 'feed') { npRenderRail(); npRenderFocus(); npRenderFeed(); } else if (npView === 'board') npRenderBoard(); else if (npView === 'focus') npRenderFocusAll(); else if (npView === 'rev') npRenderRev(); else if (npView === 'setups') npRenderSetups(); else if (npView === 'fvg') npRenderFvg(); else if (npView === 'bell') npRenderBell(); else if (npView === 'ema') npRenderEma(); else if (npView === 'res') npRenderRes(); else if (npView === 'bt') npRenderBt(); else if (npView === 'ai') npRenderAiTab(); else if (npView === 'watch') npRenderWatch(); else npRenderAssetHead(); npSyncStatus(); }
+  function npRender() { if (document.body.dataset.np !== '1') return; lsMigrate(); try { pAlMigrate(); lnIctMigrate(); } catch (e) {} if (npView === 'feed') { npRenderRail(); npRenderFocus(); npRenderFeed(); } else if (npView === 'board') npRenderBoard(); else if (npView === 'focus') npRenderFocusAll(); else if (npView === 'rev') npRenderRev(); else if (npView === 'setups') npRenderSetups(); else if (npView === 'fvg') npRenderFvg(); else if (npView === 'bell') npRenderBell(); else if (npView === 'ema') npRenderEma(); else if (npView === 'div') npRenderDiv(); else if (npView === 'res') npRenderRes(); else if (npView === 'bt') npRenderBt(); else if (npView === 'ai') npRenderAiTab(); else if (npView === 'watch') npRenderWatch(); else npRenderAssetHead(); npSyncStatus(); }
   function npBack() {
     if (npFrom === 'board') { npShowBoard(); setTimeout(() => window.scrollTo(0, npBoardY), 30); }
     else if (npFrom === 'focus') { npShowFocusAll(); setTimeout(() => window.scrollTo(0, npBoardY), 30); }
@@ -9559,6 +9620,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     else if (npFrom === 'fvg') { npShowFvg(); setTimeout(() => window.scrollTo(0, npBoardY), 30); }
     else if (npFrom === 'bell') { npShowBell(); setTimeout(() => window.scrollTo(0, npBoardY), 30); }
     else if (npFrom === 'ema') { npShowEma(); setTimeout(() => window.scrollTo(0, npBoardY), 30); }
+    else if (npFrom === 'div') { npShowDiv(); setTimeout(() => window.scrollTo(0, npBoardY), 30); }
     else if (npFrom === 'res') { npShowRes(); setTimeout(() => window.scrollTo(0, npBoardY), 30); }
     else if (npFrom === 'bt') { npShowBt(); setTimeout(() => window.scrollTo(0, npBoardY), 30); }
     else npShowFeed();
@@ -9960,6 +10022,7 @@ Usa só os números destes dados.`;
       else if (st.v === 'fvg') { if (npView !== 'fvg') npShowFvg(); }
       else if (st.v === 'bell') { if (npView !== 'bell') npShowBell(); }
       else if (st.v === 'ema') { if (npView !== 'ema') npShowEma(); }
+      else if (st.v === 'div') { if (npView !== 'div') npShowDiv(); }
       else if (st.v === 'res') { if (npView !== 'res') npShowRes(); }
       else if (st.v === 'bt') { if (npView !== 'bt') npShowBt(); }
       else if (st.v === 'ai') { if (npView !== 'ai') npShowAiTab(); }
@@ -9996,7 +10059,7 @@ Usa só os números destes dados.`;
 
   // ---------- como no TradingView: o gráfico é o ecrã principal ----------
   // ☰ páginas (fecha o gráfico e abre a página) · escrever em cima do gráfico abre a pesquisa de ativo/timeframe
-  const PG = [['feed', 'Sinais'], ['board', 'Favoritos'], ['focus', 'Em foco'], ['rev', 'Reversões'], ['setups', 'Setups'], ['fvg', 'FVG'], ['ema', 'EMA 8/21 D'], ['res', '💼 Resultados'], ['ai', 'Análise IA'], ['watch', '📌 Trades'], ['bell', '🔔 Alertas'], ['bt', '📊 Backtest'], ['_set', '⚙ Definições'], ['_help', 'Ajuda']];
+  const PG = [['feed', 'Sinais'], ['board', 'Favoritos'], ['focus', 'Em foco'], ['rev', 'Reversões'], ['setups', 'Setups'], ['fvg', 'FVG'], ['ema', 'EMA 8/21 D'], ['div', 'Divergências'], ['res', '💼 Resultados'], ['ai', 'Análise IA'], ['watch', '📌 Trades'], ['bell', '🔔 Alertas'], ['bt', '📊 Backtest'], ['_set', '⚙ Definições'], ['_help', 'Ajuda']];
   function pgGo(id) {
     const m = $('#pgMenu'); if (m) m.style.display = 'none';
     if (editMode) { requestExitEdit(); if (editMode) return; }
@@ -10134,7 +10197,7 @@ Usa só os números destes dados.`;
     const sameSym = symbol === s, wantTf = npKeepTf ? selectedTf : '1d'; npKeepTf = false;
     if (tabT) { tabT.tf = wantTf === '4hc' ? '4h' : wantTf; tabSave(); }
     if (selectedTf !== wantTf) { selectedTf = wantTf; save('mss_tf', wantTf); if (sameSym) setTimeout(() => { try { if (!data[wantTf]) loadAll(); else { renderTable(); renderPrev(); renderChart(false); updateEditUi(); } } catch (e) {} }, 0); }
-    if (npView !== 'asset') { npFrom = npView; if (npView === 'board' || npView === 'focus' || npView === 'rev' || npView === 'setups' || npView === 'fvg' || npView === 'ai' || npView === 'watch' || npView === 'ema' || npView === 'res') npBoardY = window.scrollY; }
+    if (npView !== 'asset') { npFrom = npView; if (npView === 'board' || npView === 'focus' || npView === 'rev' || npView === 'setups' || npView === 'fvg' || npView === 'ai' || npView === 'watch' || npView === 'ema' || npView === 'div' || npView === 'res') npBoardY = window.scrollY; }
     if (symbol !== s) swapSym(s);
     npView = 'asset'; document.body.dataset.npv = 'asset'; renderTabs();
     npMountDetail(); npRender(); window.scrollTo(0, 0);
@@ -10144,12 +10207,12 @@ Usa só os números destes dados.`;
   let npChartDirect = false, chartOrigin = null;
   // ---------- ‹ › ativo anterior / seguinte dos favoritos, sem sair do gráfico (e continuando a editar, se estavas a editar) ----------
   let pendingNav = null;
-  const symNavList = () => (settings.favs || []).slice();
+  const symNavList = () => { const lk = curL(), lst = lsAll().find((x) => x.id === lk); return (settings.favs || []).filter((s) => !lst || (lst.syms || []).includes(s)); };
   function symNavTarget(dir) { const l = symNavList(); if (l.length < 1) return null; const i = l.indexOf(symbol); return i < 0 ? l[dir > 0 ? 0 : l.length - 1] : l[(i + dir + l.length) % l.length]; }
   function symNavUi() {
     const l = symNavList(), box = $('#symNav'); if (!box) return; box.style.display = l.length > 1 || (l.length === 1 && l[0] !== symbol) ? '' : 'none';
     const p = symNavTarget(-1), n = symNavTarget(1);
-    if (p) $('#prevSym').title = `Ativo anterior dos favoritos: ${nm(p)}`; if (n) $('#nextSym').title = `Ativo seguinte dos favoritos: ${nm(n)}`;
+    if (p) $('#prevSym').title = `Ativo anterior desta lista: ${nm(p)}`; if (n) $('#nextSym').title = `Ativo seguinte desta lista: ${nm(n)}`;
   }
   function symNavGo(dir) {
     const s = symNavTarget(dir); if (!s || s === symbol) return;
@@ -10255,7 +10318,7 @@ Usa só os números destes dados.`;
     $('#npHome').addEventListener('click', (e) => { e.preventDefault(); npShowFeed(); });
     document.querySelectorAll('#npFilters button').forEach((b) => b.addEventListener('click', () => npSetFilter(b.dataset.f)));
     const q = $('#npQ'), sug = $('#npSug');
-    document.querySelectorAll('#npTabs [data-tab]').forEach((b) => b.addEventListener('click', () => { const t = b.dataset.tab; if (t === 'chart') { try { chartHomeBoot(true); } catch (e) {} return; } npOnly = null; if (t === 'board') npShowBoard(); else if (t === 'focus') npShowFocusAll(); else if (t === 'rev') npShowRev(); else if (t === 'setups') npShowSetups(); else if (t === 'fvg') npShowFvg(); else if (t === 'bell') npShowBell(); else if (t === 'ema') npShowEma(); else if (t === 'res') npShowRes(); else if (t === 'bt') npShowBt(); else if (t === 'ai') npShowAiTab(); else if (t === 'watch') npShowWatch(); else npShowFeed(); }));
+    document.querySelectorAll('#npTabs [data-tab]').forEach((b) => b.addEventListener('click', () => { const t = b.dataset.tab; if (t === 'chart') { try { chartHomeBoot(true); } catch (e) {} return; } npOnly = null; if (t === 'board') npShowBoard(); else if (t === 'focus') npShowFocusAll(); else if (t === 'rev') npShowRev(); else if (t === 'setups') npShowSetups(); else if (t === 'fvg') npShowFvg(); else if (t === 'bell') npShowBell(); else if (t === 'ema') npShowEma(); else if (t === 'div') npShowDiv(); else if (t === 'res') npShowRes(); else if (t === 'bt') npShowBt(); else if (t === 'ai') npShowAiTab(); else if (t === 'watch') npShowWatch(); else npShowFeed(); }));
     const qx = $('#npQX'), qxSync = () => $('#npSearch').classList.toggle('has', !!q.value);
     q.addEventListener('input', qxSync); qx.addEventListener('mousedown', (e) => e.preventDefault());
     qx.addEventListener('click', () => { clearTimeout(tq); q.value = ''; sug.style.display = 'none'; qxSync(); q.focus(); });
@@ -10503,6 +10566,8 @@ Usa só os números destes dados.`;
     $('#maxX').addEventListener('click', () => toggleMax(false));
     try { initChartHome(); } catch (e) { console.error(e); }
     { const b = $('#stBtn'); if (b) { b.classList.toggle('on', !settings.structHide); b.addEventListener('click', structToggle); } }
+    // cada vez que a app abre (reload): o gráfico vem com o Painel aberto na Lista; fechar com 📋 Painel só vale até ao próximo reload (no telemóvel não)
+    if (!sideMob()) { settings.sideOn = true; settings.sideTab = 'lst'; }
     sideTab = ['fired', 'act', 'sig', 'lst'].includes(settings.sideTab) ? settings.sideTab : 'fired';
     $('#sidePBtn').addEventListener('click', () => { sideShow(!$('.chartbox').classList.contains('sidep')); setTimeout(() => { try { mcPlace(); } catch (e) {} }, 60); });
     { const b = $('#mcBtn'); b.addEventListener('click', mcToggle); const n = +settings.multi || 0; b.classList.toggle('on', n > 0); b.textContent = n === 4 ? '⊞ 4' : n === 2 ? '◫ 2' : '▢ 1'; }
