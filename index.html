@@ -1014,7 +1014,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 4dez 21h24</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 4dez 21h36</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -5523,8 +5523,10 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     const ta = l.hz ? Math.min(Math.min(l.t1, l.t2), tOfIdx(ts.coordinateToLogical(0))) : Math.min(l.t1, l.t2), tb = lnExt(l) ? Math.max(tEnd, Math.max(l.t1, l.t2)) : Math.max(l.t1, l.t2);
     const K = 48, polys = offs.map((o) => { const pts = []; for (let k = 0; k <= K; k++) { const t = ta + (tb - ta) * k / K; pts.push([X(t), Y(lnVal(l, t, o))]); } return pts; });
     const segs = []; polys.forEach((P) => { for (let k = 1; k < P.length; k++) segs.push([P[k - 1][0], P[k - 1][1], P[k][0], P[k][1]]); });
-    const h1 = [X(l.t1), Y(l.p1)], h2 = [X(l.t2), Y(l.p2)], tm = (l.t1 + l.t2) / 2, h3 = l.type === 'chan' ? [X(tm), Y(lnVal(l, tm, l.off || 0))] : null;
-    return { segs, polys, h1, h2, h3 };
+    const h1 = [X(l.t1), Y(l.p1)], h2 = [X(l.t2), Y(l.p2)], tm = (l.t1 + l.t2) / 2, ch = l.type === 'chan', h3 = ch ? [X(tm), Y(lnVal(l, tm, l.off || 0))] : null;
+    // canal/zona: 6 bolinhas (como no TradingView) — as 2 pontas de cada linha e o meio de cada linha
+    const h4 = ch ? [X(l.t1), Y(lnVal(l, l.t1, l.off || 0))] : null, h5 = ch ? [X(l.t2), Y(lnVal(l, l.t2, l.off || 0))] : null, h6 = ch ? [X(tm), Y(lnVal(l, tm, 0))] : null;
+    return { segs, polys, h1, h2, h3, h4, h5, h6 };
   }
   function drawUserLines(g) {
     if (!data[selectedTf]) return;
@@ -5544,7 +5546,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       PL.forEach((P) => { g.beginPath(); P.forEach((q, k) => (k ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.stroke(); }); g.setLineDash([]);
       if ((l.alert || fd) && !sel && l !== pv) { g.font = '11px Inter, sans-serif'; g.fillStyle = col; const q = l.hz ? [Math.max(4, (PL[0][PL[0].length - 1][0] || 60) - 70), PL[0][0][1]] : PL[0][0]; g.fillText((fd ? (l.hz ? '✓ disparou · em espera ' : '✓ disparou ') : '') + (l.alert ? '🔔' : '') + (l.name ? ' ' + l.name : ''), q[0] + 4, q[1] - 4); }
       g.restore();
-      if (sel && l !== pv) [G.h1, G.h2, G.h3].filter(Boolean).forEach((h) => { g.fillStyle = '#fff'; g.strokeStyle = '#1e88e5'; g.lineWidth = 2; g.beginPath(); g.arc(h[0], h[1], 6, 0, 7); g.fill(); g.stroke(); });
+      if (sel && l !== pv) [G.h1, G.h2, G.h3, G.h4, G.h5, G.h6].filter(Boolean).forEach((h) => { g.fillStyle = '#fff'; g.strokeStyle = '#1e88e5'; g.lineWidth = 2; g.beginPath(); g.arc(h[0], h[1], 6, 0, 7); g.fill(); g.stroke(); });
     }
     const Y = (p) => candleSeries.priceToCoordinate(p), X = (t) => xOfLg(idxOfT(t));
     g.fillStyle = '#ff9800'; linePts.forEach((p) => { const x = X(p.t), y = Y(p.p); if (x != null && y != null) { g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill(); } });
@@ -5603,7 +5605,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     const ls = userLines().filter(lnHere);
     for (const l of ls.slice().reverse()) {
       const G = lineGeom(l);
-      if (lineSel === l.id) { for (const [k, h] of [['p1', G.h1], ['p2', G.h2], ['off', G.h3]]) if (h && h[0] != null && Math.hypot(h[0] - x, h[1] - y) < 11) return { l, part: k }; }
+      if (lineSel === l.id) { for (const [k, h] of [['p1', G.h1], ['p2', G.h2], ['off', G.h3], ['o1', G.h4], ['o2', G.h5], ['m0', G.h6]]) if (h && h[0] != null && Math.hypot(h[0] - x, h[1] - y) < 11) return { l, part: k }; }
       for (const s of G.segs) { if (s.some((v) => v == null)) continue; const [x1, y1, x2, y2] = s; if (x < Math.min(x1, x2) - 4 || x > Math.max(x1, x2) + 4) continue; const yy = y1 + (y2 - y1) * (x - x1) / ((x2 - x1) || 1); if (Math.abs(yy - y) < 7) return { l, part: 'move' }; }
     }
     return null;
@@ -5621,7 +5623,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       m.querySelectorAll('[data-mtf]').forEach((i) => i.addEventListener('change', () => lineToggleTf(i.dataset.mtf, i.dataset.ltf, i.checked)));
     }
     m.style.display = 'flex';
-    { let x = 8, y = 44; try { const G = lineGeom(l), el = $('#chart'), W = el.clientWidth, P = [G.h1, G.h2, G.h3].filter((h) => h && h[0] != null && h[1] != null && h[0] >= 0 && h[0] <= W);   // perto da linha, como no TradingView
+    { let x = 8, y = 44; try { const G = lineGeom(l), el = $('#chart'), W = el.clientWidth, P = [G.h1, G.h2, G.h3, G.h4, G.h5, G.h6].filter((h) => h && h[0] != null && h[1] != null && h[0] >= 0 && h[0] <= W);   // perto da linha, como no TradingView
         if (P.length) { const top = P.reduce((a, h) => (h[1] < a[1] ? h : a)); const mw = m.offsetWidth || 300, mh = m.offsetHeight || 34; x = Math.max(4, Math.min(W - mw - 70, top[0] - mw / 2)); y = top[1] - mh - 14; if (y < 4) y = Math.min(el.clientHeight - mh - 4, top[1] + 16); } } catch (e) {}
       m.style.left = x + 'px'; m.style.top = y + 'px'; }
     m.querySelector('[data-mal] input').checked = !!l.alert; m.querySelector('[data-mic] input').checked = lnIct(l);
@@ -5890,7 +5892,16 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       if (lineDrag) {
         const q = ptAt(p.x, p.y); if (!q) return;
         const l = lineDrag.l, o = lineDrag.orig;
+        const pt = lineDrag.part, [F0, FI0] = lnF(o), oo = o.off || 0;
         if (l.hz) { l.p1 = l.p2 = q.p; }   // a horizontal só sobe e desce
+        else if (l.rect && ['p1', 'p2', 'o1', 'o2', 'm0'].includes(pt)) {   // zona: os lados ficam sempre horizontais
+          if (pt === 'p1' || pt === 'o1') l.t1 = q.t; if (pt === 'p2' || pt === 'o2') l.t2 = q.t;
+          if (pt === 'o1' || pt === 'o2') l.off = F0(q.p) - F0(o.p1);   // canto de cima: mexe o topo
+          else { const top = F0(o.p1) + oo; l.p1 = l.p2 = q.p; l.off = top - F0(q.p); }   // canto/meio de baixo: mexe o fundo, o topo fica
+        }
+        else if (pt === 'o1') { l.t1 = q.t; l.p1 = FI0(F0(q.p) - oo); }   // ponta da 2.ª linha: a 1.ª acompanha, paralela
+        else if (pt === 'o2') { l.t2 = q.t; l.p2 = FI0(F0(q.p) - oo); }
+        else if (pt === 'm0') { const dp = F0(q.p) - F0(lnVal(o, q.t, 0)); l.p1 = FI0(F0(o.p1) + dp); l.p2 = FI0(F0(o.p2) + dp); l.off = oo - dp; }   // meio da 1.ª linha: só ela sobe/desce
         else if (lineDrag.part === 'p1') { l.t1 = q.t; l.p1 = q.p; }
         else if (lineDrag.part === 'p2') { l.t2 = q.t; l.p2 = q.p; }
         else if (lineDrag.part === 'off') { const [F] = lnF(l); l.off = F(q.p) - F(lnVal(l, q.t, 0)); }
