@@ -259,6 +259,8 @@
   body[data-np="1"][data-npv="res"] #np { max-width:none; }
   .restbl td, .restbl th { white-space:nowrap; } .restbl tr.resdet td { white-space:normal; background:rgba(127,127,127,.06); }
   .reslg > div { break-inside:avoid; margin-bottom:4px; }
+  .sp-row { position:relative; } .sp-del { display:none; position:absolute; right:6px; top:50%; transform:translateY(-50%); padding:3px 7px !important; z-index:2; } .sp-row:hover .sp-del { display:block; } @media (hover:none) { .sp-row.cur .sp-del { display:block; } }
+  #npToast { display:none; position:fixed; left:50%; bottom:22px; transform:translateX(-50%); z-index:99999; background:#263238; color:#fff; padding:10px 16px; border-radius:8px; box-shadow:0 4px 18px rgba(0,0,0,.35); font-size:14px; } #npToast a { color:#ffd54f; font-weight:700; }
   .ressur { width:auto !important; } .ressur td { padding:3px 12px 3px 0 !important; background:none !important; border-bottom:1px solid rgba(127,127,127,.2); text-align:right; } .ressur td:first-child { text-align:left; }
   body[data-np="1"][data-npv="ema"] #np { max-width:none; }
   body[data-npv="bt"] #npFocus, body[data-npv="bt"] #npFilters, body[data-npv="bt"] #npFeedWrap, body[data-npv="bt"] #npRail { display:none; }
@@ -1012,7 +1014,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 4dez 13h58</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 4dez 19h18</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -6649,7 +6651,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     const pn = (settings.alerts || {}).perNew;
     for (const x of list) { const s = normSym(x); if (s && !cur.has(s) && cur.size < 150) { cur.add(s); n++; if (pn) { settings.alerts.per = settings.alerts.per || {}; settings.alerts.per[s] = Object.assign({}, pn); } } }
     settings.favs = [...cur];
-    { const L = lsAll().find((x) => x.id === npKind); if (L) for (const x of list) { const s = normSym(x); if (s && !(L.syms || []).includes(s)) { (L.syms = L.syms || []).push(s); lsInherit(s, L.id); } } }   // juntado com uma lista aberta: entra nessa lista
+    { const L = lsAll().find((x) => x.id === curL()); if (L) for (const x of list) { const s = normSym(x); if (s && !(L.syms || []).includes(s)) { (L.syms = L.syms || []).push(s); lsInherit(s, L.id); } } }   // juntado com uma lista aberta: entra nessa lista
     save('mss_settings4', settings); renderFavs(); updateStar(); if (n) scanFavs(false);
   }
   async function scanFavs(force) {
@@ -7177,6 +7179,28 @@ function motor_() {
   // ---------- LISTAS (como as watch lists do TradingView): nome + uma letra/número; um ativo pode estar em várias ----------
   const lsAll = () => settings.lists || [];
   const lsOf = (s) => lsAll().filter((L) => (L.syms || []).includes(s));
+  // a lista ativa: uma só para a app toda (como no TradingView); sem "Todos"
+  const curL = () => { const Ls = lsAll(); let id = settings.curList || settings.sideLst; if (!Ls.some((L) => L.id === id)) id = Ls[0] ? Ls[0].id : null; return id; };
+  const npInL = (s) => { const id = curL(); if (!id) return true; const L = lsAll().find((x) => x.id === id); return !!L && (L.syms || []).includes(s); };
+  function lsSelect(id) { if (!lsAll().some((L) => L.id === id) || id === settings.curList) return; settings.curList = settings.sideLst = id; save('mss_settings4', settings); try { sideCur = null; sideRender(); } catch (e) {} npRender(); }
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-lsel]'); if (b) lsSelect(b.dataset.lsel); }, true);
+  // 📈 dentro de uma linha que já é um link (Top do dia): abre o gráfico no timeframe da zona, sem abrir a folha do ativo
+  document.addEventListener('click', (e) => { const c = e.target.closest && e.target.closest('[data-dchart]'); if (!c) return; e.preventDefault(); e.stopPropagation();
+    const t = c.dataset.tf; if (t) { if (t === '4h' || t === '4hc') { settings.c4On = t === '4hc'; save('mss_settings4', settings); } selectedTf = t === '4hc' ? '4h' : t; save('mss_tf', selectedTf); npKeepTf = true; } npOpenChart(c.dataset.dchart); }, true);
+  // tirar de uma lista: se era a última lista do ativo, sai também dos favoritos (as linhas e alertas desenhados ficam guardados) — com "desfazer"
+  function lsRemove(s, id) {
+    const L = lsAll().find((x) => x.id === id); if (!L) return;
+    const snap = { lists: JSON.parse(JSON.stringify(lsAll())), favs: (settings.favs || []).slice() };
+    L.syms = (L.syms || []).filter((x) => x !== s);
+    const left = lsOf(s).length; if (!left) settings.favs = (settings.favs || []).filter((x) => x !== s);
+    save('mss_settings4', settings); try { sideRender(); } catch (e) {} npRender(); try { renderFavs(); updateStar(); } catch (e) {}
+    npToast(left ? `${npEsc(nm(s))} saiu da lista ${npEsc(L.ch)}` : `${npEsc(nm(s))} saiu da lista ${npEsc(L.ch)} e dos favoritos`, () => { settings.lists = snap.lists; settings.favs = snap.favs; save('mss_settings4', settings); try { sideRender(); } catch (e) {} npRender(); try { renderFavs(); updateStar(); } catch (e) {} });
+  }
+  function npToast(html, undo) {
+    let t = $('#npToast'); if (!t) { t = document.createElement('div'); t.id = 'npToast'; document.body.appendChild(t); }
+    t.innerHTML = `<span>${html}</span>${undo ? ' · <a href="#" data-undo>desfazer</a>' : ''}`; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => { t.style.display = 'none'; }, 7000);
+    const u = t.querySelector('[data-undo]'); if (u) u.addEventListener('click', (e) => { e.preventDefault(); t.style.display = 'none'; undo(); });
+  }
   const lsTags = (s) => lsOf(s).map((L) => `<span class="np-lt" title="Na lista ${npEsc(L.name)}">${npEsc(L.ch)}</span>`).join('');
   function lsMigrate() {
     if (settings.posBak) { delete settings.posBak; save('mss_settings4', settings); }
@@ -7188,6 +7212,7 @@ function motor_() {
   }
   function lsToggle(s, id, on) {
     const L = lsAll().find((x) => x.id === id); if (!L) return;
+    if (!on) return lsRemove(s, id);
     L.syms = (L.syms || []).filter((x) => x !== s); if (on) { L.syms.push(s); if (!(settings.favs || []).includes(s)) addFavs([s]); lsInherit(s, L.id); }
     save('mss_settings4', settings); npRender();
   }
@@ -7199,7 +7224,7 @@ function motor_() {
     if (li && li.tfs && li.tfs.length) { const IA = settings.ictA = settings.ictA || {}; IA[s] = [...new Set((IA[s] || []).concat(li.tfs))]; if (li.min && li.min !== 'own') { settings.ictMin = settings.ictMin || {}; if (!settings.ictMin[s]) settings.ictMin[s] = li.min; } }
   }
   const npKindOk = (s, k) => (!k || k === 'all' ? true : k === 'a' ? !isRatio(s) : k === 'c' || k === 's' || k === 'r' ? npGroup(s) === k : ((lsAll().find((L) => L.id === k) || { syms: [] }).syms || []).includes(s));
-  const npKindBtns = (cur, attr) => `<div class="np-kind" role="group" aria-label="Listas"><button type="button" ${attr}="all" class="${!cur || cur === 'all' ? 'on' : ''}" title="Todos os favoritos">Todos</button>${lsAll().map((L) => `<button type="button" ${attr}="${L.id}" class="${cur === L.id ? 'on' : ''}" title="Lista ${npEsc(L.name)} (${(L.syms || []).length})"><b>${npEsc(L.ch)}</b><span class="ln"> ${npEsc(L.name)}</span></button>`).join('')}<button type="button" class="np-lsman" title="Criar, mudar o nome ou apagar listas">⚙ Listas</button></div>`;
+  const npKindBtns = (cur, attr) => `<div class="np-kind" role="group" aria-label="Listas">${lsAll().map((L) => `<button type="button" ${attr}="${L.id}" data-lsel="${L.id}" class="${curL() === L.id ? 'on' : ''}" title="Lista ${npEsc(L.name)} (${(L.syms || []).length})"><b>${npEsc(L.ch)}</b><span class="ln"> ${npEsc(L.name)}</span></button>`).join('')}<button type="button" class="np-lsman" title="Criar, mudar o nome ou apagar listas">⚙ Listas</button></div>`;
   const npNorm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   function npFavMatch(s, q) {
     q = npNorm(q).trim(); if (!q) return true;
@@ -7224,7 +7249,7 @@ function motor_() {
   function npRenderRail() { npFQKeep('npFavQ', npRenderRail0); }
   function npRenderRail0() {
     const box = $('#npRail'); if (!box) return;
-    const setups = (settings.setups || []).filter((x) => x.on), favs = npSorted().filter((x) => npFavMatch(x, npFQ) && npKindOk(x, npKind));
+    const setups = (settings.setups || []).filter((x) => x.on), favs = npSorted().filter((x) => npFavMatch(x, npFQ) && npInL(x));
     let lastG = null, items = '';
     for (const s of favs) {
       const g = npGroup(s); if (g !== lastG) { items += `<li class="np-grp" style="cursor:default;border:0">${g === 'c' ? 'Cripto' : g === 'r' ? 'Rácios (A ÷ B)' : 'Ações, ETFs e futuros'}</li>`; lastG = g; }
@@ -7242,7 +7267,7 @@ function motor_() {
     box.querySelectorAll('.np-rail li[data-s]').forEach((li) => li.addEventListener('click', () => npOpenAsset(li.dataset.s)));
     $('#npBoardLk').addEventListener('click', (e) => { e.preventDefault(); npShowBoard(); });
     const rv = $('#npRevLk'); if (rv) rv.addEventListener('click', (e) => { e.preventDefault(); npShowRev(); });
-    npAZWire(box); if (!npFQ && npKind === 'all') npDrag(box, '.np-rail li[data-s]');   // a filtrar não se arrasta (a ordem dos escondidos perdia-se)
+    npAZWire(box); if (!npFQ) npDrag(box, '.np-rail li[data-s]');   // a filtrar não se arrasta (a ordem dos escondidos perdia-se)
     box.querySelectorAll('[data-o]').forEach((b) => b.addEventListener('click', () => { settings.npSort = b.dataset.o; save('mss_settings4', settings); npRender(); }));
     box.querySelectorAll('[data-c]').forEach((b) => b.addEventListener('click', (ev) => { ev.stopPropagation(); npOpenChart(b.dataset.c); }));
     box.querySelectorAll('[data-x]').forEach((b) => b.addEventListener('click', (ev) => { ev.stopPropagation(); npRemove(b.dataset.x); }));
@@ -7299,8 +7324,10 @@ function motor_() {
   }
   function npSaveOrder(list) {
     list = [...new Set(list)];   // se a tabela se redesenhou durante o arrasto, uma linha pode aparecer duas vezes
-    const fv = settings.favs || [], seen = new Set(list);
-    settings.favs = list.filter((x) => fv.includes(x)).concat(fv.filter((x) => !seen.has(x)));
+    const fv = settings.favs || [], seen = new Set(list.filter((x) => fv.includes(x)));
+    // só os ativos da lista à vista mudam de ordem: ocupam os mesmos lugares que já tinham; os das outras listas ficam onde estavam
+    const slots = fv.map((x, i) => (seen.has(x) ? i : -1)).filter((i) => i >= 0), nv = list.filter((x) => seen.has(x)), out = fv.slice();
+    slots.forEach((i, k) => { out[i] = nv[k]; }); settings.favs = out;
     settings.favManual = true; settings.favPrev = null; save('mss_settings4', settings); npRender();
   }
   function npAZWire(box) { box.querySelectorAll('.npAZ').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); settings.favPrev = { favs: (settings.favs || []).slice(), manual: !!settings.favManual }; settings.favManual = false; save('mss_settings4', settings); npRender(); }));
@@ -7424,7 +7451,7 @@ function motor_() {
   }
   function dayRows() {
     const out = [], TFW = { '1M': 50, '1w': 40, '1d': 30, '4h': 20, '1h': 10 };
-    for (const s of settings.favs || []) {
+    for (const s of (settings.favs || []).filter(npInL)) {   // só a lista ativa
       if (isRatio(s) || !favData[s]) continue;
       let best = null; const others = [];
       for (const st0 of (settings.setups || []).filter((x) => x.on && !suHid(x, s))) {
@@ -7484,7 +7511,7 @@ function motor_() {
     if (!Object.keys(favData).length) return '';
     const ld = dayLoad();
     const rows = dayRows(), L = rows.filter((r) => r.x.dir === 1).slice(0, 5), S = rows.filter((r) => r.x.dir === -1).slice(0, 5);
-    const li = (r, i) => { const w = dayWarn(r); return `<a href="#" data-open="${r.s}" class="np-day-i"><span class="n">${i + 1}</span><span><b>${npEsc(nm(r.s))}</b> · ${r.st.name} <span class="np-day-st s${r.x.rank}">${dayState(r.x)}</span><br><small>em zona no ${tfLabel(r.st.zone)} ${pct(r.x.z.pullback)}${r.x.deep ? (r.x.dir === 1 ? ' · desconto profundo' : ' · prémio profundo') : ''}${r.conf.length ? ` · ${npEsc(r.conf.slice(0, 2).join(' · '))}` : ''}${w.length ? ` · <span style="color:var(--np-red)">⚠ ${w.join(', ')}</span>` : ''}${(r.alts || []).length ? `<br>também ${r.alts.map((o) => `${o.st0.name} ${o.x.dir === 1 ? '▲' : '▼'} ${dayState(o.x)} (zona no ${tfLabel(o.st.zone)}, quebra no ${tfLabel(o.st.trig)})`).join(' · ')}` : ''}</small></span></a>`; };
+    const li = (r, i) => { const w = dayWarn(r); return `<a href="#" data-open="${r.s}" class="np-day-i"><span class="n">${i + 1}</span><span><span class="np-chi" role="button" data-dchart="${npEsc(r.s)}" data-tf="${npEsc(r.st.zone)}" title="Abrir o gráfico no ${tfLabel(r.st.zone)} (o timeframe da zona)">📈</span><b>${npEsc(nm(r.s))}</b> · ${r.st.name} <span class="np-day-st s${r.x.rank}">${dayState(r.x)}</span><br><small>em zona no ${tfLabel(r.st.zone)} ${pct(r.x.z.pullback)}${r.x.deep ? (r.x.dir === 1 ? ' · desconto profundo' : ' · prémio profundo') : ''}${r.conf.length ? ` · ${npEsc(r.conf.slice(0, 2).join(' · '))}` : ''}${w.length ? ` · <span style="color:var(--np-red)">⚠ ${w.join(', ')}</span>` : ''}${(r.alts || []).length ? `<br>também ${r.alts.map((o) => `${o.st0.name} ${o.x.dir === 1 ? '▲' : '▼'} ${dayState(o.x)} (zona no ${tfLabel(o.st.zone)}, quebra no ${tfLabel(o.st.trig)})`).join(' · ')}` : ''}</small></span></a>`; };
     const col = (t, c, a) => `<div class="np-day-c"><div class="np-day-h" style="color:${c}">${t}</div>${a.map(li).join('') || '<p class="np-why" style="color:var(--np-mu);font-size:13px">nada em zona</p>'}</div>`;
     const pano = dayPanorama().map((p) => `${p.name}: ${p.b} em zona de compra${p.pb ? ` (${p.pb} pronto${p.pb > 1 ? 's' : ''})` : ''} · ${p.v} de venda${p.pv ? ` (${p.pv} pronto${p.pv > 1 ? 's' : ''})` : ''}`).join(' | ');
     return `<div class="np-box" id="npDay"><div class="np-kick">TOP DO DIA</div><div style="font-size:12px;color:var(--np-mu);margin:2px 0 8px">${pano} · ordem: prontos primeiro, depois o timeframe maior em zona e as confluências perto</div>
@@ -7561,7 +7588,7 @@ ${AI_DAY_FORMAT}`;
   function npRenderFocusAll0() {
     const box = $('#npFocusAll'); if (!box) return;
     const sel = ['strong', 'zone', 'near', 'all'].includes(settings.npFocusF) ? settings.npFocusF : 'strong';   // um filtro de cada vez (ou Todos)
-    const all = npRanked().map((b) => Object.assign(b, { cat: npCat(b) })).filter((b) => b.cat && npFavMatch(b.s, npFQ) && npKindOk(b.s, npKind));
+    const all = npRanked().map((b) => Object.assign(b, { cat: npCat(b) })).filter((b) => b.cat && npFavMatch(b.s, npFQ) && npInL(b.s));
     const inF = (b, c) => (c === 'all' ? true : c === 'strong' ? FOC_STRONG.includes(b.cat) : b.cat === c), cnt = (c) => all.filter((b) => inF(b, c)).length;
     const list = all.filter((b) => inF(b, sel));
     const grp = FOCUS_GRP.map(([k, t]) => { const g = list.filter((b) => b.cat === k); return g.length ? `<h3 class="np-h2" style="font-size:19px;margin:16px 0 8px">${t} <span class="mu" style="font-size:14px">${g.length}</span></h3><div class="np-fgrid">${g.map((b) => `<div class="np-box">${npFocusCard(b, FOC_KICK[b.cat])}</div>`).join('')}</div>` : ''; }).join('');
@@ -7669,7 +7696,7 @@ ${AI_DAY_FORMAT}`;
     const tabs = $('#npSigTabs'), box = $('#npFeed'); if (!box) return;
     { const kw = $('#npJKind'); if (kw) { kw.innerHTML = npKindBtns(npJKind, 'data-jkind').replace(/^<div[^>]*>|<\/div>$/g, ''); kw.querySelectorAll('[data-jkind]').forEach((b) => b.addEventListener('click', () => { npJKind = b.dataset.jkind; npRenderFeed(); })); kw.querySelectorAll('.np-lsman').forEach((b) => b.addEventListener('click', () => lsManage())); } }
     const jq = (($('#npJQ') || {}).value || '').trim();
-    const divs = divSigs(), act = sigActive().concat(divs).filter((x) => (!jq || npFavMatch(x.sym, jq)) && (npJKind === 'all' || npKindOk(x.sym, npJKind)));
+    const divs = divSigs(), act = sigActive().concat(divs).filter((x) => (!jq || npFavMatch(x.sym, jq)) && npInL(x.sym));
     const byG = {}; act.forEach((x) => { (byG[x.g] = byG[x.g] || new Set()).add(x.sym); });
     const gOfSym = {}; act.forEach((x) => { (gOfSym[x.sym] = gOfSym[x.sym] || new Set()).add(x.g); });
     const ranked = Object.keys(gOfSym).sort((p, q) => gOfSym[q].size - gOfSym[p].size || nm(p).localeCompare(nm(q)));
@@ -7705,7 +7732,7 @@ ${AI_DAY_FORMAT}`;
     $('#npFeedTitle').textContent = npFilter === 'today' ? 'O que aconteceu hoje' : 'O que aconteceu esta semana';
     const log = (npFeed && npFeed.log) || [];
     const jq = (($('#npJQ') || {}).value || '').trim();
-    const list = log.filter((x) => (npFilter === 'today' ? x.at >= +t0 : x.at >= Date.now() - 7 * 864e5) && (!jq || (x.sym && npFavMatch(x.sym, jq))) && (npJKind === 'all' || (x.sym && npKindOk(x.sym, npJKind))));
+    const list = log.filter((x) => (npFilter === 'today' ? x.at >= +t0 : x.at >= Date.now() - 7 * 864e5) && (!jq || (x.sym && npFavMatch(x.sym, jq))) && (!x.sym || npInL(x.sym)));
     const w = $('#npJQW'); if (w) w.classList.toggle('has', !!jq);
     document.querySelectorAll('[data-jkind]').forEach((b) => b.classList.toggle('on', b.dataset.jkind === npJKind));
     if (!list.length && (jq || npJKind !== 'all')) { box.innerHTML = `<div class="np-empty">Nada ${npFilter === 'today' ? 'hoje' : 'esta semana'}${jq ? ` sobre “${npEsc(jq)}”` : npJKind === 'r' ? ' nos rácios' : ' nos ativos'}.${npFilter === 'today' ? ' <a href="#" data-f2="week">Ver esta semana</a>' : ''}</div>`; box.querySelectorAll('[data-f2]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); npSetFilter(a.dataset.f2); })); return; }
@@ -7826,11 +7853,12 @@ ${AI_DAY_FORMAT}`;
   function wMenuOpen(s, x, y) {
     wMenuClose();
     const m = document.createElement('div'); m.className = 'np-wmenu';
-    const body = () => `<div class="t">${npEsc(nm(s))} · listas</div>${lsAll().map((L) => `<label class="np-lsrow"><input type="checkbox" data-l="${L.id}"${(L.syms || []).includes(s) ? ' checked' : ''}> <b>${npEsc(L.ch)}</b> ${npEsc(L.name)}</label>`).join('') || '<div class="mu small" style="padding:4px 8px">Ainda não tens listas.</div>'}<hr><button type="button" data-ln="1">＋ Nova lista…</button><button type="button" data-lm="1">⚙ Gerir listas</button>`;
+    const body = () => `<div class="t">${npEsc(nm(s))} · listas</div>${lsAll().map((L) => `<label class="np-lsrow"><input type="checkbox" data-l="${L.id}"${(L.syms || []).includes(s) ? ' checked' : ''}> <b>${npEsc(L.ch)}</b> ${npEsc(L.name)}</label>`).join('') || '<div class="mu small" style="padding:4px 8px">Ainda não tens listas.</div>'}<hr><button type="button" data-ln="1">＋ Criar lista nova…</button>${npInL(s) && curL() ? `<button type="button" data-lrm="1">🗑 Tirar desta lista (${npEsc((lsAll().find((L) => L.id === curL()) || {}).ch || '')})</button>` : ''}<button type="button" data-lm="1">⚙ Gerir listas</button>`;
     const wire = () => {
-      m.querySelectorAll('[data-l]').forEach((i) => { i.addEventListener('click', (e) => e.stopPropagation()); i.addEventListener('change', () => lsToggle(s, i.dataset.l, i.checked)); });
+      m.querySelectorAll('[data-l]').forEach((i) => { i.addEventListener('click', (e) => e.stopPropagation()); i.addEventListener('change', () => { lsToggle(s, i.dataset.l, i.checked); m.innerHTML = body(); wire(); }); });
       m.querySelector('[data-ln]').addEventListener('click', (e) => { e.stopPropagation(); const L = lsNew(); if (L) { lsToggle(s, L.id, true); m.innerHTML = body(); wire(); } });
       m.querySelector('[data-lm]').addEventListener('click', (e) => { e.stopPropagation(); wMenuClose(); lsManage(); });
+      const rm = m.querySelector('[data-lrm]'); if (rm) rm.addEventListener('click', (e) => { e.stopPropagation(); wMenuClose(); lsRemove(s, curL()); });
     };
     m.innerHTML = body(); document.body.appendChild(m); const r = m.getBoundingClientRect();
     m.style.left = Math.max(4, Math.min(x, innerWidth - r.width - 8)) + 'px'; m.style.top = Math.max(4, Math.min(y, innerHeight - r.height - 8)) + 'px';
@@ -8042,7 +8070,7 @@ Usa só os números destes dados.`;
   function npRenderAiTab0() {
     const box = $('#npAiTab'); if (!box) return;
     const sel = (settings.aiSel || []).filter((x) => (settings.favs || []).includes(x)), anc = sel.includes(settings.aiAnchor) ? settings.aiAnchor : null, bs = settings.aiBaskets || [];
-    const favs = (settings.favs || []).filter((x) => npFavMatch(x, npFQ) && npKindOk(x, npKind));
+    const favs = (settings.favs || []).filter((x) => npFavMatch(x, npFQ) && npInL(x));
     const ancRat = anc ? (settings.favs || []).filter((r) => isRatio(r) && ratioLegs(r).includes(anc) && !sel.includes(r)) : [];
     const relSel = (c) => { const r = aiRelOf(anc, c), man = ((settings.aiRel || {})[anc] || {})[c]; if (isRatio(c) && ratioLegs(c).includes(anc)) return `<span class="mu" style="font-size:12px">${npEsc(r.src)}</span>`;
       return `<select data-rel="${npEsc(c)}" title="Como este ativo se relaciona com a âncora"><option value="0"${!man ? ' selected' : ''}>auto: ${r.v === 1 ? 'anda com' : r.v === -1 ? 'anda contra' : '?'}${r.cr ? ` (${r.cr.r.toFixed(2).replace('.', ',')})` : ''}</option><option value="1"${man === 1 ? ' selected' : ''}>anda com</option><option value="-1"${man === -1 ? ' selected' : ''}>anda contra</option></select>${r.weak && !man ? ' <span class="mu" style="font-size:11px">fraca</span>' : ''}`; };
@@ -8096,7 +8124,7 @@ Usa só os números destes dados.`;
   function fvSetupRows() {
     const rows = [];
     for (const s of npSorted()) {
-      if (!favData[s] || isRatio(s) || (npOnly ? s !== npOnly : !npFavMatch(s, npFQ) || !npKindOk(s, npKind))) continue;
+      if (!favData[s] || isRatio(s) || (npOnly ? s !== npOnly : !npFavMatch(s, npFQ) || !npInL(s))) continue;
       const dm = favData[s].tfs || {}, seen = new Set();
       for (const st0 of (settings.setups || []).filter((x) => x.on && !suHid(x, s) && noScalpS(x, s))) {
         if (npNv(s, st0)) continue;
@@ -8117,7 +8145,7 @@ Usa só os números destes dados.`;
   function fvTfRows() {
     const rows = [];
     for (const s of npSorted()) {
-      if (!favData[s] || (npOnly ? s !== npOnly : !npFavMatch(s, npFQ) || !npKindOk(s, npKind))) continue;
+      if (!favData[s] || (npOnly ? s !== npOnly : !npFavMatch(s, npFQ) || !npInL(s))) continue;
       const dm = favData[s].tfs || {}, rat = isRatio(s);
       for (const [id, lb] of FV_TFS) {
         const d = dm[id]; if (!d || !d.ext || !d.ext.snap || !d.ext.snap.trend || !monTfGet(s, id, 'm')) continue;
@@ -8492,11 +8520,11 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
       items = A.map((it) => ({ k: 'a|' + it.k, go: () => sideGo(it.s, it.kind === 'line' ? it.a.tf : selectedTf, { line: it.kind === 'line' ? it.a.id : null }) }));
       rows = A.map((it) => `<div class="sp-it${sideCur === 'a|' + it.k ? ' cur' : ''}" data-sk="a|${npEsc(it.k)}"><div class="t"><b>${npEsc(nm(it.s))}</b> · ${ty(it)}${it.kind === 'line' ? ' · ' + tfLabel(it.a.tf) : ''}<div class="d">${lv(it)}${it.a.name ? ' · ' + npEsc(it.a.name) : ''}</div><div class="m">${it.kind === 'line' ? [it.a.alert ? '🔔 Preço' : '', lnIct(it.a) ? '🧲 ICT' : '', lnTgOf(it.a, it.s) ? '📲' : 'só app'].filter(Boolean).join(' · ') : ''}${(settings.favs || []).includes(it.s) ? '' : ' · <span style="color:var(--np-red)">não é favorito</span>'}</div></div><button class="x" data-sad="${it.kind}|${npEsc(it.s)}|${npEsc(it.a.id)}"  title="${it.kind === 'price' || it.a.hz ? 'Apagar o alerta' : 'Desligar o alerta de preço (a linha fica)'}">${it.kind === 'price' || it.a.hz ? '🗑' : '🔕'}</button></div>`).join('') || '<div class="sp-empty">Nenhum alerta ativo.</div>';
     } else if (sideTab === 'lst') {   // a watch list do TradingView: os favoritos (ou uma lista), com preço e variação do dia; carregar troca o gráfico e mantém o timeframe
-      const lk = settings.sideLst || 'all', Ls = lsAll(), lst = Ls.find((x) => x.id === lk), syms = (settings.favs || []).filter((s) => !lst || (lst.syms || []).includes(s));
-      tools = `<button data-slst="all" class="${!lst ? 'on' : ''}">Todos</button>${Ls.map((x) => `<button data-slst="${x.id}" class="${lst && lst.id === x.id ? 'on' : ''}" title="${npEsc(x.name || '')}">${npEsc(x.ch || x.name || '?')}</button>`).join('')}`;
+      const lk = curL(), Ls = lsAll(), lst = Ls.find((x) => x.id === lk), syms = (settings.favs || []).filter((s) => !lst || (lst.syms || []).includes(s));
+      tools = `${Ls.map((x) => `<button data-slst="${x.id}" class="${lst && lst.id === x.id ? 'on' : ''}" title="${npEsc(x.name || '')}">${npEsc(x.ch || x.name || '?')}</button>`).join('')}<button data-sadd="1" title="Juntar um ativo a esta lista (e aos favoritos)" style="margin-left:auto;font-weight:700">＋</button><div class="sp-addw" style="display:none;width:100%;position:relative"><input type="search" class="sp-addq" placeholder="Juntar à lista ${npEsc(lst ? lst.ch : '')}: nome ou ticker…" style="width:100%;box-sizing:border-box;margin-top:6px"><div class="sp-sug sug" style="display:none;flex-direction:column;position:absolute;left:0;right:0;z-index:30"></div></div>`;
       items = syms.map((s) => ({ k: 'l|' + s, go: () => sideGo(s, selectedTf === '4hc' ? '4h' : selectedTf) }));
       rows = syms.map((s) => { let ch = null; try { ch = npInfo(s).chg; } catch (e) {} const px = favData[s] && favData[s].price, k = 'l|' + s, cur = s === symbol;
-        return `<div class="sp-it sp-row${sideCur === k || (cur && !sideCur) ? ' cur' : ''}" data-sk="${npEsc(k)}"><div class="t"><b>${npEsc(nm(s))}</b>${lsTags(s)}<div class="m">${npEsc(s)}</div></div><div class="pr"><div>${px != null ? fmt(px) : '…'}</div><div style="color:${ch == null ? 'inherit' : ch >= 0 ? 'var(--np-green, #26a69a)' : 'var(--np-red, #ef5350)'}">${ch == null ? '' : (ch >= 0 ? '+' : '') + ch.toFixed(2).replace('.', ',') + '%'}</div></div></div>`; }).join('') || '<div class="sp-empty">Sem favoritos nesta lista.</div>';
+        return `<div class="sp-it sp-row${sideCur === k || (cur && !sideCur) ? ' cur' : ''}" data-sk="${npEsc(k)}" data-wsym="${npEsc(s)}"><button class="sp-del" data-sdel="${npEsc(s)}" title="Tirar desta lista (Delete)">🗑</button><div class="t"><b>${npEsc(nm(s))}</b>${lsTags(s)}<div class="m">${npEsc(s)}</div></div><div class="pr"><div>${px != null ? fmt(px) : '…'}</div><div style="color:${ch == null ? 'inherit' : ch >= 0 ? 'var(--np-green, #26a69a)' : 'var(--np-red, #ef5350)'}">${ch == null ? '' : (ch >= 0 ? '+' : '') + ch.toFixed(2).replace('.', ',') + '%'}</div></div></div>`; }).join('') || '<div class="sp-empty">Sem favoritos nesta lista.</div>';
     } else {
       const lab = (g) => (SIG_G.find((x) => x[0] === g) || [g, g])[1];
       items = sig.map((x) => ({ k: 's|' + x.sym + '|' + x.kind + '|' + x.tf + '|' + (x.su || ''), go: () => sideGo(x.sym, x.tf) }));
@@ -8515,7 +8543,14 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
       else { const L = Object.assign({}, settings.lines || {}); L[sy] = (L[sy] || []).map((l) => (l.id === id ? (l.hz ? null : Object.assign({}, l, { alert: false })) : l)).filter(Boolean); settings.lines = L; save('mss_settings4', settings); if (sy === symbol) { try { renderChart(true); positionLineMenu(); } catch (er) {} } }
       sideRender(); }));
     box.querySelectorAll('[data-sflt]').forEach((b) => b.addEventListener('click', () => { settings.alFlt = b.dataset.sflt; save('mss_settings4', settings); sideRender(); if (npView === 'bell') npRenderBell(); }));
-    box.querySelectorAll('[data-slst]').forEach((b) => b.addEventListener('click', () => { settings.sideLst = b.dataset.slst; save('mss_settings4', settings); sideCur = null; sideRender(); }));
+    box.querySelectorAll('[data-slst]').forEach((b) => b.addEventListener('click', () => lsSelect(b.dataset.slst)));
+    box.querySelectorAll('[data-sdel]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); lsRemove(b.dataset.sdel, curL()); }));
+    { const ab = box.querySelector('[data-sadd]'), w = box.querySelector('.sp-addw');
+      if (ab && w) { const q = w.querySelector('.sp-addq'), sg = w.querySelector('.sp-sug'); let tq = null;
+        ab.addEventListener('click', () => { w.style.display = w.style.display === 'none' ? 'block' : 'none'; if (w.style.display === 'block') q.focus(); });
+        const pick = (sym) => { const L = lsAll().find((x) => x.id === curL()); addFavs([sym]); const s2 = normSym(sym); if (L && !(L.syms || []).includes(s2)) { (L.syms = L.syms || []).push(s2); lsInherit(s2, L.id); save('mss_settings4', settings); } q.value = ''; w.style.display = 'none'; sideRender(); npRender(); npToast(`${npEsc(nm(s2))} juntado à lista ${npEsc(L ? L.ch : '')}`); };
+        q.addEventListener('input', () => { clearTimeout(tq); const v = q.value.trim(); if (v.length < 2) { sg.style.display = 'none'; return; } tq = setTimeout(async () => showSug(sg, await searchAssets(v), pick), 250); });
+        q.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') { w.style.display = 'none'; } }); } }
     box.querySelectorAll('[data-sclr]').forEach((b) => b.addEventListener('click', () => {
       if (b.dataset.sclr === 'all') { if (!confirm('Apagar todo o histórico de alertas disparados?')) return; settings.firedClr = Date.now(); settings.firedApp = []; settings.firedDel = []; }
       else { const rd2 = firedRead(), del = fired.filter((f) => !firedIsNew(f, rd2)).map((f) => f.k); settings.firedDel = (settings.firedDel || []).concat(del).slice(-300); settings.firedApp = (settings.firedApp || []).filter((x) => !del.includes(x.k)); }
@@ -8592,7 +8627,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
   }
   function npRenderEma() {
     const box = $('#npEma'); if (!box) return;
-    const all = emaRows().filter((r) => !r.nodata && npKindOk(r.s, npEmaK) && (!npOnly || r.s === npOnly)), so = settings.emaSort || 'days';
+    const all = emaRows().filter((r) => !r.nodata && npInL(r.s) && (!npOnly || r.s === npOnly)), so = settings.emaSort || 'days';
     const sec3 = all.filter((r) => r.ev).sort((a, b) => a.ev.k - b.ev.k), rest = all.filter((r) => !r.ev);
     const srt = (L) => L.sort(so === 'gap' ? (a, b) => Math.abs(a.gap) - Math.abs(b.gap) : (a, b) => a.days - b.days);
     const upL = srt(rest.filter((r) => r.up)), dnL = srt(rest.filter((r) => !r.up)), nod = emaRows().filter((r) => r.nodata).length;
@@ -8678,7 +8713,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
   }
   function npRenderRes() {
     const box = $('#npRes'); if (!box) return;
-    const eqs = (settings.favs || []).filter(isEq).filter((s) => npKindOk(s, npResK) && (!npOnly || s === npOnly));
+    const eqs = (settings.favs || []).filter(isEq).filter((s) => npInL(s) && (!npOnly || s === npOnly));
     const notCo = eqs.filter((s) => fund[s] && fund[s].qt && fund[s].qt !== 'EQUITY'), rows = eqs.filter((s) => !notCo.includes(s)).map((s) => ({ s, f: fund[s] || null, e: fundEval(fund[s]) }));
     const n1 = (x, d) => (x == null || !isFinite(x) ? '—' : x.toFixed(d == null ? 1 : d).replace('.', ','));
     const P_ = (x) => (x == null || !isFinite(x) ? '—' : (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(1).replace('.', ',') + '%');
@@ -9393,7 +9428,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
   function suRowsAll() {
     const ready = [], wait = [], on = (settings.setups || []).filter((x) => x.on), F = settings.npSuF || {};
     for (const s of settings.favs || []) {
-      if (!favData[s] || (npOnly ? s !== npOnly : !npFavMatch(s, npFQ) || !npKindOk(s, npKind))) continue;
+      if (!favData[s] || (npOnly ? s !== npOnly : !npFavMatch(s, npFQ) || !npInL(s))) continue;
       const seen = new Set();
       for (const st0 of on) {
         if (F[st0.name] === false || suHid(st0, s)) continue;
@@ -9458,7 +9493,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
   function npRenderRev() { npFQKeep('npRevQ', npRenderRev0); }
   function npRenderRev0() {
     const box = $('#npRev'); if (!box) return;
-    const all = revRows().filter((r) => (npOnly ? r.s === npOnly : npFavMatch(r.s, npFQ) && npKindOk(r.s, npKind))), list = all.filter((r) => npRevTf === 'all' || r.id === npRevTf);
+    const all = revRows().filter((r) => (npOnly ? r.s === npOnly : npFavMatch(r.s, npFQ) && npInL(r.s))), list = all.filter((r) => npRevTf === 'all' || r.id === npRevTf);
     const cnt = (id) => all.filter((r) => id === 'all' || r.id === id).length, SH = { '1h': '1H', '4h': '4H', '1d': 'D', '1w': 'S', '1M': 'M' };
     const num = settings.revMode !== 'tick';
     const NARROW = { star: '⭐', sma: 'SMA', sw: '💧', div: 'Div' }, tipOf = (k) => npEsc((REV_COLS.find(([c]) => c === k) || [])[2] || '');
@@ -9794,7 +9829,7 @@ Usa só os números destes dados.`;
       const lvl = ds.some((d) => d.lvl === 'bad') ? 'bad' : ds.some((d) => d.lvl === 'warn') ? 'warn' : 'ok'; return { lvl, msgs: ds.flatMap((d, k) => d.msgs.map((m) => (legs.length > 1 ? nm(legs[k]) + ': ' : '') + m.txt)) }; };
     const dqB = (x) => { const d = dqOf(x); if (!d) return ''; return d.lvl === 'ok' ? '<span class="dq ok" title="Velas verificadas: sem buracos, sem velas impossíveis nem picos falsos, dados em dia">✔</span>' : `<span class="dq ${d.lvl}" title="${npEsc((d.lvl === 'bad' ? 'Dados suspeitos — alertas deste ativo suspensos até ficarem bons:\n' : 'Aviso nos dados:\n') + d.msgs.join('\n'))}">⚠</span>`; };
     const dqAll = (settings.favs || []).filter((x) => !isCrypto(x) || isRatio(x)).map(dqOf).filter(Boolean), dqW = dqAll.filter((d) => d.lvl !== 'ok').length;
-    const rows = (settings.favs || []).filter((x) => npFavMatch(x, npFQ) && npKindOk(x, npKind) && (!npDqOnly || ((dqOf(x) || {}).lvl || 'ok') !== 'ok')).map(npBoardRow);
+    const rows = (settings.favs || []).filter((x) => npFavMatch(x, npFQ) && npInL(x) && (!npDqOnly || ((dqOf(x) || {}).lvl || 'ok') !== 'ok')).map(npBoardRow);
     const cmp = { name: null, trend: null, setup: (a, b) => { for (let k = 0; k < 6; k++) if (b.ready[k] !== a.ready[k]) return b.ready[k] - a.ready[k]; return b.rank - a.rank; }, near: (a, b) => a.nearV - b.nearV, sma: (a, b) => a.smaV - b.smaV, liq: (a, b) => a.liqV - b.liqV, al: (a, b) => b.alV - a.alV }[so];
     let list;
     if (cmp) list = rows.sort(cmp);
@@ -9821,7 +9856,7 @@ Usa só os números destes dados.`;
       if (so !== 'name') { const pv = settings.npBoardPrevSort && settings.npBoardPrevSort !== so ? settings.npBoardPrevSort : 'name'; settings.npBoardSort = pv; settings.npBoardPrevSort = null; }
       else if (settings.favPrev) { settings.favs = settings.favPrev.favs.filter((x) => (settings.favs || []).includes(x)).concat((settings.favs || []).filter((x) => !settings.favPrev.favs.includes(x))); settings.favManual = settings.favPrev.manual; settings.favPrev = null; }
       save('mss_settings4', settings); npRender(); }));
-    npAZWire(box); if (!cmp && !npFQ && npKind === 'all') npDrag(box, 'tr.row');
+    npAZWire(box); if (!cmp && !npFQ) npDrag(box, 'tr.row');
     box.querySelectorAll('.np-bx').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); npRemove(b.dataset.x); }));
     box.querySelectorAll('.np-fsel').forEach((i) => { i.addEventListener('click', (e) => e.stopPropagation()); i.addEventListener('change', () => { if (i.checked) npFavSel.add(i.dataset.fs); else npFavSel.delete(i.dataset.fs); const y = scrollY; npRenderBoard0(); window.scrollTo(0, y); }); });
     { const sa = $('#npSelAll'); if (sa) sa.addEventListener('change', () => { list.forEach((r) => (sa.checked ? npFavSel.add(r.s) : npFavSel.delete(r.s))); npRenderBoard0(); }); }
@@ -10126,12 +10161,13 @@ Usa só os números destes dados.`;
     });
   }
   // sugestões da pesquisa: carregar no nome abre o ativo; "＋" junta logo aos favoritos
-  const npOpenL = () => lsAll().find((x) => x.id === npKind) || null;   // a lista aberta (se houver): o ＋ junta a ela mesmo que o ativo já seja favorito noutra
+  const npOpenL = () => lsAll().find((x) => x.id === curL()) || null;   // a lista aberta (se houver): o ＋ junta a ela mesmo que o ativo já seja favorito noutra
   function npShowSug(box, opts, open) {
     box.innerHTML = opts.map((o) => o.err ? `<div class="muted small" style="padding:8px 10px">${o.err}</div>` : `<div class="row"><button type="button" class="o" data-s="${o.symbol}"><b>${o.symbol}</b> <span class="muted">${o.name || ''} · ${o.exch || ''}</span></button>${(settings.favs || []).includes(normSym(o.symbol)) && (!npOpenL() || (npOpenL().syms || []).includes(normSym(o.symbol))) ? `<button type="button" class="a" disabled title="${npOpenL() ? 'Já está nesta lista' : 'Já está nos favoritos'}">✔</button>` : `<button type="button" class="a" data-a="${o.symbol}" title="${npOpenL() ? 'Juntar à lista ' + npEsc(npOpenL().name || '') : 'Juntar aos favoritos'}" aria-label="Juntar ${o.symbol} aos favoritos">＋</button>`}</div>`).join('') || '<div class="muted small" style="padding:8px 10px">sem resultados</div>';
     box.style.display = 'flex';
     box.querySelectorAll('[data-s]').forEach((b) => b.addEventListener('mousedown', (ev) => { ev.preventDefault(); open(b.dataset.s); }));
-    box.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('mousedown', (ev) => { ev.preventDefault(); addFavs([b.dataset.a]); b.textContent = '✓'; b.disabled = true; npRender(); }));
+    box.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('mousedown', (ev) => { ev.preventDefault(); addFavs([b.dataset.a]); b.textContent = '✓'; b.disabled = true; npRender();
+      const r = b.getBoundingClientRect(); setTimeout(() => wMenuOpen(normSym(b.dataset.a), r.right + 6, r.top), 0); }));   // em que listas fica: a lista ativa já vem marcada; marca outras se quiseres
   }
   // dicas dos sinais: ao passar o rato e ao tocar (telemóvel)
   function npTipInit() {
@@ -10449,6 +10485,9 @@ Usa só os números destes dados.`;
     $('#sidePBtn').addEventListener('click', () => { sideShow(!$('.chartbox').classList.contains('sidep')); setTimeout(() => { try { mcPlace(); } catch (e) {} }, 60); });
     { const b = $('#mcBtn'); b.addEventListener('click', mcToggle); const n = +settings.multi || 0; b.classList.toggle('on', n > 0); b.textContent = n === 4 ? '⊞ 4' : n === 2 ? '◫ 2' : '▢ 1'; }
     try { new ResizeObserver(() => { try { mcPlace(); } catch (e) {} }).observe($('#chart')); } catch (e) {}
+    // Delete no painel "Lista": tira da lista o ativo escolhido (só se não houver uma linha ou desenho escolhido no gráfico)
+    document.addEventListener('keydown', (e) => { if (!sideOpen() || sideTab !== 'lst' || e.key !== 'Delete' || lineSel || drawSel || lineMode || editMode || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) return;
+      const s = sideCur && sideCur.startsWith('l|') ? sideCur.slice(2) : symbol; if (!s || !npInL(s)) return; e.preventDefault(); lsRemove(s, curL()); });
     document.addEventListener('keydown', (e) => { if (!sideOpen() || e.altKey || e.ctrlKey || e.metaKey || !['ArrowUp', 'ArrowDown'].includes(e.key) || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '') || lineMode || lineDrag) return; e.preventDefault(); sideStep(e.key === 'ArrowDown' ? 1 : -1); });
     setInterval(() => { if (sideOpen() && sideTab !== 'fired') sideRender(); }, 60e3);
     $('#csvBtn').addEventListener('click', exportCsv);
