@@ -1014,7 +1014,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 4dez 19h18</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 4dez 21h24</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -5542,7 +5542,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       g.strokeStyle = col; g.lineWidth = sel ? 2.2 : !l.alert && l.ictOff ? 1 : 1.5; g.setLineDash(l === pv ? [6, 4] : []);
       if (l.type === 'chan') { g.fillStyle = col + '14'; g.beginPath(); PL[0].forEach((q, k) => (k ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); PL[1].slice().reverse().forEach((q) => g.lineTo(q[0], q[1])); g.closePath(); g.fill(); }
       PL.forEach((P) => { g.beginPath(); P.forEach((q, k) => (k ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.stroke(); }); g.setLineDash([]);
-      if ((l.alert || fd) && !sel && l !== pv) { g.font = '11px Inter, sans-serif'; g.fillStyle = col; const q = l.hz ? [Math.max(4, (PL[0][PL[0].length - 1][0] || 60) - 70), PL[0][0][1]] : PL[0][0]; g.fillText((fd ? '✓ disparou ' : '') + (l.alert ? '🔔' : '') + (l.name ? ' ' + l.name : ''), q[0] + 4, q[1] - 4); }
+      if ((l.alert || fd) && !sel && l !== pv) { g.font = '11px Inter, sans-serif'; g.fillStyle = col; const q = l.hz ? [Math.max(4, (PL[0][PL[0].length - 1][0] || 60) - 70), PL[0][0][1]] : PL[0][0]; g.fillText((fd ? (l.hz ? '✓ disparou · em espera ' : '✓ disparou ') : '') + (l.alert ? '🔔' : '') + (l.name ? ' ' + l.name : ''), q[0] + 4, q[1] - 4); }
       g.restore();
       if (sel && l !== pv) [G.h1, G.h2, G.h3].filter(Boolean).forEach((h) => { g.fillStyle = '#fff'; g.strokeStyle = '#1e88e5'; g.lineWidth = 2; g.beginPath(); g.arc(h[0], h[1], 6, 0, 7); g.fill(); g.stroke(); });
     }
@@ -8286,6 +8286,16 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
   }
   function pAlAdd(s, p) { pAlSet(s, pAl(s).concat([{ id: 'p' + Date.now().toString(36), p: +p, at: Date.now(), mode: settings.bellMode || 'both', rep: settings.bellRep === 'always' ? 'always' : 'once', name: '' }])); }
   const bellOpts = (L, v) => L.map(([k, t]) => `<option value="${k}"${k === v ? ' selected' : ''}>${t}</option>`).join('');
+  // apagar avisos em Disparados: um alerta de preço (linha horizontal) que ainda está no sítio onde disparou sai também do gráfico;
+  // se foi arrastado depois de disparar (alAt mudou) é um alerta novo e fica. Diagonais, canais e zonas nunca saem.
+  function firedDelLines(recs) {
+    let n = 0; const L = Object.assign({}, settings.lines || {});
+    for (const f of recs || []) { if (!f || f.kind !== 'line' || !f.id || !L[f.sym]) continue;
+      // com o ICT ligado a linha fica, só com o ICT (Preço desligado): o padrão ICT ainda pode formar-se depois do toque
+      L[f.sym] = L[f.sym].flatMap((l) => { if (!(l.id === f.id && l.hz && l.alert && +(l.alAt || l.at || 0) === +f.alAt)) return [l]; n++; return l.ictOff === false ? [Object.assign({}, l, { alert: false })] : []; }); }
+    if (n) { settings.lines = L; try { if (typeof renderChart === 'function' && dataSym) renderChart(true); } catch (e) {} }
+    return n;
+  }
   function bellFired() {
     const del = new Set(settings.firedDel || []), clr = +settings.firedClr || 0, seen = new Set();
     return firedV.concat(settings.firedApp || []).filter((x) => x && x.k && !del.has(x.k) && x.at > clr && !seen.has(x.k) && seen.add(x.k)).sort((a, b) => b.at - a.at);
@@ -8338,7 +8348,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
   function bellArmed() {
     const out = [], now = Date.now();
     for (const s in settings.pAlerts || {}) for (const p of pAl(s)) out.push({ s, kind: 'price', a: p, once: p.rep !== 'always', mode: p.mode || 'both', k: s + '|' + p.id + '|' + (p.at || 0), from: p.at || 0 });
-    for (const s in settings.lines || {}) for (const l of (settings.lines[s] || []).filter((l) => (l.alert || l.ictOff === false) && lnLive(l, now))) out.push({ s, kind: 'line', a: l, prc: !!l.alert, ict: l.ictOff === false, once: false, mode: 'both', k: s + '|' + l.id + '|' + (l.alAt || l.at || 0), from: l.alAt || l.at || 0 });   // ficam no gráfico depois de disparar (o vigia regista os disparos)
+    for (const s in settings.lines || {}) for (const l of (settings.lines[s] || []).filter((l) => (l.alert || l.ictOff === false) && lnLive(l, now))) out.push({ s, kind: 'line', a: l, prc: !!l.alert, ict: l.ictOff === false, once: !!l.hz, mode: 'both', k: s + '|' + l.id + '|' + (l.alAt || l.at || 0), from: l.alAt || l.at || 0 });   // ficam no gráfico depois de disparar (o vigia regista os disparos)
     return out;
   }
   async function bellCheck() {
@@ -8352,6 +8362,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
         if (!cs || !cs.length) continue;
         for (const it of items.filter((x) => x.s === s)) {
           if (seenB[it.k] && it.once) continue;
+          if (it.once && it.kind === 'line' && bellFired().some((f) => f.kind === 'line' && f.id === it.a.id && +f.alAt === +it.from)) { seenB[it.k] = now; save('mss_bellSeen', seenB); continue; }   // o vigia já avisou: fica em espera
           const since = Math.max(bellLast[it.k] || now - 3 * 60e3, it.from); bellLast[it.k] = now;
           let hit = null;
           // linhas (avisam sempre): depois de um aviso, só voltam a avisar quando o preço se afastar 0,3% da linha e voltar a tocá-la
@@ -8439,11 +8450,11 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     box.querySelectorAll('[data-bn]').forEach((i) => i.addEventListener('change', () => updA(i.dataset.bn, (a) => { a.name = i.value.trim().slice(0, 60); return a; })));
     box.querySelectorAll('[data-bp]').forEach((i) => i.addEventListener('change', () => { const [s, id] = i.dataset.bp.split('|'), v = +String(i.value).replace(',', '.'); if (v > 0) pAlSet(s, pAl(s).map((p) => (p.id === id ? Object.assign({}, p, { p: v, at: Date.now() }) : p))); }));
     box.querySelectorAll('[data-bdel]').forEach((b) => b.addEventListener('click', () => { const { kind, s, id } = find(b.dataset.bdel); if (kind === 'price') pAlSet(s, pAl(s).filter((p) => p.id !== id)); else { const l = ((settings.lines || {})[s] || []).find((x) => x.id === id); if (l && l.hz) { const L = Object.assign({}, settings.lines); L[s] = L[s].filter((x) => x.id !== id); settings.lines = L; save('mss_settings4', settings); if (s === symbol && drawState) { try { renderChart(true); } catch (e) {} } npRenderBell(); } else updA(b.dataset.bdel, (l2) => { l2.alert = false; return l2; }); } }));
-    box.querySelectorAll('[data-bfd]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.bfd; settings.firedDel = (settings.firedDel || []).filter((x) => x !== k).concat([k]).slice(-300); settings.firedApp = (settings.firedApp || []).filter((x) => x.k !== k); save('mss_settings4', settings); bellBadge(); npRenderBell(); }));
+    box.querySelectorAll('[data-bfd]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.bfd; firedDelLines(bellFired().filter((x) => x.k === k)); settings.firedDel = (settings.firedDel || []).filter((x) => x !== k).concat([k]).slice(-300); settings.firedApp = (settings.firedApp || []).filter((x) => x.k !== k); save('mss_settings4', settings); bellBadge(); npRenderBell(); }));
     box.querySelectorAll('[data-bfo]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); const f = fired.find((x) => x.k === a.dataset.bfo); if (f) bellOpenAt(f); }));
     box.querySelectorAll('[data-bch]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); if (a.dataset.btf) { selectedTf = a.dataset.btf; save('mss_tf', selectedTf); npKeepTf = true; } npOpenChart(a.dataset.bch); }));
     box.querySelectorAll('[data-open]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); npOpenAsset(a.dataset.open); }));
-    const cl = $('#bellClr'); if (cl) cl.addEventListener('click', () => { if (!confirm('Apagar todo o histórico de alertas disparados?')) return; settings.firedClr = Date.now(); settings.firedApp = []; settings.firedDel = []; save('mss_settings4', settings); bellBadge(); npRenderBell(); });
+    const cl = $('#bellClr'); if (cl) cl.addEventListener('click', () => { if (!confirm('Apagar todo o histórico de alertas disparados?\n(Os alertas de preço que dispararam e não mudaste de sítio saem também do gráfico; os que têm o ICT ligado ficam só com o ICT.)')) return; firedDelLines(bellFired()); settings.firedClr = Date.now(); settings.firedApp = []; settings.firedDel = []; save('mss_settings4', settings); bellBadge(); npRenderBell(); });
     const df = $('#bellDef'); if (df) df.addEventListener('change', () => { settings.bellMode = df.value; save('mss_settings4', settings); });
     const dr = $('#bellDefR'); if (dr) dr.addEventListener('change', () => { settings.bellRep = dr.value; save('mss_settings4', settings); });
     // ao ver a aba, os disparados ficam lidos
@@ -8537,7 +8548,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     box.querySelectorAll('[data-stab]').forEach((b) => b.addEventListener('click', () => { sideTab = b.dataset.stab; settings.sideTab = sideTab; save('mss_settings4', settings); sideRender(); }));
     box.querySelector('[data-sclose]').addEventListener('click', () => sideShow(false));
     box.querySelectorAll('[data-sk]').forEach((el) => el.addEventListener('click', (e) => { if (e.target.closest('button')) return; const it = items.find((x) => x.k === el.dataset.sk); if (it) { sideCur = it.k; it.go(); sideRender(); } }));
-    box.querySelectorAll('[data-sfd]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); const k = b.dataset.sfd; settings.firedDel = (settings.firedDel || []).filter((x) => x !== k).concat([k]).slice(-300); settings.firedApp = (settings.firedApp || []).filter((x) => x.k !== k); save('mss_settings4', settings); bellBadge(); sideRender(); if (npView === 'bell') npRenderBell(); }));
+    box.querySelectorAll('[data-sfd]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); const k = b.dataset.sfd; firedDelLines(bellFired().filter((x) => x.k === k)); settings.firedDel = (settings.firedDel || []).filter((x) => x !== k).concat([k]).slice(-300); settings.firedApp = (settings.firedApp || []).filter((x) => x.k !== k); save('mss_settings4', settings); bellBadge(); sideRender(); if (npView === 'bell') npRenderBell(); }));
     box.querySelectorAll('[data-sad]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); const [kind, sy, id] = b.dataset.sad.split('|');
       if (kind === 'price') pAlSet(sy, pAl(sy).filter((p) => p.id !== id));
       else { const L = Object.assign({}, settings.lines || {}); L[sy] = (L[sy] || []).map((l) => (l.id === id ? (l.hz ? null : Object.assign({}, l, { alert: false })) : l)).filter(Boolean); settings.lines = L; save('mss_settings4', settings); if (sy === symbol) { try { renderChart(true); positionLineMenu(); } catch (er) {} } }
@@ -8552,8 +8563,8 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
         q.addEventListener('input', () => { clearTimeout(tq); const v = q.value.trim(); if (v.length < 2) { sg.style.display = 'none'; return; } tq = setTimeout(async () => showSug(sg, await searchAssets(v), pick), 250); });
         q.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') { w.style.display = 'none'; } }); } }
     box.querySelectorAll('[data-sclr]').forEach((b) => b.addEventListener('click', () => {
-      if (b.dataset.sclr === 'all') { if (!confirm('Apagar todo o histórico de alertas disparados?')) return; settings.firedClr = Date.now(); settings.firedApp = []; settings.firedDel = []; }
-      else { const rd2 = firedRead(), del = fired.filter((f) => !firedIsNew(f, rd2)).map((f) => f.k); settings.firedDel = (settings.firedDel || []).concat(del).slice(-300); settings.firedApp = (settings.firedApp || []).filter((x) => !del.includes(x.k)); }
+      if (b.dataset.sclr === 'all') { if (!confirm('Apagar todo o histórico de alertas disparados?\n(Os alertas de preço que dispararam e não mudaste de sítio saem também do gráfico; os que têm o ICT ligado ficam só com o ICT.)')) return; firedDelLines(bellFired()); settings.firedClr = Date.now(); settings.firedApp = []; settings.firedDel = []; }
+      else { const rd2 = firedRead(), del = fired.filter((f) => !firedIsNew(f, rd2)).map((f) => f.k); firedDelLines(fired.filter((f) => del.includes(f.k))); settings.firedDel = (settings.firedDel || []).concat(del).slice(-300); settings.firedApp = (settings.firedApp || []).filter((x) => !del.includes(x.k)); }
       save('mss_settings4', settings); bellBadge(); sideRender(); if (npView === 'bell') npRenderBell(); }));
     const cur = box.querySelector('.sp-it.cur'); if (cur) cur.scrollIntoView({ block: 'nearest' });
   }

@@ -2010,7 +2010,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     const chHi = l.type === 'chan' ? Math.max(lnAt(l, now)(0), lnAt(l, now)(l.off || 0)) : null, vNow = lnAt(l, now)(hit.off);
     const what = l.hz ? 'o teu alerta de preço' : l.type === 'chan' ? (l.rect ? (vNow === chHi ? 'o topo da tua zona' : 'o fundo da tua zona') : (vNow === chHi ? 'o teto do teu canal' : 'o chão do teu canal')) : 'a tua diagonal';
     const mode = l.tg === true ? 'both' : l.tg === false ? 'app' : 'auto';
-    out.push({ kind: 'line', sym, tf: l.tf, lo: hit.v, hi: hit.v, bd: 0.01, tgL: l.tg, text: `🔔 <b>${esc(sym)} · ${LBL[l.tf] || l.tf}</b>\nO preço tocou ${what} em ${fmt(hit.v)}${l.name ? ' · ' + esc(l.name) : ''}.${once ? '\n<i>Alerta desligado (era só uma vez). A linha fica no gráfico.</i>' : ''}`,
+    out.push({ kind: 'line', sym, tf: l.tf, lo: hit.v, hi: hit.v, bd: 0.01, tgL: l.tg, text: `🔔 <b>${esc(sym)} · ${LBL[l.tf] || l.tf}</b>\nO preço tocou ${what} em ${fmt(hit.v)}${l.name ? ' · ' + esc(l.name) : ''}.${once ? '\n<i>Alerta de preço: avisa uma vez e fica em espera. Apaga o aviso em Disparados para tirar a linha (se tiver o ICT ligado fica só com o ICT), ou arrasta-a para um preço novo.</i>' : ''}`,
       fire: firedRec({ k: once ? ak : ak + '|' + hit.c.t, sym, kind: 'line', id: l.id, alAt: l.alAt || l.at || 0, v: hit.v, t: hit.c.t, tf: l.tf, ctf: lc.id, name: l.name || '', what, mode, once }) });
   }
   // alertas de preço (linha horizontal criada com o botão direito no gráfico)
@@ -2040,8 +2040,10 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     st.ln = st.ln || {};
     for (const l of ls) {
       const cs = raw[l.tf]; if (!cs || !cs.length) continue;
-      const once = false, ak = sym + '|' + l.id + '|' + (l.alAt || l.at || 0);   // os alertas ficam no gráfico depois de disparar: voltam a avisar depois de o preço se afastar
-      touchLine(sym, raw, l, A, st, now, out, ak, once);
+      // alertas de preço (linha horizontal): avisam UMA vez e ficam em espera ("✓ disparou") até apagares o aviso em Disparados (sai a linha) ou a arrastares (alerta novo)
+      // diagonais, canais e zonas: ficam no gráfico e voltam a avisar depois de o preço se afastar
+      const once = !!l.hz, ak = sym + '|' + l.id + '|' + (l.alAt || l.at || 0);
+      if (!(once && st.ta && st.ta[ak])) touchLine(sym, raw, l, A, st, now, out, ak, once);
       if (l.type !== 'chan' && !l.hz) {   // quebra da diagonal: uma vela fecha do outro lado da linha
         const cl = cs.filter((c) => c.ct < now), lc = cl[cl.length - 1]; if (lc) {
           const v = lnAt(l, lc.t + (lc.ct - lc.t) / 2, cs)(0), side = lc.c > v ? 1 : lc.c < v ? -1 : 0, key = sym + '|' + l.id + '|x', rec = st.ln[key];
