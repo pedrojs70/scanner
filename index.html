@@ -1022,7 +1022,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 4dez 22h14</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 4dez 22h32</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -6355,7 +6355,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   function toggleMax(force) {
     const box = $('.chartbox'), wasMax = box.classList.contains('max'), on = force != null ? force : !wasMax;
     box.classList.toggle('max', on); $('#maxBtn').textContent = on ? '✕ Fechar' : '⤢ Gráfico maior';
-    if (on) { if (settings.sideOn && !sideMob()) sideShow(true); } else box.classList.remove('sidep', 'sidemob');
+    if (on) { if ((sideSess != null ? sideSess : settings.sideOn) && !sideMob()) sideShow(true); } else box.classList.remove('sidep', 'sidemob');
     setTimeout(() => { try { mcBuild(); } catch (e) {} }, 150);
     setTimeout(() => { try { if (rsiOn && chart.panes()[1]) chart.panes()[1].setHeight(Math.max(110, Math.round($('#chart').clientHeight * 0.2))); } catch (e) {} }, 150);   // RSI com ~20% da altura
     let navOk = false; try { navOk = !navPop && document.body.dataset.np === '1'; } catch (e) {}
@@ -8482,14 +8482,14 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
   }
 
   // ---------- painel de alertas no gráfico (como o "Alerts / Log" do TradingView): Disparados · Ativos · Sinais ----------
-  let sideTab = 'fired', sideCur = null, sideItems = [];
+  let sideTab = 'fired', sideCur = null, sideItems = [], sideSess = null;   // sideSess: aberto/fechado nesta sessão (até ao reload), não vem da conta
   const sideMob = () => window.matchMedia('(hover:none) and (pointer:coarse)').matches || window.innerWidth < 900;
   const firedRead = () => new Set(settings.firedRead || []);
   const firedIsNew = (f, rd) => f.at > (+settings.firedSeen || 0) && !(rd || firedRead()).has(f.k);
   function sideMarkRead(k) { const r = (settings.firedRead || []).filter((x) => x !== k); r.push(k); settings.firedRead = r.slice(-400); save('mss_settings4', settings); bellBadge(); }
   function sideShow(on) {
     const box = $('.chartbox'); if (!box) return;
-    if (!sideMob()) { settings.sideOn = !!on; save('mss_settings4', settings); }
+    if (!sideMob()) { settings.sideOn = !!on; sideSess = !!on; save('mss_settings4', settings); }
     box.classList.toggle('sidep', !!on); box.classList.toggle('sidemob', !!on && sideMob());
     const b = $('#sidePBtn'); if (b) b.classList.toggle('on', !!on);
     if (on) sideRender();
@@ -10444,6 +10444,7 @@ Usa só os números destes dados.`;
         const dl = (x) => JSON.stringify([x.tfs, x.setups, x.mon, x.prevLevels]), before = dl(settings);
         const r = JSON.parse(j); cloud.applying = true; const m4 = !r.mig4hc, monMig = !(r.mon && r.mon.v2) || !r.uniV2 || m4;
         if (!r.uniV2) { delete r.uniStruct; delete r.uniSens; delete r.uniSensPer; }   // definições da conta ainda do modo antigo: ficam as desta versão (e sobem para a conta)
+        delete r.sideOn; delete r.sideTab;   // o painel da direita é deste aparelho/sessão: não vem da conta
         Object.assign(settings, r); if (m4) delete settings.mig4hc; migrateSettings(settings); save('mss_settings4', settings); applyTheme();
         cloud.applying = false; try { renderTabs(); } catch (e) {} if (monMig) setTimeout(() => { try { cloudPushSettings(); } catch (e) {} }, 800);
         if (!editMode) editLayer = settings.layer === 'ext' ? 'ext' : 'int';
@@ -10573,7 +10574,7 @@ Usa só os números destes dados.`;
     try { initChartHome(); } catch (e) { console.error(e); }
     { const b = $('#stBtn'); if (b) { b.classList.toggle('on', !settings.structHide); b.addEventListener('click', structToggle); } }
     // cada vez que a app abre (reload): o gráfico vem com o Painel aberto na Lista; fechar com 📋 Painel só vale até ao próximo reload (no telemóvel não)
-    if (!sideMob()) { settings.sideOn = true; settings.sideTab = 'lst'; }
+    if (!sideMob()) { settings.sideOn = true; settings.sideTab = 'lst'; sideSess = true; }
     sideTab = ['fired', 'act', 'sig', 'lst'].includes(settings.sideTab) ? settings.sideTab : 'fired';
     $('#sidePBtn').addEventListener('click', () => { sideShow(!$('.chartbox').classList.contains('sidep')); setTimeout(() => { try { mcPlace(); } catch (e) {} }, 60); });
     { const b = $('#mcBtn'); b.addEventListener('click', mcToggle); const n = +settings.multi || 0; b.classList.toggle('on', n > 0); b.textContent = n === 4 ? '⊞ 4' : n === 2 ? '◫ 2' : '▢ 1'; }
