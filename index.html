@@ -1022,7 +1022,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 5dez 12h37</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 5dez 19h05</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -8192,7 +8192,8 @@ Usa só os números destes dados.`;
   // ---------- aba Setups: os setups PRONTOS de todos os favoritos (em zona + quebra feita; o FVG é extra) ----------
   // "Ver nas Reversões / nos Setups" a partir da folha do ativo: a aba mostra só esse ativo, com uma faixa para voltar
   let npOnly = null;
-  const npOnlyBar = () => (npOnly ? `<div class="np-only">A mostrar só <b>${npEsc(nm(npOnly))}</b> · <a href="#" data-onlyback="1">← Voltar à folha do ${npEsc(nm(npOnly))}</a> · <a href="#" data-onlyall="1">ver todos</a></div>` : '');
+  const npOnlyPx = (s) => { let p = pxOf(s); if (p == null) try { const fd = fund[s] && (fund[s].d || fund[s]); if (fd && fd.px) p = fd.px; } catch (e) {} return p; };
+  const npOnlyBar = () => (npOnly ? `<div class="np-only">A mostrar só <b>${npEsc(nm(npOnly))}</b>${npOnlyPx(npOnly) != null ? ` <b style="font-size:1.25em;margin-left:6px" title="Preço atual">${fmt(npOnlyPx(npOnly))}</b>` : ''} · <a href="#" data-onlyback="1">← Voltar à folha do ${npEsc(nm(npOnly))}</a> · <a href="#" data-onlyall="1">ver todos</a></div>` : '');
   function npOnlyWire(box, re) {
     box.querySelectorAll('[data-onlyback]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); const s = npOnly; npOnly = null; npOpenAsset(s); }));
     box.querySelectorAll('[data-onlyall]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); npOnly = null; re(); }));
@@ -10390,7 +10391,7 @@ Usa só os números destes dados.`;
     $('#npHome').addEventListener('click', (e) => { e.preventDefault(); npShowFeed(); });
     document.querySelectorAll('#npFilters button').forEach((b) => b.addEventListener('click', () => npSetFilter(b.dataset.f)));
     const q = $('#npQ'), sug = $('#npSug');
-    document.querySelectorAll('#npTabs [data-tab]').forEach((b) => b.addEventListener('click', () => { const t = b.dataset.tab; if (t === 'chart') { try { chartHomeBoot(true); } catch (e) {} return; } npOnly = null; if (t === 'board') npShowBoard(); else if (t === 'focus') npShowFocusAll(); else if (t === 'rev') npShowRev(); else if (t === 'setups') npShowSetups(); else if (t === 'fvg') npShowFvg(); else if (t === 'bell') npShowBell(); else if (t === 'ema') npShowEma(); else if (t === 'div') npShowDiv(); else if (t === 'res') npShowRes(); else if (t === 'bt') npShowBt(); else if (t === 'ai') npShowAiTab(); else if (t === 'watch') npShowWatch(); else npShowFeed(); }));
+    document.querySelectorAll('#npTabs [data-tab]').forEach((b) => b.addEventListener('click', () => { const t = b.dataset.tab; if (t === 'chart') { if (npOnly) { const s = npOnly; npOnly = null; npOpenChart(s); return; } try { chartHomeBoot(true); } catch (e) {} return; } if (!['rev', 'setups', 'fvg', 'ema', 'div', 'res'].includes(t)) npOnly = null; /* a ver só um ativo: estas abas continuam nesse ativo */ if (t === 'board') npShowBoard(); else if (t === 'focus') npShowFocusAll(); else if (t === 'rev') npShowRev(); else if (t === 'setups') npShowSetups(); else if (t === 'fvg') npShowFvg(); else if (t === 'bell') npShowBell(); else if (t === 'ema') npShowEma(); else if (t === 'div') npShowDiv(); else if (t === 'res') npShowRes(); else if (t === 'bt') npShowBt(); else if (t === 'ai') npShowAiTab(); else if (t === 'watch') npShowWatch(); else npShowFeed(); }));
     const qx = $('#npQX'), qxSync = () => $('#npSearch').classList.toggle('has', !!q.value);
     q.addEventListener('input', qxSync); qx.addEventListener('mousedown', (e) => e.preventDefault());
     qx.addEventListener('click', () => { clearTimeout(tq); q.value = ''; sug.style.display = 'none'; qxSync(); q.focus(); });
