@@ -1022,7 +1022,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 5dez 21h43</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 5dez 21h52</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -1035,6 +1035,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     <section id="npCenter">
       <div id="npFeedWrap"><div id="npSigTabs" class="np-sigtabs"></div><h2 class="np-h2" id="npFeedTitle">O que aconteceu hoje</h2><div class="np-fqrow"><div class="np-fqw" id="npJQW"><span class="np-fqi" aria-hidden="true">⌕</span><input id="npJQ" class="np-fq" type="text" placeholder="Só um ativo (ex.: ouro, BTC)…" autocomplete="off" spellcheck="false"><button type="button" class="np-fqx" id="npJQX" title="Apagar a procura" aria-label="Apagar a procura">✕</button></div><div class="np-kind" id="npJKind" role="group" aria-label="Mostrar"></div></div><div id="npFeed"></div></div>
       <div id="npAsset"><div id="npAssetHead"></div><div id="npSlot"></div></div>
+      <div id="npOnlySlot" style="display:none"></div>
       <div id="npBoard"></div>
       <div id="npFocusAll"></div>
       <div id="npRev"></div>
@@ -8207,7 +8208,16 @@ Usa só os números destes dados.`;
   // "Ver nas Reversões / nos Setups" a partir da folha do ativo: a aba mostra só esse ativo, com uma faixa para voltar
   let npOnly = null;
   const npOnlyPx = (s) => { let p = pxOf(s); if (p == null) try { const fd = fund[s] && (fund[s].d || fund[s]); if (fd && fd.px) p = fd.px; } catch (e) {} return p; };
-  const npOnlyBar = () => (npOnly ? `<div class="np-only">A mostrar só <b>${npEsc(nm(npOnly))}</b>${npOnlyPx(npOnly) != null ? ` <b style="font-size:1.25em;margin-left:6px" title="Preço atual">${fmt(npOnlyPx(npOnly))}</b>` : ''} · <a href="#" data-onlyback="1">← Voltar à folha do ${npEsc(nm(npOnly))}</a> · <a href="#" data-onlyall="1">ver todos</a></div><div class="acts" style="margin:8px 0 4px;display:flex;gap:8px;flex-wrap:wrap">${[['chart', '📈 Gráfico'], ['rev', '↗ Reversões'], ['setups', '↗ Setups'], ['fvg', '↗ FVG'], ['ema', '↗ EMA 8/21 D'], ['div', '↗ Divergências'], ['res', '↗ Resultados']].map(([k, t]) => `<button type="button" data-onlygo="${k}" ${npView === k ? 'class="on" style="font-weight:700;outline:2px solid currentColor" disabled' : ''}>${t}</button>`).join('')}</div>` : '');   // a barra do ativo: as outras abas do mesmo ativo
+  const npOnlyBar = () => (!npOnly ? '' : npOnly === symbol ? `<div class="np-only">A mostrar só <b>${npEsc(nm(npOnly))}</b> nesta aba · <a href="#" data-onlyall="1">ver todos</a></div>` : `<div class="np-only">A mostrar só <b>${npEsc(nm(npOnly))}</b>${npOnlyPx(npOnly) != null ? ` <b style="font-size:1.25em;margin-left:6px" title="Preço atual">${fmt(npOnlyPx(npOnly))}</b>` : ''} · <a href="#" data-onlyback="1">← Voltar à folha do ${npEsc(nm(npOnly))}</a> · <a href="#" data-onlyall="1">ver todos</a></div>`);
+  // a ver só um ativo numa aba: em cima fica o mesmo cabeçalho da folha do ativo (nome, preço e os mesmos botões, no mesmo sítio)
+  const NP_ONLY_V = { rev: 'npGoRev', setups: 'npGoSu', fvg: 'npGoFv', ema: 'npGoEma', div: 'npGoDiv', res: 'npGoRes' };
+  function npOnlyHead() {
+    const h = $('#npAssetHead'), slot = $('#npOnlySlot'), home = $('#npAsset'); if (!h || !slot || !home) return;
+    if (npOnly && npOnly === symbol && NP_ONLY_V[npView]) {
+      if (h.parentNode !== slot) slot.appendChild(h); slot.style.display = ''; npRenderAssetHead();
+      const b = $('#' + NP_ONLY_V[npView]); if (b) { b.classList.add('dark'); b.title = 'Estás nesta aba'; }
+    } else { slot.style.display = 'none'; if (h.parentNode !== home) { home.insertBefore(h, home.firstChild); if (npView === 'asset') npRenderAssetHead(); } }
+  }
   function npOnlyWire(box, re) {
     box.querySelectorAll('[data-onlyback]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); const s = npOnly; npOnly = null; npOpenAsset(s); }));
     box.querySelectorAll('[data-onlyall]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); npOnly = null; re(); }));
@@ -9698,7 +9708,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     box.querySelectorAll('[data-open]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); npOpenAsset(a.dataset.open); }));
     box.querySelectorAll('[data-chart]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); selectedTf = a.dataset.tf; save('mss_tf', selectedTf); npKeepTf = true; npOpenChart(a.dataset.chart); }));
   }
-  function npRender() { if (document.body.dataset.np !== '1') return; lsMigrate(); try { pAlMigrate(); lnIctMigrate(); } catch (e) {} if (npView === 'feed') { npRenderRail(); npRenderFocus(); npRenderFeed(); } else if (npView === 'board') npRenderBoard(); else if (npView === 'focus') npRenderFocusAll(); else if (npView === 'rev') npRenderRev(); else if (npView === 'setups') npRenderSetups(); else if (npView === 'fvg') npRenderFvg(); else if (npView === 'bell') npRenderBell(); else if (npView === 'ema') npRenderEma(); else if (npView === 'div') npRenderDiv(); else if (npView === 'res') npRenderRes(); else if (npView === 'bt') npRenderBt(); else if (npView === 'ai') npRenderAiTab(); else if (npView === 'watch') npRenderWatch(); else npRenderAssetHead(); npSyncStatus(); }
+  function npRender() { if (document.body.dataset.np !== '1') return; lsMigrate(); try { pAlMigrate(); lnIctMigrate(); } catch (e) {} if (npView === 'feed') { npRenderRail(); npRenderFocus(); npRenderFeed(); } else if (npView === 'board') npRenderBoard(); else if (npView === 'focus') npRenderFocusAll(); else if (npView === 'rev') npRenderRev(); else if (npView === 'setups') npRenderSetups(); else if (npView === 'fvg') npRenderFvg(); else if (npView === 'bell') npRenderBell(); else if (npView === 'ema') npRenderEma(); else if (npView === 'div') npRenderDiv(); else if (npView === 'res') npRenderRes(); else if (npView === 'bt') npRenderBt(); else if (npView === 'ai') npRenderAiTab(); else if (npView === 'watch') npRenderWatch(); else npRenderAssetHead(); npOnlyHead(); npSyncStatus(); }
   function npBack() {
     if (npFrom === 'board') { npShowBoard(); setTimeout(() => window.scrollTo(0, npBoardY), 30); }
     else if (npFrom === 'focus') { npShowFocusAll(); setTimeout(() => window.scrollTo(0, npBoardY), 30); }
@@ -10045,7 +10055,7 @@ Usa só os números destes dados.`;
     const c = $('#npCloud'), src = $('#cloudSt'); if (c && src) { const t = src.textContent.trim(); c.textContent = t; c.style.color = /sem ligação|erro|só neste/.test(t) ? 'var(--np-dn)' : 'var(--np-mu)'; }
     const lo = $('#npLogout'); if (lo) lo.style.display = cloud.user ? '' : 'none';
     const tl = $('#npThemeLk'); if (tl) tl.textContent = document.body.dataset.npdark === '1' ? 'Tema claro' : 'Tema escuro';
-    if (npView === 'asset') { const p = document.querySelector('#npAssetHead .px'), dd = data[selectedTf]; if (p && dd) p.textContent = fmt(dd.price); const st = document.querySelector('#npAssetHead .st'), s2 = $('#status'); if (st && s2) st.textContent = s2.textContent; }
+    if (npView === 'asset' || (npOnly && npOnly === symbol && NP_ONLY_V[npView])) { const p = document.querySelector('#npAssetHead .px'), dd = data[selectedTf]; if (p && dd) p.textContent = fmt(dd.price); const st = document.querySelector('#npAssetHead .st'), s2 = $('#status'); if (st && s2) st.textContent = s2.textContent; }
   }
   // página de um ativo: as mesmas peças da app (setups, tabela, gráfico) com a largura toda
   function npRenderAssetHead() {
