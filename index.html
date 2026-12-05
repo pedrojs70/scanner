@@ -1022,7 +1022,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 4dez 22h32</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 5dez 11h48</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -5404,19 +5404,19 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       const line = (p, c, dash, lab) => { const y = Y(p); if (y == null) return; g.strokeStyle = c; g.lineWidth = 1; g.setLineDash(dash || []); g.beginPath(); g.moveTo(x0, y); g.lineTo(Math.max(x0, xEnd), y); g.stroke(); g.setLineDash([]); if (lab) { g.fillStyle = c; g.fillText(lab, x0 + 4, y - 2); } };
       // perna 1 → 0
       if (xB != null) { g.strokeStyle = col; g.lineWidth = 1.2; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(xA, yA); g.lineTo(xB, yB); g.stroke(); g.setLineDash([]); g.fillStyle = col; g.font = 'bold 11px Inter, system-ui, sans-serif'; g.fillText('1', xA + 3, yA + (f.dir === 1 ? 14 : -2)); g.fillText('0', xB + 3, yB + (f.dir === 1 ? -2 : 14)); g.font = '10.5px Inter, system-ui, sans-serif'; }
-      line(f.A, col, [2, 3], ant ? '' : `${pre}1 · ${fmt(f.A)}`); line(f.B, col, [2, 3], `${pre}0 · ${fmt(f.B)}${f.role === 'anterior' ? ' (anterior)' : ''}`);
+      line(f.A, col, [2, 3], ''); line(f.B, col, [2, 3], f.role === 'anterior' ? `${pre}(anterior)` : '');   // sem valores no gráfico: só as linhas (e os nomes das zonas)
       if (!ant) {
-        band(f.entry.lo, f.entry.hi, tr ? 'rgba(197,139,0,0.12)' : 'rgba(38,166,154,0.16)'); line(f.entry.hi, tr ? '#c58b00' : '#26a69a', [], `${pre}0,618–0,65 entrada ótima · ${fmt(f.entry.lo)}–${fmt(f.entry.hi)}`);
-        line(f.mid, '#c9a227', [4, 4], `${pre}0,5 · ${fmt(f.mid)}`); line(f.deep, '#ff9800', [4, 4], `${pre}0,786 · ${fmt(f.deep)}`);
+        band(f.entry.lo, f.entry.hi, tr ? 'rgba(197,139,0,0.12)' : 'rgba(38,166,154,0.16)'); line(f.entry.hi, tr ? '#c58b00' : '#26a69a', [], `${pre}entrada ótima`);
+        line(f.mid, '#c9a227', [4, 4], ''); line(f.deep, '#ff9800', [4, 4], '');
       }
-      for (const t of f.targets) { const c = t.hit ? '#9aa3ad' : ant ? '#9575cd' : tr ? '#c58b00' : '#42a5f5'; band(t.lo, t.hi, t.hit ? 'rgba(154,163,173,0.12)' : ant ? 'rgba(149,117,205,0.14)' : tr ? 'rgba(197,139,0,0.12)' : 'rgba(66,165,245,0.14)'); line(t.near, c, [], `${pre}${t.name}${t.hit ? ' ✔' : ''} · ${String(t.f).replace('.', ',')} · ${fmt(t.lo)}–${fmt(t.hi)}`); }
+      for (const t of f.targets) { const c = t.hit ? '#9aa3ad' : ant ? '#9575cd' : tr ? '#c58b00' : '#42a5f5'; band(t.lo, t.hi, t.hit ? 'rgba(154,163,173,0.12)' : ant ? 'rgba(149,117,205,0.14)' : tr ? 'rgba(197,139,0,0.12)' : 'rgba(66,165,245,0.14)'); line(t.near, c, [], `${pre}${t.name}${t.hit ? ' ✔' : ''}`); }
     }
     // ⭐ zonas de reversão (onde Fibonacci diferentes coincidem) — em "Todas"
     if (fibSh() === 'all') for (const z of d.fibConf || []) {
       const y1 = Y(z.lo * 0.998), y2 = Y(z.hi * 1.002); if (y1 == null || y2 == null) continue;
       g.fillStyle = 'rgba(255,193,7,0.28)'; g.fillRect(0, Math.min(y1, y2), xEnd, Math.max(3, Math.abs(y2 - y1)));
       g.fillStyle = '#b8860b'; g.font = 'bold 11px Inter, system-ui, sans-serif'; g.textBaseline = 'bottom';
-      const zt = `⭐ zona de reversão ${fmt(z.lo)}–${fmt(z.hi)}: ${z.parts.join(' + ')}`; g.textAlign = 'right'; g.fillText(zt, Math.max(g.measureText(zt).width + 4, xEnd - 4), Math.max(y1, y2) + 14); g.textAlign = 'left'; g.font = '10.5px Inter, system-ui, sans-serif';
+      const zt = '⭐ zona de reversão'; g.textAlign = 'right'; g.fillText(zt, Math.max(g.measureText(zt).width + 4, xEnd - 4), Math.max(y1, y2) + 14); g.textAlign = 'left'; g.font = '10.5px Inter, system-ui, sans-serif';
     }
   }
   function renderFibInfo() {
@@ -5675,7 +5675,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   const drawUndo = {};
   const userDraws = (sym) => ((settings.draws || {})[sym || symbol] || []);
   const BOX_COLS = ['#7e57c2', '#1e88e5', '#26a69a', '#43a047', '#f5c518', '#fb8c00', '#e53935', '#90a4ae'];   // caixa guia: roxo de origem
-  const dHere = (d) => (d.type === 'box' ? !Array.isArray(d.tfs) || d.tfs.includes(lnSel()) : d.tf === lnSel());   // a caixa aparece em todos os timeframes (ou nos escolhidos)
+  const dHere = (d) => (d.type === 'box' ? !Array.isArray(d.tfs) || d.tfs.includes(lnSel()) : d.type === 'fib' && Array.isArray(d.tfs) ? d.tfs.includes(lnSel()) : d.tf === lnSel());   // o Fibonacci fica no TF onde foi desenhado (ou nos escolhidos em TF ▾)   // a caixa aparece em todos os timeframes (ou nos escolhidos)
   function setDraws(ds, undoable) {
     settings.draws = settings.draws || {};
     if (undoable !== false) { gPush('d', JSON.stringify(userDraws())); (drawUndo[symbol] = drawUndo[symbol] || []).push(JSON.stringify(userDraws())); if (drawUndo[symbol].length > 40) drawUndo[symbol].shift(); lastUK = 'd'; }
@@ -5706,12 +5706,13 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       }
       if (d.type === 'fib') {
         const x1 = X(d.t1), x2 = X(d.t2), y1 = Y(d.p1), y2 = Y(d.p2); if ([x1, x2, y1, y2].some((v) => v == null)) continue;
+        if (d.hid) { const cx = Math.min(x1, x2), cy = y1; g.globalAlpha = sel ? 0.9 : 0.55; g.fillStyle = 'rgba(126,87,194,.25)'; g.strokeStyle = '#9575cd'; g.lineWidth = 1; g.beginPath(); g.rect(cx - 2, cy - 9, 18, 18); g.fill(); g.stroke(); g.fillStyle = '#b39ddb'; g.font = 'bold 12px Inter, sans-serif'; g.fillText('φ', cx + 3, cy + 5); g.font = '11px Inter, sans-serif'; g.globalAlpha = 1; continue; }   // escondido: só a etiqueta φ (um clique volta a mostrar)
         const xa = Math.min(x1, x2), xb = Math.max(xa + 2, Math.max(x1, x2)), tp = fibTpl(d.tpl), lvs = tp.lv.slice().concat([[1, '#9e9e9e'], [0, '#9e9e9e']]);
         g.setLineDash([4, 4]); g.strokeStyle = 'rgba(150,150,150,.9)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.setLineDash([]);
         // zonas: níveis seguidos com a mesma cor (ex.: 0,618–0,65) ficam preenchidos
         const sorted = tp.lv.slice().sort((a, b) => a[0] - b[0]);
         for (let k = 1; k < sorted.length; k++) if (sorted[k][1] === sorted[k - 1][1] && Math.abs(sorted[k][0] - sorted[k - 1][0]) <= 0.12) { const ya = Y(fibAt(d, sorted[k - 1][0])), yb = Y(fibAt(d, sorted[k][0])); if (ya != null && yb != null) { g.fillStyle = fibCol(sorted[k][1]) + '22'; g.fillRect(xa, Math.min(ya, yb), xb - xa, Math.abs(yb - ya)); } }
-        for (const [lv, c] of lvs) { const p = fibAt(d, lv), y = Y(p); if (y == null || y < -50 || y > H + 50) continue; g.strokeStyle = fibCol(c); g.lineWidth = lv === 0 || lv === 1 ? 1 : sel ? 1.6 : 1.1; g.beginPath(); g.moveTo(xa, y); g.lineTo(xb, y); g.stroke(); g.fillStyle = fibCol(c); g.fillText(`${String(lv).replace('.', ',')} (${fmt(p)})`, xa + 2, y - 2); }
+        for (const [lv, c] of lvs) { const p = fibAt(d, lv), y = Y(p); if (y == null || y < -50 || y > H + 50) continue; g.strokeStyle = fibCol(c); g.lineWidth = lv === 0 || lv === 1 ? 1 : sel ? 1.6 : 1.1; g.beginPath(); g.moveTo(xa, y); g.lineTo(xb, y); g.stroke(); }   // só as linhas, sem valores
         if (sel && d !== pv) { dotAt(g, x1, y1); dotAt(g, x2, y2); }
       }
     }
@@ -5755,6 +5756,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
         if (drawSel === d.id) { if (Math.hypot(x1 - x, y1 - y) < 10) return { d, part: 'p1' }; if (Math.hypot(x2 - x, y2 - y) < 10) return { d, part: 'p2' }; }
         const xa = Math.min(x1, x2) - 3, xb = Math.max(x1, x2) + 3, ya = Math.min(y1, y2) - 3, yb = Math.max(y1, y2) + 3; if (x >= xa && x <= xb && y >= ya && y <= yb) return { d, part: 'move' }; }
       else if (d.type === 'fib') { const x1 = X(d.t1), x2 = X(d.t2), y1 = Y(d.p1), y2 = Y(d.p2); if ([x1, x2, y1, y2].some((v) => v == null)) continue;
+        if (d.hid) { const cx = Math.min(x1, x2); if (x >= cx - 4 && x <= cx + 18 && Math.abs(y - y1) <= 11) return { d, part: 'show' }; continue; }
         if (drawSel === d.id) { if (Math.hypot(x1 - x, y1 - y) < 10) return { d, part: 'p1' }; if (Math.hypot(x2 - x, y2 - y) < 10) return { d, part: 'p2' }; }
         if (x >= Math.min(x1, x2) - 4 && x <= Math.max(x1, x2) + 4) { for (const [lv] of fibTpl(d.tpl).lv.concat([[0], [1]])) { const yy = Y(fibAt(d, lv)); if (yy != null && Math.abs(yy - y) < 5) return { d, part: 'move' }; } } }
     }
@@ -5767,17 +5769,18 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     const fk = d.id + '|' + (d.tpl || '') + '|' + fibTpls().map((t) => t.id + t.name).join() + '|' + JSON.stringify(d.tfs || null) + (d.name || '') + '|' + (d.col || '');
     if (m.dataset.for !== fk) {
       m.dataset.for = fk;
-      m.innerHTML = `${d.type === 'fib' ? `<select data-dtpl title="Modelo de níveis">${fibTpls().map((t) => `<option value="${t.id}" ${t.id === fibTpl(d.tpl).id ? 'selected' : ''}>${npEsc(t.name)}</option>`).join('')}</select><button data-dfe title="Ver e mudar os níveis e as cores dos modelos">⚙ níveis</button>` : ''}${d.type === 'text' ? '<button data-dte title="Mudar o texto">✎ texto</button>' : ''}${d.type === 'box' ? `${BOX_COLS.map((c) => `<button data-dbc="${c}" title="Cor da caixa" style="width:18px;height:18px;padding:0;border-radius:50%;background:${c};opacity:1;margin:0 1px;box-shadow:${(d.col || BOX_COLS[0]) === c ? '0 0 0 2px var(--text, #fff)' : 'none'}"></button>`).join('')}<button data-dbn title="Escrever um texto dentro da caixa (opcional)">✎ texto</button><button data-dbt title="Em que timeframes aparece">TF ${Array.isArray(d.tfs) ? d.tfs.length : 'todos'} ▾</button><span class="dbtf" style="display:none;width:100%">${LN_TFS().map((id) => `<label style="margin-right:6px;font-size:12px"><input type="checkbox" data-dbf="${id}" ${!Array.isArray(d.tfs) || d.tfs.includes(id) ? 'checked' : ''}>${tfLabel(id)}</label>`).join('')}</span>` : ''}<button data-ddel title="Apagar (Delete)">🗑</button>`;
+      m.innerHTML = `${d.type === 'fib' ? `<select data-dtpl title="Modelo de níveis">${fibTpls().map((t) => `<option value="${t.id}" ${t.id === fibTpl(d.tpl).id ? 'selected' : ''}>${npEsc(t.name)}</option>`).join('')}</select><button data-dfe title="Ver e mudar os níveis e as cores dos modelos">⚙ níveis</button><button data-dhid title="Esconder este Fibonacci: fica só uma etiqueta φ no gráfico; um clique nela volta a mostrá-lo">👁 Esconder</button><button data-dbt title="Em que timeframes aparece (por defeito só onde foi desenhado)">TF ${Array.isArray(d.tfs) ? (d.tfs.length > 1 ? d.tfs.length : tfLabel(d.tfs[0])) : tfLabel(d.tf)} ▾</button><span class="dbtf" style="display:none;width:100%">${LN_TFS().map((id) => `<label style="margin-right:6px;font-size:12px"><input type="checkbox" data-dbf="${id}" ${(Array.isArray(d.tfs) ? d.tfs : [d.tf]).includes(id) ? 'checked' : ''}>${tfLabel(id)}</label>`).join('')}</span>` : ''}${d.type === 'text' ? '<button data-dte title="Mudar o texto">✎ texto</button>' : ''}${d.type === 'box' ? `${BOX_COLS.map((c) => `<button data-dbc="${c}" title="Cor da caixa" style="width:18px;height:18px;padding:0;border-radius:50%;background:${c};opacity:1;margin:0 1px;box-shadow:${(d.col || BOX_COLS[0]) === c ? '0 0 0 2px var(--text, #fff)' : 'none'}"></button>`).join('')}<button data-dbn title="Escrever um texto dentro da caixa (opcional)">✎ texto</button><button data-dbt title="Em que timeframes aparece">TF ${Array.isArray(d.tfs) ? d.tfs.length : 'todos'} ▾</button><span class="dbtf" style="display:none;width:100%">${LN_TFS().map((id) => `<label style="margin-right:6px;font-size:12px"><input type="checkbox" data-dbf="${id}" ${!Array.isArray(d.tfs) || d.tfs.includes(id) ? 'checked' : ''}>${tfLabel(id)}</label>`).join('')}</span>` : ''}<button data-ddel title="Apagar (Delete)">🗑</button>`;
       ['pointerdown', 'mousedown', 'keydown'].forEach((ev) => m.addEventListener(ev, (e) => e.stopPropagation()));
       const ts = m.querySelector('[data-dtpl]'); if (ts) ts.addEventListener('change', () => { setDraws(userDraws().map((x) => (x.id === d.id ? Object.assign({}, x, { tpl: ts.value }) : x))); settings.fibTplDef = ts.value; save('mss_settings4', settings); });
       const fe = m.querySelector('[data-dfe]'); if (fe) fe.addEventListener('click', () => fibDlg(fibTpl(d.tpl).id));
+      const dh = m.querySelector('[data-dhid]'); if (dh) dh.addEventListener('click', () => { setDraws(userDraws().map((x) => (x.id === d.id ? Object.assign({}, x, { hid: true }) : x))); drawSel = null; });
       const te = m.querySelector('[data-dte]'); if (te) te.addEventListener('click', () => { const t = prompt('Texto:', d.txt || ''); if (t != null) setDraws(userDraws().map((x) => (x.id === d.id ? Object.assign({}, x, { txt: t.trim().slice(0, 120) }) : x))); });
       m.querySelector('[data-ddel]').addEventListener('click', () => { setDraws(userDraws().filter((x) => x.id !== d.id)); drawSel = null; });
       m.querySelectorAll('[data-dbc]').forEach((b) => b.addEventListener('click', () => { m.dataset.for = ''; setDraws(userDraws().map((x) => (x.id === d.id ? Object.assign({}, x, { col: b.dataset.dbc }) : x))); }));
       const bn = m.querySelector('[data-dbn]'); if (bn) bn.addEventListener('click', () => { const t = prompt('Texto dentro da caixa (vazio = sem texto):', d.name || ''); if (t != null) setDraws(userDraws().map((x) => (x.id === d.id ? Object.assign({}, x, { name: t.trim().slice(0, 60) }) : x))); });
       const bt = m.querySelector('[data-dbt]'); if (bt) bt.addEventListener('click', () => { const w = m.querySelector('.dbtf'); w.style.display = w.style.display === 'none' ? 'block' : 'none'; });
       m.querySelectorAll('[data-dbf]').forEach((i) => i.addEventListener('change', () => { const on = [...m.querySelectorAll('[data-dbf]:checked')].map((x) => x.dataset.dbf); if (!on.includes(lnSel())) on.push(lnSel());
-        const all = LN_TFS().every((id) => on.includes(id)); setDraws(userDraws().map((x) => { if (x.id !== d.id) return x; const o = Object.assign({}, x); if (all) delete o.tfs; else o.tfs = on; return o; })); m.dataset.for = ''; setTimeout(() => { const w = m.querySelector('.dbtf'); if (w) w.style.display = 'block'; }, 0); }));
+        const all = LN_TFS().every((id) => on.includes(id)) && d.type === 'box'; setDraws(userDraws().map((x) => { if (x.id !== d.id) return x; const o = Object.assign({}, x); if (all) delete o.tfs; else o.tfs = LN_TFS().filter((id) => on.includes(id)); return o; })); m.dataset.for = ''; setTimeout(() => { const w = m.querySelector('.dbtf'); if (w) w.style.display = 'block'; }, 0); }));
     }
     m.style.display = 'flex';
     try { const Y = (p) => candleSeries.priceToCoordinate(p), X = (t) => xOfLg(idxOfT(t)), el = $('#chart'), W = el.clientWidth;
@@ -5852,6 +5855,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       const p = pos(ev); if (lineHit(p.x, p.y)) { drawSel = null; return; }
       const h = drawHit(p.x, p.y);
       if (!h) { drawSel = null; return; }
+      if (h.part === 'show') { ev.stopPropagation(); ev.preventDefault(); suppressClick = true; setTimeout(() => { suppressClick = false; }, 400); setDraws(userDraws().map((x) => { if (x.id !== h.d.id) return x; const o = Object.assign({}, x); delete o.hid; return o; })); drawSel = h.d.id; return; }
       drawSel = h.d.id; lineSel = null; lineHintUi();
       ev.stopPropagation(); ev.preventDefault(); suppressClick = true; setTimeout(() => { suppressClick = false; }, 400);
       const ds = userDraws().map((x) => JSON.parse(JSON.stringify(x))), d = ds.find((x) => x.id === h.d.id);
