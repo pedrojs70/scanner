@@ -1022,7 +1022,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 5dez 12h26</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 5dez 12h37</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -1284,6 +1284,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       <button data-lm="box" title="Caixa guia (tracejada, roxa): marca uma zona do gráfico que aparece em todos os timeframes — por exemplo, uma zona do 4H vista no 5m. Sem alertas; cor e texto à escolha">⬚</button>
       <button data-lm="fib" title="Fibonacci (Alt+F) — com os teus modelos de níveis">φ</button>
       <button data-lm="pen" title="Lápis: rabisca com o rato carregado">✎</button>
+      <button data-lm="arrow" id="arrowBtn" title="Seta: escolhe a direção e clica no gráfico — a ponta fica onde clicas (↓ por cima de um topo, ↑ por baixo de um fundo)">↓</button>
       <button data-lm="text" title="Texto">T</button>
       <button data-lm="ruler" title="Régua: mede % e velas entre dois pontos (Shift + arrastar também mede)">📏</button>
       <span class="dbsep"></span>
@@ -5570,7 +5571,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     if (linePts.length === 1) { if (lineHover.t === a.t) return null; return { id: '_pv', type: 'line', tf: lnSel(), t1: a.t, p1: a.p, t2: lineHover.t, p2: lineHover.p, ext: false }; }
     const b = linePts[1], l = { id: '_pv', type: 'chan', tf: lnSel(), t1: a.t, p1: a.p, t2: b.t, p2: b.p, ext: false }; const [F] = lnF(l); l.off = F(lineHover.p) - F(lnVal(l, lineHover.t, 0)); return l;
   }
-  const LINE_HINT = { box: ['Caixa: carrega num canto', 'Caixa: carrega no canto oposto'], vline: ['Linha vertical: carrega no sítio'], fib: ['Fibonacci: carrega no 1.º ponto (o 1)', 'Fibonacci: carrega no 2.º ponto (o 0)'], pen: ['Lápis: carrega e arrasta para rabiscar'], text: ['Texto: carrega onde o queres pôr'], ruler: ['Régua: carrega no 1.º ponto', 'Régua: carrega no 2.º ponto (Esc fecha)'], hline: ['Linha horizontal: carrega à altura do preço'], rect: ['Zona: carrega num canto', 'Zona: mexe o rato e carrega no canto oposto'], line: ['Diagonal: carrega no 1.º ponto', 'Diagonal: mexe o rato e carrega no 2.º ponto'], chan: ['Canal: carrega no 1.º ponto da linha de base', 'Canal: carrega no 2.º ponto da linha de base', 'Canal: mexe o rato até ao outro lado do canal e carrega'] };
+  const LINE_HINT = { arrow: ['Seta: carrega onde queres a ponta (↓ por cima de um topo, ↑ por baixo de um fundo)'], box: ['Caixa: carrega num canto', 'Caixa: carrega no canto oposto'], vline: ['Linha vertical: carrega no sítio'], fib: ['Fibonacci: carrega no 1.º ponto (o 1)', 'Fibonacci: carrega no 2.º ponto (o 0)'], pen: ['Lápis: carrega e arrasta para rabiscar'], text: ['Texto: carrega onde o queres pôr'], ruler: ['Régua: carrega no 1.º ponto', 'Régua: carrega no 2.º ponto (Esc fecha)'], hline: ['Linha horizontal: carrega à altura do preço'], rect: ['Zona: carrega num canto', 'Zona: mexe o rato e carrega no canto oposto'], line: ['Diagonal: carrega no 1.º ponto', 'Diagonal: mexe o rato e carrega no 2.º ponto'], chan: ['Canal: carrega no 1.º ponto da linha de base', 'Canal: carrega no 2.º ponto da linha de base', 'Canal: mexe o rato até ao outro lado do canal e carrega'] };
   function lineHintUi() {
     const el = $('#lineHint'); if (!el) return;
     const sel = lineSel && userLines().find((l) => l.id === lineSel);
@@ -5581,7 +5582,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   function setLineMode(m) {
     if (m && m !== 'ruler') { let ch = false; if (+settings.dvAll === 1) { settings.dvAll = 0; ch = true; }   // desenhar com tudo escondido: volta ao "como escolhi"
       if (['line', 'hline', 'chan', 'rect'].includes(m) && settings.linesOn === false) { settings.linesOn = true; ch = true; }   // só as linhas e os canais ligam 📐 Linhas
-      const ck = m === 'fib' ? 'fib' : ['box', 'pen', 'text', 'vline'].includes(m) ? 'mk' : null; if (ck && !dvCat(ck)) { settings.dvCat = Object.assign({}, settings.dvCat, { [ck]: true }); ch = true; }
+      const ck = m === 'fib' ? 'fib' : ['box', 'pen', 'text', 'vline', 'arrow'].includes(m) ? 'mk' : null; if (ck && !dvCat(ck)) { settings.dvCat = Object.assign({}, settings.dvCat, { [ck]: true }); ch = true; }
       if (ch) { save('mss_settings4', settings); try { updateEditUi(); } catch (e) {} } }
     lineMode = m || null; linePts = []; lineHover = null; if (m) { lineSel = null; drawSel = null; } if (m !== 'ruler' && !(ruler && ruler.b)) ruler = null;
     try { chart.applyOptions({ handleScroll: !m, handleScale: !m }); } catch (e) {}
@@ -5597,7 +5598,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   function lineClick(param) {
     if (!param.point || !data[selectedTf]) return;
     const q = ptAt(param.point.x, param.point.y); if (!q) return;
-    if (['vline', 'fib', 'box', 'pen', 'text', 'ruler'].includes(lineMode)) { drawClick(q); return; }
+    if (['vline', 'fib', 'box', 'pen', 'text', 'ruler', 'arrow'].includes(lineMode)) { drawClick(q); return; }
     linePts.push(q);
     const need = lineMode === 'chan' ? 3 : lineMode === 'hline' ? 1 : 2;   // zona (retângulo): 2 cantos · horizontal: 1 clique
     if (linePts.length < need) { lineHintUi(); return; }
@@ -5690,7 +5691,17 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   function drawUndoDo() { const st = drawUndo[symbol]; if (!st || !st.length) return false; settings.draws = settings.draws || {}; settings.draws[symbol] = JSON.parse(st.pop()); drawSel = null; save('mss_settings4', settings); if (!st.length) lastUK = 'l'; return true; }
   // nível f de uma Fibonacci manual: 1 no 1.º ponto, 0 no 2.º (escala log, como as linhas)
   const fibAt = (d, f) => { const lg = d.p1 > 0 && d.p2 > 0, F = lg ? Math.log : (x) => x, FI = lg ? Math.exp : (x) => x; return FI(F(d.p2) + f * (F(d.p1) - F(d.p2))); };
-  const HID_IC = { fib: 'φ', box: '▭', pen: '✎', text: 'T', vline: '|' };
+  const HID_IC = { fib: 'φ', box: '▭', pen: '✎', text: 'T', vline: '|', arrow: '➚' };
+  const ARW = { d: '↓', u: '↑', l: '←', r: '→' }, ARW_COL = { u: '#43a047', d: '#e53935', l: '#f5c518', r: '#f5c518' }, ARW_L = 30;
+  const arwDir = () => (ARW[settings.arrowDir] ? settings.arrowDir : 'd');
+  function arwTail(dir, x, y) { return dir === 'd' ? [x, y - ARW_L] : dir === 'u' ? [x, y + ARW_L] : dir === 'r' ? [x - ARW_L, y] : [x + ARW_L, y]; }
+  function arwDraw(g, d, x, y, sel) {   // seta de tamanho fixo no ecrã; a ponta fica no ponto escolhido
+    const [tx, ty] = arwTail(d.dir, x, y), ang = Math.atan2(y - ty, x - tx), c = d.col || ARW_COL[d.dir] || '#f5c518', hl = 11, hw = 6.5;
+    const bx = x - hl * Math.cos(ang), by = y - hl * Math.sin(ang);
+    g.strokeStyle = c; g.fillStyle = c; g.lineWidth = sel ? 4 : 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(tx, ty); g.lineTo(bx, by); g.stroke(); g.lineCap = 'butt';
+    g.beginPath(); g.moveTo(x, y); g.lineTo(bx + hw * Math.sin(ang), by - hw * Math.cos(ang)); g.lineTo(bx - hw * Math.sin(ang), by + hw * Math.cos(ang)); g.closePath(); g.fill();
+    if (sel) { g.strokeStyle = '#1e88e5'; g.lineWidth = 1; g.strokeRect(Math.min(x, tx) - 8, Math.min(y, ty) - 8, Math.abs(x - tx) + 16, Math.abs(y - ty) + 16); }
+  }
   function hidAnchor(d, X, Y) {   // onde fica a etiqueta de um desenho escondido
     if (d.type === 'vline') { const x = X(d.t1); return x == null ? null : [x + 3, 22]; }
     if (d.type === 'pen') { const q = (d.pts || [])[0]; if (!q) return null; const x = X(q[0]), y = Y(q[1]); return x == null || y == null ? null : [x, y]; }
@@ -5706,6 +5717,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       const sel = drawSel === d.id || d === pv;
       g.globalAlpha = d.hid && dvAll() === 2 ? 0.4 : 1;   // escondido um a um: em "mostrar tudo" aparece esbatido
       if (d.hid && dvAll() !== 2) { const a = hidAnchor(d, X, Y); if (!a) continue; g.globalAlpha = sel ? 0.9 : 0.55; g.fillStyle = 'rgba(126,87,194,.25)'; g.strokeStyle = '#9575cd'; g.lineWidth = 1; g.beginPath(); g.rect(a[0] - 2, a[1] - 9, 18, 18); g.fill(); g.stroke(); g.fillStyle = '#b39ddb'; g.font = 'bold 12px Inter, sans-serif'; g.fillText(HID_IC[d.type] || '•', a[0] + 2, a[1] + 5); g.font = '11px Inter, sans-serif'; g.globalAlpha = 1; continue; }   // só a etiqueta (um clique volta a mostrar)
+      if (d.type === 'arrow') { const x = X(d.t1), y = Y(d.p1); if (x == null || y == null) continue; arwDraw(g, d, x, y, sel); continue; }
       if (d.type === 'vline') { const x = X(d.t1); if (x == null) continue; g.strokeStyle = '#90a4ae'; g.lineWidth = sel ? 2 : 1; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); if (sel) dotAt(g, x, 14); continue; }
       if (d.type === 'text') { const x = X(d.t1), y = Y(d.p1); if (x == null || y == null) continue; g.font = '13px Inter, sans-serif'; g.fillStyle = d.col || (isDark() ? '#e0e0e0' : '#263238'); g.fillText(d.txt || '', x, y); if (sel) { const w = g.measureText(d.txt || '').width; g.strokeStyle = '#1e88e5'; g.strokeRect(x - 3, y - 15, w + 6, 20); } g.font = '11px Inter, sans-serif'; continue; }
       if (d.type === 'pen') { const P = (d.pts || []).map((q) => [X(q[0]), Y(q[1])]).filter((q) => q[0] != null && q[1] != null); if (P.length < 2) continue; g.strokeStyle = d.col || '#ef6c00'; g.lineWidth = sel ? 2.6 : 1.8; g.lineJoin = 'round'; g.beginPath(); P.forEach((q, k) => (k ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.stroke(); continue; }
@@ -5748,6 +5760,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   // clique com uma ferramenta de desenho ativa (devolve true se tratou)
   function drawClick(q) {
     const now0 = Date.now(), base = { id: 'd' + now0.toString(36), tf: lnSel(), at: now0 };
+    if (lineMode === 'arrow') { const dir = arwDir(); setDraws(userDraws().concat(Object.assign(base, { type: 'arrow', dir, t1: q.t, p1: q.p, aT: 1 }))); setLineMode(null); drawSel = base.id; return true; }
     if (lineMode === 'vline') { setDraws(userDraws().concat(Object.assign(base, { type: 'vline', t1: q.t, aT: 1 }))); drawSel = base.id; setLineMode(null); drawSel = base.id; return true; }
     if (lineMode === 'text') { const txt = prompt('Texto:'); if (txt && txt.trim()) { setDraws(userDraws().concat(Object.assign(base, { type: 'text', t1: q.t, p1: q.p, txt: txt.trim().slice(0, 120), aT: 1 }))); } setLineMode(null); drawSel = base.id; return true; }
     if (lineMode === 'ruler') { if (!ruler || ruler.b) ruler = { a: q }; else { ruler.b = q; setLineMode(null); } lineHintUi(); return true; }
@@ -5763,7 +5776,8 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     const Y = (p) => candleSeries.priceToCoordinate(p), X = (t) => xOfLg(idxOfT(t)), W = chart.timeScale().width();
     for (const d of userDraws().filter(dHere).filter(drawOn).slice().reverse()) {
       if (d.hid && dvAll() !== 2) { const a = hidAnchor(d, (t) => xOfLg(idxOfT(t)), (p) => candleSeries.priceToCoordinate(p)); if (a && x >= a[0] - 4 && x <= a[0] + 18 && Math.abs(y - a[1]) <= 11) return { d, part: 'show' }; continue; }
-      if (d.type === 'vline') { const xx = X(d.t1); if (xx != null && Math.abs(xx - x) < 6) return { d, part: 'move' }; }
+      if (d.type === 'arrow') { const xx = X(d.t1), yy = Y(d.p1); if (xx == null || yy == null) continue; const [tx, ty] = arwTail(d.dir, xx, yy); if (x >= Math.min(xx, tx) - 8 && x <= Math.max(xx, tx) + 8 && y >= Math.min(yy, ty) - 8 && y <= Math.max(yy, ty) + 8) return { d, part: 'move' }; }
+      else if (d.type === 'vline') { const xx = X(d.t1); if (xx != null && Math.abs(xx - x) < 6) return { d, part: 'move' }; }
       else if (d.type === 'text') { const xx = X(d.t1), yy = Y(d.p1); if (xx != null && yy != null && x >= xx - 4 && x <= xx + 8 * (d.txt || '').length + 8 && y >= yy - 16 && y <= yy + 5) return { d, part: 'move' }; }
       else if (d.type === 'pen') { const P = (d.pts || []).map((q) => [X(q[0]), Y(q[1])]); for (let k = 1; k < P.length; k++) { const [a, b] = [P[k - 1], P[k]]; if (a.concat(b).some((v) => v == null)) continue; const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, u = Math.max(0, Math.min(1, ((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / (L * L))); if (Math.hypot(a[0] + u * (b[0] - a[0]) - x, a[1] + u * (b[1] - a[1]) - y) < 6) return { d, part: 'move' }; } }
       else if (d.type === 'box') { const x1 = X(d.t1), x2 = X(d.t2), y1 = Y(d.p1), y2 = Y(d.p2); if ([x1, x2, y1, y2].some((v) => v == null)) continue;
@@ -5782,8 +5796,8 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     const fk = d.id + '|' + (d.tpl || '') + '|' + fibTpls().map((t) => t.id + t.name).join() + '|' + JSON.stringify(d.tfs || null) + (d.name || '') + '|' + (d.col || '') + '|' + (d.hid ? 1 : 0);
     if (m.dataset.for !== fk) {
       m.dataset.for = fk;
-      const mk = ['box', 'fib', 'pen', 'text', 'vline'].includes(d.type), tfA = Array.isArray(d.tfs) ? d.tfs : d.type === 'fib' ? [d.tf] : null;
-      m.innerHTML = `${d.type === 'fib' ? `<select data-dtpl title="Modelo de níveis">${fibTpls().map((t) => `<option value="${t.id}" ${t.id === fibTpl(d.tpl).id ? 'selected' : ''}>${npEsc(t.name)}</option>`).join('')}</select><button data-dfe title="Ver e mudar os níveis e as cores dos modelos">⚙ níveis</button>` : ''}${d.type === 'text' ? '<button data-dte title="Mudar o texto">✎ texto</button>' : ''}${d.type === 'box' ? `${BOX_COLS.map((c) => `<button data-dbc="${c}" title="Cor da caixa" style="width:18px;height:18px;padding:0;border-radius:50%;background:${c};opacity:1;margin:0 1px;box-shadow:${(d.col || BOX_COLS[0]) === c ? '0 0 0 2px var(--text, #fff)' : 'none'}"></button>`).join('')}<button data-dbn title="Escrever um texto dentro da caixa (opcional)">✎ texto</button>` : ''}${mk ? `<button data-dhid title="${d.hid ? 'Voltar a mostrar este desenho' : 'Esconder este desenho: fica só uma etiqueta pequena no gráfico; um clique nela volta a mostrá-lo'}">${d.hid ? '👁 Mostrar' : '👁 Esconder'}</button><button data-dbt title="Em que timeframes aparece">TF ${tfA ? (tfA.length > 1 ? tfA.length : tfLabel(tfA[0])) : 'todos'} ▾</button><span class="dbtf" style="display:none;width:100%">${LN_TFS().map((id) => `<label style="margin-right:6px;font-size:12px"><input type="checkbox" data-dbf="${id}" ${!tfA || tfA.includes(id) ? 'checked' : ''}>${tfLabel(id)}</label>`).join('')}</span>` : ''}<button data-ddel title="Apagar (Delete)">🗑</button>`;
+      const mk = ['box', 'fib', 'pen', 'text', 'vline', 'arrow'].includes(d.type), dCol = d.col || (d.type === 'pen' ? '#fb8c00' : d.type === 'arrow' ? ARW_COL[d.dir] : BOX_COLS[0]), tfA = Array.isArray(d.tfs) ? d.tfs : d.type === 'fib' ? [d.tf] : null;
+      m.innerHTML = `${d.type === 'fib' ? `<select data-dtpl title="Modelo de níveis">${fibTpls().map((t) => `<option value="${t.id}" ${t.id === fibTpl(d.tpl).id ? 'selected' : ''}>${npEsc(t.name)}</option>`).join('')}</select><button data-dfe title="Ver e mudar os níveis e as cores dos modelos">⚙ níveis</button>` : ''}${d.type === 'text' ? '<button data-dte title="Mudar o texto">✎ texto</button>' : ''}${['box', 'pen', 'arrow'].includes(d.type) ? BOX_COLS.map((c) => `<button data-dbc="${c}" title="Cor" style="width:18px;height:18px;padding:0;border-radius:50%;background:${c};opacity:1;margin:0 1px;box-shadow:${dCol === c ? '0 0 0 2px var(--text, #fff)' : 'none'}"></button>`).join('') : ''}${d.type === 'box' ? `<button data-dbn title="Escrever um texto dentro da caixa (opcional)">✎ texto</button>` : ''}${mk ? `<button data-dhid title="${d.hid ? 'Voltar a mostrar este desenho' : 'Esconder este desenho: fica só uma etiqueta pequena no gráfico; um clique nela volta a mostrá-lo'}">${d.hid ? '👁 Mostrar' : '👁 Esconder'}</button><button data-dbt title="Em que timeframes aparece">TF ${tfA ? (tfA.length > 1 ? tfA.length : tfLabel(tfA[0])) : 'todos'} ▾</button><span class="dbtf" style="display:none;width:100%">${LN_TFS().map((id) => `<label style="margin-right:6px;font-size:12px"><input type="checkbox" data-dbf="${id}" ${!tfA || tfA.includes(id) ? 'checked' : ''}>${tfLabel(id)}</label>`).join('')}</span>` : ''}<button data-ddel title="Apagar (Delete)">🗑</button>`;
       ['pointerdown', 'mousedown', 'keydown'].forEach((ev) => m.addEventListener(ev, (e) => e.stopPropagation()));
       const ts = m.querySelector('[data-dtpl]'); if (ts) ts.addEventListener('change', () => { setDraws(userDraws().map((x) => (x.id === d.id ? Object.assign({}, x, { tpl: ts.value }) : x))); settings.fibTplDef = ts.value; save('mss_settings4', settings); });
       const fe = m.querySelector('[data-dfe]'); if (fe) fe.addEventListener('click', () => fibDlg(fibTpl(d.tpl).id));
@@ -5850,6 +5864,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     const b = $('#drawBar'); if (!b) return; try { gUi(); } catch (e) {}
     b.querySelectorAll('[data-lm]').forEach((x) => x.classList.toggle('on', (x.dataset.lm || null) === (lineMode || null) && (!!lineMode || !ruler)));
     const mg = b.querySelector('[data-dmag]'); if (mg) mg.classList.toggle('on', !!settings.lineMag);
+    const ab = b.querySelector('#arrowBtn'); if (ab) ab.textContent = ARW[arwDir()];
     const hd = b.querySelector('[data-dhide]'); if (hd) { const v = dvAll(); hd.classList.toggle('on', v === 1); hd.textContent = v === 1 ? '🙈' : '👁'; hd.title = (v === 1 ? 'Os teus desenhos estão todos escondidos · clique: mostrar tudo (também os escondidos um a um, esbatidos)' : v === 2 ? 'A mostrar tudo, também os escondidos um a um (esbatidos) · clique: esconder tudo' : 'Clique: esconder todos os teus desenhos') + ' · botão direito: escolher o que se vê (linhas, Fibonacci, marcas)'; }
   }
   function placeDrawBar() {
@@ -5860,6 +5875,14 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     const b = $('#drawBar'), el = $('#chart'); if (!b) return;
     b.querySelectorAll('[data-lm]').forEach((x) => x.addEventListener('click', () => { const m = x.dataset.lm || null; ruler = null; setLineMode(m && m === lineMode ? null : m); }));
 
+    { const ab = b.querySelector('#arrowBtn');   // seta: o botão abre a escolha das 4 direções (fica a última usada)
+      if (ab) ab.addEventListener('click', () => { let fl = $('#arwFly'); if (fl) { fl.remove(); return; } if (lineMode !== 'arrow') return;
+        fl = document.createElement('div'); fl.id = 'arwFly'; fl.className = 'np-wmenu'; fl.style.minWidth = '0'; fl.style.display = 'flex'; fl.style.padding = '2px';
+        fl.innerHTML = ['d', 'u', 'l', 'r'].map((k) => `<button data-ad="${k}" title="${{ d: 'Para baixo (por cima de um topo)', u: 'Para cima (por baixo de um fundo)', l: 'Para a esquerda', r: 'Para a direita' }[k]}" style="width:36px;text-align:center;font-size:18px;padding:4px;${arwDir() === k ? 'outline:2px solid #1e88e5' : ''}">${ARW[k]}</button>`).join('');
+        const r = ab.getBoundingClientRect(); Object.assign(fl.style, { left: r.right + 6 + 'px', top: r.top + 'px' }); document.body.appendChild(fl);
+        fl.querySelectorAll('[data-ad]').forEach((x) => x.addEventListener('click', (e) => { e.stopPropagation(); settings.arrowDir = x.dataset.ad; save('mss_settings4', settings); fl.remove(); if (lineMode !== 'arrow') setLineMode('arrow'); drawBarUi(); }));
+        ['pointerdown', 'mousedown'].forEach((ev) => fl.addEventListener(ev, (e) => e.stopPropagation()));
+        setTimeout(() => document.addEventListener('pointerdown', function cl(e) { if (!fl.contains(e.target) && e.target !== ab) { fl.remove(); document.removeEventListener('pointerdown', cl); } }), 0); }); }
     b.querySelector('[data-dmag]').addEventListener('click', () => { settings.lineMag = !settings.lineMag; save('mss_settings4', settings); lineToolsUi(); });
     const dvSet = (o) => { Object.assign(settings, o); save('mss_settings4', settings); lineSel = drawSel = null; lineToolsUi(); try { updateEditUi(); renderChart(true); } catch (e) {} };
     // 👁 esquerdo: esconder tudo ↔ mostrar tudo (também os escondidos um a um) · direito: menu
