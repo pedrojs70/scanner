@@ -1022,7 +1022,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 5dez 11h48</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 5dez 11h53</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -5064,7 +5064,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     // FVG provisório (Mensal para cima): tracejado, com a vela ainda aberta
     if (!editMode) { const p = provFvg(d, selectedTf); if (p) { const x1 = X(p.mid), y1 = Y(p.top), y2 = Y(p.bot); if (x1 != null && y1 != null && y2 != null) { const col = p.dir === 1 ? '38,166,154' : '239,83,80';
       g.fillStyle = `rgba(${col},0.08)`; g.fillRect(x1, Math.min(y1, y2), paneW - x1, Math.abs(y2 - y1) || 1); g.strokeStyle = `rgba(${col},0.8)`; g.lineWidth = 1; g.setLineDash([5, 4]); g.strokeRect(x1 + 0.5, Math.min(y1, y2) + 0.5, paneW - x1 - 1, (Math.abs(y2 - y1) || 1) - 1); g.setLineDash([]);
-      g.fillStyle = `rgba(${col},0.95)`; g.font = '10px Inter, system-ui, sans-serif'; g.textBaseline = 'top'; g.fillText('FVG provisório · por confirmar no fecho', x1 + 4, Math.min(y1, y2) + 2); g.textBaseline = 'alphabetic'; } } }
+      } } }   // sem texto: o tracejado já diz que é provisório
     // order blocks por mitigar (botão OB): caixas com contorno, só a ±15% do preço; o de origem da perna leva "origem"
     if (settings.obOn && !editMode && d.obs && d.price > 0) for (const o of d.obs.filter((o) => Math.abs((o.top + o.bot) / 2 - d.price) / d.price <= 0.15).slice(-10)) {
       let x1 = X(o.i); if (x1 == null) { const vr = ts.getVisibleLogicalRange(); if (!vr || o.i > vr.to) continue; x1 = 0; }
@@ -5404,19 +5404,17 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       const line = (p, c, dash, lab) => { const y = Y(p); if (y == null) return; g.strokeStyle = c; g.lineWidth = 1; g.setLineDash(dash || []); g.beginPath(); g.moveTo(x0, y); g.lineTo(Math.max(x0, xEnd), y); g.stroke(); g.setLineDash([]); if (lab) { g.fillStyle = c; g.fillText(lab, x0 + 4, y - 2); } };
       // perna 1 → 0
       if (xB != null) { g.strokeStyle = col; g.lineWidth = 1.2; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(xA, yA); g.lineTo(xB, yB); g.stroke(); g.setLineDash([]); g.fillStyle = col; g.font = 'bold 11px Inter, system-ui, sans-serif'; g.fillText('1', xA + 3, yA + (f.dir === 1 ? 14 : -2)); g.fillText('0', xB + 3, yB + (f.dir === 1 ? -2 : 14)); g.font = '10.5px Inter, system-ui, sans-serif'; }
-      line(f.A, col, [2, 3], ''); line(f.B, col, [2, 3], f.role === 'anterior' ? `${pre}(anterior)` : '');   // sem valores no gráfico: só as linhas (e os nomes das zonas)
+      line(f.A, col, [2, 3], ''); line(f.B, col, [2, 3], '');   // sem valores no gráfico: só as linhas (e os nomes das zonas)
       if (!ant) {
-        band(f.entry.lo, f.entry.hi, tr ? 'rgba(197,139,0,0.12)' : 'rgba(38,166,154,0.16)'); line(f.entry.hi, tr ? '#c58b00' : '#26a69a', [], `${pre}entrada ótima`);
+        band(f.entry.lo, f.entry.hi, tr ? 'rgba(197,139,0,0.12)' : 'rgba(38,166,154,0.16)'); line(f.entry.hi, tr ? '#c58b00' : '#26a69a', [], '');
         line(f.mid, '#c9a227', [4, 4], ''); line(f.deep, '#ff9800', [4, 4], '');
       }
-      for (const t of f.targets) { const c = t.hit ? '#9aa3ad' : ant ? '#9575cd' : tr ? '#c58b00' : '#42a5f5'; band(t.lo, t.hi, t.hit ? 'rgba(154,163,173,0.12)' : ant ? 'rgba(149,117,205,0.14)' : tr ? 'rgba(197,139,0,0.12)' : 'rgba(66,165,245,0.14)'); line(t.near, c, [], `${pre}${t.name}${t.hit ? ' ✔' : ''}`); }
+      for (const t of f.targets) { const c = t.hit ? '#9aa3ad' : ant ? '#9575cd' : tr ? '#c58b00' : '#42a5f5'; band(t.lo, t.hi, t.hit ? 'rgba(154,163,173,0.12)' : ant ? 'rgba(149,117,205,0.14)' : tr ? 'rgba(197,139,0,0.12)' : 'rgba(66,165,245,0.14)'); line(t.near, c, [], ''); }   // só as linhas
     }
     // ⭐ zonas de reversão (onde Fibonacci diferentes coincidem) — em "Todas"
     if (fibSh() === 'all') for (const z of d.fibConf || []) {
       const y1 = Y(z.lo * 0.998), y2 = Y(z.hi * 1.002); if (y1 == null || y2 == null) continue;
       g.fillStyle = 'rgba(255,193,7,0.28)'; g.fillRect(0, Math.min(y1, y2), xEnd, Math.max(3, Math.abs(y2 - y1)));
-      g.fillStyle = '#b8860b'; g.font = 'bold 11px Inter, system-ui, sans-serif'; g.textBaseline = 'bottom';
-      const zt = '⭐ zona de reversão'; g.textAlign = 'right'; g.fillText(zt, Math.max(g.measureText(zt).width + 4, xEnd - 4), Math.max(y1, y2) + 14); g.textAlign = 'left'; g.font = '10.5px Inter, system-ui, sans-serif';
     }
   }
   function renderFibInfo() {
