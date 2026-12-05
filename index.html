@@ -1022,7 +1022,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 5dez 11h53</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 5dez 11h59</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -1188,7 +1188,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       <li><b>Fibonacci automáticas:</b> a app traça sozinha, em cada timeframe, a Fibonacci da perna em curso (limite → topo/fundo), em log. Botão <b>ϕ Fibonacci</b> no gráfico para as ver: entrada ótima (61,8–65%), 78,6% e os alvos −0,236/−0,268 · −0,618/−0,65 · −1/−1,032. A roxo, a Fibonacci anterior (do mesmo limite ao topo/fundo anterior, já ultrapassado) — só alvos; cinzento ✔ = alvo atingido. Do <b>4H para baixo</b> (estrutura de gatilho, com todos os topos e fundos) a Fibonacci mede só a <b>perna que fez a última quebra</b> de estrutura — não um repique qualquer — e é essa a que conta nas zonas, alertas, Reversões e análise IA.</li>
       <li><b>Quando morre:</b> depois de chegar a um alvo, inverter e voltar ao nível anterior (ou à linha do 0), ou se fechar para lá da origem (1). No máximo 2 por timeframe.</li>
       <li><b>Nos setups:</b> chip “✔ Entrada ótima” (61,8–65%) ou “Profunda” (78,6–91,8%). Acima de 91,8% o setup passa a “Perto da invalidação” (não conta como pronto). <b>⭐</b> quando um alvo do timeframe de baixo (a caminhar contra o de cima) cai na zona do de cima (61,8–78,6%) — aparece no setup, no Em foco (sobe na ordem) e no Telegram.</li>
-      <li><b>Desenhar e mostrar linhas:</b> “／ Diagonal” e “▱ Canal” estão sempre na barra do gráfico; “📐 Linhas” só mostra ou esconde os desenhos (escondidos continuam guardados e os alertas continuam a funcionar). Ao carregar numa linha aparecem 🔔, 🗑 e as caixas dos timeframes: marca outro timeframe para a linha aparecer também lá; desmarcar ou 🗑 tira-a só desse timeframe (no último, apaga-a). Mover a linha muda-a em todos. O alerta é um só por linha: a aproximação avisa uma vez; a quebra de um canal conta ao fecho do timeframe mais pequeno marcado. No painel “As tuas linhas”, 🗑 apaga de todos os timeframes.</li>
+      <li><b>Desenhar e mostrar linhas:</b> “／ Diagonal” e “▱ Canal” estão sempre na barra do gráfico; “📐 Linhas” só mostra ou esconde os desenhos, menos os teus Fibonacci, que se escondem um a um com 👁 (escondidos continuam guardados e os alertas continuam a funcionar). Ao carregar numa linha aparecem 🔔, 🗑 e as caixas dos timeframes: marca outro timeframe para a linha aparecer também lá; desmarcar ou 🗑 tira-a só desse timeframe (no último, apaga-a). Mover a linha muda-a em todos. O alerta é um só por linha: a aproximação avisa uma vez; a quebra de um canal conta ao fecho do timeframe mais pequeno marcado. No painel “As tuas linhas”, 🗑 apaga de todos os timeframes.</li>
       <li><b>📐 Linhas:</b> diagonais (2 cliques) e canais paralelos (2 cliques na linha de base + 1 no outro lado). Ficam no timeframe onde as desenhaste e gravadas na conta. 🔔 Alertar: o vigia avisa à distância escolhida e quando uma vela fecha fora de um canal.</li>
       <li><b>📋 Copiar para IA:</b> na página do ativo — copia um resumo completo (todos os timeframes, setups, Fibonacci, liquidez, as tuas linhas e os rácios em que o ativo entra). Cola numa conversa com o Claude; junta uma imagem do gráfico se quiseres.</li>
     </ul>
@@ -5404,17 +5404,19 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       const line = (p, c, dash, lab) => { const y = Y(p); if (y == null) return; g.strokeStyle = c; g.lineWidth = 1; g.setLineDash(dash || []); g.beginPath(); g.moveTo(x0, y); g.lineTo(Math.max(x0, xEnd), y); g.stroke(); g.setLineDash([]); if (lab) { g.fillStyle = c; g.fillText(lab, x0 + 4, y - 2); } };
       // perna 1 → 0
       if (xB != null) { g.strokeStyle = col; g.lineWidth = 1.2; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(xA, yA); g.lineTo(xB, yB); g.stroke(); g.setLineDash([]); g.fillStyle = col; g.font = 'bold 11px Inter, system-ui, sans-serif'; g.fillText('1', xA + 3, yA + (f.dir === 1 ? 14 : -2)); g.fillText('0', xB + 3, yB + (f.dir === 1 ? -2 : 14)); g.font = '10.5px Inter, system-ui, sans-serif'; }
-      line(f.A, col, [2, 3], ''); line(f.B, col, [2, 3], '');   // sem valores no gráfico: só as linhas (e os nomes das zonas)
+      line(f.A, col, [2, 3], ant ? '' : `${pre}1 · ${fmt(f.A)}`); line(f.B, col, [2, 3], `${pre}0 · ${fmt(f.B)}${f.role === 'anterior' ? ' (anterior)' : ''}`);
       if (!ant) {
-        band(f.entry.lo, f.entry.hi, tr ? 'rgba(197,139,0,0.12)' : 'rgba(38,166,154,0.16)'); line(f.entry.hi, tr ? '#c58b00' : '#26a69a', [], '');
-        line(f.mid, '#c9a227', [4, 4], ''); line(f.deep, '#ff9800', [4, 4], '');
+        band(f.entry.lo, f.entry.hi, tr ? 'rgba(197,139,0,0.12)' : 'rgba(38,166,154,0.16)'); line(f.entry.hi, tr ? '#c58b00' : '#26a69a', [], `${pre}0,618–0,65 entrada ótima · ${fmt(f.entry.lo)}–${fmt(f.entry.hi)}`);
+        line(f.mid, '#c9a227', [4, 4], `${pre}0,5 · ${fmt(f.mid)}`); line(f.deep, '#ff9800', [4, 4], `${pre}0,786 · ${fmt(f.deep)}`);
       }
-      for (const t of f.targets) { const c = t.hit ? '#9aa3ad' : ant ? '#9575cd' : tr ? '#c58b00' : '#42a5f5'; band(t.lo, t.hi, t.hit ? 'rgba(154,163,173,0.12)' : ant ? 'rgba(149,117,205,0.14)' : tr ? 'rgba(197,139,0,0.12)' : 'rgba(66,165,245,0.14)'); line(t.near, c, [], ''); }   // só as linhas
+      for (const t of f.targets) { const c = t.hit ? '#9aa3ad' : ant ? '#9575cd' : tr ? '#c58b00' : '#42a5f5'; band(t.lo, t.hi, t.hit ? 'rgba(154,163,173,0.12)' : ant ? 'rgba(149,117,205,0.14)' : tr ? 'rgba(197,139,0,0.12)' : 'rgba(66,165,245,0.14)'); line(t.near, c, [], `${pre}${t.name}${t.hit ? ' ✔' : ''} · ${String(t.f).replace('.', ',')} · ${fmt(t.lo)}–${fmt(t.hi)}`); }
     }
     // ⭐ zonas de reversão (onde Fibonacci diferentes coincidem) — em "Todas"
     if (fibSh() === 'all') for (const z of d.fibConf || []) {
       const y1 = Y(z.lo * 0.998), y2 = Y(z.hi * 1.002); if (y1 == null || y2 == null) continue;
       g.fillStyle = 'rgba(255,193,7,0.28)'; g.fillRect(0, Math.min(y1, y2), xEnd, Math.max(3, Math.abs(y2 - y1)));
+      g.fillStyle = '#b8860b'; g.font = 'bold 11px Inter, system-ui, sans-serif'; g.textBaseline = 'bottom';
+      const zt = `⭐ zona de reversão ${fmt(z.lo)}–${fmt(z.hi)}: ${z.parts.join(' + ')}`; g.textAlign = 'right'; g.fillText(zt, Math.max(g.measureText(zt).width + 4, xEnd - 4), Math.max(y1, y2) + 14); g.textAlign = 'left'; g.font = '10.5px Inter, system-ui, sans-serif';
     }
   }
   function renderFibInfo() {
@@ -5685,7 +5687,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   function drawDraws(g) {
     if (!data[selectedTf]) return;
     const ts = chart.timeScale(), Y = (p) => candleSeries.priceToCoordinate(p), X = (t) => xOfLg(idxOfT(t)), W = ts.width(), el = $('#chart'), H = el.clientHeight;
-    const ds = linesOn() ? userDraws().filter(dHere) : [];
+    const ds = userDraws().filter(dHere).filter((d) => linesOn() || d.type === 'fib');   // 📐 Linhas não mexe nos teus Fibonacci: esses ligam/desligam um a um (👁)
     const pv = drawPreview(); if (pv) ds.push(pv);
     g.save(); g.font = '11px Inter, sans-serif';
     for (const d of ds) {
@@ -5744,9 +5746,9 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     return lineMode === 'pen';
   }
   function drawHit(x, y) {
-    if (!linesOn() || !data[selectedTf]) return null;
+    if (!data[selectedTf]) return null;
     const Y = (p) => candleSeries.priceToCoordinate(p), X = (t) => xOfLg(idxOfT(t)), W = chart.timeScale().width();
-    for (const d of userDraws().filter(dHere).slice().reverse()) {
+    for (const d of userDraws().filter(dHere).filter((d) => linesOn() || d.type === 'fib').slice().reverse()) {
       if (d.type === 'vline') { const xx = X(d.t1); if (xx != null && Math.abs(xx - x) < 6) return { d, part: 'move' }; }
       else if (d.type === 'text') { const xx = X(d.t1), yy = Y(d.p1); if (xx != null && yy != null && x >= xx - 4 && x <= xx + 8 * (d.txt || '').length + 8 && y >= yy - 16 && y <= yy + 5) return { d, part: 'move' }; }
       else if (d.type === 'pen') { const P = (d.pts || []).map((q) => [X(q[0]), Y(q[1])]); for (let k = 1; k < P.length; k++) { const [a, b] = [P[k - 1], P[k]]; if (a.concat(b).some((v) => v == null)) continue; const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, u = Math.max(0, Math.min(1, ((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / (L * L))); if (Math.hypot(a[0] + u * (b[0] - a[0]) - x, a[1] + u * (b[1] - a[1]) - y) < 6) return { d, part: 'move' }; } }
@@ -5762,7 +5764,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   }
   function positionDrawMenu() {
     const m = $('#drawMenu'); if (!m) return;
-    const d = drawSel && !lineMode && linesOn() && userDraws().find((x) => x.id === drawSel && dHere(x));
+    const d = drawSel && !lineMode && userDraws().find((x) => x.id === drawSel && dHere(x) && (linesOn() || x.type === 'fib'));
     if (!d || dDrag) { m.style.display = 'none'; m.dataset.for = ''; return; }
     const fk = d.id + '|' + (d.tpl || '') + '|' + fibTpls().map((t) => t.id + t.name).join() + '|' + JSON.stringify(d.tfs || null) + (d.name || '') + '|' + (d.col || '');
     if (m.dataset.for !== fk) {
