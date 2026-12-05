@@ -1022,7 +1022,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 5dez 19h05</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 5dez 21h43</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -1511,7 +1511,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
 
   <h3 class="sethead">Conta e dados</h3>
   <div class="field"><div>Atualizar automaticamente (a cada minuto)</div><input id="setRefresh" type="checkbox"></div>
-  <div class="field"><div>Cópias de segurança das marcações<small>a app guarda uma cópia por dia, antes de juntar com a conta (ao fazer login) e antes de repor uma cópia; ficam as 10 mais recentes, neste aparelho</small></div><span style="display:flex;gap:6px;flex-wrap:wrap"><select id="bakSel" style="max-width:260px"></select><button id="bakRestore" type="button">Repor</button></span></div>
+  <div class="field"><div>Cópias de segurança das marcações<small>a app guarda uma cópia por dia, antes de juntar com a conta (ao fazer login) e antes de repor uma cópia; ficam as 10 mais recentes, neste aparelho</small></div><span style="display:flex;gap:6px;flex-wrap:wrap"><select id="bakSel" style="max-width:260px"></select><button id="bakRestore" type="button">Repor</button><button id="bakLists" type="button" title="Volta a pôr nas tuas listas os ativos (e as listas) que esta cópia tem e agora faltam. Só acrescenta, não tira nada nem mexe nas marcações">Recuperar listas desta cópia</button></span></div>
   <div class="field"><div>Exportar velas<small>descarrega as velas do timeframe que estás a ver no gráfico (para afinar a app com o Claude)</small></div><button id="csvBtn" type="button">⬇ Exportar velas</button></div>
   <details class="setadv"><summary><b>Avançado — como a app lê a estrutura</b> <span class="muted small">mexer aqui muda a estrutura em todos os gráficos</span></summary>
   <h3 class="sethead sub">Quebras</h3>
@@ -3268,8 +3268,8 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   }
   // cópias de segurança das marcações (neste navegador): antes de juntar com a conta, antes de repor uma cópia e uma por dia
   const BAKKEY = 'mss_backups1';
-  function makeBackup(why, extra) {
-    if (!Object.keys(edLast).length) return;
+  function makeBackup(why, extra, force) {
+    if (!force && !Object.keys(edLast).length) return;
     const list = load(BAKKEY, []);
     list.unshift(Object.assign({ at: Date.now(), why, edits: Object.assign({}, edLast), settings: JSON.stringify(settings) }, extra || {}));
     while (list.length > 10) list.pop();
@@ -6802,8 +6802,22 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     const sel = $('#bakSel'); if (!sel) return;
     const list = load(BAKKEY, []);
     const f = (ms) => new Date(ms).toLocaleString('pt-PT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-    sel.innerHTML = list.length ? list.map((b, i) => `<option value="${i}">${f(b.at)} · ${b.why} · ${Object.keys(b.edits || {}).length} gráficos</option>`).join('') : '<option value="">ainda não há cópias</option>';
-    $('#bakRestore').disabled = !list.length;
+    sel.innerHTML = list.length ? list.map((b, i) => { let nl = 0; try { nl = (JSON.parse(b.settings || '{}').lists || []).length; } catch (e) {} return `<option value="${i}">${f(b.at)} · ${b.why} · ${Object.keys(b.edits || {}).length} gráficos${nl ? ` · ${nl} listas` : ''}</option>`; }).join('') : '<option value="">ainda não há cópias</option>';
+    $('#bakRestore').disabled = !list.length; if ($('#bakLists')) $('#bakLists').disabled = !list.length;
+  }
+  function restoreLists() {   // recuperar listas: só acrescenta o que falta (listas e ativos), não tira nada
+    const list = load(BAKKEY, []), b = list[+$('#bakSel').value]; if (!b) return;
+    let old; try { old = JSON.parse(b.settings || '{}'); } catch (e) { old = {}; }
+    const OL = old.lists || [], add = [], favAdd = [];
+    for (const L of OL) { const cur = lsAll().find((x) => x.id === L.id); const miss = (L.syms || []).filter((s) => !cur || !(cur.syms || []).includes(s)); if (!cur) add.push({ L, miss, novo: true }); else if (miss.length) add.push({ L, miss }); }
+    for (const a of add) for (const s of a.miss) if (!(settings.favs || []).includes(s) && !favAdd.includes(s)) favAdd.push(s);
+    if (!add.length) { alert('Esta cópia não tem nada que falte nas tuas listas de agora.'); return; }
+    if (!confirm('Recuperar desta cópia (só acrescenta, não tira nada):\n\n' + add.map((a) => `• ${a.L.name}${a.novo ? ' (lista que já não existe)' : ''}: +${a.miss.length} ativo${a.miss.length === 1 ? '' : 's'}`).join('\n') + (favAdd.length ? `\n\n${favAdd.length} destes voltam também aos favoritos.` : '') + '\n\nContinuar?')) return;
+    settings.lists = settings.lists || [];
+    for (const a of add) { let cur = settings.lists.find((x) => x.id === a.L.id); if (!cur) { cur = Object.assign({}, a.L, { syms: [] }); settings.lists.push(cur); } cur.syms = (cur.syms || []).concat(a.miss.filter((s) => !(cur.syms || []).includes(s))); }
+    settings.favs = (settings.favs || []).concat(favAdd);
+    save('mss_settings4', settings); try { sideRender(); } catch (e) {} try { renderFavs(); updateStar(); } catch (e) {} npRender(); if (favAdd.length) scanFavs(false);
+    alert('Listas recuperadas.');
   }
   function restoreBackup() {
     const list = load(BAKKEY, []), b = list[+$('#bakSel').value]; if (!b) return;
@@ -8193,10 +8207,13 @@ Usa só os números destes dados.`;
   // "Ver nas Reversões / nos Setups" a partir da folha do ativo: a aba mostra só esse ativo, com uma faixa para voltar
   let npOnly = null;
   const npOnlyPx = (s) => { let p = pxOf(s); if (p == null) try { const fd = fund[s] && (fund[s].d || fund[s]); if (fd && fd.px) p = fd.px; } catch (e) {} return p; };
-  const npOnlyBar = () => (npOnly ? `<div class="np-only">A mostrar só <b>${npEsc(nm(npOnly))}</b>${npOnlyPx(npOnly) != null ? ` <b style="font-size:1.25em;margin-left:6px" title="Preço atual">${fmt(npOnlyPx(npOnly))}</b>` : ''} · <a href="#" data-onlyback="1">← Voltar à folha do ${npEsc(nm(npOnly))}</a> · <a href="#" data-onlyall="1">ver todos</a></div>` : '');
+  const npOnlyBar = () => (npOnly ? `<div class="np-only">A mostrar só <b>${npEsc(nm(npOnly))}</b>${npOnlyPx(npOnly) != null ? ` <b style="font-size:1.25em;margin-left:6px" title="Preço atual">${fmt(npOnlyPx(npOnly))}</b>` : ''} · <a href="#" data-onlyback="1">← Voltar à folha do ${npEsc(nm(npOnly))}</a> · <a href="#" data-onlyall="1">ver todos</a></div><div class="acts" style="margin:8px 0 4px;display:flex;gap:8px;flex-wrap:wrap">${[['chart', '📈 Gráfico'], ['rev', '↗ Reversões'], ['setups', '↗ Setups'], ['fvg', '↗ FVG'], ['ema', '↗ EMA 8/21 D'], ['div', '↗ Divergências'], ['res', '↗ Resultados']].map(([k, t]) => `<button type="button" data-onlygo="${k}" ${npView === k ? 'class="on" style="font-weight:700;outline:2px solid currentColor" disabled' : ''}>${t}</button>`).join('')}</div>` : '');   // a barra do ativo: as outras abas do mesmo ativo
   function npOnlyWire(box, re) {
     box.querySelectorAll('[data-onlyback]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); const s = npOnly; npOnly = null; npOpenAsset(s); }));
     box.querySelectorAll('[data-onlyall]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); npOnly = null; re(); }));
+    box.querySelectorAll('[data-onlygo]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.onlygo, s = npOnly; if (!s) return;
+      if (k === 'chart') { npOnly = null; npOpenChart(s); return; }
+      ({ rev: npShowRev, setups: npShowSetups, fvg: npShowFvg, ema: npShowEma, div: npShowDiv, res: npShowRes })[k](); }));
   }
   // ---------- aba FVG: a leitura dos setups pelos FVG (radar) ----------
   function npShowFvg() {
@@ -10459,7 +10476,7 @@ Usa só os números destes dados.`;
     }
   }
   function cloudPushSettings() {
-    if (!cloud.user || !cloud.db || cloud.applying) return;
+    if (!cloud.user || !cloud.db || cloud.applying || !cloud.setReady) return;   // nunca gravar na conta antes de ler o que lá está (senão um aparelho com uma cópia antiga apagava as listas dos outros)
     const j = JSON.stringify(settings); if (j === cloud.settingsJson) return;
     cloud.settingsJson = j; (cloud.mine = cloud.mine || []).push(j); if (cloud.mine.length > 20) cloud.mine.shift();   // ecos das nossas próprias gravações: ignorados
     cloudWrite(cloud.db.collection('users').doc(cloud.user.uid).collection('meta').doc('settings'), (r) => r.set({ json: j, at: Date.now() }));
@@ -10512,6 +10529,8 @@ Usa só os números destes dados.`;
         const r = JSON.parse(j); cloud.applying = true; const m4 = !r.mig4hc, monMig = !(r.mon && r.mon.v2) || !r.uniV2 || m4;
         if (!r.uniV2) { delete r.uniStruct; delete r.uniSens; delete r.uniSensPer; }   // definições da conta ainda do modo antigo: ficam as desta versão (e sobem para a conta)
         delete r.sideOn; delete r.sideTab;   // o painel da direita é deste aparelho/sessão: não vem da conta
+        { const lost = []; for (const L of lsAll()) { const R2 = (r.lists || []).find((x) => x.id === L.id); const gone = (L.syms || []).filter((s) => !R2 || !(R2.syms || []).includes(s)); if (!R2 && (L.syms || []).length) lost.push(`lista ${L.name} (${L.syms.length})`); else if (gone.length > 3) lost.push(`${gone.length} ativos da lista ${L.name}`); }
+          if (lost.length) makeBackup('antes de receber listas de outro aparelho: ' + lost.join(', '), null, true); }   // outro aparelho tirou muito das listas: guarda antes uma cópia
         Object.assign(settings, r); if (m4) delete settings.mig4hc; migrateSettings(settings); save('mss_settings4', settings); applyTheme();
         cloud.applying = false; try { renderTabs(); } catch (e) {} if (monMig) setTimeout(() => { try { cloudPushSettings(); } catch (e) {} }, 800);
         if (!editMode) editLayer = settings.layer === 'ext' ? 'ext' : 'int';
@@ -10588,7 +10607,7 @@ Usa só os números destes dados.`;
     $('#setX').addEventListener('click', () => $('#settings').classList.remove('open'));
     $('#settings').addEventListener('click', (e) => { if (e.target.id === 'settings') $('#settings').classList.remove('open'); });   // clicar fora fecha
     $('#setSave').addEventListener('click', applySettings); monInit();
-    $('#bakRestore').addEventListener('click', restoreBackup);
+    $('#bakRestore').addEventListener('click', restoreBackup); $('#bakLists').addEventListener('click', restoreLists);
     $('#helpBtn').addEventListener('click', () => $('#help').classList.toggle('open'));
     $('#helpClose').addEventListener('click', () => $('#help').classList.remove('open'));
     $('#editHelp').addEventListener('click', () => $('#help').classList.add('open'));
@@ -10647,7 +10666,7 @@ Usa só os números destes dados.`;
     { const b = $('#mcBtn'); b.addEventListener('click', mcToggle); const n = +settings.multi || 0; b.classList.toggle('on', n > 0); b.textContent = n === 4 ? '⊞ 4' : n === 2 ? '◫ 2' : '▢ 1'; }
     try { new ResizeObserver(() => { try { mcPlace(); } catch (e) {} }).observe($('#chart')); } catch (e) {}
     // Delete no painel "Lista": tira da lista o ativo escolhido (só se não houver uma linha ou desenho escolhido no gráfico)
-    document.addEventListener('keydown', (e) => { if (!sideOpen() || sideTab !== 'lst' || e.key !== 'Delete' || lineSel || drawSel || lineMode || editMode || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) return;
+    document.addEventListener('keydown', (e) => { if (e.defaultPrevented || !sideOpen() || sideTab !== 'lst' || e.key !== 'Delete' || lineSel || drawSel || lineMode || editMode || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) return;
       const s = sideCur && sideCur.startsWith('l|') ? sideCur.slice(2) : symbol; if (!s || !npInL(s)) return; e.preventDefault(); lsRemove(s, curL()); });
     document.addEventListener('keydown', (e) => { if (!sideOpen() || e.altKey || e.ctrlKey || e.metaKey || !['ArrowUp', 'ArrowDown'].includes(e.key) || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '') || lineMode || lineDrag) return; e.preventDefault(); sideStep(e.key === 'ArrowDown' ? 1 : -1); });
     setInterval(() => { if (sideOpen() && sideTab !== 'fired') sideRender(); }, 60e3);
