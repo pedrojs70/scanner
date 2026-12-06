@@ -96,7 +96,7 @@
   #resetBtn:disabled, #undoBtn:disabled, #redoBtn:disabled, #saveBtn:disabled { opacity:.45; cursor:default; }
   #saveBtn.dirty { background:#2e7d32; border-color:#2e7d32; color:#fff; font-weight:600; }
   .chartbox.max { position:fixed; inset:0; z-index:40; margin:0; border-radius:0; display:flex; flex-direction:column; overflow:hidden; }
-  .chartbox.editing .legend { display:none !important; }   /* os botões ficam todos no mesmo sítio ao entrar/sair da edição */
+  .chartbox .legend { display:none !important; }   /* legenda por baixo do gráfico: tirada (pedido do Richy) */   /* os botões ficam todos no mesmo sítio ao entrar/sair da edição */
   .chartbox.editing .edithint { padding:4px 10px; }
   .chartbox.max #chart { flex:1 1 0; min-height:0; height:auto; overflow:hidden; }
   .badge.pend { background:rgba(158,170,186,.18); color:#e0e6ec; padding:1px 6px; }
@@ -907,6 +907,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   @media (hover:none) and (pointer:coarse) { #sideP .sp-foot { display:none; } }
   .chartbox:not(.max) #sidePBtn { display:none; }
   #maxX { display:none; }
+  .chartbox.max #maxX { color:#e53935 !important; font-weight:700; }
   .chartbox.max #maxX { display:flex; align-items:center; justify-content:center; position:absolute; top:4px; right:8px; z-index:5; width:40px; height:36px; border:0; border-radius:8px; background:none; color:var(--np-ink, var(--text)); font-size:22px; line-height:1; cursor:pointer; }
   .chartbox.max #maxX:hover { background:rgba(128,128,128,.18); }
   @media (hover:none) and (pointer:coarse) { .chartbox.max #maxX { width:46px; height:44px; top:0; } }
@@ -1023,13 +1024,13 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 5dez 22h03</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 6dez 14h43</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
   <div class="np-bar"><form id="npSearch" autocomplete="off" style="position:relative"><span class="np-sic" aria-hidden="true">⌕</span><input id="npQ" type="search" placeholder="Abrir ou juntar ativo…" aria-label="Abrir ou juntar ativo" spellcheck="false" autocomplete="off" data-lpignore="true" data-1p-ignore="true"><button type="button" id="npQX" class="np-qx" title="Apagar" aria-label="Apagar">✕</button><div id="npSug" class="sug"></div></form><a href="#" id="npMulti" class="np-multi" title="Colar ou importar a lista de rácios do TradingView e juntar todos de uma vez (também serve para ativos individuais)">＋ Adicionar rácios</a>
     <div id="npFilters" class="np-filters"><button data-f="today" class="on">Hoje</button><button data-f="week">Esta semana</button></div></div>
-  <nav id="npTabs" class="np-tabs" aria-label="Páginas"><button type="button" data-tab="chart" title="O gráfico, no separador onde estavas (mesmo ativo, timeframe e zoom)">📈 Gráfico</button><button type="button" data-tab="feed">Sinais</button><button type="button" data-tab="board">Favoritos</button><button type="button" data-tab="focus">Em foco</button><button type="button" data-tab="rev">Reversões</button><button type="button" data-tab="setups">Setups</button><button type="button" data-tab="fvg">FVG</button><button type="button" data-tab="ema">EMA 8/21 D</button><button type="button" data-tab="div" title="Os ativos da lista com divergência RSI ativa no timeframe que escolheres">Divergências</button><button type="button" data-tab="res" title="Os números das empresas: avaliação, margens, dívida, analistas, dividendos">💼 Resultados</button><button type="button" data-tab="ai">Análise IA</button><button type="button" data-tab="watch" title="Os teus trades abertos e o histórico">📌 Trades</button><button type="button" data-tab="bell">🔔 Alertas</button><button type="button" data-tab="bt" class="np-tab-bt">📊 Backtest</button></nav>
+  <nav id="npTabs" class="np-tabs" aria-label="Páginas"><button type="button" data-tab="feed" title="A página inicial: os sinais de todos os favoritos (também abre ao carregar no título)">Home</button><button type="button" data-tab="chart" title="O gráfico, no separador onde estavas (mesmo ativo, timeframe e zoom)">📈 Gráfico</button><button type="button" data-tab="board">Favoritos</button><button type="button" data-tab="focus">Em foco</button><button type="button" data-tab="rev">Reversões</button><button type="button" data-tab="setups">Setups</button><button type="button" data-tab="fvg">FVG</button><button type="button" data-tab="ema">EMA 8/21 D</button><button type="button" data-tab="div" title="Os ativos da lista com divergência RSI ativa no timeframe que escolheres">Divergências</button><button type="button" data-tab="res" title="Os números das empresas: avaliação, margens, dívida, analistas, dividendos">💼 Resultados</button><button type="button" data-tab="ai">Análise IA</button><button type="button" data-tab="watch" title="Os teus trades abertos e o histórico">📌 Trades</button><button type="button" data-tab="bell">🔔 Alertas</button><button type="button" data-tab="bt" class="np-tab-bt">📊 Backtest</button></nav>
   <div id="npStrip"></div>
   <div class="np-cols">
     <aside id="npRail"></aside>
@@ -7272,9 +7273,8 @@ function motor_() {
   }
   const npGroup = (s) => (isRatio(s) ? 'r' : isCrypto(s) || isSynth(s) ? 'c' : 's');
   function npSorted() {
-    const first = settings.npSort === 'stocks' ? 's' : 'c', gr = (s) => { const g = npGroup(s); return g === 'r' ? 2 : g === first ? 0 : 1; };
-    const fv = settings.favs || [], idx = (x) => fv.indexOf(x);
-    return fv.slice().sort((a, b) => gr(a) - gr(b) || (settings.favManual ? idx(a) - idx(b) : a.localeCompare(b)));
+    const fv = settings.favs || [], idx = (x) => fv.indexOf(x);   // sem grupos cripto/ações: a ordem é a da watch list (a tua, ou A–Z)
+    return fv.slice().sort((a, b) => (settings.favManual ? idx(a) - idx(b) : a.localeCompare(b)));
   }
   // ---------- pesquisa nos favoritos (lista e Quadro): nome, ticker, nome teu, inglês dos metais; os rácios entram se uma das pernas bater ----------
   let npFQ = '', npKind = 'all', npJKind = 'all';
@@ -7354,23 +7354,20 @@ function motor_() {
     const setups = (settings.setups || []).filter((x) => x.on), favs = npSorted().filter((x) => npFavMatch(x, npFQ) && npInL(x));
     let lastG = null, items = '';
     for (const s of favs) {
-      const g = npGroup(s); if (g !== lastG) { items += `<li class="np-grp" style="cursor:default;border:0">${g === 'c' ? 'Cripto' : g === 'r' ? 'Rácios (A ÷ B)' : 'Ações, ETFs e futuros'}</li>`; lastG = g; }
+      const g = 'l'; if (g !== lastG) { items += `<li class="np-grp" style="cursor:default;border:0">${npEsc(curLName())}</li>`; lastG = g; }   // o nome da watch list aberta
       const i = npInfo(s), b = i.best;
       const line = b && b.rank >= 2 ? `${b.st.name} ${b.dir === 1 ? '▲' : '▼'} ${b.rank === 4 ? 'pronto' : b.rank === 3 ? 'falta FVG' : 'falta quebra'}${b.ctx && !b.ctx.fav ? ` · contexto contra ${pct(b.ctx.pull)}` : b.ctx && b.ctx.pull > 78.6 ? ' · contexto fundo' : ''}${b.sweep && b.rank >= 3 ? ' 💧' : ''}` : '';
-      items += `<li data-s="${s}" data-g="${g}"><span class="np-h" title="Arrastar para mudar a ordem (só dentro do grupo)" aria-label="Arrastar ${s}">⠿</span><div style="flex:1;min-width:0"><div class="s">${lsTags(s)}${nmHtml(s)}${i.marks}</div><div class="p">${i.f && i.f.price != null ? fmt(i.f.price) : 'a carregar…'}${i.chg != null ? ` <span style="color:${i.chg >= 0 ? NPC('up') : NPC('dn')}">${i.chg >= 0 ? '+' : '−'}${Math.abs(i.chg).toFixed(1).replace('.', ',')}%</span>` : ''}</div>${line ? `<div class="ln">${line}</div>` : ''}</div><div class="sigs">${i.sigs}</div><button class="np-x" data-c="${s}" aria-label="Abrir o gráfico de ${s}" title="Abrir o gráfico">📈</button><button class="np-x" data-x="${s}" aria-label="Tirar ${s} dos favoritos" title="Tirar dos favoritos">✕</button></li>`;
+      items += `<li data-s="${s}" data-g="${g}"><span class="np-h" title="Arrastar para mudar a ordem" aria-label="Arrastar ${s}">⠿</span><div style="flex:1;min-width:0"><div class="s">${lsTags(s)}${nmHtml(s)}${i.marks}</div><div class="p">${i.f && i.f.price != null ? fmt(i.f.price) : 'a carregar…'}${i.chg != null ? ` <span style="color:${i.chg >= 0 ? NPC('up') : NPC('dn')}">${i.chg >= 0 ? '+' : '−'}${Math.abs(i.chg).toFixed(1).replace('.', ',')}%</span>` : ''}</div>${line ? `<div class="ln">${line}</div>` : ''}</div><div class="sigs">${i.sigs}</div><button class="np-x" data-c="${s}" aria-label="Abrir o gráfico de ${s}" title="Abrir o gráfico">📈</button><button class="np-x" data-x="${s}" aria-label="Tirar ${s} dos favoritos" title="Tirar dos favoritos">✕</button></li>`;
     }
-    box.innerHTML = `<h2 class="np-h2"><a href="#" class="np-blk" id="npBoardLk" title="Abrir o quadro com todos os favoritos e mais informação">Favoritos<small>quadro →</small></a></h2><div style="margin:-4px 0 6px;font-size:13px"><a href="#" id="npRevLk" title="Ativos em zona de correção com tudo o que bate certo para uma reversão — sem depender do gatilho"><b>Reversões prováveis →</b></a></div>
+    box.innerHTML = `<h2 class="np-h2">Favoritos</h2>
       <div class="np-legend">Um sinal por setup: ${setups.map((x) => x.name).join(' · ')}
       <div class="lg"><span><span class="sig off">▲</span>fora da zona</span><span><span class="sig zone">▲</span>em zona</span><span><span class="sig broke">▲</span>falta FVG</span><span><span class="sig ready">▲</span>pronto</span><span>▲ Long · ▼ Short</span><span>💧 quebra após sweep</span><span><span class="np-dot"></span>perto da inversão</span><span>✋ manual · ⚖ disputa</span></div></div>
-      <div class="np-sort" role="group" aria-label="Ordem dos favoritos"><button data-o="crypto" class="${settings.npSort !== 'stocks' ? 'on' : ''}">Cripto primeiro</button><button data-o="stocks" class="${settings.npSort === 'stocks' ? 'on' : ''}">Ações primeiro</button></div>${settings.favManual ? '<div class="np-az"><span>a tua ordem</span> · <a href="#" class="npAZ">repor A–Z</a></div>' : `<div class="np-az">arrasta ⠿ para mudar a ordem${settings.favPrev ? ' · <a href="#" class="npUndoAZ"><b>↶ voltar à ordem anterior</b></a>' : ''}</div>`}
+      ${settings.favManual ? '<div class="np-az"><span>a tua ordem</span> · <a href="#" class="npAZ" title="Ordena por ordem alfabética só esta watch list">repor A–Z</a></div>' : `<div class="np-az">arrasta ⠿ para mudar a ordem${settings.favPrev ? ' · <a href="#" class="npUndoAZ"><b>↶ voltar à ordem anterior</b></a>' : ''}</div>`}
       ${npFQBox('npFavQ', 'Procurar nos favoritos…')}
       <ul class="np-rail">${items || (npFQ ? '<li style="cursor:default;color:var(--np-mu)">Nenhum favorito com “' + npEsc(npFQ) + '”.</li>' : '<li style="cursor:default;color:var(--np-mu)">Ainda não tens favoritos: procura um ativo em cima e junta-o com o ＋.</li>')}</ul>`;
     npFQWire('npFavQ', npRenderRail0);
     box.querySelectorAll('.np-rail li[data-s]').forEach((li) => li.addEventListener('click', () => npOpenAsset(li.dataset.s)));
-    $('#npBoardLk').addEventListener('click', (e) => { e.preventDefault(); npShowBoard(); });
-    const rv = $('#npRevLk'); if (rv) rv.addEventListener('click', (e) => { e.preventDefault(); npShowRev(); });
     npAZWire(box); if (!npFQ) npDrag(box, '.np-rail li[data-s]');   // a filtrar não se arrasta (a ordem dos escondidos perdia-se)
-    box.querySelectorAll('[data-o]').forEach((b) => b.addEventListener('click', () => { settings.npSort = b.dataset.o; save('mss_settings4', settings); npRender(); }));
     box.querySelectorAll('[data-c]').forEach((b) => b.addEventListener('click', (ev) => { ev.stopPropagation(); npOpenChart(b.dataset.c); }));
     box.querySelectorAll('[data-x]').forEach((b) => b.addEventListener('click', (ev) => { ev.stopPropagation(); npRemove(b.dataset.x); }));
   }
@@ -7432,7 +7429,10 @@ function motor_() {
     slots.forEach((i, k) => { out[i] = nv[k]; }); settings.favs = out;
     settings.favManual = true; settings.favPrev = null; save('mss_settings4', settings); npRender();
   }
-  function npAZWire(box) { box.querySelectorAll('.npAZ').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); settings.favPrev = { favs: (settings.favs || []).slice(), manual: !!settings.favManual }; settings.favManual = false; save('mss_settings4', settings); npRender(); }));
+  const curLName = () => { const L = lsAll().find((x) => x.id === curL()); return L ? L.name : ''; };
+  function npAZWire(box) { box.querySelectorAll('.npAZ').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault();   // repor A–Z só dentro da watch list aberta: os ativos dela ocupam os mesmos lugares, por ordem alfabética
+      const fv = settings.favs || [], inL = fv.filter((x) => npInL(x)), slots = fv.map((x, i) => (npInL(x) ? i : -1)).filter((i) => i >= 0), az = inL.slice().sort((p, q) => nm(p).localeCompare(nm(q))), out = fv.slice();
+      settings.favPrev = { favs: fv.slice(), manual: !!settings.favManual }; slots.forEach((i, k) => { out[i] = az[k]; }); settings.favs = out; settings.favManual = true; save('mss_settings4', settings); npRender(); }));
     box.querySelectorAll('.npUndoAZ').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); const pv = settings.favPrev; if (!pv) return; settings.favs = pv.favs.filter((x) => (settings.favs || []).includes(x)).concat((settings.favs || []).filter((x) => !pv.favs.includes(x))); settings.favManual = pv.manual; settings.favPrev = null; save('mss_settings4', settings); npRender(); })); }
   function npRemove(x) { if (!removeFavOk(x)) return; settings.favs = (settings.favs || []).filter((y) => y !== x); delete favData[x]; save('mss_settings4', settings); updateStar(); npRender(); }
   // fita dos favoritos (ativo aberto): nome + sinais pequenos
@@ -7810,7 +7810,7 @@ ${AI_DAY_FORMAT}`;
     const also = (s, g) => { const o = [...(gOfSym[s] || [])].filter((x) => x !== g); return o.length ? `<div class="also"><b>também em${o.length >= 3 ? ` <span class="up">(+${o.length})</span>` : ''}:</b> ${o.map((x) => `<a href="#" data-sgo="${x}">${npEsc(lab(x))}</a>`).join('')}</div>` : ''; };
     const symH = (s, tf) => `<a href="#" data-open="${npEsc(s)}">${npEsc(nm(s))}</a>${nm(s) !== s ? ` <span class="tk">${npEsc(s)}</span>` : ''}${lsTags(s)} <a href="#" class="np-chi" data-chart="${npEsc(s)}" data-tf="${tf || ''}" title="Abrir o gráfico${tf ? ' no ' + tfLabel(tf) : ''}">📈</a>`;
     const thumbs = []; const th = (x) => { thumbs.push(x); return `<canvas class="sgth" data-th="${thumbs.length - 1}" data-chart="${npEsc(x.sym)}" data-tf="${x.tf || ''}" title="Abrir o gráfico no ${sigTfL(x.tf, x.sym)}"></canvas>`; };
-    $('#npFeedTitle').textContent = npSigTab === 'all' ? 'Sinais válidos agora · por confluência' : lab(npSigTab);
+    $('#npFeedTitle').innerHTML = npSigTab === 'all' ? 'Sinais válidos agora · por confluência' : npEsc(lab(npSigTab)) + (npSigTab === 'div' ? '<div class="mu" style="font-family:inherit;font-size:13px;font-weight:400;margin-top:4px">Diário e Semanal · só as confirmadas nas últimas 10 velas — todas na aba Divergências</div>' : '');
     let html = '';
     if (!npFeed && !divs.length) html = '<div class="np-empty">A ler os sinais do vigia…</div>';
     else if (!((npFeed && npFeed.sig) || []).length && !divs.length) html = '<div class="np-empty">Ainda não há sinais: aparecem aqui depois de o vigia correr com a versão nova (todos os alertas de todos os favoritos; o Telegram só recebe os que escolheste em Alertas).</div>';
@@ -8806,7 +8806,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     for (const s of settings.favs || []) for (const id of DV_TFS) {
       const d = dvData(s, id); if (!d) continue; const v = dvLive(d); if (!v) continue;
       const sn = d.ext && d.ext.snap, zone = !!(sn && sn.trend === v.dir && isFinite(sn.pullback) && sn.pullback >= 50);
-      out.push({ s, id, d, v, sn, zone, ago: d.closed.length - 1 - v.b.i, pr: d.price != null ? d.price : d.closed[d.closed.length - 1].c });
+      out.push({ s, id, d, v, sn, zone, ago: d.closed.length - 1 - Math.min(d.closed.length - 1, v.b.i + Math.max(2, +settings.divPivot || 5)), agoP: d.closed.length - 1 - v.b.i, pr: d.price != null ? d.price : d.closed[d.closed.length - 1].c });
     }
     return out;
   }
@@ -8828,11 +8828,11 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
       return `<td class="small" title="Tendência principal do ${tfLabel(r.id)} e correção da perna"><span class="mu">não</span><div class="mu">tendência ${sn.trend === 1 ? 'a subir' : 'a descer'} · correção ${pct(sn.pullback)}</div></td>`; };
     const oC = (r) => { const o = others(r); if (!o.length) return '<td><span class="mu">—</span></td>';
       return `<td class="small">${o.map((x) => x.v.dir === r.v.dir ? `Divergência também no <b>${tfLabel(x.id)}</b>` : `<span class="wn">⚠ ${x.v.dir === 1 ? 'positiva' : 'negativa'} no <b>${tfLabel(x.id)}</b></span>`).join('<br>')}</td>`; };
-    const row = (r) => `<tr>${nmC(r)}<td>${dirT(r.v)}</td><td class="small"><b>${r.ago === 0 ? 'última vela' : r.ago === 1 ? 'há 1 vela' : `há ${r.ago} velas`}</b><div class="mu">2.º ${r.v.dir === 1 ? 'fundo' : 'topo'} · ${r.v.b.i - r.v.a.i} velas entre os dois</div></td>
+    const row = (r) => `<tr>${nmC(r)}<td>${dirT(r.v)}</td><td class="small"><b>${r.ago === 0 ? 'confirmada na última vela' : `confirmada há ${r.ago} ${r.ago === 1 ? 'vela' : 'velas'}`}</b><div class="mu">2.º ${r.v.dir === 1 ? 'fundo' : 'topo'} há ${r.agoP} velas · ${r.v.b.i - r.v.a.i} velas entre os dois</div></td>
       <td class="small" title="Os dois ${r.v.dir === 1 ? 'fundos' : 'topos'} do preço">${fmt(r.v.a.p)} → ${fmt(r.v.b.p)}<div class="mu">${r.v.dir === 1 ? 'fundo mais baixo' : 'topo mais alto'} · agora ${pct((r.pr - r.v.b.p) / r.v.b.p * 100, true)}</div></td>
       <td class="small" title="O RSI 14 nos dois pontos">${r.v.ra.toFixed(1).replace(".", ",")} → ${r.v.rb.toFixed(1).replace(".", ",")}<div class="mu">RSI ${r.v.dir === 1 ? 'a subir' : 'a descer'}</div></td>${zC(r)}${oC(r)}</tr>`;
     const D_ = (c, th) => thS('dvg', c, th);
-    const head = `<tr>${D_('nm', '<th title="Ordem alfabética' + SRT_TIP + '">Ativo</th>')}${D_('dir', '<th title="🟢 positiva: o preço fez um fundo mais baixo e o RSI um fundo mais alto (a força vendedora a acabar) · 🔴 negativa: o preço fez um topo mais alto e o RSI um topo mais baixo (a força compradora a acabar). Ordenar: positivas primeiro' + SRT_TIP + '">Divergência</th>')}${D_('ago', '<th title="Há quantas velas foi o 2.º ponto da divergência. Conta enquanto o preço não passar esse ponto, por mais antiga que seja. Ordenar: as mais recentes primeiro' + SRT_TIP + '">Desde</th>')}${D_('pr', '<th title="Os dois pontos do preço e a distância do preço de agora ao 2.º. Ordenar: o preço mais perto do 2.º ponto primeiro' + SRT_TIP + '">Preço</th>')}${D_('rsi', '<th title="O RSI 14 nos dois pontos. Ordenar: a maior diferença primeiro' + SRT_TIP + '">RSI</th>')}${D_('zona', '<th title="⭐ em zona: a tendência principal deste timeframe está em correção (≥ 50%) e a divergência aponta para a reversão — positiva em zona de desconto, negativa em zona premium. É quando a divergência vale mais. Ordenar: em zona primeiro' + SRT_TIP + '">⭐ Em zona</th>')}${D_('oth', '<th title="Divergências ativas deste ativo noutros timeframes: no mesmo sentido, ou ⚠ no sentido contrário. Ordenar: mais timeframes a favor primeiro' + SRT_TIP + '">Noutros TF</th>')}</tr>`;
+    const head = `<tr>${D_('nm', '<th title="Ordem alfabética' + SRT_TIP + '">Ativo</th>')}${D_('dir', '<th title="🟢 positiva: o preço fez um fundo mais baixo e o RSI um fundo mais alto (a força vendedora a acabar) · 🔴 negativa: o preço fez um topo mais alto e o RSI um topo mais baixo (a força compradora a acabar). Ordenar: positivas primeiro' + SRT_TIP + '">Divergência</th>')}${D_('ago', '<th title="Há quantas velas a divergência ficou confirmada (o 2.º ponto só se confirma 5 velas depois) — a mesma contagem dos Sinais. Por baixo: há quantas velas foi o 2.º ponto. Conta enquanto o preço não passar esse ponto, por mais antiga que seja. Ordenar: as mais recentes primeiro' + SRT_TIP + '">Desde</th>')}${D_('pr', '<th title="Os dois pontos do preço e a distância do preço de agora ao 2.º. Ordenar: o preço mais perto do 2.º ponto primeiro' + SRT_TIP + '">Preço</th>')}${D_('rsi', '<th title="O RSI 14 nos dois pontos. Ordenar: a maior diferença primeiro' + SRT_TIP + '">RSI</th>')}${D_('zona', '<th title="⭐ em zona: a tendência principal deste timeframe está em correção (≥ 50%) e a divergência aponta para a reversão — positiva em zona de desconto, negativa em zona premium. É quando a divergência vale mais. Ordenar: em zona primeiro' + SRT_TIP + '">⭐ Em zona</th>')}${D_('oth', '<th title="Divergências ativas deste ativo noutros timeframes: no mesmo sentido, ou ⚠ no sentido contrário. Ordenar: mais timeframes a favor primeiro' + SRT_TIP + '">Noutros TF</th>')}</tr>`;
     const DR = { nm: (r) => nm(r.s), dir: (r) => (r.v.dir === 1 ? 0 : 1), ago: (r) => r.ago, pr: (r) => Math.abs((r.pr - r.v.b.p) / r.v.b.p), rsi: (r) => -Math.abs(r.v.rb - r.v.ra), zona: (r) => (r.zone ? 0 : 1), oth: (r) => -others(r).filter((x) => x.v.dir === r.v.dir).length };
     SRT_R.dvg = npRenderDiv0;
     const base = list.slice().sort((a, b) => (a.zone === b.zone ? a.ago - b.ago : a.zone ? -1 : 1));
@@ -8965,9 +8965,9 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
       : fundProg ? `<div class="np-only">A ler os números das empresas na Yahoo… ${fundProg.n} de ${fundProg.of}</div>` : '';
     box.innerHTML = `${npOnlyBar()}<div class="bhead"><div><h2>💼 Resultados</h2><div class="sub">Os números das empresas dos favoritos (só ações; sem cripto, rácios, índices, futuros nem ETF) · clica no nome para abrir a folha do ativo · <b>▸ detalhe</b> = últimos trimestres · cabeçalhos ordenam · passa o rato sobre os cabeçalhos para a explicação${notCo.length ? ` · ${notCo.length} ETF/fundo${notCo.length === 1 ? '' : 's'} fora da tabela` : ''}</div></div>
       <div class="revbar">${npKindBtns(npResK, 'data-rk')}<div class="np-ff"><button data-rrf="1" title="Volta a pedir os números de todas as empresas à Yahoo (normalmente é uma vez por dia, sozinho)">↻ Atualizar</button></div></div></div>
-      ${st}${legend}
+      ${st}
       <div class="revwrap" style="margin-top:10px"><table class="revtbl restbl">${head}${body || `<tr><td colspan="${NC}" class="mu">${fundBusy ? 'A ler…' : 'Nenhuma empresa nesta lista.'}</td></tr>`}</table></div>
-      ${miss.length || bad.length ? `<p class="mu small">${miss.length ? `Ainda sem números: ${miss.map((r) => npEsc(nm(r.s))).join(', ')}. ` : ''}${bad.length ? `A Yahoo não tem números para: ${bad.map((r) => npEsc(nm(r.s))).join(', ')}.` : ''}</p>` : ''}`;
+      ${miss.length || bad.length ? `<p class="mu small">${miss.length ? `Ainda sem números: ${miss.map((r) => npEsc(nm(r.s))).join(', ')}. ` : ''}${bad.length ? `A Yahoo não tem números para: ${bad.map((r) => npEsc(nm(r.s))).join(', ')}.` : ''}</p>` : ''}${legend}`;
     npOnlyWire(box, npRenderRes);
     box.querySelectorAll('[data-rk]').forEach((b) => b.addEventListener('click', () => { npResK = b.dataset.rk; npRenderRes(); }));
     box.querySelectorAll('.np-lsman').forEach((b) => b.addEventListener('click', () => lsManage()));
@@ -10022,8 +10022,8 @@ Usa só os números destes dados.`;
     let body = '', lastG = null;
     [...npFavSel].forEach((x) => { if (!(settings.favs || []).includes(x)) npFavSel.delete(x); }); const nSel = npFavSel.size;
     for (const r of list) {
-      if (!cmp) { const g = npGroup(r.s); if (g !== lastG) { body += `<tr class="grp"><td colspan="9">${g === 'c' ? 'Cripto' : g === 'r' ? 'Rácios (A ÷ B)' : 'Ações, ETFs e futuros'}</td></tr>`; lastG = g; } }
-      body += `<tr class="row" data-s="${r.s}" data-g="${npGroup(r.s)}"><td data-l="Ativo"><div class="nm"><input type="checkbox" class="np-fsel" data-fs="${r.s}"${npFavSel.has(r.s) ? ' checked' : ''} title="Selecionar (para apagar ou mover vários de uma vez)">${cmp ? '' : `<span class="np-h" title="Arrastar para mudar a ordem (só dentro do grupo) · se estiver selecionado, vão todos os selecionados">⠿</span>`}<button class="np-bc" data-c="${r.s}" title="Abrir o gráfico grande">📈</button> ${nmHtml(r.s)}${wIc(r.s)} ${dqB(r.s)}</div>${earnB(r.s, 14)}${cmp ? `<div class="mu" style="font-size:11px">${{ c: 'Cripto', r: 'Rácio', s: 'Ação / ETF / futuro' }[npGroup(r.s)] || ''}</div>` : ''}<div class="mu">${r.price != null ? fmt(r.price) : 'a carregar…'}${r.chg != null ? ` <span class="${r.chg >= 0 ? 'up' : 'dn'}">${pct(r.chg, true)}</span>` : ''}</div></td>
+      if (!cmp) { const g = 'l'; if (g !== lastG) { body += `<tr class="grp"><td colspan="9">${npEsc(curLName())}</td></tr>`; lastG = g; } }   // o nome da watch list aberta
+      body += `<tr class="row" data-s="${r.s}" data-g="l"><td data-l="Ativo"><div class="nm"><input type="checkbox" class="np-fsel" data-fs="${r.s}"${npFavSel.has(r.s) ? ' checked' : ''} title="Selecionar (para apagar ou mover vários de uma vez)">${cmp ? '' : `<span class="np-h" title="Arrastar para mudar a ordem (só dentro do grupo) · se estiver selecionado, vão todos os selecionados">⠿</span>`}<button class="np-bc" data-c="${r.s}" title="Abrir o gráfico grande">📈</button> ${nmHtml(r.s)}${wIc(r.s)} ${dqB(r.s)}</div>${earnB(r.s, 14)}${cmp ? `<div class="mu" style="font-size:11px">${{ c: 'Cripto', r: 'Rácio', s: 'Ação / ETF / futuro' }[npGroup(r.s)] || ''}</div>` : ''}<div class="mu">${r.price != null ? fmt(r.price) : 'a carregar…'}${r.chg != null ? ` <span class="${r.chg >= 0 ? 'up' : 'dn'}">${pct(r.chg, true)}</span>` : ''}</div></td>
         <td data-l="${uniOn(settings) ? 'Estrutura' : 'Tendência principal'}"><div class="tr">${r.trend}</div></td><td data-l="Setups">${r.setups}</td><td data-l="Perto da inversão">${r.near}</td><td data-l="SMA 200">${r.sma}</td><td data-l="Liquidez por varrer">${r.liq}</td><td data-l="EMA 8/21 Diário">${emaDot((favData[r.s] || {}).tfs)}</td><td data-l="Último alerta">${r.al}</td><td class="bx"><button class="np-bx" data-x="${r.s}" title="Tirar ${r.s} dos favoritos">✕</button></td></tr>`;
     }
     box.innerHTML = `<div class="bhead"><div><h2>Quadro dos favoritos</h2><div class="sub">${(settings.favs || []).length} ativos · ${favProg || ''} · ${dqAll.length ? `<a href="#" class="npDq" title="Verificação das velas das ações, ETFs, futuros e rácios (as cripto vêm da Binance)">velas: ${dqAll.length - dqW} ✔${dqW ? ` · ${dqW} ⚠` : ''}${npDqOnly ? ' (a mostrar só os ⚠ — carrega para ver todos)' : ''}</a> · ` : ''}carrega no título de uma coluna para ordenar; numa linha para abrir o ativo${cmp ? '' : ' · arrasta ⠿ para mudar a ordem'}${so !== 'setup' ? ' · <a href="#" class="npReady">ordenar por prontos</a>' : ''}${!cmp && settings.favManual ? ' · <a href="#" class="npAZ">repor A–Z</a>' : ''}${(so !== 'name' || (settings.favPrev && !cmp)) ? ' · <a href="#" class="npUndo"><b>↶ voltar à ordem anterior</b></a>' : ''} · <a href="#" class="npReAll" title="Escolhe os favoritos a recriar em automático e com quantos Pontos (com cópia e Desfazer)">⟲ Recriar gráficos</a></div></div><div style="display:flex;gap:8px;align-items:center"><select id="npBoardSel" class="np-bsel" aria-label="Ordenar">${BOARD_COLS.map(([k, t]) => `<option value="${k}" ${so === k ? 'selected' : ''}>Ordenar: ${k === 'name' ? 'por grupo (a tua ordem)' : t}</option>`).join('')}</select></div></div>
@@ -10161,7 +10161,7 @@ Usa só os números destes dados.`;
 
   // ---------- como no TradingView: o gráfico é o ecrã principal ----------
   // ☰ páginas (fecha o gráfico e abre a página) · escrever em cima do gráfico abre a pesquisa de ativo/timeframe
-  const PG = [['feed', 'Sinais'], ['board', 'Favoritos'], ['focus', 'Em foco'], ['rev', 'Reversões'], ['setups', 'Setups'], ['fvg', 'FVG'], ['ema', 'EMA 8/21 D'], ['div', 'Divergências'], ['res', '💼 Resultados'], ['ai', 'Análise IA'], ['watch', '📌 Trades'], ['bell', '🔔 Alertas'], ['bt', '📊 Backtest'], ['_set', '⚙ Definições'], ['_help', 'Ajuda']];
+  const PG = [['feed', 'Home'], ['board', 'Favoritos'], ['focus', 'Em foco'], ['rev', 'Reversões'], ['setups', 'Setups'], ['fvg', 'FVG'], ['ema', 'EMA 8/21 D'], ['div', 'Divergências'], ['res', '💼 Resultados'], ['ai', 'Análise IA'], ['watch', '📌 Trades'], ['bell', '🔔 Alertas'], ['bt', '📊 Backtest'], ['_set', '⚙ Definições'], ['_help', 'Ajuda']];
   function pgGo(id) {
     const m = $('#pgMenu'); if (m) m.style.display = 'none';
     if (editMode) { requestExitEdit(); if (editMode) return; }
