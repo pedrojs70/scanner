@@ -1036,7 +1036,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 8dez 11h15</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 8dez 11h44</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -8906,17 +8906,26 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
   // ---------- ₿ ON-CHAIN: em que fase do ciclo está o BTC e o que fazem as carteiras grandes ----------
   // fontes grátis pelo worker: Coin Metrics comunitária (histórico completo) e BGeometrics (15 pedidos/dia: só o que a Coin Metrics não dá)
   let ocData = null, ocBusy = false, ocErr = {};
-  const OC_CM = ['PriceUSD', 'CapMrktCurUSD', 'CapRealUSD', 'CapMVRVCur', 'SplyCur', 'IssTotUSD', 'SplyAdrBalNtv1K', 'SplyAdrBalNtv10K'];
+  const OC_CM = ['PriceUSD', 'CapMrktCurUSD', 'CapMVRVCur', 'IssTotUSD', 'AdrBalNtv1KCnt', 'AdrBalNtv10KCnt'];   // a cap. realizada e o saldo por tamanho de carteira não são grátis na Coin Metrics (403): o preço realizado sai de preço ÷ MVRV
   function ocParseCM(j, m) { const out = []; for (const r of (j && j.data) || []) { const v = +r[m], t = Date.parse(r.time); if (isFinite(v) && isFinite(t)) out.push([t, v]); } return out; }
   function ocParseBG(j) { const out = []; for (const r of Array.isArray(j) ? j : []) { const t = r.unixTs ? r.unixTs * 1000 : Date.parse(r.d); const k = Object.keys(r).find((x) => x !== 'd' && x !== 'unixTs' && x !== 'theDay' && isFinite(+r[x]) && r[x] !== null); if (k && isFinite(t)) out.push([t, +r[k]]); } return out; }
   async function ocLoad(force) {
     if (ocBusy || (ocData && !force && Date.now() - ocData.at < 6 * 3600e3)) return; ocBusy = true; ocErr = {}; npRender();
     const d = { at: Date.now() };
     for (const m of OC_CM) { try { const j = await stockJSON('/onchain?src=cm&m=' + m); if (j && j.error) throw new Error(typeof j.error === 'string' ? j.error : 'sem acesso'); d[m] = ocParseCM(j, m); if (!d[m].length) throw new Error('vazio'); } catch (e) { ocErr[m] = String(e.message || e); d[m] = null; } }
-    const bg = async (e, key) => { try { const j = await stockJSON('/onchain?src=bg&e=' + e); if (j && j.error) throw new Error(j.error); d[key] = ocParseBG(j); if (!d[key].length) throw new Error('vazio'); } catch (x) { ocErr[key] = String(x.message || x); d[key] = null; } };
+    // BGeometrics: 15 pedidos/dia por IP — pede-se primeiro diretamente do teu navegador (o IP da Cloudflare é partilhado e esgota), guarda-se 20 h neste aparelho; o worker fica de reserva
+    const bgC = load('mss_ocbg', {});
+    const bg = async (e, key) => {
+      const c = bgC[e]; if (c && Date.now() - c.at < 20 * 3600e3 && c.a && c.a.length) { d[key] = c.a; return; }
+      let a = null, why = '';
+      try { const r = await fetchT('https://bitcoin-data.com/v1/' + e); if (!r.ok) throw new Error('HTTP ' + r.status); a = ocParseBG(await r.json()); } catch (x) { why = String(x.message || x); }
+      if (!a || !a.length) try { const j = await stockJSON('/onchain?src=bg&e=' + e); if (j && j.error) throw new Error(j.error); a = ocParseBG(j); } catch (x) { why = String(x.message || x); }
+      if (a && a.length) { d[key] = a; bgC[e] = { at: Date.now(), a: a.slice(-800) }; try { save('mss_ocbg', bgC); } catch (x) {} }
+      else { d[key] = c && c.a && c.a.length ? c.a : null; if (!d[key]) ocErr[key] = why || 'vazio'; }
+    };
     await bg('sth-realized-price', 'sthRP');
     if (!d.IssTotUSD) await bg('puell-multiple', 'puell');
-    if (!d.SplyAdrBalNtv1K) { await bg('coins-addr-10K-1K-BTC', 'w1k'); await bg('coins-addr-10K-BTC', 'w10k'); }
+    await bg('coins-addr-10K-1K-BTC', 'w1k'); await bg('coins-addr-10K-BTC', 'w10k');
     ocData = d; ocBusy = false; npRender();
   }
   // séries derivadas
@@ -8926,13 +8935,13 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     const px = d.PriceUSD || [], mc = map(d.CapMrktCurUSD), rc = map(d.CapRealUSD), sp = map(d.SplyCur), mv = map(d.CapMVRVCur);
     const S = { price: px, rp: [], mvrv: [], nupl: [], z: [], puell: [], sthRP: d.sthRP || [], w: [] };
     let n = 0, s1 = 0, s2 = 0;   // MVRV Z-Score = (cap. de mercado − cap. realizada) ÷ desvio-padrão da cap. de mercado (todo o histórico até esse dia)
-    for (const [t] of px) { const k = Math.round(t / 864e5), m = mc.get(k), r = rc.get(k), s = sp.get(k); let v = mv.get(k); if (v == null && m && r) v = m / r;
-      if (r && s) S.rp.push([t, r / s]); if (v) { S.mvrv.push([t, v]); S.nupl.push([t, 1 - 1 / v]); }
+    for (const [t, p] of px) { const k = Math.round(t / 864e5), m = mc.get(k), s = sp.get(k); let v = mv.get(k), r = rc.get(k); if (v == null && m && r) v = m / r; if (r == null && m && v) r = m / v;   // cap. realizada = cap. de mercado ÷ MVRV
+      if (r && s) S.rp.push([t, r / s]); else if (v) S.rp.push([t, p / v]); /* preço realizado = preço ÷ MVRV */ if (v) { S.mvrv.push([t, v]); S.nupl.push([t, 1 - 1 / v]); }
       if (m && r) { n++; s1 += m; s2 += m * m; const sd = Math.sqrt(Math.max(0, s2 / n - (s1 / n) ** 2)); if (n > 365 && sd > 0) S.z.push([t, (m - r) / sd]); } }
     if (d.IssTotUSD && d.IssTotUSD.length > 400) { const a = d.IssTotUSD; let sum = 0; for (let i = 0; i < a.length; i++) { sum += a[i][1]; if (i >= 365) sum -= a[i - 365][1]; if (i >= 364) S.puell.push([a[i][0], a[i][1] / (sum / 365)]); } }
     else if (d.puell) S.puell = d.puell;
-    if (d.SplyAdrBalNtv1K) { S.w = d.SplyAdrBalNtv1K; S.wSrc = 'cm'; S.w10 = d.SplyAdrBalNtv10K || null; }
-    else if (d.w1k && d.w10k) { const b = map(d.w10k); S.w = d.w1k.map(([t, v]) => [t, v + (b.get(Math.round(t / 864e5)) || 0)]).filter(([t]) => b.has(Math.round(t / 864e5))); S.w10 = d.w10k; S.wSrc = 'bg'; }
+    S.wc = d.AdrBalNtv1KCnt || null; S.wc10 = d.AdrBalNtv10KCnt || null;   // número de carteiras ≥ 1 000 / ≥ 10 000 BTC (Coin Metrics)
+    if (d.w1k && d.w10k) { const b = map(d.w10k); S.w = d.w1k.map(([t, v]) => [t, v + (b.get(Math.round(t / 864e5)) || 0)]).filter(([t]) => b.has(Math.round(t / 864e5))); S.w10 = d.w10k; S.wSrc = 'bg'; }
     return S;
   }
   const ocLast = (a) => (a && a.length ? a[a.length - 1] : null);
@@ -8976,8 +8985,8 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
       const dR = r && price ? (price / r - 1) * 100 : null, dS = s && price ? (price / s - 1) * 100 : null;
       const zn = dS == null ? null : dS >= 0 ? ['zb', 'acima do preço dos compradores recentes', 0] : ['zw', 'abaixo do preço dos compradores recentes', 0];
       card('Preço realizado · o "custo médio" do mercado', usd(r), zn,
-        `${r ? `Preço médio de compra de <b>todas</b> as moedas: ${usd(r)} — o BTC está ${dR >= 0 ? '+' : ''}${f2(dR, 0)}% acima. Nos fundos de ciclo o preço caiu até perto ou abaixo deste valor.` : ''} ${s ? `<br>Custo médio dos <b>compradores recentes</b> (moedas com menos de ~5 meses): ${usd(s)} — o BTC está ${dS >= 0 ? '+' : ''}${f2(dS, 1)}%. ${dS >= 0 ? 'Acima dele os recentes estão em lucro: costuma servir de <b>suporte</b>.' : 'Abaixo dele os recentes estão em prejuízo e tendem a vender quando o preço volta lá: costuma servir de <b>resistência</b>.'}` : '<br><span class="mu">Custo médio dos compradores recentes: sem dados hoje (a fonte grátis só dá 15 pedidos por dia).</span>'}`,
-        ocSpark([{ a: S.price, c: '#90a4ae', w: 1.2 }, { a: S.rp, c: '#2e7d32' }, { a: S.sthRP, c: '#ef6c00', dash: 1 }], { log: 1, legend: 'preço (cinza) · realizado (verde) · recentes (laranja)' }), `Fonte: Coin Metrics${s ? ' · BGeometrics (compradores recentes)' : ''}.`); }
+        `${r ? `Preço médio de compra de <b>todas</b> as moedas: ${usd(r)} — o BTC está ${dR >= 0 ? '+' : ''}${f2(dR, 0)}% acima. Nos fundos de ciclo o preço caiu até perto ou abaixo deste valor.` : ''} ${s ? `<br>Custo médio dos <b>compradores recentes</b> (moedas com menos de ~5 meses): ${usd(s)} — o BTC está ${dS >= 0 ? '+' : ''}${f2(dS, 1)}%. ${dS >= 0 ? 'Acima dele os recentes estão em lucro: costuma servir de <b>suporte</b>.' : 'Abaixo dele os recentes estão em prejuízo e tendem a vender quando o preço volta lá: costuma servir de <b>resistência</b>.'}` : '<br><span class="mu">Custo médio dos compradores recentes: sem dados hoje (a fonte grátis só dá 15 pedidos por dia; a app tenta outra vez mais tarde).</span>'}`,
+        ocSpark([{ a: S.price, c: '#90a4ae', w: 1.2 }, { a: S.rp, c: '#2e7d32' }, { a: S.sthRP, c: '#ef6c00', dash: 1 }], { log: 1, legend: 'preço (cinza) · realizado (verde) · recentes (laranja)' }), `Preço realizado = preço ÷ MVRV (Coin Metrics)${s ? ' · compradores recentes: BGeometrics' : ''}.`); }
     // 3 NUPL
     { const nu = ocLast(S.nupl), v = nu && nu[1];
       const zn = v == null ? null : v < 0 ? ['zb', 'capitulação', 2] : v < 0.25 ? ['zb', 'esperança / medo', 1] : v < 0.5 ? ['zn', 'otimismo', 0] : v < 0.75 ? ['zw', 'confiança', -1] : ['zc', 'euforia', -2];
@@ -8994,8 +9003,11 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     { const w = S.w, l = ocLast(w), a30 = ocAt(w, 30), a90 = ocAt(w, 90), c30 = l && a30 ? l[1] - a30[1] : null, c90 = l && a90 ? l[1] - a90[1] : null, w10 = S.w10, l10 = ocLast(w10), b30 = l10 && ocAt(w10, 30) ? l10[1] - ocAt(w10, 30)[1] : null;
       const fmtB = (v) => (v == null ? '—' : (v >= 0 ? '+' : '−') + Math.abs(Math.round(v)).toLocaleString('pt-PT') + ' BTC');
       const zn = c30 == null ? null : c30 > 20000 ? ['zb', 'a acumular', 0] : c30 < -20000 ? ['zc', 'a distribuir', 0] : ['zn', 'sem grande mudança', 0];
-      card('Carteiras grandes (≥ 1 000 BTC)', fmtB(c30), zn, l == null ? 'Sem dados das carteiras grandes hoje (as fontes grátis destes dados são limitadas).' : `Nos últimos 30 dias as carteiras com 1 000 BTC ou mais ${c30 >= 0 ? 'ganharam' : 'perderam'} <b>${fmtB(c30).replace(/^[+−]/, '')}</b> (90 dias: ${fmtB(c90)}). ${b30 != null ? `As maiores (≥ 10 000 BTC): ${fmtB(b30)} em 30 dias.` : ''} Têm agora ${Math.round(l[1]).toLocaleString('pt-PT')} BTC.<br><b>Cuidado:</b> aqui entram também as carteiras das exchanges, dos ETF e dos custodiantes — uma exchange a mudar moedas de carteira parece uma baleia a vender. Lê como pista, junto com o resto.`,
-        ocSpark([{ a: w, c: '#00897b' }], { days: 730, legend: 'BTC nas carteiras ≥ 1 000 BTC · 2 anos' }), S.wSrc === 'bg' ? 'Fonte: BGeometrics.' : 'Fonte: Coin Metrics (comunitária).'); }
+      const wc = S.wc, lc = ocLast(wc), k30 = lc && ocAt(wc, 30) ? lc[1] - ocAt(wc, 30)[1] : null, k90 = lc && ocAt(wc, 90) ? lc[1] - ocAt(wc, 90)[1] : null, lc10 = ocLast(S.wc10), k10 = lc10 && ocAt(S.wc10, 30) ? lc10[1] - ocAt(S.wc10, 30)[1] : null;
+      const cnt = lc ? `<br>Número de carteiras com ≥ 1 000 BTC: <b>${Math.round(lc[1]).toLocaleString('pt-PT')}</b> (${k30 >= 0 ? '+' : ''}${k30} em 30 dias · ${k90 >= 0 ? '+' : ''}${k90} em 90)${lc10 ? `; com ≥ 10 000 BTC: ${Math.round(lc10[1])} (${k10 >= 0 ? '+' : ''}${k10} em 30 dias)` : ''}. Mais carteiras grandes = acumulação; menos = distribuição ou moedas juntas em menos carteiras.` : '';
+      const zc = l == null && k30 != null ? (k30 > 15 ? ['zb', 'mais carteiras grandes (acumulação)', 0] : k30 < -15 ? ['zc', 'menos carteiras grandes (distribuição)', 0] : ['zn', 'sem grande mudança', 0]) : null;
+      card('Carteiras grandes (≥ 1 000 BTC)', l == null && lc ? (k30 >= 0 ? '+' : '') + k30 + ' carteiras' : fmtB(c30), zn || zc, l == null && !lc ? 'Sem dados das carteiras grandes hoje (as fontes grátis destes dados são limitadas).' : l == null ? `${cnt.replace('<br>', '')}<br><span class="mu">O saldo em BTC destas carteiras vem de uma fonte com 15 pedidos por dia — hoje não respondeu.</span><br><b>Cuidado:</b> aqui entram também as carteiras das exchanges, dos ETF e dos custodiantes — uma exchange a mudar moedas de carteira parece uma baleia a vender. Lê como pista, junto com o resto.` : `Nos últimos 30 dias as carteiras com 1 000 BTC ou mais ${c30 >= 0 ? 'ganharam' : 'perderam'} <b>${fmtB(c30).replace(/^[+−]/, '')}</b> (90 dias: ${fmtB(c90)}). ${b30 != null ? `As maiores (≥ 10 000 BTC): ${fmtB(b30)} em 30 dias.` : ''} Têm agora ${Math.round(l[1]).toLocaleString('pt-PT')} BTC.<br><b>Cuidado:</b> aqui entram também as carteiras das exchanges, dos ETF e dos custodiantes — uma exchange a mudar moedas de carteira parece uma baleia a vender. Lê como pista, junto com o resto.${cnt}`,
+        w && w.length ? ocSpark([{ a: w, c: '#00897b' }], { days: 730, legend: 'BTC nas carteiras ≥ 1 000 BTC · 2 anos' }) : ocSpark([{ a: wc || [], c: '#00897b' }], { days: 730, legend: 'nº de carteiras ≥ 1 000 BTC · 2 anos' }), [w && w.length ? 'BTC: BGeometrics' : '', lc ? 'nº de carteiras: Coin Metrics' : ''].filter(Boolean).join(' · ') ? 'Fonte: ' + [w && w.length ? 'BTC: BGeometrics' : '', lc ? 'nº de carteiras: Coin Metrics' : ''].filter(Boolean).join(' · ') + '.' : ''); }
     const sc = zones.reduce((s, z) => s + z[1], 0), nb = zones.filter((z) => z[1] > 0).length, nc = zones.filter((z) => z[1] < 0).length;
     const sum = zones.length ? `<div class="ocsum"><b>Leitura de ciclo:</b> ${nb} de ${zones.length} métricas de valor em zona <b style="color:#2e7d32">barata</b>, ${nc} em zona <b style="color:#c62828">cara</b>, ${zones.length - nb - nc} neutras (${zones.map((z) => `${z[0]} ${z[1] > 0 ? '🟢' : z[1] < 0 ? '🔴' : '⚪'}`).join(' · ')}). ${sc >= 3 ? 'Historicamente estas leituras apareceram perto de <b>fundos de ciclo</b>: zona de acumulação para o Longo prazo — o momento de entrar continua a ser a estrutura (zona + quebra no Semanal).' : sc <= -3 ? 'Historicamente estas leituras apareceram perto de <b>topos de ciclo</b>: zona de cautela e de realizar lucros no Longo prazo.' : 'Sem extremos: o ciclo não está nem barato nem caro — o on-chain não dá vantagem clara; vale o que a estrutura disser.'} <span class="mu">Só há 3–4 ciclos de história: são indicações, não garantias.</span></div>` : '';
     const errs = Object.keys(ocErr); 
