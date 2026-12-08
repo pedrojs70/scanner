@@ -1044,7 +1044,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 8dez 12h58</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 8dez 13h59</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -8919,6 +8919,45 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
   const OC_CM = ['PriceUSD', 'CapMrktCurUSD', 'CapMVRVCur', 'IssTotUSD'];   // a cap. realizada e os saldos por carteira não são grátis na Coin Metrics: o preço realizado sai de preço ÷ MVRV
   function ocParseCM(j, m) { const out = []; for (const r of (j && j.data) || []) { const v = +r[m], t = Date.parse(r.time); if (isFinite(v) && isFinite(t)) out.push([t, v]); } return out; }
   function ocParseBG(j) { const out = []; for (const r of Array.isArray(j) ? j : []) { const t = r.unixTs ? r.unixTs * 1000 : Date.parse(r.d); const k = Object.keys(r).find((x) => x !== 'd' && x !== 'unixTs' && x !== 'theDay' && r[x] !== null && r[x] !== '' && isFinite(+r[x])); if (k && isFinite(t)) out.push([t, +r[k]]); } return out; }
+  // ---------- Coinbase Premium e opções da Deribit (grátis; direto do navegador, com o worker como plano B) ----------
+  const ocGetJF = async (direct, wpath) => { try { const r = await fetchT(direct, 20000); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); } catch (e) { const j = await stockJSON(wpath); if (j && j.error) throw new Error(typeof j.error === 'string' ? j.error : 'sem acesso'); return j; } };
+  // prémio da Coinbase = preço do BTC em dólares na Coinbase ÷ preço em USDT na Binance − 1 (em %)
+  async function ocCbPremium(gran) {
+    const iv = gran === 3600 ? '1h' : '1d';
+    const [cb, bn] = await Promise.all([ocGetJF(`https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=${gran}`, `/onchain?src=cb&g=${gran}`), ocGetJF(`https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=${iv}&limit=300`, `/klines?symbol=BTCUSDT&interval=${iv}&limit=300`)]);
+    const b = new Map((Array.isArray(bn) ? bn : []).map((k) => [Math.round(+k[0] / 1000), +k[4]]));
+    return (Array.isArray(cb) ? cb : []).map((c) => { const t = +c[0], p = b.get(t); return p ? [t * 1000, (+c[4] / p - 1) * 100] : null; }).filter((x) => x && isFinite(x[1])).sort((x, y) => x[0] - y[0]);
+  }
+  const OC_MON = { JAN: 0, FEB: 1, MAR: 2, APR: 3, MAY: 4, JUN: 5, JUL: 6, AUG: 7, SEP: 8, OCT: 9, NOV: 10, DEC: 11 };
+  // resumo das opções: put/call, skew (medo de queda), volatilidade implícita e max pain do vencimento grande mais próximo
+  function ocOptSnap(book) {
+    const now = Date.now(), ex = {};
+    for (const r of Array.isArray(book) ? book : []) {
+      const m = /^BTC-(\d{1,2})([A-Z]{3})(\d{2})-(\d+)-([CP])$/.exec(r.instrument_name || ''); if (!m || !(m[2] in OC_MON)) continue;
+      const t = Date.UTC(2000 + +m[3], OC_MON[m[2]], +m[1], 8), k = +m[4], cp = m[5], oi = +r.open_interest || 0, vol = +r.volume || 0, iv = +r.mark_iv, u = +r.underlying_price;
+      (ex[t] = ex[t] || { t, opts: [] }).opts.push({ k, cp, oi, vol, iv, u });
+    }
+    const E = Object.values(ex).filter((e) => e.t > now); if (!E.length) return null;
+    let cOI = 0, pOI = 0, cV = 0, pV = 0; for (const e of E) for (const o of e.opts) { if (o.cp === 'C') { cOI += o.oi; cV += o.vol; } else { pOI += o.oi; pV += o.vol; } }
+    const S = { at: now, pc: cOI ? pOI / cOI : null, pcv: cV ? pV / cV : null, oi: cOI + pOI };
+    // skew a 30 dias: volatilidade implícita de uma put 10% abaixo do preço menos a de uma call 10% acima (em pontos)
+    const e30 = E.reduce((a, e) => (Math.abs(e.t - now - 30 * 864e5) < Math.abs(a.t - now - 30 * 864e5) ? e : a));
+    const U = (e30.opts.find((o) => o.u > 0) || {}).u, near = (cp, k) => e30.opts.filter((o) => o.cp === cp && o.iv > 0).reduce((a, o) => (!a || Math.abs(o.k - k) < Math.abs(a.k - k) ? o : a), null);
+    if (U) { const p = near('P', U * 0.9), c = near('C', U * 1.1), pa = near('P', U), ca = near('C', U); if (p && c) S.skew = p.iv - c.iv; if (pa && ca) S.atm = (pa.iv + ca.iv) / 2; S.u = U; S.skExp = e30.t; }
+    // max pain: o vencimento com mais contratos abertos nos próximos 45 dias
+    const big = E.filter((e) => e.t - now < 45 * 864e5).map((e) => ({ ...e, oi: e.opts.reduce((s, o) => s + o.oi, 0) })).sort((a, b) => b.oi - a.oi)[0];
+    if (big && big.oi > 0) { const ks = [...new Set(big.opts.map((o) => o.k))].sort((a, b) => a - b); let best = null;
+      for (const P of ks) { let pain = 0; for (const o of big.opts) pain += o.oi * (o.cp === 'C' ? Math.max(0, P - o.k) : Math.max(0, o.k - P)); if (!best || pain < best[1]) best = [P, pain]; }
+      if (best) { S.mp = best[0]; S.mpExp = big.t; S.mpOI = big.oi; S.mpPC = (() => { let c = 0, p = 0; for (const o of big.opts) o.cp === 'C' ? (c += o.oi) : (p += o.oi); return c ? p / c : null; })(); } }
+    return S;
+  }
+  async function ocLoadOpt(d) {
+    try { const j = await ocGetJF('https://www.deribit.com/api/v2/public/get_book_summary_by_currency?currency=BTC&kind=option', '/onchain?src=drb&m=book'); const s = ocOptSnap(j && j.result); if (!s) throw new Error('vazio'); d.opt = s;
+      const H = load('mss_ocopt', {}), day = new Date().toISOString().slice(0, 10); H[day] = { pc: s.pc, skew: s.skew, atm: s.atm }; const ks = Object.keys(H).sort(); while (ks.length > 500) delete H[ks.shift()]; save('mss_ocopt', H);
+    } catch (e) { ocErr.opt = String(e.message || e); }
+    try { const end = Date.now(), j = await ocGetJF(`https://www.deribit.com/api/v2/public/get_volatility_index_data?currency=BTC&start_timestamp=${end - 730 * 864e5}&end_timestamp=${end}&resolution=1D`, '/onchain?src=drb&m=dvol');
+      const a = ((j && j.result && j.result.data) || []).map((x) => [+x[0], +x[4]]).filter((x) => isFinite(x[1])).sort((x, y) => x[0] - y[0]); if (!a.length) throw new Error('vazio'); d.dvol = a; } catch (e) { ocErr.dvol = String(e.message || e); }
+  }
   const ocBtc = () => (settings.favs || []).find((x) => /^BTC(USDT|USDC|FDUSD|EUR)?$/.test(x)) || 'BTCUSDT';
   async function ocLoad(force) {
     if (ocBusy || (ocData && !force && Date.now() - ocData.at < 6 * 3600e3)) return; ocBusy = true; ocErr = {}; if (npView === 'chain') npRender();
@@ -8932,6 +8971,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
       tryJ('fund', async () => (await getJ('https://fapi.binance.com/fapi/v1/fundingRate?symbol=BTCUSDT&limit=1000')).map((x) => [+x.fundingTime, +x.fundingRate]).filter((x) => isFinite(x[1]))),
       tryJ('oi', async () => (await getJ('https://fapi.binance.com/futures/data/openInterestHist?symbol=BTCUSDT&period=1d&limit=30')).map((x) => [+x.timestamp, +x.sumOpenInterest]).filter((x) => isFinite(x[1]))),
       tryJ('lsTop', async () => (await getJ('https://fapi.binance.com/futures/data/topLongShortPositionRatio?symbol=BTCUSDT&period=1d&limit=30')).map((x) => [+x.timestamp, +x.longShortRatio]).filter((x) => isFinite(x[1]))),
+      tryJ('cbp', () => ocCbPremium(86400)), tryJ('cbpH', () => ocCbPremium(3600)), ocLoadOpt(d),
       tryJ('lsAll', async () => (await getJ('https://fapi.binance.com/futures/data/globalLongShortAccountRatio?symbol=BTCUSDT&period=1d&limit=30')).map((x) => [+x.timestamp, +x.longShortRatio]).filter((x) => isFinite(x[1]))),
     ]);
     // BGeometrics: 15 pedidos/dia por IP — pede-se do teu navegador (o IP da Cloudflare é partilhado e esgota). A cópia fica neste aparelho E na tua conta:
@@ -8980,6 +9020,8 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     S.sopr = d.sthSopr ? ocSma(d.sthSopr, 7) : [];   // SOPR dos recentes: média de 7 dias (o diário é muito ruidoso)
     S.inProfit = (d.inProfit || []).map(([t, v]) => [t, v <= 1.0001 ? v * 100 : v]);
     S.fng = d.fng || []; S.stable = d.stable || []; S.etf = d.etf || []; S.fund = d.fund || []; S.oi = d.oi || []; S.lsTop = d.lsTop || []; S.lsAll = d.lsAll || [];
+    S.cbp = d.cbp || []; S.cbpH = d.cbpH || []; S.dvol = d.dvol || []; S.opt = d.opt || null;
+    { const H = load('mss_ocopt', {}); S.optH = Object.keys(H).sort().map((k) => [Date.parse(k), H[k]]); }
     return S;
   }
   // as quatro perguntas: cada métrica dá um estado (+2 muito barato … −2 muito caro) e as perguntas juntam-nas
@@ -9006,11 +9048,14 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     // compradores
     R.wA30 = ocChg(S.A, 30); R.wB30 = ocChg(S.B, 30); R.wB7 = ocChg(S.B, 7); R.etf30 = S.etf.length ? ocSum(S.etf, 30) : null; R.etf7 = S.etf.length ? ocSum(S.etf, 7) : null;
     const st = ocLast(S.stable), st30 = ocAt(S.stable, 30); R.st30 = st && st30 ? (st[1] / st30[1] - 1) * 100 : null; R.stNow = st ? st[1] : null;
-    const bs = [R.wA30 == null ? null : R.wA30 > 5000 ? 1 : R.wA30 < -5000 ? -1 : 0, R.etf30 == null ? null : R.etf30 > 5000 ? 1 : R.etf30 < -5000 ? -1 : 0, R.st30 == null ? null : R.st30 > 1 ? 1 : R.st30 < -1 ? -1 : 0].filter((x) => x != null);
+    R.cbp7 = S.cbpH.length > 24 ? S.cbpH.slice(-168).reduce((s, x) => s + x[1], 0) / Math.min(168, S.cbpH.length) : null; R.cbp30 = S.cbp.length > 10 ? S.cbp.slice(-30).reduce((s, x) => s + x[1], 0) / Math.min(30, S.cbp.length) : null;
+    const bs = [R.cbp7 == null ? null : R.cbp7 > 0.05 ? 1 : R.cbp7 < -0.05 ? -1 : 0, R.wA30 == null ? null : R.wA30 > 5000 ? 1 : R.wA30 < -5000 ? -1 : 0, R.etf30 == null ? null : R.etf30 > 5000 ? 1 : R.etf30 < -5000 ? -1 : 0, R.st30 == null ? null : R.st30 > 1 ? 1 : R.st30 < -1 ? -1 : 0].filter((x) => x != null);
     R.buyN = bs.length; R.buySc = bs.reduce((s, x) => s + x, 0); R.buy = !bs.length ? null : R.buySc >= 2 ? 'a comprar' : R.buySc <= -2 ? 'a vender' : R.buySc === 1 ? 'a comprar, sem força' : R.buySc === -1 ? 'a vender, sem força' : 'ninguém compra com força';
     // alavancagem
     R.fund = ocAvgN(S.fund, 3); R.oi30 = S.oi.length > 5 ? (ocLast(S.oi)[1] / S.oi[0][1] - 1) * 100 : null; R.lsTop = L(S.lsTop); R.lsAll = L(S.lsAll);
     R.lev = R.fund == null && R.oi30 == null ? null : R.fund != null && R.fund < 0 ? 'shorts alavancados' : (R.fund != null && R.fund > 0.0003) || (R.fund != null && R.fund > 0.0001 && R.oi30 != null && R.oi30 > 15) ? 'longs alavancados' : R.oi30 != null && R.oi30 < -15 ? 'desalavancado (limpeza)' : 'normal';
+    const O = S.opt; R.skew = O && O.skew != null ? O.skew : null; R.pc = O ? O.pc : null; R.dvol = S.dvol.length ? ocLast(S.dvol)[1] : null; R.mp = O ? O.mp : null; R.mpExp = O ? O.mpExp : null;
+    R.optSt = R.skew == null ? null : R.skew > 8 ? 'medo forte de queda' : R.skew > 3 ? 'proteção contra quedas cara' : R.skew < -3 ? 'euforia (calls caras)' : 'neutro';
     return R;
   }
   // mini-gráfico SVG: últimos N dias, faixas de zona por baixo
@@ -9090,6 +9135,9 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     card(3, 'Stablecoins · dinheiro a entrar ou a sair', R.stNow ? '$' + f2(R.stNow / 1e9, 0) + ' mM' : '—', R.st30 == null ? null : R.st30 > 1 ? ['zb', 'a crescer'] : R.st30 < -1 ? ['zc', 'a encolher'] : ['zn', 'estável'],
       R.st30 == null ? nd : `Há ${f2(R.stNow / 1e9, 0)} mil milhões de dólares em stablecoins; ${sg(R.st30, 1)}% em 30 dias. Stablecoins a crescer = dinheiro novo pronto a comprar cripto; a encolher = dinheiro a sair do mercado. Junta-se à leitura do USDT.D + USDC.D que já usas.`,
       ocSpark([{ a: S.stable, c: '#26a69a', n: 'stablecoins' }], { days: 730, fmt: 'bn', legend: 'oferta total de stablecoins · 2 anos' }), 'Fonte: DefiLlama.');
+    card(3, 'Coinbase Premium · os compradores americanos', R.cbp7 == null ? '—' : sg(R.cbp7, 3) + '%', R.cbp7 == null ? null : R.cbp7 > 0.1 ? ['zb', 'americanos a comprar com força'] : R.cbp7 > 0.03 ? ['zb', 'americanos a comprar'] : R.cbp7 < -0.1 ? ['zc', 'americanos a vender com força'] : R.cbp7 < -0.03 ? ['zw', 'americanos a vender'] : ['zn', 'neutro'],
+      R.cbp7 == null ? nd : `Média dos últimos 7 dias da diferença entre o preço do BTC na <b>Coinbase</b> (onde compram os americanos e muitos institucionais) e na <b>Binance</b> (resto do mundo): ${sg(R.cbp7, 3)}%${R.cbp30 != null ? ` · 30 dias: ${sg(R.cbp30, 3)}%` : ''}. Positivo = a Coinbase paga mais, ou seja, os americanos estão a <b>puxar</b> o preço; negativo = estão a <b>vender</b>. Nas subidas fortes de 2020–2021 e de 2024 o prémio esteve positivo; em várias quedas esteve negativo. É pequeno em valor (décimas de %), o que conta é o sinal e se dura.`,
+      ocSpark([{ a: S.cbp, bars: 1, n: 'prémio do dia' }], { days: 300, zero: 1, fmt: 'pctS', legend: 'positivo (verde) = Coinbase mais cara · ~10 meses' }), 'Calculado dos preços diários da Coinbase (BTC-USD) e da Binance (BTCUSDT). O USDT pode afastar-se um pouco do dólar, o que mexe nas décimas.');
     // ---- 4 · Alavancagem
     card(4, 'Funding rate · quem paga a alavancagem', R.fund == null ? '—' : f2(R.fund * 100, 4) + '%', R.fund == null ? null : R.fund < 0 ? ['zb', 'shorts a pagar'] : R.fund > 0.0003 ? ['zc', 'longs a pagar muito'] : R.fund > 0.0001 ? ['zw', 'longs a pagar'] : ['zn', 'normal'],
       R.fund == null ? nd : `Taxa média das últimas 3 cobranças (de 8 em 8 horas) nos futuros perpétuos da Binance: ${f2(R.fund * 100, 4)}% (≈ ${f2(R.fund * 3 * 365 * 100, 0)}% ao ano). Positiva = quem está long paga (mercado inclinado para cima); muito positiva = longs alavancados em excesso, risco de queda em cascata; negativa = shorts a pagar, risco de subida brusca (short squeeze).`,
@@ -9100,12 +9148,23 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     card(4, 'Long/short · traders grandes contra todos', R.lsTop == null ? '—' : f2(R.lsTop, 2), R.lsTop == null || R.lsAll == null ? null : R.lsAll > 1.5 && R.lsTop < 1 ? ['zc', 'pequenos long, grandes short'] : R.lsAll < 0.8 && R.lsTop > 1 ? ['zb', 'pequenos short, grandes long'] : ['zn', 'alinhados'],
       R.lsTop == null ? nd : `Posições dos <b>maiores traders</b>: ${f2(R.lsTop, 2)} long por cada short. ${R.lsAll != null ? `<b>Todas as contas</b>: ${f2(R.lsAll, 2)}.` : ''} Quando os pequenos estão muito long e os grandes não, o mercado costuma ir contra os pequenos (e ao contrário). Acima de 1 = mais long que short.`,
       ocSpark([{ a: S.lsTop, c: '#3949ab', n: 'maiores traders' }, { a: S.lsAll, c: '#90a4ae', dash: 1, n: 'todas as contas' }], { days: 30, legend: 'grandes (azul) · todas as contas (cinza) · 30 dias' }), 'Fonte: Binance Futures.');
+    { const O = S.opt, hS = S.optH.filter((x) => x[1].skew != null).map(([t, v]) => [t, v.skew]);
+      card(4, 'Opções · medo de queda ou euforia?', R.skew == null ? '—' : (R.skew >= 0 ? '+' : '−') + f2(Math.abs(R.skew), 1) + ' pts', R.optSt == null ? null : { 'medo forte de queda': ['zb', 'medo forte de queda'], 'proteção contra quedas cara': ['zw', 'proteção contra quedas cara'], 'euforia (calls caras)': ['zc', 'euforia (calls caras)'], neutro: ['zn', 'neutro'] }[R.optSt],
+        !O ? nd : `Nas opções da <b>Deribit</b> (o maior mercado de opções de BTC): ${R.skew != null ? `uma proteção contra uma queda de 10% custa <b>${f2(Math.abs(R.skew), 1)} pontos de volatilidade ${R.skew >= 0 ? 'a mais' : 'a menos'}</b> do que uma aposta numa subida de 10% (vencimento de ${ocDt(O.skExp)}). ` : ''}${O.pc != null ? `Put/call (contratos abertos): <b>${f2(O.pc, 2)}</b> — ${f2(O.pc, 2)} puts (apostas/proteção na descida) por cada call. ` : ''}${O.pcv != null ? `Nas últimas 24 h: ${f2(O.pcv, 2)}.` : ''}<br>Skew positivo = o mercado <b>paga para se proteger de quedas</b> (medo); muito positivo costuma aparecer em pânicos, perto de fundos — lê-se ao contrário, como o Fear & Greed. Skew negativo = as calls estão caras: euforia, típico de topos.`,
+        hS.length > 1 ? ocSpark([{ a: hS, c: '#6d4c41', n: 'skew' }], { days: 500, zero: 1, fmt: 'pts', legend: 'skew guardado pela app, um valor por dia' }) : '', `Fonte: Deribit. A Deribit não dá o histórico grátis: a app guarda um valor por dia a partir de hoje${hS.length > 1 ? ` (${hS.length} dias guardados)` : ''}.`); }
+    card(4, 'Volatilidade esperada · DVOL', R.dvol == null ? '—' : f2(R.dvol, 0) + '%', R.dvol == null ? null : R.dvol < 40 ? ['zw', 'muito calmo: costuma vir um movimento grande'] : R.dvol > 70 ? ['zb', 'pânico / volatilidade alta'] : ['zn', 'normal'],
+      R.dvol == null ? nd : `O DVOL é a volatilidade que as opções estão a prever para os próximos 30 dias: <b>${f2(R.dvol, 0)}% ao ano</b>, o que dá um movimento típico de cerca de <b>±${f2(R.dvol / Math.sqrt(365), 1)}% por dia</b> e ±${f2(R.dvol / Math.sqrt(12), 0)}% num mês. Muito baixo = mercado adormecido, e a calma costuma acabar com um movimento forte (não diz para que lado). Picos altos aparecem em quedas de pânico.`,
+      ocSpark([{ a: S.dvol, c: '#00acc1', n: 'DVOL' }], { days: 730, fmt: 'pct', bands: [{ lo: null, hi: 40, c: 'rgba(245,124,0,.12)' }, { lo: 70, hi: null, c: OCB }], legend: 'laranja < 40 (calmo) · verde > 70 (pânico) · 2 anos' }), 'Fonte: Deribit.');
+    { const O = S.opt, dMp = O && O.mp && P ? (O.mp / P - 1) * 100 : null, dd = O && O.mpExp ? Math.round((O.mpExp - Date.now()) / 864e5) : null;
+      card(4, 'Max pain · o preço-íman do vencimento', O && O.mp ? usd(O.mp) : '—', dMp == null ? null : Math.abs(dMp) < 3 ? ['zn', 'perto do preço'] : dMp > 0 ? ['zb', `${f2(dMp, 0)}% acima do preço`] : ['zw', `${f2(Math.abs(dMp), 0)}% abaixo do preço`],
+        !O || !O.mp ? nd : `No vencimento grande mais próximo (<b>${ocDt(O.mpExp)}</b>, daqui a ${dd} dias, ${Math.round(O.mpOI).toLocaleString('pt-PT')} BTC em contratos abertos${O.mpPC != null ? `, put/call ${f2(O.mpPC, 2)}` : ''}), o preço em que os compradores de opções perdem mais é <b>${usd(O.mp)}</b>${dMp != null ? ` — ${f2(Math.abs(dMp), 1)}% ${dMp >= 0 ? 'acima' : 'abaixo'} do preço atual` : ''}. Nos dias antes de vencimentos grandes o preço tende a ser "puxado" para lá. É um efeito <b>fraco</b>: serve só para o Swing e só na última semana antes do vencimento.`,
+        '', 'Fonte: Deribit (calculado na app a partir dos contratos abertos).'); }
     // ---- leitura de conjunto
     const tag = (lab, v, good, bad) => `<span class="z ${v == null ? 'zn' : good.includes(v) ? 'zb' : bad.includes(v) ? 'zc' : 'zn'}" style="margin-right:6px">${lab}: ${v || 'sem dados'}</span>`;
     const tags = tag('Ciclo', R.cyc, ['barato', 'a ficar barato'], ['caro', 'a ficar caro', 'topo (Pi Cycle)']) + tag('Vendedores', R.sell, ['a capitular', 'cansados', 'medo extremo'], ['euforia']) + tag('Compradores', R.buy, ['a comprar', 'a comprar, sem força'], ['a vender', 'a vender, sem força']) + tag('Alavancagem', R.lev, ['shorts alavancados', 'desalavancado (limpeza)'], ['longs alavancados']);
     const G = (g, t, sub) => groups[g].length ? `<h3 style="margin:22px 0 4px;font-family:Newsreader, Georgia, serif;font-size:22px">${t}</h3><div class="mu small">${sub}</div><div class="ocg">${groups[g].join('')}</div>` : '';
     const help = `<div style="margin-top:22px"><button data-ochelp="1">${settings.ocHelp ? '▾' : '▸'} Como ler isto</button>${settings.ocHelp ? `<div class="ocsum" style="margin-top:8px">
-      <b>As quatro perguntas.</b> 1) <b>Ciclo</b> — o BTC está barato ou caro face ao que os donos pagaram? (MVRV, NUPL, preço realizado, % em lucro, Mayer, 200 semanas, Puell, Pi Cycle) — e o <b>ciclo de 4 anos</b> diz em que altura do calendário dos halvings estamos. 2) <b>Vendedores</b> — quem tinha de vender já vendeu? (SOPR dos recentes, Fear & Greed). 3) <b>Compradores</b> — quem está a comprar? (baleias, ETF, stablecoins). 4) <b>Alavancagem</b> — o mercado está inclinado demais para um lado? (funding, open interest, long/short).<br>
+      <b>As quatro perguntas.</b> 1) <b>Ciclo</b> — o BTC está barato ou caro face ao que os donos pagaram? (MVRV, NUPL, preço realizado, % em lucro, Mayer, 200 semanas, Puell, Pi Cycle) — e o <b>ciclo de 4 anos</b> diz em que altura do calendário dos halvings estamos. 2) <b>Vendedores</b> — quem tinha de vender já vendeu? (SOPR dos recentes, Fear & Greed). 3) <b>Compradores</b> — quem está a comprar? (baleias, ETF, stablecoins, Coinbase Premium). 4) <b>Alavancagem e opções</b> — o mercado está inclinado demais para um lado? (funding, open interest, long/short, skew das opções, volatilidade esperada, max pain).<br>
       <b>Fundo de ciclo</b> = barato + vendedores cansados (medo extremo, SOPR a voltar acima de 1) + compradores a aparecer. Barato <i>sem</i> compradores costuma ser a fase final da queda: os ressaltos falham mais.<br>
       <b>Topo de ciclo</b> = caro + euforia + ETF e baleias a vender + funding muito positivo; o Pi Cycle a cruzar confirma.<br>
       <b>Swing</b>: muitos longs alavancados (funding alto, open interest a subir) junto a uma resistência = risco de queda rápida; muitos shorts junto a um suporte = risco de subida rápida.<br>
@@ -9115,7 +9174,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
       + G(1, '1 · Ciclo — barato ou caro?', 'Para o Longo prazo: a fase do ciclo em que o BTC está.')
       + G(2, '2 · Vendedores — já se cansaram?', 'Se quem tinha de vender já vendeu.')
       + G(3, '3 · Compradores — quem está a comprar?', 'Baleias, ETF e dinheiro novo.')
-      + G(4, '4 · Alavancagem — o mercado está inclinado para um lado?', 'Para o Swing: onde pode haver uma cascata de liquidações.')
+      + G(4, '4 · Alavancagem e opções — o mercado está inclinado para um lado?', 'Para o Swing: onde pode haver uma cascata de liquidações, o que as opções estão a pagar e o que esperam.')
       + `<h3 style="margin:26px 0 6px;font-family:Newsreader, Georgia, serif;font-size:24px">Leitura de conjunto</h3><div class="ocsum" style="font-size:14.5px">${ocNarr(R).map((p) => `<p style="margin:0 0 10px">${p}</p>`).join('')}</div>`
       + help
       + (errs.length ? `<p class="mu small" style="margin-top:10px">Sem dados de: ${errs.map((k) => `${k} (${npEsc(ocErr[k])})`).join(' · ')}.</p>` : '') + `<p class="mu small" style="margin-top:6px">Não é aconselhamento financeiro. Funciona só para o BTC.</p>`;
@@ -9182,6 +9241,8 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
       case 'btc': return ax ? cp(v) : (v < 0 ? '−' : '') + Math.abs(Math.round(v)).toLocaleString('pt-PT') + ' BTC';
       case 'bn': return '$' + f2(v / 1e9, ax ? 0 : 1) + ' mM';
       case 'fund': return f2(v * 100, ax ? 3 : 4) + '%';
+      case 'pctS': return Math.abs(v) < 1e-9 ? '0%' : (v >= 0 ? '+' : '−') + f2(Math.abs(v), ax ? 2 : 3) + '%';
+      case 'pts': return f2(v, 1) + (ax ? '' : ' pts');
       case 'x': return '×' + f2(v, v < 10 ? 2 : 1);
       default: return Math.abs(v) >= 1e4 ? cp(v) : f2(v, Math.abs(v) < 10 ? 3 : 1);
     }
@@ -9272,8 +9333,8 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     const n = R.cycN || 0, conf = n >= 5 ? 'confiança boa' : n >= 3 ? 'confiança média' : 'confiança baixa (poucos dados)';
     out.push(`<b>Ciclo:</b> ${R.cyc == null ? 'sem dados suficientes.' : `${R.cycParts.length} métricas de valor dão <b>${R.cyc}</b> (${R.cycParts.map(([k, v]) => `${k} ${v > 0 ? '🟢' : v < 0 ? '🔴' : '⚪'}`).join(' · ')}) — ${conf}.`} ${R.mvrv != null && R.mvrv < 1 ? `O preço está abaixo do custo médio de todos os detentores (${usd(R.rp)}): a maioria do mercado está em prejuízo, como nos fundos de 2015, 2018/19 e 2022.` : ''} ${R.w200 != null && R.w200 < 1.15 ? `Está perto da média de 200 semanas (${usd(R.ma200w)}), o "chão" histórico dos ciclos.` : ''} ${R.pi != null && R.pi > 0.9 ? '<b>O Pi Cycle está perto de cruzar ou cruzou: aviso de topo.</b>' : ''} ${R.cy && R.cy.cur ? `<b>Calendário do ciclo de 4 anos:</b> ${R.cy.phrase}.` : ''}`);
     out.push(`<b>Vendedores:</b> ${R.sell == null ? 'sem dados.' : { 'a capitular': `os compradores recentes estão a vender com prejuízo${R.fng != null ? ` e o sentimento está em ${Math.round(R.fng)} (medo)` : ''} — é a fase de capitulação. Ainda há vendedores a sair; o fim costuma ver-se quando o SOPR volta acima de 1.`, cansados: 'o SOPR dos recentes voltou acima de 1 depois de estar abaixo: a venda em pânico parece ter acabado (os vendedores cansaram-se). Historicamente é um bom sinal depois de uma queda grande.', 'medo extremo': `o medo está extremo (${Math.round(R.fng)}) — indicador contrário, aparece perto de fundos, mas pode durar.`, euforia: 'há euforia (ganância alta e lucros a serem realizados) — típico de zonas de topo.', normal: 'sem sinais extremos de pânico nem de euforia.' }[R.sell]}${R.sth && P ? ` Os compradores recentes pagaram em média ${usd(R.sth)}: ${P < R.sth ? `com o preço ${f2((1 - P / R.sth) * 100, 0)}% abaixo, esse preço é uma <b>resistência</b> (muitos vão querer sair "a zeros" lá)` : 'com o preço acima, esse preço é <b>suporte</b>'}.` : ''}`);
-    out.push(`<b>Compradores:</b> ${R.buy == null ? 'sem dados.' : `<b>${R.buy}</b>.`} ${R.wA30 != null ? `Baleias de 1 000–10 000 BTC: ${fmtB(R.wA30)} em 30 dias.` : ''} ${R.etf30 != null ? `ETF: ${fmtB(R.etf30)} em 30 dias.` : ''} ${R.st30 != null ? `Stablecoins: ${sg(R.st30, 1)}% em 30 dias.` : ''} ${R.wB30 != null && Math.abs(R.wB30) > 30000 ? '(O movimento grande das carteiras ≥ 10 000 BTC foi posto de parte: é sobretudo exchanges e ETF.)' : ''}`);
-    out.push(`<b>Alavancagem:</b> ${R.lev == null ? 'sem dados.' : { 'longs alavancados': 'há longs alavancados em excesso (funding alto e/ou open interest a subir): se o preço falhar uma resistência, pode haver uma <b>cascata de liquidações para baixo</b>.', 'shorts alavancados': 'o funding está negativo — os shorts estão a pagar: muitas apostas na descida. Se o preço subir, pode haver uma <b>subida brusca</b> (short squeeze).', 'desalavancado (limpeza)': 'o open interest caiu forte: muitas posições foram fechadas ou liquidadas. O mercado está mais "limpo", o que costuma dar movimentos mais sólidos a seguir.', normal: 'sem excessos de alavancagem para nenhum lado.' }[R.lev]}`);
+    out.push(`<b>Compradores:</b> ${R.buy == null ? 'sem dados.' : `<b>${R.buy}</b>.`} ${R.wA30 != null ? `Baleias de 1 000–10 000 BTC: ${fmtB(R.wA30)} em 30 dias.` : ''} ${R.etf30 != null ? `ETF: ${fmtB(R.etf30)} em 30 dias.` : ''} ${R.st30 != null ? `Stablecoins: ${sg(R.st30, 1)}% em 30 dias.` : ''} ${R.cbp7 != null ? `Coinbase Premium (7 dias): ${sg(R.cbp7, 3)}% — ${R.cbp7 > 0.03 ? 'os americanos estão a comprar' : R.cbp7 < -0.03 ? 'os americanos estão a vender' : 'sem pressão clara dos americanos'}.` : ''} ${R.wB30 != null && Math.abs(R.wB30) > 30000 ? '(O movimento grande das carteiras ≥ 10 000 BTC foi posto de parte: é sobretudo exchanges e ETF.)' : ''}`);
+    out.push(`<b>Alavancagem:</b> ${R.lev == null ? 'sem dados.' : { 'longs alavancados': 'há longs alavancados em excesso (funding alto e/ou open interest a subir): se o preço falhar uma resistência, pode haver uma <b>cascata de liquidações para baixo</b>.', 'shorts alavancados': 'o funding está negativo — os shorts estão a pagar: muitas apostas na descida. Se o preço subir, pode haver uma <b>subida brusca</b> (short squeeze).', 'desalavancado (limpeza)': 'o open interest caiu forte: muitas posições foram fechadas ou liquidadas. O mercado está mais "limpo", o que costuma dar movimentos mais sólidos a seguir.', normal: 'sem excessos de alavancagem para nenhum lado.' }[R.lev]}${R.optSt ? ` Nas opções: ${{ 'medo forte de queda': `<b>medo forte de queda</b> (skew ${f2(R.skew, 1)} pts) — o mercado está a pagar caro para se proteger; historicamente aparece perto de fundos.`, 'proteção contra quedas cara': `a proteção contra quedas está cara (skew ${f2(R.skew, 1)} pts): há cautela.`, 'euforia (calls caras)': `as calls estão caras (skew ${f2(R.skew, 1)} pts): euforia, típico de topos.`, neutro: 'sem medo nem euforia (skew neutro).' }[R.optSt]}` : ''}${R.dvol != null && R.dvol < 40 ? ` A volatilidade esperada está muito baixa (DVOL ${f2(R.dvol, 0)}%): costuma vir um movimento forte.` : ''}`);
     // síntese
     const cheap = ['barato', 'a ficar barato'].includes(R.cyc), dear = ['caro', 'a ficar caro', 'topo (Pi Cycle)'].includes(R.cyc), buying = ['a comprar', 'a comprar, sem força'].includes(R.buy), selling = ['a vender', 'a vender, sem força'].includes(R.buy);
     let syn, lp, sw, chg;
@@ -9293,6 +9354,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
         : ph === 'recuperação' ? `Pelo calendário do ciclo de 4 anos, a janela dos fundos já passou: nos ciclos passados esta era a fase de lateralizar e recuperar${cheap ? ', e as métricas de valor continuam baratas' : ''}.`
         : dear ? 'O calendário do ciclo de 4 anos e as métricas de valor apontam ambos para a <b>zona de topo</b>.' : 'Pelo calendário do ciclo de 4 anos ainda estamos na fase de subida.'); }
     sw = R.lev === 'longs alavancados' ? '<b>Swing</b>: cuidado com longs — há alavancagem a mais para cima; perto de resistências (como o custo dos compradores recentes) o risco de cascata é alto. Shorts nas resistências têm o vento a favor.' : R.lev === 'shorts alavancados' ? '<b>Swing</b>: cuidado com shorts — muitos estão a apostar na descida; perto de suportes pode haver subidas bruscas. Longs nos suportes têm o vento a favor.' : R.lev === 'desalavancado (limpeza)' ? '<b>Swing</b>: o mercado acabou de se limpar de alavancagem — os movimentos a seguir tendem a ser mais "verdadeiros"; segue a estrutura do Diário.' : '<b>Swing</b>: alavancagem normal — sem vento extra para nenhum lado; segue a estrutura do Diário e do 4H.';
+    if (R.mp && R.mpExp && R.mpExp - Date.now() < 8 * 864e5 && P) sw += ` Vencimento grande de opções a ${ocDt(R.mpExp)}: o max pain está em ${usd(R.mp)} (${f2(Math.abs((R.mp / P - 1) * 100), 1)}% ${R.mp >= P ? 'acima' : 'abaixo'}) — efeito fraco, mas pode puxar o preço até lá.`;
     if (R.sth && P && P < R.sth) sw += ` A resistência principal on-chain fica no custo dos compradores recentes, ${usd(R.sth)}.`;
     out.push(`<b>O que isto quer dizer:</b> ${syn}`, `<b>Longo prazo</b> — ${lp}`, sw, `<span class="mu">${chg} Lembra-te: o on-chain diz em que fase estamos; o momento de agir continua a ser a estrutura (zona + quebra).</span>`);
     return out;
@@ -9318,6 +9380,10 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     if (R.st30 != null) add(`Stablecoins: ${f2(R.stNow / 1e9, 0)} mil milhões de USD, ${sg(R.st30, 1)}% em 30 dias`);
     if (R.fund != null) add(`Funding Binance (média 3 períodos) ${f2(R.fund * 100, 4)}%`);
     if (R.oi30 != null) add(`Open interest Binance: ${sg(R.oi30, 1)}% em 30 dias`);
+    if (R.cbp7 != null) add(`Coinbase Premium (Coinbase vs Binance): ${sg(R.cbp7, 3)}% média 7 dias${R.cbp30 != null ? `, ${sg(R.cbp30, 3)}% média 30 dias` : ''} (positivo = compradores americanos a puxar)`);
+    if (R.skew != null) add(`Opções Deribit: skew 30 dias (IV put −10% menos IV call +10%) ${f2(R.skew, 1)} pts — ${R.optSt}; put/call (contratos abertos) ${f2(R.pc, 2)}`);
+    if (R.dvol != null) add(`DVOL (volatilidade esperada a 30 dias) ${f2(R.dvol, 0)}% ao ano (≈ ±${f2(R.dvol / Math.sqrt(365), 1)}% por dia)`);
+    if (R.mp != null) add(`Max pain do vencimento grande de ${ocDt(R.mpExp)}: ${usd(R.mp)}`);
     if (R.lsTop != null) add(`Long/short: maiores traders ${f2(R.lsTop, 2)}; todas as contas ${f2(R.lsAll, 2)}`);
     return L.join('\n');
   }
