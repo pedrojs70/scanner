@@ -1036,7 +1036,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 8dez 12h08</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 8dez 12h16</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -8926,18 +8926,27 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
       tryJ('lsTop', async () => (await getJ('https://fapi.binance.com/futures/data/topLongShortPositionRatio?symbol=BTCUSDT&period=1d&limit=30')).map((x) => [+x.timestamp, +x.longShortRatio]).filter((x) => isFinite(x[1]))),
       tryJ('lsAll', async () => (await getJ('https://fapi.binance.com/futures/data/globalLongShortAccountRatio?symbol=BTCUSDT&period=1d&limit=30')).map((x) => [+x.timestamp, +x.longShortRatio]).filter((x) => isFinite(x[1]))),
     ]);
-    // BGeometrics: 15 pedidos/dia por IP — pede-se do teu navegador (o IP da Cloudflare é partilhado e esgota), guarda-se 20 h; o worker fica de reserva
+    // BGeometrics: 15 pedidos/dia por IP — pede-se do teu navegador (o IP da Cloudflare é partilhado e esgota). A cópia fica neste aparelho E na tua conta:
+    // o 1.º aparelho do dia vai buscar, os outros leem da conta. Só se volta a pedir quando a cópia ainda não tem o valor de ontem (o do dia ainda não saiu), e no máximo de 6 em 6 horas
     const bgC = load('mss_ocbg', {});
+    let fromCloud = false;
+    if (cloud.user && cloud.db) try { const dd = await cloud.db.collection('users').doc(cloud.user.uid).collection('meta').doc('onchain').get();
+      if (dd.exists) { const r = JSON.parse((dd.data() || {}).json || '{}'); for (const k in r) if (!bgC[k] || (r[k].at || 0) > (bgC[k].at || 0)) { bgC[k] = r[k]; fromCloud = true; } } } catch (e) {}
+    const yday = Math.floor(Date.now() / 864e5) * 864e5 - 864e5;   // 00:00 UTC de ontem
+    const fresh = (c) => c && c.a && c.a.length && c.a[c.a.length - 1][0] >= yday - 3600e3;
+    let changed = false;
     const bg = async (e, key) => {
-      const c = bgC[e]; if (!force && c && Date.now() - c.at < 20 * 3600e3 && c.a && c.a.length) { d[key] = c.a; return; }
-      if (force && c && Date.now() - c.at < 20 * 3600e3 && c.a && c.a.length) { d[key] = c.a; return; }   // "Atualizar" não gasta os 15 pedidos do dia
+      const c = bgC[e];
+      if (fresh(c) || (c && c.tried && Date.now() - c.tried < 6 * 3600e3)) { if (c && c.a && c.a.length) d[key] = c.a; else ocErr[key] = 'a aguardar'; return; }
       let a = null, why = '';
       try { const r = await fetchT('https://bitcoin-data.com/v1/' + e); if (!r.ok) throw new Error('HTTP ' + r.status); a = ocParseBG(await r.json()); } catch (x) { why = String(x.message || x); }
       if (!a || !a.length) try { const j = await stockJSON('/onchain?src=bg&e=' + e); if (j && j.error) throw new Error(j.error); a = ocParseBG(j); } catch (x) { why = String(x.message || x); }
-      if (a && a.length) { d[key] = a; bgC[e] = { at: Date.now(), a: a.slice(-800) }; try { save('mss_ocbg', bgC); } catch (x) {} }
-      else { d[key] = c && c.a && c.a.length ? c.a : null; if (!d[key]) ocErr[key] = why || 'vazio'; }
+      if (a && a.length) { d[key] = a; bgC[e] = { at: Date.now(), tried: Date.now(), a: a.slice(-800) }; changed = true; }
+      else { if (c) c.tried = Date.now(); else bgC[e] = { at: 0, tried: Date.now(), a: [] }; changed = true; d[key] = c && c.a && c.a.length ? c.a : null; if (!d[key]) ocErr[key] = why || 'vazio'; }
     };
     for (const [e, k] of [['sth-realized-price', 'sthRP'], ['coins-addr-10K-1K-BTC', 'w1k'], ['coins-addr-10K-BTC', 'w10k'], ['sth-sopr', 'sthSopr'], ['profit-loss', 'inProfit'], ['etf-flow-btc', 'etf']]) await bg(e, k);
+    if (changed || fromCloud) { try { save('mss_ocbg', bgC); } catch (x) {} }
+    if (changed && cloud.user && cloud.db) try { const j = JSON.stringify(bgC); if (j.length < 900000) cloudWrite(cloud.db.collection('users').doc(cloud.user.uid).collection('meta').doc('onchain'), (r) => r.set({ json: j, at: Date.now() })); } catch (e) {}
     ocData = d; ocBusy = false; if (npView === 'chain') npRender();
   }
   // ---------- séries e contas ----------
