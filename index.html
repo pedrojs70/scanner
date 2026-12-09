@@ -1044,7 +1044,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 9dez 15h59</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 9dez 16h12</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -8953,7 +8953,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
   // ---------- BGeometrics: lista de pedidos (grátis: 10 por hora e 15 por dia, por IP) ----------
   // por ordem de importância; cada um só se pede quando a cópia já não tem o valor de ontem (dados diários → ~1 vez por dia)
   const OC_BG = [['sth-realized-price', 'sthRP'], ['lth-realized-price', 'lthRP'], ['coins-addr-10K-1K-BTC', 'w1k'], ['coins-addr-10K-BTC', 'w10k'], ['coins-addr-1K-100-BTC', 'w100'], ['coins-addr-100-10-BTC', 'w10'],
-    ['realized-profit', 'rProf'], ['realized-loss', 'rLoss'], ['realized_profit_lth', 'rProfL'], ['realized_loss_lth', 'rLossL'], ['sth-sopr', 'sthSopr'], ['profit-loss', 'inProfit'], ['etf-flow-btc', 'etf'], ['hodl-waves-supply', 'hodl']];
+    ['realized-profit', 'rProf'], ['realized-loss', 'rLoss'], ['realized_profit_lth', 'rProfL'], ['realized_loss_lth', 'rLossL'], ['sth-sopr', 'sthSopr'], ['supply-profit', 'inProfit'], ['etf-flow-btc', 'etf'], ['hodl-waves-supply', 'hodl']];
   const OC_BG_HR = 8;   // no máximo 8 por hora (o limite é 10): o resto fica para a hora seguinte
   // HODL waves: a oferta por idade das moedas → curto prazo (até ~6 meses, como os 155 dias) e longo prazo (o resto)
   function ocAgeDays(k) {
@@ -9058,7 +9058,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
       bgC._hr.n++; changed = true;
       let j = null, why = '';
       try { const r = await fetchT('https://bitcoin-data.com/v1/' + e); if (!r.ok) throw new Error('HTTP ' + r.status); j = await r.json(); } catch (x) { why = String(x.message || x); }
-      if (!j) try { j = await stockJSON('/onchain?src=bg&e=' + e); if (j && j.error) throw new Error(j.error); } catch (x) { j = null; why = String(x.message || x); }
+      if (!j) try { j = await stockJSON('/onchain?src=bg&e=' + e); if (j && j.error) throw new Error(j.error); } catch (x) { j = null; why = `direto: ${why || '?'} · pelo worker: ${String(x.message || x)}`; }
       if (e === 'hodl-waves-supply') { const h = j && ocParseHodl(j);
         if (h && h.sth && h.sth.length) bgC[e] = { at: Date.now(), tried: Date.now(), a: h.sth.slice(-1500), b: h.lth.slice(-1500), f: h.frac };
         else bgC[e] = Object.assign({}, c || { at: 0, a: [] }, { tried: Date.now(), err: (h && h.err) || why || 'vazio' });
@@ -9094,7 +9094,10 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
       S.mayer = m200.map(([t, v]) => [t, pm.get(Math.round(t / 864e5)) / v]); S.ma200w = m1400; S.w200 = m1400.map(([t, v]) => [t, pm.get(Math.round(t / 864e5)) / v]);
       const b = map(m350); S.pi = m111.filter(([t]) => b.has(Math.round(t / 864e5))).map(([t, v]) => [t, v / (2 * b.get(Math.round(t / 864e5)))]); }
     S.sopr = d.sthSopr ? ocSma(d.sthSopr, 7) : [];   // SOPR dos recentes: média de 7 dias (o diário é muito ruidoso)
-    S.inProfit = (d.inProfit || []).map(([t, v]) => [t, v <= 1.0001 ? v * 100 : v]);
+    // % da oferta em lucro = BTC em lucro (BGeometrics) ÷ oferta total (cap. de mercado ÷ preço, Coin Metrics)
+    { const sp = new Map(); for (const [t, p] of px) { const k = Math.round(t / 864e5), m = mc.get(k); if (m && p) sp.set(k, m / p); }
+      let lastS = null; const keys = [...sp.keys()].sort((a, b) => a - b), near = (k) => { if (sp.has(k)) return sp.get(k); for (let i = keys.length - 1; i >= 0; i--) if (keys[i] <= k) return sp.get(keys[i]); return lastS; };
+      S.inProfit = (d.inProfit || []).map(([t, v]) => { if (v > 1000) { const s = near(Math.round(t / 864e5)); return s ? [t, (v / s) * 100] : null; } return [t, v <= 1.0001 ? v * 100 : v]; }).filter((x) => x && x[1] >= 0 && x[1] <= 100); }
     S.fng = d.fng || []; S.stable = d.stable || []; S.etf = d.etf || []; S.fund = d.fund || []; S.oi = d.oi || []; S.lsTop = d.lsTop || []; S.lsAll = d.lsAll || [];
     S.cbp = d.cbp || []; S.cbpH = d.cbpH || []; S.dvol = d.dvol || []; S.opt = d.opt || null;
     { const H = load('mss_ocopt', {}); S.optH = Object.keys(H).sort().map((k) => [Date.parse(k), H[k]]); }
@@ -9112,7 +9115,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
       const test = norm(d.rProf).map((x) => x[1]).sort((a, b) => a - b), med = test.length ? test[Math.floor(test.length / 2)] : null;
       if (med == null || !(med > 1e-5 && med < 5)) raw = true;   /* unidades inesperadas: usa o valor tal como vem */
       const nz = (a) => (raw ? a || [] : norm(a)); S.rpRaw = raw;
-      S.rpP = ocSma(nz(d.rProf), 7); S.rpL = ocSma(nz(d.rLoss), 7); S.rpPL = ocSma(nz(d.rProfL), 7); S.rpLL = ocSma(nz(d.rLossL), 7);
+      S.rpP = ocSma(nz(d.rProf), 7); S.rpL = ocSma(nz((d.rLoss || []).map(([t, v]) => [t, Math.abs(v)])), 7); S.rpPL = ocSma(nz(d.rProfL), 7); S.rpLL = ocSma(nz((d.rLossL || []).map(([t, v]) => [t, Math.abs(v)])), 7);
       const sub = (A, B) => { const mb = map(B); return A.map(([t, v]) => { const w = mb.get(Math.round(t / 864e5)); return w != null ? [t, Math.max(0, v - w)] : null; }).filter(Boolean); };
       S.rpPS = S.rpPL.length ? sub(S.rpP, S.rpPL) : []; S.rpLS = S.rpLL.length ? sub(S.rpL, S.rpLL) : []; }
     // BTC nas mãos dos de longo prazo e dos de curto prazo (HODL waves)
@@ -9225,8 +9228,8 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
   function ocBelow3(price, rp, sth, lth) {
     if (!sth.length || !lth.length) return [];
     const ms = new Map(sth.map(([t, v]) => [Math.round(t / 864e5), v])), ml = new Map(lth.map(([t, v]) => [Math.round(t / 864e5), v])), mr = new Map(rp.map(([t, v]) => [Math.round(t / 864e5), v]));
-    const out = []; let cur = null;
-    for (const [t, p] of price) { const k = Math.round(t / 864e5), a = ms.get(k), b = ml.get(k), c = mr.get(k); if (a == null || b == null || c == null) continue;
+    const out = []; let cur = null, la = null, lb = null, lc = null; const k0 = Math.min(...[...ms.keys()]);
+    for (const [t, p] of price) { const k = Math.round(t / 864e5); if (k < k0) continue; la = ms.has(k) ? ms.get(k) : la; lb = ml.has(k) ? ml.get(k) : lb; lc = mr.has(k) ? mr.get(k) : lc; const a = la, b = lb, c = lc; if (a == null || b == null || c == null) continue;
       if (p < Math.min(a, b, c)) { if (cur && k - cur.k1 <= 3) { cur.t1 = t; cur.k1 = k; } else { cur = { t0: t, t1: t, k1: k }; out.push(cur); } } }
     return out.map((x) => ({ t0: x.t0, t1: x.t1, days: Math.round((x.t1 - x.t0) / 864e5) + 1 }));
   }
@@ -9255,7 +9258,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     if (o.px && ocLastS && ocLastS.price) { const pa = ocLastS.price.filter(([t]) => t >= t0 && t <= t1); if (pa.length > 1) { const PY = ownY(pa, 1), st = Math.max(1, Math.floor(pa.length / 400)); s += `<polyline fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.1" points="${pa.filter((_, i) => i % st === 0 || i === pa.length - 1).map(([t, v]) => X(t).toFixed(1) + ',' + PY(v).toFixed(1)).join(' ')}"/>`; } }
     for (const mk of o.marks || []) if (mk.t >= t0 && mk.t <= t1) { const x = X(mk.t).toFixed(1); s += `<line x1="${x}" x2="${x}" y1="0" y2="${H}" stroke="${mk.c}" stroke-width="1.5" stroke-dasharray="3 2"/><path d="M${(+x - 4).toFixed(1)},0 L${(+x + 4).toFixed(1)},0 L${x},6 Z" fill="${mk.c}"/>`; }
     const fd = (t) => { if (o.xDays) return 'dia ' + Math.round(t / 864e5); const x = new Date(t); return (o.days || 1460) <= 120 ? x.toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit' }) : String(x.getFullYear()); };
-    return s + `</svg><div class="k" style="display:flex;justify-content:space-between;margin-top:2px"><span>${fd(t0)}</span><span>${o.legend || ''}</span><span>${o.xDays ? fd(t1) : 'hoje'}</span></div></div>`;
+    return s + `</svg><div class="k" style="display:flex;justify-content:space-between;gap:10px;margin-top:2px"><span style="white-space:nowrap">${fd(t0)}</span><span style="text-align:center">${o.legend || ''}</span><span style="white-space:nowrap">${o.xDays ? fd(t1) : 'hoje'}</span></div></div>`;
   }
   const OCB = 'rgba(46,125,50,0.13)', OCC = 'rgba(198,40,40,0.12)', OCP = 'rgba(216,27,96,0.16)';
   let ocCh = [];
