@@ -268,7 +268,7 @@
   #npChain .occ .t { font-size:13px; line-height:1.5; margin-top:6px; } #npChain .occ .k { font-size:11.5px; color:var(--np-mu); margin-top:6px; line-height:1.45; }
   #npChain .zb { background:rgba(46,125,50,.15); color:#2e7d32; } #npChain .zn { background:rgba(128,128,128,.15); color:var(--np-mu); } #npChain .zc { background:rgba(198,40,40,.13); color:#c62828; } #npChain .zw { background:rgba(245,124,0,.15); color:#e65100; }
   #npChain .ocsp { cursor:zoom-in; border-radius:6px; } #npChain .ocsp:hover { background:rgba(128,128,128,.07); }
-  #npChain .occ.wide { grid-column:1/-1; } #npChain .octb { border-collapse:collapse; font-size:13px; margin-top:10px; width:100%; max-width:760px; } #npChain .octb th, #npChain .octb td { padding:4px 8px; border-bottom:1px solid rgba(128,128,128,.25); text-align:right; white-space:nowrap; } #npChain .octb th:first-child, #npChain .octb td:first-child { text-align:left; } #npChain .octb tr.cur td { font-weight:700; }
+  #npChain .occ.wide { grid-column:1/-1; } #npChain .ocbt { display:flex; gap:4px; flex-wrap:wrap; margin:6px 0 2px; } #npChain .ocbt button { font-size:12px; padding:2px 9px; border-radius:12px; border:1px solid rgba(128,128,128,.4); background:none; color:inherit; cursor:pointer; } #npChain .ocbt button.on { background:var(--np-ink, #111); color:var(--np-bg, #fff); } #npChain .octb { border-collapse:collapse; font-size:13px; margin-top:10px; width:100%; max-width:760px; } #npChain .octb th, #npChain .octb td { padding:4px 8px; border-bottom:1px solid rgba(128,128,128,.25); text-align:right; white-space:nowrap; } #npChain .octb th:first-child, #npChain .octb td:first-child { text-align:left; } #npChain .octb tr.cur td { font-weight:700; }
   #ocBig { position:fixed; inset:0; z-index:9000; background:rgba(0,0,0,.55); display:flex; align-items:center; justify-content:center; padding:16px; }
   #ocBig .ob { background:var(--np-bg, #fff); color:var(--np-ink, #111); border-radius:12px; width:min(1100px, 100%); max-height:100%; overflow:auto; padding:14px 18px 16px; box-shadow:0 10px 40px rgba(0,0,0,.4); position:relative; }
   #ocBig h3 { margin:0 34px 4px 0; font-family:Newsreader, Georgia, serif; font-size:22px; } #ocBig .x { position:absolute; top:8px; right:10px; border:none; background:none; color:#e53935; font-size:24px; cursor:pointer; line-height:1; }
@@ -1044,13 +1044,13 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 8dez 13h59</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 9dez 15h59</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
   <div class="np-bar"><form id="npSearch" autocomplete="off" style="position:relative"><span class="np-sic" aria-hidden="true">⌕</span><input id="npQ" type="search" placeholder="Abrir ou juntar ativo…" aria-label="Abrir ou juntar ativo" spellcheck="false" autocomplete="off" data-lpignore="true" data-1p-ignore="true"><button type="button" id="npQX" class="np-qx" title="Apagar" aria-label="Apagar">✕</button><div id="npSug" class="sug"></div></form><a href="#" id="npMulti" class="np-multi" title="Colar ou importar a lista de rácios do TradingView e juntar todos de uma vez (também serve para ativos individuais)">＋ Adicionar rácios</a>
     <div id="npFilters" class="np-filters"><button data-f="today" class="on">Hoje</button><button data-f="week">Esta semana</button></div></div>
-  <nav id="npTabs" class="np-tabs" aria-label="Páginas"><button type="button" data-tab="feed" title="A página inicial: os sinais de todos os favoritos (também abre ao carregar no título)">Home</button><button type="button" data-tab="chart" title="O gráfico, no separador onde estavas (mesmo ativo, timeframe e zoom)">📈 Gráfico</button><button type="button" data-tab="board">Favoritos</button><button type="button" data-tab="focus">Em foco</button><button type="button" data-tab="rev">Reversões</button><button type="button" data-tab="setups">Setups</button><button type="button" data-tab="fvg">FVG</button><button type="button" data-tab="ema">EMA 8/21 D</button><button type="button" data-tab="div" title="Os ativos da lista com divergência RSI ativa no timeframe que escolheres">Divergências</button><button type="button" data-tab="res" title="Os números das empresas: avaliação, margens, dívida, analistas, dividendos">💼 Resultados</button><button type="button" data-tab="chain" title="Dados on-chain do Bitcoin: em que fase do ciclo estamos (MVRV, preço realizado, NUPL, Puell) e o que fazem as carteiras grandes">₿ On-chain</button><button type="button" data-tab="ai">Análise IA</button><button type="button" data-tab="watch" title="Os teus trades abertos e o histórico">📌 Trades</button><button type="button" data-tab="bell">🔔 Alertas</button><button type="button" data-tab="bt" class="np-tab-bt">📊 Backtest</button></nav>
+  <nav id="npTabs" class="np-tabs" aria-label="Páginas"><button type="button" data-tab="feed" title="A página inicial: os sinais de todos os favoritos (também abre ao carregar no título)">Home</button><button type="button" data-tab="chart" title="O gráfico, no separador onde estavas (mesmo ativo, timeframe e zoom)">📈 Gráfico</button><button type="button" data-tab="board">Favoritos</button><button type="button" data-tab="focus">Em foco</button><button type="button" data-tab="rev">Reversões</button><button type="button" data-tab="setups">Setups</button><button type="button" data-tab="fvg">FVG</button><button type="button" data-tab="ema">EMA 8/21 D</button><button type="button" data-tab="div" title="Os ativos da lista com divergência RSI ativa no timeframe que escolheres">Divergências</button><button type="button" data-tab="res" title="Os números das empresas: avaliação, margens, dívida, analistas, dividendos">💼 Resultados</button><button type="button" data-tab="chain" title="Dados on-chain do Bitcoin: em que fase do ciclo estamos (MVRV, preço realizado, Puell) e o que fazem as carteiras grandes">₿ On-chain</button><button type="button" data-tab="ai">Análise IA</button><button type="button" data-tab="watch" title="Os teus trades abertos e o histórico">📌 Trades</button><button type="button" data-tab="bell">🔔 Alertas</button><button type="button" data-tab="bt" class="np-tab-bt">📊 Backtest</button></nav>
   <div id="npStrip"></div>
   <div class="np-cols">
     <aside id="npRail"></aside>
@@ -1104,7 +1104,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       <li><b>+ no eixo dos preços</b>: passa o rato (ou toca) no gráfico e carrega no <b>+</b> azul junto ao eixo — cria o alerta de preço nesse nível. <b>Alt+A</b> faz o mesmo no preço onde está o rato.</li>
       <li><b>👁 Estrutura</b> (Alt+S) esconde os HH/HL/LH/LL, quebras, limite, zonas e sweeps para leres o gráfico; tudo continua a funcionar por trás e os FVG ficam. <b>↶ ↷</b> no fundo da barra de desenho (Ctrl+Z / Ctrl+Y) desfazem e refazem o que fizeste nos desenhos e alertas.</li>
       <li><b>Barra de desenho à esquerda</b>: ⬚ caixa (marca uma zona — datas e preços — que aparece em todos os timeframes, sem alertas; ✎ nome e TF ▾ na mini-barra), diagonal (Alt+T), horizontal = alerta de preço (Alt+H), vertical (Alt+V), canal, zona, Fibonacci (Alt+F) com os teus modelos (Algo Periférico, Algo Institucional, Algo Simétrico — ⚙ níveis para mudar), lápis, texto, régua (ou Shift + arrastar), íman, esconder e apagar tudo. Delete apaga o desenho escolhido; Ctrl+Z desfaz.</li>
-      <li><b>Alertas</b>: as diagonais, canais, zonas e horizontais nascem com <b>☑ Preço</b> (avisa quando o preço lhes toca) e <b>☑ ICT</b> (avisa quando o preço as varre e forma o padrão sweep → quebra → FVG). O ICT das linhas procura o padrão nos timeframes de Alertas → 🧲 ICT → “As tuas linhas” (por defeito 4H e Diário); as linhas de antes de 2/12 ficaram com o ICT desligado. Cor: laranja = Preço + ICT · amarelo = só Preço · roxo = só ICT · cinzento = só desenho. Ficam no gráfico depois de disparar (✓, mais claras) e voltam a avisar quando o preço se afasta e regressa — arrasta-as para outro preço ou apaga-as. Por defeito só na app; <b>📲</b> manda também para o Telegram (o padrão de cada lista escolhe-se em Alertas → Por ativo). Cada desenho só aparece no timeframe onde o fizeste (TF ▾ para mostrar noutros).</li>
+      <li><b>Alertas</b>: as diagonais, canais, zonas e horizontais nascem com <b>☑ Preço</b> (avisa quando o preço lhes toca) e com o <b>☐ ICT desligado</b> — ligas o ICT (avisa quando o preço as varre e forma o padrão sweep → quebra → FVG) na mini-barra da linha ou com o botão direito. O ICT das linhas procura o padrão nos timeframes de Alertas → 🧲 ICT → “As tuas linhas” (por defeito 4H e Diário); as linhas de antes de 2/12 ficaram com o ICT desligado. <b>Timeframes por defeito:</b> uma linha, canal ou alerta de preço feito no Mensal fica também no Semanal e no Diário; feito no Semanal fica também no Diário; nos outros só no próprio. <b>Apagar</b> tira-a de todos os timeframes; para a tirar só de um, desmarca esse timeframe no menu da linha. Cor: laranja = Preço + ICT · amarelo = só Preço · roxo = só ICT · cinzento = só desenho. Ficam no gráfico depois de disparar (✓, mais claras) e voltam a avisar quando o preço se afasta e regressa — arrasta-as para outro preço ou apaga-as. Por defeito só na app; <b>📲</b> manda também para o Telegram (o padrão de cada lista escolhe-se em Alertas → Por ativo). Cada desenho só aparece no timeframe onde o fizeste (TF ▾ para mostrar noutros).</li>
       <li><b>Painel 📋</b> à direita do gráfico: Disparados, Ativos, Sinais e Lista (os favoritos com preço e variação) — carrega num para o gráfico mudar ali mesmo; ↑ ↓ passa ao seguinte. <b>▢ 1 / ◫ 2 / ⊞ 4</b>: o gráfico principal com 1 ou 3 timeframes do mesmo ativo ao lado (a cruz do rato anda junta; carrega no título de um para o abrir).</li>
       <li><b>Cópias de segurança</b> (Definições → Conta e dados): a app guarda uma cópia das marcações por dia, antes de juntar com a conta e antes de repor uma cópia (ficam as 10 mais recentes, neste aparelho). <b>Repor</b> volta a essa cópia — as marcações atuais são guardadas antes, por isso podes voltar atrás.</li>
       <li><b>Dados:</b> cripto da Binance (ex.: BTCUSDT, PAXGUSDT). Ações e ETFs pelo nome ou ticker (ex.: apple, GLD). Metais: escreve <b>ouro / gold</b>, <b>prata / silver</b>, <b>platina / platinum</b>, <b>paládio / palladium</b> ou <b>metais</b> — são os futuros contínuos (GC=F, SI=F, PL=F, PA=F): sem velas ao fim de semana, pequenos saltos na troca de contrato, e histórico curto no 5m/15m. A estrutura usa só velas <b>fechadas</b>; as percentagens usam o preço atual. Horas no fuso do teu aparelho.</li>
@@ -1392,14 +1392,14 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <label class="chk alline"><input id="alFvg" type="checkbox"> Avisar logo que o preço toca num FVG do TF de gatilho para lá dos 50% da pernada da quebra; e quando o setup fica invalidado</label>
   </div>
 
-  <h3 class="sethead">2 · Killzones <span class="muted small">(só dentro das horas · só nos ativos com intraday, por defeito o BTC)</span></h3>
+  <h3 class="sethead">2 · Killzones <span class="muted small">(só dentro das horas · só nos ativos com intraday, por defeito o BTC · nos ativos com a tabela ICT ligada e “Killzones” marcado na Liquidez extra não saem: já vêm dentro do ICT)</span></h3>
   <div class="algrp" data-g="kz"></div>
   <label class="chk alline"><input id="alKz" type="checkbox"> Avisar quando a liquidez é apanhada dentro de uma killzone (velas de 5m)</label>
   <div class="alrow"><span class="muted small">Killzones:</span> <label class="chk"><input id="alKzL" type="checkbox"> Londres</label> <label class="chk"><input id="alKzN" type="checkbox"> Nova Iorque</label>
     <br><span class="muted small">Liquidez:</span> <label class="chk"><input id="alKzA" type="checkbox"> topo/fundo da Ásia</label> <label class="chk"><input id="alKzD" type="checkbox"> topo/fundo do dia anterior</label> <label class="chk"><input id="alKzLo" type="checkbox"> topo/fundo de Londres (na NY)</label>
     <br><span class="muted small">O horário é o das Definições (perfil das killzones).</span></div>
 
-  <h3 class="sethead">3 · Liquidez do mês / da semana / do dia anteriores <span class="muted small">(a qualquer hora)</span></h3>
+  <h3 class="sethead">3 · Liquidez do mês / da semana / do dia anteriores <span class="muted small">(a qualquer hora · nos ativos com a tabela ICT ligada e “Máx./mín. do dia, semana e mês anteriores” marcado na Liquidez extra não saem: já vêm dentro do ICT)</span></h3>
   <div class="algrp" data-g="week"></div>
   <div class="small muted">Avisar quando o máximo ou o mínimo é apanhado (decidido pelo fecho da vela de 1H):</div>
   <label class="chk alline"><input id="alMo" type="checkbox"> topo/fundo do <b>mês</b> anterior</label>
@@ -3864,6 +3864,34 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   // fase no ecrã: "Em correção" (a percentagem diz a profundidade) ou "A testar o limite"; internamente continua a distinguir-se a continuação
   const phaseTxt = (s) => (s.phase === 'A testar o limite' ? s.phase : 'Em correção');
   function phaseCell(s) { const c = s.phase === 'A testar o limite' ? 'ph-lim' : 'ph-' + band(s.pullback); return `<span class="${c}">${phaseTxt(s)}</span>`; }
+  // #200 · até onde já foi a correção atual (desde o topo/fundo da perna): uma zona já tocada não é "quase lá" — é um re-teste
+  function zoneHist(dm, id) {
+    const d = dm && dm[id], sn = d && d.ext && d.ext.snap; if (!sn || !sn.trend || !sn.levels || sn.extI == null || !d.closed || !d.closed[sn.extI]) return null;
+    const up = sn.trend === 1, G = sn.logScale ? Math.log : (x) => x, l50 = sn.levels[50], x50 = G(l50), span = (x50 - G(sn.levels[618])) / 0.118; if (!isFinite(span) || !span) return null;
+    const E = x50 + 0.5 * span, pull = (p) => ((E - G(p)) / span) * 100;
+    const ms = TF_MS0[id] || 864e5, c0 = d.closed[sn.extI], dd = ms > 864e5 && dm['1d'] && dm['1d'].closed && dm['1d'].closed.length ? dm['1d'].closed : d.closed;
+    // começa no dia do topo/fundo (nos timeframes grandes procura o dia exato com as velas diárias)
+    let start = c0.t; if (dd !== d.closed) { let b = null; for (const c of dd) if (c.t >= c0.t && c.t < c0.t + ms && (!b || (up ? c.h > b.h : c.l < b.l))) b = c; if (b) start = b.t; }
+    let deep = null, tDeep = null, t50 = null;
+    for (const c of dd) { if (c.t <= start) continue; const p = up ? c.l : c.h; if (deep == null || (up ? p < deep : p > deep)) { deep = p; tDeep = c.t; } if (t50 == null && (up ? c.l <= l50 : c.h >= l50)) t50 = c.t; }
+    const P = d.price; if (P > 0 && (deep == null || (up ? P < deep : P > deep))) { deep = P; tDeep = Date.now(); }
+    if (deep == null || !(P > 0) || deep / P > 3 || P / deep > 3) return null;   /* velas de outra escala: não arrisca */
+    const max = pull(deep); return { up, cur: sn.pullback, max, deep, tDeep, t50, l50, react: P > 0 ? ((P / deep - 1) * 100) * (up ? 1 : -1) : null, touched: max >= 50 && sn.pullback < 50 };
+  }
+  const zhDt = (t) => new Date(t).toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit', year: '2-digit' });
+  function zoneHistTxt(dm, id, F) {
+    let h = null; try { h = zoneHist(dm, id); } catch (e) {} if (!h) return ''; const f = F || fmt;
+    if (h.touched) return `; JÁ ESTEVE EM ZONA nesta correção: chegou aos ${h.max > 100 ? 'mais de 100% (pavio para lá do limite)' : pct(h.max)} a ${zhDt(h.tDeep)} (${f(h.deep)})${h.t50 ? `; os 50% (${f(h.l50)}) foram tocados pela 1.ª vez a ${zhDt(h.t50)}` : ''}${h.react != null ? `; desde esse ${h.up ? 'mínimo' : 'máximo'} o preço ${h.react >= 0 ? (h.up ? 'subiu' : 'desceu') : (h.up ? 'desceu' : 'subiu')} ${pct(Math.abs(h.react))}` : ''} — voltar à zona é um RE-TESTE, não a primeira chegada`;
+    if (h.cur >= 50 && h.max > h.cur + 3) return `; nesta correção já foi até ${pct(h.max)} (${f(h.deep)}, ${zhDt(h.tDeep)})`;
+    return '';
+  }
+  // nas listas (Setups, Em foco): "já tocou" (fora da zona mas já lá esteve) ou "já foi até X%" (em zona, mas a correção já foi mais funda)
+  function zoneHistNote(dm, id) { let h = null; try { h = zoneHist(dm, id); } catch (e) {} if (!h) return '';
+    if (h.touched) return ` <span class="muted small" style="white-space:nowrap" title="Nesta correção o preço já chegou aos ${pct(h.max)} (${fmt(h.deep)}, ${zhDt(h.tDeep)}): voltar à zona é um re-teste.">↺ já tocou ${pct(h.max)} · ${zhDt(h.tDeep)}</span>`;
+    if (h.cur >= 50 && h.max > h.cur + 3) return ` <span class="muted small" style="white-space:nowrap" title="A correção já foi até ${pct(h.max)} (${fmt(h.deep)}, ${zhDt(h.tDeep)}) e o preço já ressaltou de lá.">↺ já foi até ${pct(h.max)} · ${zhDt(h.tDeep)}</span>`;
+    return ''; }
+  function zoneHistChip(dm, id) { let h = null; try { h = zoneHist(dm, id); } catch (e) {} if (!h || !h.touched) return '';
+    return `<div class="muted small" style="font-size:11px;white-space:nowrap" title="Nesta correção o preço já chegou aos ${pct(h.max)} (${fmt(h.deep)}, ${zhDt(h.tDeep)})${h.t50 ? ` e tocou os 50% pela 1.ª vez a ${zhDt(h.t50)}` : ''}: voltar à zona é um re-teste.">↺ já tocou ${pct(h.max)} · ${zhDt(h.tDeep)}</div>`; }
   function pullCell(s) { return `<span class="pill ${band(s.pullback)}">${pct(s.pullback)}</span>`; }
   // range da tendência principal: limite, topo/fundo da perna (preço e distância) e, discreto, o nível dos 50%
   // vela da quebra: força do corpo e a que distância do nível fechou (fecho colado = quebra suspeita)
@@ -4259,7 +4287,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       const extCells = x.trend ? `
         <td>${extBadge(x)}${frozen(d, 'ext') ? frozenBadge : ''}</td>
         <td class="wr" style="max-width:92px">${phaseCell(x)}</td>
-        <td class="num">${pullCell(x)}</td>
+        <td class="num">${pullCell(x)}${zoneHistChip(data, id)}</td>
         <td class="liq">${legRangeCell(x, d)}${smaNear(id, d)}</td>
         <td class="small">${fibCell(d)}</td>
         <td class="fvgs">${fvgSeqCell(d, id)}</td>`
@@ -4544,7 +4572,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       const nvNote = (settings.favs || []).includes(symbol) && npNv(symbol, st) ? `<div class="small muted" style="margin-top:3px">👁 não vigiado — este ativo é vigiado a partir de ${tfLabel(monTf(symbol))} (Definições → Monitorização): sem alertas nem destaque no Quadro</div>` : '';
       if (!r) return `<tr><td class="tf">${st.name}</td><td colspan="6" class="muted">${setupWhy(data, st).long}${fzNote}${nvNote}</td></tr>`;
       const up = r.dir === 1, noTr = !r.zoneOk;
-      const zoneCell = zoneC(st.zone, r.z, r.zoneOk);
+      const zoneCell = zoneC(st.zone, r.z, r.zoneOk) + (r.zoneOk ? '' : zoneHistChip(data, st.zone === '4h' && data['4hc'] ? '4hc' : st.zone));
       const trigCell = r.trig ? `<span class="cz nt ${r.trig.ok ? 'hit' : 'off'}">${tfLabel(st.trig)} ${r.trig.ok ? `${arC(r.dir)} quebrou ${r.t.lastBreak ? ago(r.t.lastBreak.barsAgo) : ''}` : arTxt(r.trig.txt)}</span>` : '—';
       // checklist (sem pontos): o que está cumprido — o contexto tem a sua coluna (a última)
       const cid = ctxOf(st);
@@ -5467,7 +5495,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       const band = (lo, hi, fill) => { const y1 = Y(lo), y2 = Y(hi); if (y1 == null || y2 == null) return; g.fillStyle = fill; if (xEnd <= x0) return; g.fillRect(x0, Math.min(y1, y2), xEnd - x0, Math.max(1, Math.abs(y2 - y1))); };
       const line = (p, c, dash, lab) => { const y = Y(p); if (y == null) return; g.strokeStyle = c; g.lineWidth = 1; g.setLineDash(dash || []); g.beginPath(); g.moveTo(x0, y); g.lineTo(Math.max(x0, xEnd), y); g.stroke(); g.setLineDash([]); if (lab) { g.fillStyle = c; g.fillText(lab, x0 + 4, y - 2); } };
       // perna 1 → 0
-      if (xB != null) { g.strokeStyle = col; g.lineWidth = 1.2; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(xA, yA); g.lineTo(xB, yB); g.stroke(); g.setLineDash([]); g.fillStyle = col; g.font = 'bold 11px Inter, system-ui, sans-serif'; g.fillText('1', xA + 3, yA + (f.dir === 1 ? 14 : -2)); g.fillText('0', xB + 3, yB + (f.dir === 1 ? -2 : 14)); g.font = '10.5px Inter, system-ui, sans-serif'; }
+      if (xB != null) { g.strokeStyle = col; g.lineWidth = 1.2; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(xA, yA); g.lineTo(xB, yB); g.stroke(); g.setLineDash([]); }   /* sem os marcadores "1" e "0" nas pontas (pedido do Richy) */
       line(f.A, col, [2, 3], ant ? '' : `${pre}1 · ${fmt(f.A)}`); line(f.B, col, [2, 3], `${pre}0 · ${fmt(f.B)}${f.role === 'anterior' ? ' (anterior)' : ''}`);
       if (!ant) {
         band(f.entry.lo, f.entry.hi, tr ? 'rgba(197,139,0,0.12)' : 'rgba(38,166,154,0.16)'); line(f.entry.hi, tr ? '#c58b00' : '#26a69a', [], `${pre}0,618–0,65 entrada ótima · ${fmt(f.entry.lo)}–${fmt(f.entry.hi)}`);
@@ -5506,6 +5534,8 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   const lnLive = (l, t) => lnExt(l) || (t || Date.now()) <= Math.max(l.t1, l.t2);
   const linesOn = () => editMode || (+settings.dvAll === 2) || (+settings.dvAll !== 1 && settings.linesOn !== false);
   const LN_TFS = () => TFS.map((t) => t.id).filter((id) => !['1Y', '6M'].includes(id) && !tfHid(id) && (isCrypto(symbol) || Y_IV[id] || Y_AGG[id] || Y_MAGG[id]));
+  // timeframes por defeito de uma linha nova: no Mensal (e acima) também no Semanal e no Diário; no Semanal também no Diário; nos outros só no próprio
+  const lnDefTfs = (tf) => { const want = tf === '3M' ? ['3M', '1M', '1w', '1d'] : tf === '1M' ? ['1M', '1w', '1d'] : tf === '1w' ? ['1w', '1d'] : [tf], ok = LN_TFS(); return want.filter((x) => x === tf || ok.includes(x)); };
   // tira a linha só deste timeframe; se era o último, apaga-a
   function lineRemoveHere(id) {
     setLines(userLines().map((l) => { if (l.id !== id) return l; const t = lnTfsOf(l).filter((x) => x !== lnSel()); return t.length ? Object.assign({}, l, { tfs: t }) : null; }).filter(Boolean));
@@ -5668,8 +5698,8 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     let [a, b, c] = linePts;
     if (lineMode === 'hline') b = { t: a.t + (TF_MS0[selectedTf] || 864e5) * 10, p: a.p };
     if (b.t === a.t) { linePts = [a]; return; }
-    const now0 = Date.now(), l = { id: 'l' + now0.toString(36), type: lineMode === 'rect' ? 'chan' : 'line' === lineMode || lineMode === 'hline' ? 'line' : lineMode, tf: lnSel(), tfs: [lnSel()], t1: a.t, p1: a.p, t2: b.t, p2: lineMode === 'rect' ? a.p : b.p, ext: lineMode === 'hline', pct: null, at: now0,
-      alert: true, alAt: now0, ictOff: false };   // nascem a vigiar o preço e o ICT; o Telegram segue a lista do ativo (📲 na mini-barra muda só esta linha)
+    const now0 = Date.now(), l = { id: 'l' + now0.toString(36), type: lineMode === 'rect' ? 'chan' : 'line' === lineMode || lineMode === 'hline' ? 'line' : lineMode, tf: lnSel(), tfs: lnDefTfs(lnSel()), t1: a.t, p1: a.p, t2: b.t, p2: lineMode === 'rect' ? a.p : b.p, ext: lineMode === 'hline', pct: null, at: now0,
+      alert: true, alAt: now0, ictOff: true };   // nascem a vigiar o preço, com o ICT desligado (liga-se na mini-barra ou no botão direito); o Telegram segue a lista do ativo (📲 na mini-barra muda só esta linha)
     if (lineMode === 'hline') { l.hz = true; l.alert = false; l.ictOff = true; l.tfs = LN_TFS().slice(); }   // linha horizontal da barra: só marca um nível (sem alerta), em todos os TF; o alerta de preço faz-se no + do eixo
     if (lineMode === 'rect') { const [F] = lnF(l); l.rect = true; l.off = F(b.p) - F(a.p); }   // zona = canal horizontal (duas linhas: a de cima e a de baixo)
     else if (lineMode === 'chan') { const [F] = lnF(l); l.off = F(c.p) - F(lnVal(l, c.t, 0)); }
@@ -5710,7 +5740,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   }
   function lineBellToggle(id) { id = id || lineSel; setLines(userLines().map((l) => (l.id === id ? Object.assign({}, l, { alert: !l.alert }, !l.alert ? { alAt: Date.now() } : {}) : l))); try { renderChart(true); } catch (e) {} }
   function lineIctToggle(id) { id = id || lineSel; setLines(userLines().map((l) => (l.id === id ? Object.assign({}, l, { ictOff: lnIct(l) }) : l))); try { renderChart(true); } catch (e) {} }
-  // uma vez: as linhas de antes desta versão ficam com o ICT desligado (as novas nascem com ele ligado)
+  // uma vez: as linhas de antes de 2/12 ficaram com o ICT desligado (desde 9/12 as novas também nascem com ele desligado)
   function lnIctMigrate() {
     if (settings.lnIctMig) return; const cut = Date.UTC(2026, 11, 2, 14, 0), L = Object.assign({}, settings.lines || {});
     for (const s in L) L[s] = (L[s] || []).map((l) => (l.ictOff == null && !((l.at || 0) >= cut) ? Object.assign({}, l, { ictOff: true }) : l.ictOff == null ? Object.assign({}, l, { ictOff: false }) : l));
@@ -6065,7 +6095,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       const pm = document.getElementById('pAlMenu'); if (pm) pm.style.display = 'none';
       noCtx = true; setTimeout(() => { noCtx = false; }, 1500);
       ev.stopPropagation(); ev.preventDefault();
-      const ls = userLines().map((x) => Object.assign({}, x)), c = Object.assign({}, h.l, { id: 'l' + Date.now().toString(36), alert: true, alAt: Date.now(), ictOff: false, name: '', at: Date.now() });
+      const ls = userLines().map((x) => Object.assign({}, x)), c = Object.assign({}, h.l, { id: 'l' + Date.now().toString(36), alert: true, alAt: Date.now(), ictOff: true, name: '', at: Date.now() });
       ls.push(c);
       lineDrag = { l: c, part: 'move', orig: Object.assign({}, c), start: st, ls, before: JSON.stringify(userLines()), dup: true };
       try { chart.applyOptions({ handleScroll: false, handleScale: false }); } catch (e) {}
@@ -7042,7 +7072,7 @@ function motor_() {
       if (!j) { st.innerHTML = '⚪ <b>Vigia ainda não instalado</b> <span class="muted">— segue os passos de “Instalar o vigia” mais abaixo.</span><br>' + alSlots(); lg.innerHTML = '<span class="muted">Ainda não há alertas.</span>'; return; }
       const late = Date.now() - j.lastRun > 20 * 6e4;
       st.innerHTML = (j.off ? `🟡 <b>Vigia parado:</b> ${j.off}` : late ? `🔴 <b>O vigia não corre desde ${new Date(j.lastRun).toLocaleString('pt-PT')}</b> <span class="muted">— vê no Apps Script se o acionador “vigiar” ainda existe (ou executa “instalar” outra vez).</span>`
-        : `🟢 <b>Vigia ativo</b> · última volta ${agoTxt(j.lastRun)} · ${j.done ? j.done.length : 0} de ${j.favs} favoritos nesta volta${j.ms ? ` · a volta demorou ${Math.max(1, Math.round(j.ms / 1000))} s` : ''}${j.favs > (j.done || []).length ? ' <span class="muted">(os outros vão à vez nas voltas seguintes)</span>' : ''}`)
+        : `🟢 <b>Vigia ativo</b> · última volta ${agoTxt(j.lastRun)} · ${j.done ? j.done.length : 0} de ${j.favs} favoritos nesta volta${j.ms ? ` · a volta demorou ${Math.max(1, Math.round(j.ms / 1000))} s` : ''}${j.favs > (j.done || []).length ? ' <span class="muted">(os outros vão à vez nas voltas seguintes; os que têm alertas 🔔 perto do preço vão em todas as voltas)</span>' : ''}${j.quick ? ` <span class="muted">· preços rápidos de ${j.quick} ativos${j.touch ? `, ${j.hot || 0} de ${j.touch} com alertas perto do preço` : ''}</span>` : ''}${j.stale && j.stale.length ? `<br>⚠ <b>Ativos há demasiado tempo sem ser vistos</b> (com a bolsa aberta): ${j.stale.map(([s, m]) => `${npEsc(nm(s))} (${m >= 120 ? Math.round(m / 60) + ' h' : m + ' min'})`).join(', ')} <span class="muted">— se isto se repetir, alarga a monitorização das ações (de hora a hora ou 4 h) ou tira favoritos que já não precisas.</span>` : ''}`)
         + '<br>' + alSlots()
         + (j.err && j.err.length ? `<br><span class="warn small">⚠ ${j.err.slice(0, 3).map((e) => String(e).replace(/</g, '&lt;')).join(' · ')}</span>` : '');
       lg.innerHTML = (j.log || []).length ? j.log.map((x) => `<div class="ali"><div class="t">${new Date(x.at).toLocaleString('pt-PT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div>${alHtml(x.text)}</div>`).join('') : '<span class="muted">Ainda não há alertas.</span>';
@@ -7568,11 +7598,12 @@ function motor_() {
       : cat === 'fvgt' ? `<b>${st.name}: ⚠ pronto pelo ${up ? 'topo — Short' : 'fundo — Long'}.</b> O ${tfLabel(st.zone)} e o ${tfLabel(st.trig)} criaram o 1.º FVG contra a perna.`
       : cat === 'zone' ? `<b>${st.name} ${sd}:</b> o ${tfLabel(st.zone)} está em zona (${pct(x.z.pullback)})${disc}. À espera da quebra no ${tfLabel(st.trig)}.`
       : near ? 'Nenhum setup em zona — mas o preço está perto da inversão da tendência principal.' : 'Nenhum setup em zona nos favoritos. O mais avançado é este.';
+    const zhs = [...new Set((settings.setups || []).filter((y) => y.on).map((y) => (y.zone === '4h' && dm['4hc'] ? '4hc' : y.zone)))].map((id) => { let h = null; try { h = zoneHist(dm, id); } catch (e) {} return h && h.touched ? `↺ O ${tfLabel(id)} já esteve em zona nesta correção (chegou aos ${pct(h.max)} a ${zhDt(h.tDeep)}${h.react != null ? `; desde aí ${h.react >= 0 ? '+' : '−'}${pct(Math.abs(h.react))}` : ''}): voltar lá é um re-teste, não a primeira chegada.` : null; }).filter(Boolean);
     const seq = isRatio(s) ? '' : `<div class="np-fseq"><span>FVG ${tfLabel(st.zone)} (zona)</span> ${fvgSeqCell(dm[st.zone], st.zone)}<span>FVG ${tfLabel(st.trig)} (gatilho)</span> ${fvgSeqCell(dm[st.trig], st.trig)}</div>`;
     const ln = focLine(s), eb = earnB(s, 14);
     const rows = (settings.setups || []).filter((y) => y.on).map((y) => { const e = favSetup(s, y); return `<tr><td style="font-weight:600">${y.name}</td><td style="color:${!e ? NPC('mu') : e.dir === 1 ? NPC('up') : NPC('dn')}">${!e ? '—' : e.dir === 1 ? 'Long' : 'Short'}</td><td style="text-align:right">${!e ? (npNv(s, y) ? 'não vigiado' : 'sem dados') : e.rank === 4 ? PRONTO.replace('pronto', 'pronto sm') + (e.sweep ? ' 💧' : '') : e.rank === 3 ? PRONTO.replace('pronto', 'pronto sm') + ' <span style="color:var(--np-mu)">sem FVG</span>' + (e.sweep ? ' 💧' : '') : e.rank === 2 ? `em zona ${pct(e.z.pullback)}` : 'fora da zona'}</td></tr>`; }).join('');
     return `<div class="np-kick">${kick}</div><h2><a href="#" data-open="${s}" class="np-hl" title="Abrir o ativo">${npEsc(nm(s))}</a> <a href="#" data-chart="${s}" class="np-hc" title="Abrir logo o gráfico maior">📈</a>${nm(s) !== s ? `<span class="tk big">${s}</span>` : ''}</h2><div class="np-mono" style="color:var(--np-mu)">${f.price != null ? fmt(f.price) : ''}</div>
-      <p class="np-why">${why}${x.star ? `<br><span>${x.star.txt}</span>` : ''}${near ? `<br><span style="color:var(--np-red)">● ${near}</span>` : ''}${ln ? `<br><span>${ln}</span>` : ''}${eb ? `<br>${eb}` : ''}</p>${seq}
+      <p class="np-why">${why}${x.star ? `<br><span>${x.star.txt}</span>` : ''}${near ? `<br><span style="color:var(--np-red)">● ${near}</span>` : ''}${ln ? `<br><span>${ln}</span>` : ''}${eb ? `<br>${eb}` : ''}${zhs.length ? `<br><span class="muted">${zhs.join('<br>')}</span>` : ''}</p>${seq}
       <div style="margin:6px 0 4px">${npMiniChart(f.tfs[st.zone], 130)}</div><div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px"><span style="font-size:11px;color:var(--np-mu)">${tfLabel(st.zone)} · linha vermelha = limite · tracejado = 50%</span><b style="font-size:16px;font-weight:800;color:var(--np-ink)">${({ '5m': '5m', '15m': '15m', '1h': '1H', '4h': '4H', '1d': 'D', '1w': 'S', '1M': 'M', '3M': '3M', '6M': '6M', '1Y': 'A' })[st.zone] || tfLabel(st.zone)}</b></div>
       <table class="np-st"><tbody>${rows}</tbody></table>
       <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;font-size:14px"><a href="#" data-open="${s}">Abrir o ativo completo →</a></div>`;
@@ -8447,7 +8478,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
   function hzAdd(p) {
     if (!(p > 0) || !data[selectedTf]) return null;
     const now0 = Date.now(), tf = lnSel(), cs = data[selectedTf].candles, t1 = cs.length ? cs[Math.max(0, cs.length - 30)].t : now0;
-    const l = { id: 'l' + now0.toString(36), type: 'line', hz: true, tf, tfs: [tf], t1, p1: +p, t2: t1 + (TF_MS0[selectedTf] || 864e5) * 10, p2: +p, ext: true, pct: null, at: now0, alert: true, alAt: now0, ictOff: false };
+    const l = { id: 'l' + now0.toString(36), type: 'line', hz: true, tf, tfs: lnDefTfs(tf), t1, p1: +p, t2: t1 + (TF_MS0[selectedTf] || 864e5) * 10, p2: +p, ext: true, pct: null, at: now0, alert: true, alAt: now0, ictOff: true };
     setLines(userLines().concat(l)); lineSel = l.id; lineHintUi(); try { renderChart(true); } catch (e) {}
     if (!(settings.favs || []).includes(symbol)) setTimeout(() => alert('Alerta criado. Atenção: este ativo não está nos favoritos — o vigia só vê os favoritos; com a app aberta, a app avisa na mesma.'), 50);
     return l;
@@ -8919,6 +8950,30 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
   const OC_CM = ['PriceUSD', 'CapMrktCurUSD', 'CapMVRVCur', 'IssTotUSD'];   // a cap. realizada e os saldos por carteira não são grátis na Coin Metrics: o preço realizado sai de preço ÷ MVRV
   function ocParseCM(j, m) { const out = []; for (const r of (j && j.data) || []) { const v = +r[m], t = Date.parse(r.time); if (isFinite(v) && isFinite(t)) out.push([t, v]); } return out; }
   function ocParseBG(j) { const out = []; for (const r of Array.isArray(j) ? j : []) { const t = r.unixTs ? r.unixTs * 1000 : Date.parse(r.d); const k = Object.keys(r).find((x) => x !== 'd' && x !== 'unixTs' && x !== 'theDay' && r[x] !== null && r[x] !== '' && isFinite(+r[x])); if (k && isFinite(t)) out.push([t, +r[k]]); } return out; }
+  // ---------- BGeometrics: lista de pedidos (grátis: 10 por hora e 15 por dia, por IP) ----------
+  // por ordem de importância; cada um só se pede quando a cópia já não tem o valor de ontem (dados diários → ~1 vez por dia)
+  const OC_BG = [['sth-realized-price', 'sthRP'], ['lth-realized-price', 'lthRP'], ['coins-addr-10K-1K-BTC', 'w1k'], ['coins-addr-10K-BTC', 'w10k'], ['coins-addr-1K-100-BTC', 'w100'], ['coins-addr-100-10-BTC', 'w10'],
+    ['realized-profit', 'rProf'], ['realized-loss', 'rLoss'], ['realized_profit_lth', 'rProfL'], ['realized_loss_lth', 'rLossL'], ['sth-sopr', 'sthSopr'], ['profit-loss', 'inProfit'], ['etf-flow-btc', 'etf'], ['hodl-waves-supply', 'hodl']];
+  const OC_BG_HR = 8;   // no máximo 8 por hora (o limite é 10): o resto fica para a hora seguinte
+  // HODL waves: a oferta por idade das moedas → curto prazo (até ~6 meses, como os 155 dias) e longo prazo (o resto)
+  function ocAgeDays(k) {
+    const toks = [...String(k).matchAll(/(\d+(?:[._]\d+)?)\s*_?(d|day|days|w|week|weeks|m|mo|month|months|y|yr|year|years|h|hour|hours)(?![a-z])/gi)].map((m) => { const n = +String(m[1]).replace('_', '.'), u = m[2].toLowerCase()[0]; return n * (u === 'h' ? 1 / 24 : u === 'd' ? 1 : u === 'w' ? 7 : u === 'm' ? 30.4 : 365); });
+    if (!toks.length) return null;
+    const more = /more|plus|over|gt|above|\+|_up$/i.test(k);
+    return toks.length >= 2 ? { lo: toks[0], hi: toks[toks.length - 1] } : more ? { lo: toks[0], hi: Infinity } : /less|under|lt|below/i.test(k) ? { lo: 0, hi: toks[0] } : { lo: 0, hi: toks[0] };
+  }
+  function ocParseHodl(j) {
+    const rows = Array.isArray(j) ? j : (j && (j.data || j.result)) || []; if (!rows.length) return null;
+    const keys = Object.keys(rows[rows.length - 1]).filter((k) => !/^(d|day|date|time|unixTs|theDay|timestamp)$/i.test(k) && isFinite(+rows[rows.length - 1][k]));
+    const age = keys.map((k) => [k, ocAgeDays(k)]).filter((x) => x[1]); if (age.length < 3) return { err: 'formato desconhecido (' + keys.slice(0, 6).join(', ') + ')' };
+    const sthK = age.filter(([, a]) => a.hi <= 190).map((x) => x[0]), lthK = age.filter(([, a]) => a.hi > 190).map((x) => x[0]);
+    const sth = [], lth = []; let frac = null;
+    for (const r of rows) { const t = r.unixTs ? r.unixTs * 1000 : Date.parse(r.d || r.date || r.time); if (!isFinite(t)) continue;
+      const s = sthK.reduce((a, k) => a + (+r[k] || 0), 0), l = lthK.reduce((a, k) => a + (+r[k] || 0), 0); if (!(s + l > 0)) continue;
+      if (frac == null) frac = s + l < 1.5 ? 1 : s + l < 150 ? 100 : 0;
+      sth.push([t, s]); lth.push([t, l]); }
+    return { sth, lth, frac };   // frac: 1 = frações, 100 = percentagens, 0 = BTC
+  }
   // ---------- Coinbase Premium e opções da Deribit (grátis; direto do navegador, com o worker como plano B) ----------
   const ocGetJF = async (direct, wpath) => { try { const r = await fetchT(direct, 20000); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); } catch (e) { const j = await stockJSON(wpath); if (j && j.error) throw new Error(typeof j.error === 'string' ? j.error : 'sem acesso'); return j; } };
   // prémio da Coinbase = preço do BTC em dólares na Coinbase ÷ preço em USDT na Binance − 1 (em %)
@@ -8965,13 +9020,22 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     const tryJ = async (key, fn) => { try { const v = await fn(); if (!v || !v.length) throw new Error('vazio'); d[key] = v; } catch (e) { ocErr[key] = String(e.message || e); d[key] = null; } };
     const getJ = async (u) => { const r = await fetchT(u, 20000); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); };
     await Promise.all([
-      (async () => { for (const m of OC_CM) await tryJ(m, async () => { const j = await stockJSON('/onchain?src=cm&m=' + m); if (j && j.error) throw new Error(typeof j.error === 'string' ? j.error : 'sem acesso'); return ocParseCM(j, m); }); })(),
+      // Coin Metrics: o histórico (desde 2010) fica guardado neste aparelho; cada dia só se pedem os dias novos
+      (async () => { for (const m of OC_CM) await tryJ(m, async () => {
+        const ck = 'oc|cm|' + m, c0 = await idbOp('readonly', (st) => st.get(ck)), have = c0 && c0.a && c0.a.length > 1000 ? c0.a : null, yd = Math.floor(Date.now() / 864e5) * 864e5 - 864e5;
+        if (have && !force && have[have.length - 1][0] >= yd) return have;   // já tem o dia de ontem: não pede nada
+        const since = have ? new Date(have[have.length - 1][0] - 3 * 864e5).toISOString().slice(0, 10) : null;
+        const j = await stockJSON('/onchain?src=cm&m=' + m + (since ? '&since=' + since : '')); if (j && j.error) { if (have) return have; throw new Error(typeof j.error === 'string' ? j.error : 'sem acesso'); }
+        let a = ocParseCM(j, m); if (have) { const t0 = a.length ? a[0][0] : Infinity; a = have.filter((x) => x[0] < t0).concat(a); }
+        if (a.length > 1000) idbOp('readwrite', (st) => st.put({ a, at: Date.now() }, ck));
+        return a; }); })(),
       tryJ('fng', async () => ((await getJ('https://api.alternative.me/fng/?limit=730')).data || []).map((x) => [+x.timestamp * 1000, +x.value]).filter((x) => isFinite(x[1])).sort((a, b) => a[0] - b[0])),
       tryJ('stable', async () => (await getJ('https://stablecoins.llama.fi/stablecoincharts/all')).map((x) => [+x.date * 1000, +((x.totalCirculatingUSD || x.totalCirculating || {}).peggedUSD)]).filter((x) => isFinite(x[1]) && x[1] > 0)),
       tryJ('fund', async () => (await getJ('https://fapi.binance.com/fapi/v1/fundingRate?symbol=BTCUSDT&limit=1000')).map((x) => [+x.fundingTime, +x.fundingRate]).filter((x) => isFinite(x[1]))),
       tryJ('oi', async () => (await getJ('https://fapi.binance.com/futures/data/openInterestHist?symbol=BTCUSDT&period=1d&limit=30')).map((x) => [+x.timestamp, +x.sumOpenInterest]).filter((x) => isFinite(x[1]))),
       tryJ('lsTop', async () => (await getJ('https://fapi.binance.com/futures/data/topLongShortPositionRatio?symbol=BTCUSDT&period=1d&limit=30')).map((x) => [+x.timestamp, +x.longShortRatio]).filter((x) => isFinite(x[1]))),
       tryJ('cbp', () => ocCbPremium(86400)), tryJ('cbpH', () => ocCbPremium(3600)), ocLoadOpt(d),
+      tryJ('taker', async () => (await getJ('https://fapi.binance.com/futures/data/takerlongshortRatio?symbol=BTCUSDT&period=1d&limit=30')).map((x) => [+x.timestamp, +x.buySellRatio, +x.buyVol, +x.sellVol]).filter((x) => isFinite(x[1])).sort((a, b) => a[0] - b[0])),
       tryJ('lsAll', async () => (await getJ('https://fapi.binance.com/futures/data/globalLongShortAccountRatio?symbol=BTCUSDT&period=1d&limit=30')).map((x) => [+x.timestamp, +x.longShortRatio]).filter((x) => isFinite(x[1]))),
     ]);
     // BGeometrics: 15 pedidos/dia por IP — pede-se do teu navegador (o IP da Cloudflare é partilhado e esgota). A cópia fica neste aparelho E na tua conta:
@@ -8979,20 +9043,32 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     const bgC = load('mss_ocbg', {});
     let fromCloud = false;
     if (cloud.user && cloud.db) try { const dd = await cloud.db.collection('users').doc(cloud.user.uid).collection('meta').doc('onchain').get();
-      if (dd.exists) { const r = JSON.parse((dd.data() || {}).json || '{}'); for (const k in r) if (!bgC[k] || (r[k].at || 0) > (bgC[k].at || 0)) { bgC[k] = r[k]; fromCloud = true; } } } catch (e) {}
+      if (dd.exists) { const r = JSON.parse((dd.data() || {}).json || '{}'); for (const k in r) { if (k === '_hr') { if (r._hr && (!bgC._hr || (r._hr.h === bgC._hr.h && r._hr.n > bgC._hr.n) || r._hr.h > bgC._hr.h)) bgC._hr = r._hr; continue; } if (!bgC[k] || (r[k].at || 0) > (bgC[k].at || 0) || (!(r[k].at || bgC[k].at) && (r[k].tried || 0) > (bgC[k].tried || 0))) { bgC[k] = r[k]; fromCloud = true; } } } } catch (e) {}
     const yday = Math.floor(Date.now() / 864e5) * 864e5 - 864e5;   // 00:00 UTC de ontem
     const fresh = (c) => c && c.a && c.a.length && c.a[c.a.length - 1][0] >= yday - 3600e3;
     let changed = false;
+    // contador por hora, partilhado pela conta (todos os aparelhos contam para o mesmo limite)
+    const hk = Math.floor(Date.now() / 3600e3); if (!bgC._hr || bgC._hr.h !== hk) bgC._hr = { h: hk, n: 0 };
+    const useC = (c, key, e) => { if (e === 'hodl-waves-supply') { if (c && c.a && c.a.length) { d.sthSup = c.a; d.lthSup = c.b; d.supFrac = c.f; } else ocErr[key] = (c && c.err) || 'a aguardar'; return; }
+      if (c && c.a && c.a.length) d[key] = c.a; else ocErr[key] = (c && c.err) || 'a aguardar'; };
     const bg = async (e, key) => {
       const c = bgC[e];
-      if (fresh(c) || (c && c.tried && Date.now() - c.tried < 6 * 3600e3)) { if (c && c.a && c.a.length) d[key] = c.a; else ocErr[key] = 'a aguardar'; return; }
-      let a = null, why = '';
-      try { const r = await fetchT('https://bitcoin-data.com/v1/' + e); if (!r.ok) throw new Error('HTTP ' + r.status); a = ocParseBG(await r.json()); } catch (x) { why = String(x.message || x); }
-      if (!a || !a.length) try { const j = await stockJSON('/onchain?src=bg&e=' + e); if (j && j.error) throw new Error(j.error); a = ocParseBG(j); } catch (x) { why = String(x.message || x); }
-      if (a && a.length) { d[key] = a; bgC[e] = { at: Date.now(), tried: Date.now(), a: a.slice(-800) }; changed = true; }
-      else { if (c) c.tried = Date.now(); else bgC[e] = { at: 0, tried: Date.now(), a: [] }; changed = true; d[key] = c && c.a && c.a.length ? c.a : null; if (!d[key]) ocErr[key] = why || 'vazio'; }
+      if (fresh(c) || (c && c.tried && Date.now() - c.tried < 6 * 3600e3)) { useC(c, key, e); return; }
+      if (bgC._hr.n >= OC_BG_HR) { useC(c, key, e); if (!d[key] && !d.sthSup) ocErr[key] = 'a aguardar (limite por hora da BGeometrics — vem na próxima hora)'; return; }
+      bgC._hr.n++; changed = true;
+      let j = null, why = '';
+      try { const r = await fetchT('https://bitcoin-data.com/v1/' + e); if (!r.ok) throw new Error('HTTP ' + r.status); j = await r.json(); } catch (x) { why = String(x.message || x); }
+      if (!j) try { j = await stockJSON('/onchain?src=bg&e=' + e); if (j && j.error) throw new Error(j.error); } catch (x) { j = null; why = String(x.message || x); }
+      if (e === 'hodl-waves-supply') { const h = j && ocParseHodl(j);
+        if (h && h.sth && h.sth.length) bgC[e] = { at: Date.now(), tried: Date.now(), a: h.sth.slice(-1500), b: h.lth.slice(-1500), f: h.frac };
+        else bgC[e] = Object.assign({}, c || { at: 0, a: [] }, { tried: Date.now(), err: (h && h.err) || why || 'vazio' });
+        useC(bgC[e], key, e); return; }
+      const a = j ? ocParseBG(j) : null;
+      if (a && a.length) bgC[e] = { at: Date.now(), tried: Date.now(), a: a.slice(-1500) };
+      else bgC[e] = Object.assign({}, c || { at: 0, a: [] }, { tried: Date.now(), err: why || 'vazio' });
+      useC(bgC[e], key, e);
     };
-    for (const [e, k] of [['sth-realized-price', 'sthRP'], ['coins-addr-10K-1K-BTC', 'w1k'], ['coins-addr-10K-BTC', 'w10k'], ['sth-sopr', 'sthSopr'], ['profit-loss', 'inProfit'], ['etf-flow-btc', 'etf']]) await bg(e, k);
+    for (const [e, k] of OC_BG) await bg(e, k);
     if (changed || fromCloud) { try { save('mss_ocbg', bgC); } catch (x) {} }
     if (changed && cloud.user && cloud.db) try { const j = JSON.stringify(bgC); if (j.length < 900000) cloudWrite(cloud.db.collection('users').doc(cloud.user.uid).collection('meta').doc('onchain'), (r) => r.set({ json: j, at: Date.now() })); } catch (e) {}
     ocData = d; ocBusy = false; if (npView === 'chain') npRender();
@@ -9008,10 +9084,10 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     const d = ocData; if (!d) return null;
     const map = (a) => new Map((a || []).map(([t, v]) => [Math.round(t / 864e5), v]));
     const px = d.PriceUSD || [], mc = map(d.CapMrktCurUSD), mv = map(d.CapMVRVCur);
-    const S = { price: px, rp: [], mvrv: [], nupl: [], z: [], puell: [], sthRP: d.sthRP || [], A: d.w1k || [], B: d.w10k || [] };
+    const S = { price: px, rp: [], mvrv: [], z: [], puell: [], sthRP: d.sthRP || [], A: d.w1k || [], B: d.w10k || [] };
     let n = 0, s1 = 0, s2 = 0;   // MVRV Z-Score = (cap. de mercado − cap. realizada) ÷ desvio-padrão da cap. de mercado
     for (const [t, p] of px) { const k = Math.round(t / 864e5), m = mc.get(k), v = mv.get(k); if (!v) continue; const r = m ? m / v : null;
-      S.rp.push([t, p / v]); S.mvrv.push([t, v]); S.nupl.push([t, 1 - 1 / v]);
+      S.rp.push([t, p / v]); S.mvrv.push([t, v]); 
       if (m && r) { n++; s1 += m; s2 += m * m; const sd = Math.sqrt(Math.max(0, s2 / n - (s1 / n) ** 2)); if (n > 365 && sd > 0) S.z.push([t, (m - r) / sd]); } }
     if (d.IssTotUSD && d.IssTotUSD.length > 400) { const a = d.IssTotUSD; let sum = 0; for (let i = 0; i < a.length; i++) { sum += a[i][1]; if (i >= 365) sum -= a[i - 365][1]; if (i >= 364) S.puell.push([a[i][0], a[i][1] / (sum / 365)]); } }   // Puell = emissão do dia ÷ média de 365 dias
     if (px.length > 1500) { const m200 = ocSma(px, 200), m1400 = ocSma(px, 1400), m111 = ocSma(px, 111), m350 = ocSma(px, 350), pm = map(px);
@@ -9022,17 +9098,40 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     S.fng = d.fng || []; S.stable = d.stable || []; S.etf = d.etf || []; S.fund = d.fund || []; S.oi = d.oi || []; S.lsTop = d.lsTop || []; S.lsAll = d.lsAll || [];
     S.cbp = d.cbp || []; S.cbpH = d.cbpH || []; S.dvol = d.dvol || []; S.opt = d.opt || null;
     { const H = load('mss_ocopt', {}); S.optH = Object.keys(H).sort().map((k) => [Date.parse(k), H[k]]); }
+    // MVRV Momentum = MVRV ÷ média de 365 dias do MVRV − 1 (verde = acima da média = mercado em alta; vermelho = abaixo)
+    { const sm = ocSma(S.mvrv, 365), mm = map(S.mvrv); S.mom = sm.map(([t, v]) => [t, mm.get(Math.round(t / 864e5)) / v - 1]).filter((x) => isFinite(x[1])); }
+    S.lthRP = d.lthRP || [];
+    // carteiras por tamanho, em BTC guardado (não em número de carteiras): somas de cada nível para cima
+    { const G = { 10: map(d.w10), 100: map(d.w100), 1000: map(d.w1k), 10000: map(d.w10k) }, LV = [10, 100, 1000, 10000]; S.coh = {};
+      for (const lv of LV) { const parts = LV.filter((x) => x >= lv); if (parts.some((x) => !G[x].size)) { S.coh[lv] = []; continue; }
+        const out = []; for (const k of [...G[lv].keys()].sort((a, b) => a - b)) { let s = 0, ok = true; for (const x of parts) { const v = G[x].get(k); if (v == null) { ok = false; break; } s += v; } if (ok) out.push([k * 864e5, s]); } S.coh[lv] = out; }
+      S.coh.clean = []; if (G[100].size && G[1000].size) for (const k of [...G[100].keys()].sort((a, b) => a - b)) { const w = G[1000].get(k); if (w != null) S.coh.clean.push([k * 864e5, G[100].get(k) + w]); } }
+    // lucro e prejuízo realizado, em % do valor realizado do mercado (para comparar ciclos), média de 7 dias; curto prazo = total − longo prazo
+    { const rc = new Map(); for (const [t, p] of px) { const k = Math.round(t / 864e5), m = mc.get(k), v = mv.get(k); if (m && v) rc.set(k, m / v); }
+      let raw = false; const norm = (a) => (a || []).map(([t, v]) => { const r = rc.get(Math.round(t / 864e5)); return r ? [t, (v / r) * 100] : null; }).filter(Boolean);
+      const test = norm(d.rProf).map((x) => x[1]).sort((a, b) => a - b), med = test.length ? test[Math.floor(test.length / 2)] : null;
+      if (med == null || !(med > 1e-5 && med < 5)) raw = true;   /* unidades inesperadas: usa o valor tal como vem */
+      const nz = (a) => (raw ? a || [] : norm(a)); S.rpRaw = raw;
+      S.rpP = ocSma(nz(d.rProf), 7); S.rpL = ocSma(nz(d.rLoss), 7); S.rpPL = ocSma(nz(d.rProfL), 7); S.rpLL = ocSma(nz(d.rLossL), 7);
+      const sub = (A, B) => { const mb = map(B); return A.map(([t, v]) => { const w = mb.get(Math.round(t / 864e5)); return w != null ? [t, Math.max(0, v - w)] : null; }).filter(Boolean); };
+      S.rpPS = S.rpPL.length ? sub(S.rpP, S.rpPL) : []; S.rpLS = S.rpLL.length ? sub(S.rpL, S.rpLL) : []; }
+    // BTC nas mãos dos de longo prazo e dos de curto prazo (HODL waves)
+    S.sthSup = d.sthSup || []; S.lthSup = d.lthSup || [];
+    if (d.supFrac && S.sthSup.length) { const sp = new Map(); for (const [t, p] of px) { const k = Math.round(t / 864e5), m = mc.get(k); if (m && p) sp.set(k, m / p); }
+      const conv = (a) => a.map(([t, v]) => { const s = sp.get(Math.round(t / 864e5)); return s ? [t, (v / d.supFrac) * s] : null; }).filter(Boolean); S.sthSup = conv(S.sthSup); S.lthSup = conv(S.lthSup); }
+    // quem compra e quem vende a mercado nos futuros (taker): saldo em % do volume
+    S.taker = d.taker || []; S.takerNet = S.taker.map((x) => [x[0], x[2] + x[3] > 0 ? ((x[2] - x[3]) / (x[2] + x[3])) * 100 : 0]);
+    S.b3 = ocBelow3(S.price, S.rp, S.sthRP, S.lthRP);
     return S;
   }
   // as quatro perguntas: cada métrica dá um estado (+2 muito barato … −2 muito caro) e as perguntas juntam-nas
   function ocRead(S) {
     const L = (a) => { const l = ocLast(a); return l ? l[1] : null; }, price = L(S.price), R = {};
     const z = (v, cuts) => { if (v == null) return null; for (const [lim, sc] of cuts) if (v < lim) return sc; return cuts[cuts.length - 1][2]; };
-    R.mvrv = L(S.mvrv); R.z = L(S.z); R.nupl = L(S.nupl); R.puell = L(S.puell); R.rp = L(S.rp); R.sth = L(S.sthRP); R.price = price;
+    R.mvrv = L(S.mvrv); R.z = L(S.z); R.puell = L(S.puell); R.rp = L(S.rp); R.sth = L(S.sthRP); R.price = price;
     R.cy = ocCycles(S.price); R.prof = L(S.inProfit); R.mayer = L(S.mayer); R.w200 = L(S.w200); R.ma200w = L(S.ma200w); R.pi = L(S.pi);
     const sc = {
       MVRV: z(R.mvrv, [[1, 2], [1.5, 1], [2.5, 0], [3.5, -1], [Infinity, -2, -2]]),
-      NUPL: z(R.nupl, [[0, 2], [0.25, 1], [0.5, 0], [0.75, -1], [Infinity, -2, -2]]),
       Puell: z(R.puell, [[0.5, 2], [0.8, 1], [2, 0], [3.5, -1], [Infinity, -2, -2]]),
       '% em lucro': z(R.prof, [[50, 2], [65, 1], [90, 0], [95, -1], [Infinity, -2, -2]]),
       Mayer: z(R.mayer, [[0.8, 2], [1, 1], [1.5, 0], [2.4, -1], [Infinity, -2, -2]]),
@@ -9046,17 +9145,90 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     R.soprSt = R.sopr == null ? null : R.sopr < 0.97 ? 'capitular' : R.sopr < 1 ? 'vender com prejuízo' : sMin30 != null && sMin30 < 0.98 ? 'recuperar' : R.sopr > 1.05 ? 'realizar lucros' : 'normal';
     R.sell = R.soprSt == null && R.fng == null ? null : (R.soprSt === 'capitular' || R.soprSt === 'vender com prejuízo') && (R.fng == null || R.fng < 35) ? 'a capitular' : R.soprSt === 'recuperar' ? 'cansados' : R.fng != null && R.fng > 75 && (R.sopr == null || R.sopr > 1.02) ? 'euforia' : R.fng != null && R.fng < 25 ? 'medo extremo' : 'normal';
     // compradores
+    R.cohClean30 = S.coh.clean.length > 40 ? ocChg(S.coh.clean, 30) : null;
     R.wA30 = ocChg(S.A, 30); R.wB30 = ocChg(S.B, 30); R.wB7 = ocChg(S.B, 7); R.etf30 = S.etf.length ? ocSum(S.etf, 30) : null; R.etf7 = S.etf.length ? ocSum(S.etf, 7) : null;
     const st = ocLast(S.stable), st30 = ocAt(S.stable, 30); R.st30 = st && st30 ? (st[1] / st30[1] - 1) * 100 : null; R.stNow = st ? st[1] : null;
     R.cbp7 = S.cbpH.length > 24 ? S.cbpH.slice(-168).reduce((s, x) => s + x[1], 0) / Math.min(168, S.cbpH.length) : null; R.cbp30 = S.cbp.length > 10 ? S.cbp.slice(-30).reduce((s, x) => s + x[1], 0) / Math.min(30, S.cbp.length) : null;
-    const bs = [R.cbp7 == null ? null : R.cbp7 > 0.05 ? 1 : R.cbp7 < -0.05 ? -1 : 0, R.wA30 == null ? null : R.wA30 > 5000 ? 1 : R.wA30 < -5000 ? -1 : 0, R.etf30 == null ? null : R.etf30 > 5000 ? 1 : R.etf30 < -5000 ? -1 : 0, R.st30 == null ? null : R.st30 > 1 ? 1 : R.st30 < -1 ? -1 : 0].filter((x) => x != null);
+    const bs = [R.cbp7 == null ? null : R.cbp7 > 0.05 ? 1 : R.cbp7 < -0.05 ? -1 : 0, (R.cohClean30 != null ? R.cohClean30 : R.wA30) == null ? null : (R.cohClean30 != null ? R.cohClean30 : R.wA30) > 5000 ? 1 : (R.cohClean30 != null ? R.cohClean30 : R.wA30) < -5000 ? -1 : 0, R.etf30 == null ? null : R.etf30 > 5000 ? 1 : R.etf30 < -5000 ? -1 : 0, R.st30 == null ? null : R.st30 > 1 ? 1 : R.st30 < -1 ? -1 : 0].filter((x) => x != null);
     R.buyN = bs.length; R.buySc = bs.reduce((s, x) => s + x, 0); R.buy = !bs.length ? null : R.buySc >= 2 ? 'a comprar' : R.buySc <= -2 ? 'a vender' : R.buySc === 1 ? 'a comprar, sem força' : R.buySc === -1 ? 'a vender, sem força' : 'ninguém compra com força';
     // alavancagem
     R.fund = ocAvgN(S.fund, 3); R.oi30 = S.oi.length > 5 ? (ocLast(S.oi)[1] / S.oi[0][1] - 1) * 100 : null; R.lsTop = L(S.lsTop); R.lsAll = L(S.lsAll);
     R.lev = R.fund == null && R.oi30 == null ? null : R.fund != null && R.fund < 0 ? 'shorts alavancados' : (R.fund != null && R.fund > 0.0003) || (R.fund != null && R.fund > 0.0001 && R.oi30 != null && R.oi30 > 15) ? 'longs alavancados' : R.oi30 != null && R.oi30 < -15 ? 'desalavancado (limpeza)' : 'normal';
     const O = S.opt; R.skew = O && O.skew != null ? O.skew : null; R.pc = O ? O.pc : null; R.dvol = S.dvol.length ? ocLast(S.dvol)[1] : null; R.mp = O ? O.mp : null; R.mpExp = O ? O.mpExp : null;
     R.optSt = R.skew == null ? null : R.skew > 8 ? 'medo forte de queda' : R.skew > 3 ? 'proteção contra quedas cara' : R.skew < -3 ? 'euforia (calls caras)' : 'neutro';
+    // MVRV Momentum
+    R.mom = L(S.mom); if (S.mom.length > 2) { const a = S.mom, s0 = Math.sign(a[a.length - 1][1]); let k = a.length - 1; while (k > 0 && Math.sign(a[k - 1][1]) === s0) k--; R.momCross = a[k][0]; R.momDays = Math.round((a[a.length - 1][0] - a[k][0]) / 864e5); }
+    R.momDivs = ocMomDivs(S.mom, S.price); R.momDiv = R.momDivs.length && Date.now() - R.momDivs[R.momDivs.length - 1].t < 400 * 864e5 ? R.momDivs[R.momDivs.length - 1] : null;
+    R.momSt = R.mom == null ? null : R.mom >= 0 ? 'em alta' : 'em baixa';
+    // preço abaixo das três linhas
+    R.lth = L(S.lthRP); if (price && R.rp && R.sth && R.lth) { const mn = Math.min(R.rp, R.sth, R.lth); R.below3 = price < mn; R.to3 = (mn / price - 1) * 100; }
+    // carteiras
+    R.coh = {}; for (const lv of [10, 100, 1000, 10000]) { const a = S.coh[lv]; if (!a || a.length < 40) continue; R.coh[lv] = { now: ocLast(a)[1], c7: ocChg(a, 7), c30: ocChg(a, 30), c90: ocChg(a, 90), sig: ocCohSig(a, S.price) }; }
+    R.cohClean = S.coh.clean.length > 40 ? ocCohSig(S.coh.clean, S.price) : null;
+    // lucro / prejuízo realizado
+    { const pct = (a, v) => { if (!a.length || v == null) return null; let n = 0; for (const [, x] of a) if (x <= v) n++; return (n / a.length) * 100; };
+      R.rpP = L(S.rpP); R.rpL = L(S.rpL); R.rpPq = pct(S.rpP, R.rpP); R.rpLq = pct(S.rpL, R.rpL); R.rpLthSh = S.rpPL.length && R.rpP ? (L(S.rpPL) / R.rpP) * 100 : null;
+      const pc30 = ocPc(S.price, 30);
+      R.rpSig = R.rpPq != null && R.rpPq >= 95 ? (pc30 != null && pc30 < 3 ? 'topo' : 'lucro alto') : R.rpLq != null && R.rpLq >= 95 ? 'capitulação' : null;
+      R.rpDiv = ocWinDiv(S.price, S.rpP, 'baixa') || ocWinDiv(S.price, S.rpL, 'alta'); }
+    // oferta dos de longo / curto prazo
+    if (S.lthSup.length > 100) { R.lth90 = ocChg(S.lthSup, 90); R.sth90 = ocChg(S.sthSup, 90); R.lth30 = ocChg(S.lthSup, 30); R.sth30 = ocChg(S.sthSup, 30); const lt = ocLast(S.lthSup)[1], sh = ocLast(S.sthSup)[1]; R.sthShare = (sh / (sh + lt)) * 100;
+      const shs = S.sthSup.map(([t, v], i) => { const w = S.lthSup[i]; return w ? (v / (v + w[1])) * 100 : null; }).filter((x) => x != null).sort((a, b) => a - b); R.sthShareQ = shs.length ? (shs.filter((x) => x <= R.sthShare).length / shs.length) * 100 : null;
+      R.supSt = R.lth90 > 0 && R.sth90 < 0 ? 'acumulação' : R.lth90 < 0 && R.sth90 > 0 ? 'distribuição' : 'misto'; }
+    // taker
+    R.tk7 = S.takerNet.length >= 7 ? S.takerNet.slice(-7).reduce((s, x) => s + x[1], 0) / 7 : null; R.tkR = S.taker.length ? ocLast(S.taker)[1] : null;
     return R;
+  }
+  // ---------- ajudas das métricas novas ----------
+  const ocPc = (a, n) => { const l = ocLast(a), o = ocAt(a, n); return l && o && o[1] ? (l[1] / o[1] - 1) * 100 : null; };
+  const ocFlow = (a, n = 7) => { const out = []; for (let i = n; i < (a || []).length; i++) out.push([a[i][0], (a[i][1] - a[i - n][1]) / n]); return out; };   // variação média por dia nos últimos n dias
+  // "bossas" de um oscilador: troços seguidos acima ou abaixo de zero (os mais curtos do que minDays juntam-se ao anterior, para não contar ruído)
+  function ocHumps(osc, price, minDays = 20) {
+    if (!osc || osc.length < 30) return [];
+    const seg = []; for (let i = 0; i < osc.length; i++) { const s = osc[i][1] >= 0 ? 1 : -1, l = seg[seg.length - 1]; if (l && l.s === s) l.j = i; else seg.push({ s, i, j: i }); }
+    const m = []; for (const g of seg) { const len = (osc[g.j][0] - osc[g.i][0]) / 864e5 + 1, l = m[m.length - 1]; if (l && (len < minDays || l.s === g.s)) l.j = g.j; else m.push(Object.assign({}, g)); }
+    const pm = new Map((price || []).map(([t, v]) => [Math.round(t / 864e5), v]));
+    return m.map((g) => { let pk = 0, tPk = osc[g.i][0], px = null, tPx = null;
+      for (let i = g.i; i <= g.j; i++) { const [t, v] = osc[i]; if (g.s * v > g.s * pk) { pk = v; tPk = t; } const p = pm.get(Math.round(t / 864e5)); if (p != null && (px == null || g.s * p > g.s * px)) { px = p; tPx = t; } }
+      return { s: g.s, t0: osc[g.i][0], t1: osc[g.j][0], pk, tPk, px, tPx, live: g.j === osc.length - 1 }; });
+  }
+  // divergências: o preço faz um topo mais alto e a bossa verde é mais baixa (de baixa), ou um fundo mais baixo e a bossa vermelha é menos funda (de alta)
+  function ocMomDivs(osc, price) {
+    const H = ocHumps(osc, price), out = [];
+    for (let k = 2; k < H.length; k++) { const a = H[k - 2], b = H[k]; if (a.s !== b.s || a.px == null || b.px == null || b.t0 - a.t1 > 500 * 864e5) continue;
+      if (b.s === 1 && b.px > a.px && b.pk < a.pk * 0.85) out.push({ type: 'baixa', t: b.tPx, a, b });
+      if (b.s === -1 && b.px < a.px && Math.abs(b.pk) < Math.abs(a.pk) * 0.85) out.push({ type: 'alta', t: b.tPx, a, b }); }
+    return out;
+  }
+  // divergência por janelas (séries com picos soltos, como o lucro realizado): últimos 60 dias contra os 305 antes
+  function ocWinDiv(price, ind, type) {
+    if (!price.length || !ind.length) return null; const tN = ind[ind.length - 1][0], r0 = tN - 60 * 864e5, p0 = tN - 365 * 864e5;
+    const ext = (a, lo, hi, f) => { let b = null; for (const x of a) if (x[0] > lo && x[0] <= hi && (b == null || f(x[1], b[1]))) b = x; return b; };
+    const mx = (x, y) => x > y, mn = (x, y) => x < y;
+    const pR = ext(price, r0, tN, type === 'baixa' ? mx : mn), pP = ext(price, p0, r0, type === 'baixa' ? mx : mn), iR = ext(ind, r0, tN, mx), iP = ext(ind, p0, r0, mx);
+    if (!pR || !pP || !iR || !iP || !(iP[1] > 0)) return null;
+    if (type === 'baixa' && pR[1] > pP[1] && iR[1] < iP[1] * 0.8) return { type, t: pR[0], pR, pP, iR, iP };
+    if (type === 'alta' && pR[1] < pP[1] && iR[1] < iP[1] * 0.8) return { type, t: pR[0], pR, pP, iR, iP };
+    return null;
+  }
+  // carteiras: acumulação / distribuição contra o preço, há quantos dias, e saltos de um dia (provável exchange)
+  function ocCohSig(a, price) {
+    if (!a || a.length < 40) return null; const l = ocLast(a)[1], c30 = ocChg(a, 30), pc30 = ocPc(price, 30), thr = l * 0.001, fl = ocFlow(a, 7);
+    let streak = 0; if (fl.length) { const s0 = Math.sign(fl[fl.length - 1][1]); for (let i = fl.length - 1; i >= 0 && Math.sign(fl[i][1]) === s0; i--) streak++; }
+    const dd = []; for (let i = 1; i < a.length; i++) dd.push([a[i][0], a[i][1] - a[i - 1][1]]);
+    const ref = dd.slice(-365).map((x) => Math.abs(x[1])).sort((x, y) => x - y), med = ref.length ? ref[Math.floor(ref.length / 2)] : 0;
+    const jumps = med > 0 ? dd.slice(-30).filter((x) => Math.abs(x[1]) > 8 * med && Math.abs(x[1]) > l * 0.002) : [];
+    const sig = pc30 == null || c30 == null ? null : pc30 > 5 && c30 < -thr ? 'dist' : pc30 < -5 && c30 > thr ? 'acc' : pc30 > 5 && c30 > thr ? 'subir com compras' : pc30 < -5 && c30 < -thr ? 'cair com vendas' : null;
+    return { sig, pc30, c30, streak, flowSign: fl.length ? Math.sign(fl[fl.length - 1][1]) : 0, jumps };
+  }
+  // períodos com o preço abaixo das três linhas (custo de todos, dos recentes e dos antigos)
+  function ocBelow3(price, rp, sth, lth) {
+    if (!sth.length || !lth.length) return [];
+    const ms = new Map(sth.map(([t, v]) => [Math.round(t / 864e5), v])), ml = new Map(lth.map(([t, v]) => [Math.round(t / 864e5), v])), mr = new Map(rp.map(([t, v]) => [Math.round(t / 864e5), v]));
+    const out = []; let cur = null;
+    for (const [t, p] of price) { const k = Math.round(t / 864e5), a = ms.get(k), b = ml.get(k), c = mr.get(k); if (a == null || b == null || c == null) continue;
+      if (p < Math.min(a, b, c)) { if (cur && k - cur.k1 <= 3) { cur.t1 = t; cur.k1 = k; } else { cur = { t0: t, t1: t, k1: k }; out.push(cur); } } }
+    return out.map((x) => ({ t0: x.t0, t1: x.t1, days: Math.round((x.t1 - x.t0) / 864e5) + 1 }));
   }
   // mini-gráfico SVG: últimos N dias, faixas de zona por baixo
   function ocSpark(lines, o) {
@@ -9065,20 +9237,29 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     const t1 = Math.max(...valid.map((l) => l.a[l.a.length - 1][0])), t0 = t1 - (o.days || 1460) * 864e5;
     const pts = valid.map((l) => ({ ...l, a: l.a.filter(([t]) => t >= t0) })).filter((l) => l.a.length > 1); if (!pts.length) return '';
     const tr = (v) => (o.log ? Math.log(Math.max(v, 1e-9)) : v);
-    let lo = Infinity, hi = -Infinity; for (const l of pts) for (const [, v] of l.a) { lo = Math.min(lo, tr(v)); hi = Math.max(hi, tr(v)); }
+    let lo = Infinity, hi = -Infinity; for (const l of pts) if (!l.own) for (const [, v] of l.a) { lo = Math.min(lo, tr(v)); hi = Math.max(hi, tr(v)); }
+    if (!isFinite(lo)) { lo = 0; hi = 1; }
     if (o.zero) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
+    if (o.sym && o.zero) { const m = Math.max(Math.abs(lo), Math.abs(hi)); lo = -m; hi = m; }   /* barras à volta do zero: zero ao meio */
     const pad = (hi - lo) * 0.06 || 1; lo -= pad; hi += pad;
     const X = (t) => ((t - t0) / (t1 - t0)) * W, Y = (v) => H - ((tr(v) - lo) / (hi - lo)) * H;
+    const ownY = (a, lg) => { const f = lg ? (v) => Math.log(Math.max(v, 1e-9)) : (v) => v; let p = Infinity, q = -Infinity; for (const [, v] of a) { p = Math.min(p, f(v)); q = Math.max(q, f(v)); } const pp = (q - p) * 0.08 || 1; p -= pp; q += pp; return (v) => H - ((f(v) - p) / (q - p)) * H; };
+    for (const l of pts) if (l.own) l.Y = ownY(l.a);
     let s = `<div class="ocsp" data-ocz="${idx}" title="Clica para ver em grande"><svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none" style="display:block;margin-top:8px">`;
     for (const b of o.bands || []) { const ya = b.hi == null ? 0 : Y(b.hi), yb = b.lo == null ? H : Y(b.lo); const y1 = Math.max(0, Math.min(ya, yb)), y2 = Math.min(H, Math.max(ya, yb)); if (y2 > y1) s += `<rect x="0" y="${y1.toFixed(1)}" width="${W}" height="${(y2 - y1).toFixed(1)}" fill="${b.c}"/>`; }
+    for (const b of o.vb || []) { const x1 = X(Math.max(b.t0, t0)), x2 = X(Math.min(b.t1, t1)); if (x2 > x1) s += `<rect x="${x1.toFixed(1)}" y="0" width="${Math.max(1.5, x2 - x1).toFixed(1)}" height="${H}" fill="${b.c}"/>`; }
     if (o.zero) s += `<line x1="0" x2="${W}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" stroke="rgba(128,128,128,.5)" stroke-dasharray="2 3"/>`;
-    for (const l of pts) { if (l.bars) { const bw = Math.max(1, W / l.a.length - 0.5); for (const [t, v] of l.a) { const y0 = Y(0), y = Y(v); s += `<rect x="${(X(t) - bw / 2).toFixed(1)}" y="${Math.min(y, y0).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0.5, Math.abs(y - y0)).toFixed(1)}" fill="${v >= 0 ? '#2e7d32' : '#c62828'}"/>`; } continue; }
-      const st = Math.max(1, Math.floor(l.a.length / 400)); s += `<polyline fill="none" stroke="${l.c}" stroke-width="${l.w || 1.4}" ${l.dash ? 'stroke-dasharray="3 3"' : ''} points="${l.a.filter((_, i) => i % st === 0 || i === l.a.length - 1).map(([t, v]) => X(t).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ')}"/>`; }
+    const bkt = (a) => { if (a.length <= 260) return a; const k = Math.ceil(a.length / 260), out = []; for (let i = 0; i < a.length; i += k) { const g = a.slice(i, i + k); out.push([g[0][0], g.reduce((s, x) => s + x[1], 0) / g.length]); } return out; };   /* muitas barras: junta-as em grupos (média) */
+    for (const l of pts) { if (l.bars) { const ab = bkt(l.a), bw = Math.max(1, W / ab.length - 0.5); for (const [t, v] of ab) { const y0 = Y(0), y = Y(v); s += `<rect x="${(X(t) - bw / 2).toFixed(1)}" y="${Math.min(y, y0).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0.5, Math.abs(y - y0)).toFixed(1)}" fill="${v >= 0 ? (l.pos || '#2e7d32') : (l.neg || '#c62828')}"/>`; } continue; }
+      const st = Math.max(1, Math.floor(l.a.length / 400)), YY = l.Y || Y; s += `<polyline fill="none" stroke="${l.c}" stroke-width="${l.w || 1.4}" ${l.dash ? 'stroke-dasharray="3 3"' : ''} points="${l.a.filter((_, i) => i % st === 0 || i === l.a.length - 1).map(([t, v]) => X(t).toFixed(1) + ',' + YY(v).toFixed(1)).join(' ')}"/>`; }
+    if (o.px && ocLastS && ocLastS.price) { const pa = ocLastS.price.filter(([t]) => t >= t0 && t <= t1); if (pa.length > 1) { const PY = ownY(pa, 1), st = Math.max(1, Math.floor(pa.length / 400)); s += `<polyline fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.1" points="${pa.filter((_, i) => i % st === 0 || i === pa.length - 1).map(([t, v]) => X(t).toFixed(1) + ',' + PY(v).toFixed(1)).join(' ')}"/>`; } }
+    for (const mk of o.marks || []) if (mk.t >= t0 && mk.t <= t1) { const x = X(mk.t).toFixed(1); s += `<line x1="${x}" x2="${x}" y1="0" y2="${H}" stroke="${mk.c}" stroke-width="1.5" stroke-dasharray="3 2"/><path d="M${(+x - 4).toFixed(1)},0 L${(+x + 4).toFixed(1)},0 L${x},6 Z" fill="${mk.c}"/>`; }
     const fd = (t) => { if (o.xDays) return 'dia ' + Math.round(t / 864e5); const x = new Date(t); return (o.days || 1460) <= 120 ? x.toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit' }) : String(x.getFullYear()); };
     return s + `</svg><div class="k" style="display:flex;justify-content:space-between;margin-top:2px"><span>${fd(t0)}</span><span>${o.legend || ''}</span><span>${o.xDays ? fd(t1) : 'hoje'}</span></div></div>`;
   }
-  const OCB = 'rgba(46,125,50,0.13)', OCC = 'rgba(198,40,40,0.12)';
+  const OCB = 'rgba(46,125,50,0.13)', OCC = 'rgba(198,40,40,0.12)', OCP = 'rgba(216,27,96,0.16)';
   let ocCh = [];
+  const ocUi = Object.assign({ wl: 10, rp: 'all' }, load('mss_ocui', {}));   // nível das carteiras e grupo do lucro realizado escolhidos nos cartões
   function npShowChain() {
     if (editMode) { requestExitEdit(); if (editMode) return; }
     npView = 'chain'; document.body.dataset.npv = 'chain'; clearInterval(npPxTimer);
@@ -9090,7 +9271,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     const box = $('#npChain'); if (!box) return;
     const S = ocSeries(); ocCh = [];
     const head = `<div class="bhead"><div><h2>₿ On-chain</h2><div class="sub">O BTC lido por dentro: em que fase do ciclo está, se os vendedores já se cansaram, quem está a comprar e quanta alavancagem há · o on-chain serve sobretudo o <b>Longo prazo</b> (a fase do ciclo); a alavancagem serve o <b>Swing</b> · o momento de agir continua a ser a estrutura · <b>clica num gráfico para o veres em grande</b>${ocData ? ` · lido às ${new Date(ocData.at).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}` : ''}</div></div><div class="np-ff"><button data-ocai="1" title="Copia a análise completa do BTC (estrutura, setups, TOTAL, USDT.D + USDC.D, as tuas linhas e todo o on-chain) para colares no Claude">📋 Copiar para IA</button><button data-ocrf="1" title="Voltar a pedir os dados (os da BGeometrics só se pedem uma vez por dia)">↻ Atualizar</button></div></div>`;
-    const wire = () => { const r = box.querySelector('[data-ocrf]'); if (r) r.addEventListener('click', () => ocLoad(true)); const a = box.querySelector('[data-ocai]'); if (a) a.addEventListener('click', ocCopyAi); box.querySelectorAll('[data-ocz]').forEach((el) => el.addEventListener('click', () => ocOpenBig(+el.dataset.ocz, el.closest('.occ')))); box.querySelectorAll('[data-ochelp]').forEach((b) => b.addEventListener('click', () => { settings.ocHelp = !settings.ocHelp; save('mss_settings4', settings); npRenderChain(); })); };
+    const wire = () => { const r = box.querySelector('[data-ocrf]'); if (r) r.addEventListener('click', () => ocLoad(true)); const a = box.querySelector('[data-ocai]'); if (a) a.addEventListener('click', ocCopyAi); box.querySelectorAll('[data-ocz]').forEach((el) => el.addEventListener('click', () => ocOpenBig(+el.dataset.ocz, el.closest('.occ')))); box.querySelectorAll('[data-ocwl],[data-ocrp]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.ocwl) ocUi.wl = +b.dataset.ocwl; else ocUi.rp = b.dataset.ocrp; save('mss_ocui', ocUi); npRender(); })); box.querySelectorAll('[data-ochelp]').forEach((b) => b.addEventListener('click', () => { settings.ocHelp = !settings.ocHelp; save('mss_settings4', settings); npRenderChain(); })); };
     if (!S) { box.innerHTML = head + `<p class="mu" style="margin-top:14px">${ocBusy ? 'A ler os dados… (a 1.ª vez pode demorar uns segundos)' : 'Sem dados ainda.'}</p>`; wire(); return; }
     const R = ocRead(S), P = R.price; ocLastS = S; groups1Wide = [];
     const groups = { 1: [], 2: [], 3: [], 4: [] };
@@ -9099,14 +9280,19 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     const nd = 'Sem dados hoje.';
     // ---- 1 · Ciclo
     ocCycleCard(S, card); groups[1].unshift(...groups1Wide);
-    card(1, 'MVRV · preço face ao custo médio de todos', f2(R.mvrv), zOf('MVRV'), R.mvrv == null ? nd : `O BTC vale <b>${f2(R.mvrv)}×</b> o preço médio a que todas as moedas foram compradas. Abaixo de 1 a maioria está em prejuízo (fundos de 2015, 2018/19 e 2022); acima de 3,5 houve euforia (topos de 2013, 2017 e 2021).${R.z != null ? ` MVRV Z-Score <b>${f2(R.z)}</b> (abaixo de 0 = barato · acima de 7 = topo).` : ''}`,
+    card(1, 'MVRV · preço face ao custo médio de todos', f2(R.mvrv), zOf('MVRV'), R.mvrv == null ? nd : `O BTC vale <b>${f2(R.mvrv)}×</b> o preço médio a que todas as moedas foram compradas. Abaixo de 1 a maioria está em prejuízo (fundos de 2015, 2018/19 e 2022); acima de 3,5 houve euforia (topos de 2013, 2017 e 2021). O MVRV diz <b>se está barato ou caro</b>; o <b>MVRV Momentum</b> (cartão a seguir) diz <b>para que lado está a virar</b>.${R.z != null ? ` MVRV Z-Score <b>${f2(R.z)}</b> (abaixo de 0 = barato · acima de 7 = topo).` : ''}`,
       ocSpark([{ a: S.mvrv, c: '#7e57c2' }], { bands: [{ lo: 0, hi: 1, c: OCB }, { lo: 3.5, hi: null, c: OCC }], legend: 'verde < 1 · vermelho > 3,5' }), 'Fonte: Coin Metrics.');
+    { const H = ocHumps(S.mom, S.price).filter((h) => (h.t1 - h.t0) / 864e5 >= 60), my = (t) => new Date(t).toLocaleDateString('pt-PT', { month: 'short', year: 'numeric' }), dv = R.momDiv;
+      const mk = (R.momDivs || []).map((x) => ({ t: x.t, c: x.type === 'baixa' ? '#c62828' : '#2e7d32', lab: x.type === 'baixa' ? '÷ baixa' : '÷ alta' }));
+      card(1, 'MVRV Momentum · para que lado está a virar', R.mom == null ? '—' : sg(R.mom * 100, 0) + '%', R.mom == null ? null : dv ? (dv.type === 'baixa' ? ['zw', 'divergência de baixa'] : ['zb', 'divergência de alta']) : R.mom >= 0 ? ['zb', 'verde: mercado em alta'] : ['zc', 'vermelho: mercado em baixa'],
+        R.mom == null ? nd : `O MVRV está <b>${f2(Math.abs(R.mom * 100), 0)}% ${R.mom >= 0 ? 'acima' : 'abaixo'}</b> da sua média de 1 ano${R.momCross ? `, ${R.mom >= 0 ? 'acima' : 'abaixo'} dela desde ${ocDt(R.momCross)} (há ${R.momDays} dias${R.momDays < 20 ? ' — cruzou há pouco, ainda por confirmar' : ''})` : ''}. <b>Verde</b> = o lucro médio do mercado está a crescer (mercado em alta); <b>vermelho</b> = está a encolher (mercado em baixa). A passagem de vermelho para verde depois de um mercado em baixa costuma marcar o início de um bull market; a passagem de verde para vermelho, o fim.${dv ? `<br><b>${dv.type === 'baixa' ? '⚠ Divergência de baixa' : '✔ Divergência de alta'}</b> (${ocDt(dv.t)}): ${dv.type === 'baixa' ? `o preço fez um topo mais alto (${usd(dv.b.px)} contra ${usd(dv.a.px)}) mas a barra verde ficou mais baixa (${f2(dv.b.pk * 100, 0)}% contra ${f2(dv.a.pk * 100, 0)}%): a subida está a perder força por baixo — foi o que aconteceu no topo de 2021.` : `o preço fez um fundo mais baixo (${usd(dv.b.px)} contra ${usd(dv.a.px)}) mas a barra vermelha ficou menos funda (${f2(dv.b.pk * 100, 0)}% contra ${f2(dv.a.pk * 100, 0)}%): a pressão vendedora está a esgotar-se.`}` : ''}<br><span class="mu">Não é volume de compras e vendas: as barras medem o lucro médio de quem tem BTC face ao último ano. Lê-se como o RSI: a cor diz a tendência, as divergências avisam de viragens.</span>`,
+        ocSpark([{ a: S.mom, bars: 1, n: 'MVRV Momentum' }], { days: 4400, zero: 1, px: 1, fmt: 'pct100', marks: mk, legend: 'verde = acima da média de 1 ano · vermelho = abaixo · linha = preço' }),
+        `Calculado do MVRV (Coin Metrics): MVRV ÷ média de 365 dias − 1.${H.length ? ` Passagens a verde (≥ 60 dias): ${H.filter((h) => h.s === 1).map((h) => my(h.t0)).join(', ')}. Passagens a vermelho: ${H.filter((h) => h.s === -1).map((h) => my(h.t0)).join(', ')}.` : ''}${(R.momDivs || []).length ? ` Divergências: ${R.momDivs.map((x) => `${x.type === 'baixa' ? 'de baixa' : 'de alta'} ${my(x.t)}`).join(', ')}.` : ''}`); }
     { const dR = R.rp && P ? (P / R.rp - 1) * 100 : null, dS = R.sth && P ? (P / R.sth - 1) * 100 : null;
-      card(1, 'Preço realizado · o "custo médio" do mercado', usd(R.rp), dS == null ? null : dS >= 0 ? ['zb', 'acima do custo dos compradores recentes'] : ['zw', 'abaixo do custo dos compradores recentes'],
-        `${R.rp ? `Custo médio de <b>todas</b> as moedas: ${usd(R.rp)} — o BTC está ${f2(Math.abs(dR), 0)}% ${dR >= 0 ? 'acima' : '<b>abaixo</b>'}. Nos fundos de ciclo o preço desceu até perto ou abaixo deste valor.` : ''}${R.sth ? `<br>Custo médio dos <b>compradores recentes</b> (moedas com menos de ~5 meses): ${usd(R.sth)} — o BTC está ${f2(Math.abs(dS), 1)}% ${dS >= 0 ? 'acima' : '<b>abaixo</b>'}. ${dS >= 0 ? 'Acima dele os recentes estão em lucro: costuma servir de <b>suporte</b>.' : 'Abaixo dele os recentes estão em prejuízo e tendem a vender quando o preço volta lá: é uma <b>resistência</b>.'}` : '<br><span class="mu">Compradores recentes: sem dados hoje.</span>'}`,
-        ocSpark([{ a: S.price, c: '#90a4ae', w: 1.2, n: 'preço' }, { a: S.rp, c: '#2e7d32', n: 'preço realizado' }, { a: S.sthRP, c: '#ef6c00', dash: 1, n: 'compradores recentes' }], { log: 1, fmt: 'usd', legend: 'preço · realizado (verde) · recentes (laranja)' }), 'Preço realizado = preço ÷ MVRV (Coin Metrics) · recentes: BGeometrics.'); }
-    card(1, 'NUPL · quanto do mercado está em lucro', R.nupl == null ? '—' : f2(R.nupl * 100, 0) + '%', zOf('NUPL'), R.nupl == null ? nd : `${f2(R.nupl * 100, 0)}% do valor do mercado é lucro por realizar. Abaixo de 0 = capitulação (fundos) · 0–25% esperança/medo · 25–50% otimismo · 50–75% confiança · acima de 75% euforia (topos).`,
-      ocSpark([{ a: S.nupl, c: '#1e88e5' }], { fmt: 'pct100', bands: [{ lo: null, hi: 0, c: OCB }, { lo: 0.75, hi: null, c: OCC }], legend: 'verde < 0 · vermelho > 75%' }), 'Calculado do MVRV (1 − 1/MVRV).');
+      const b3 = S.b3 || [], lastB = b3[b3.length - 1], dL = R.lth && P ? (P / R.lth - 1) * 100 : null;
+      card(1, 'Preço realizado · o "custo médio" do mercado', usd(R.rp), R.below3 ? ['zb', 'abaixo das três linhas: zona de fundo'] : dS == null ? null : dS >= 0 ? ['zb', 'acima do custo dos compradores recentes'] : ['zw', 'abaixo do custo dos compradores recentes'],
+        `${R.rp ? `Custo médio de <b>todas</b> as moedas: ${usd(R.rp)} — o BTC está ${f2(Math.abs(dR), 0)}% ${dR >= 0 ? 'acima' : '<b>abaixo</b>'}. Nos fundos de ciclo o preço desceu até perto ou abaixo deste valor.` : ''}${R.sth ? `<br>Custo médio dos <b>compradores recentes</b> (moedas com menos de ~5 meses): ${usd(R.sth)} — o BTC está ${f2(Math.abs(dS), 1)}% ${dS >= 0 ? 'acima' : '<b>abaixo</b>'}. ${dS >= 0 ? 'Acima dele os recentes estão em lucro: costuma servir de <b>suporte</b>.' : 'Abaixo dele os recentes estão em prejuízo e tendem a vender quando o preço volta lá: é uma <b>resistência</b>.'}` : '<br><span class="mu">Compradores recentes: sem dados hoje.</span>'}${R.lth ? `<br>Custo médio dos <b>detentores de longo prazo</b> (moedas paradas há mais de ~5 meses): ${usd(R.lth)} — o BTC está ${f2(Math.abs(dL), 1)}% ${dL >= 0 ? 'acima' : '<b>abaixo</b>'}.` : ''}${R.below3 != null ? `<br>${R.below3 ? `<b>O preço está abaixo das três linhas</b> (custo de todos, dos recentes e dos de longo prazo): quase todos os tipos de investidor estão em prejuízo. Foi assim nos fundos de 2015, 2018–19 e 2022 (zonas cor-de-rosa no gráfico)${lastB ? ` — esta zona dura há ${lastB.days} dias` : ''}.` : `Para ficar abaixo das três linhas (zona cor-de-rosa, a dos fundos de 2015, 2018–19 e 2022) o preço teria de cair mais <b>${f2(Math.abs(R.to3), 1)}%</b>, até ${usd(Math.min(R.rp, R.sth, R.lth))}.`}${b3.length ? ` Zonas nos dados (4 anos): ${b3.filter((x) => x.days >= 3).map((x) => `${ocDt(x.t0)} · ${x.days} dias`).join('; ') || '—'}.` : ''}` : ''}`,
+        ocSpark([{ a: S.price, c: '#90a4ae', w: 1.2, n: 'preço' }, { a: S.rp, c: '#e0a800', n: 'preço realizado (todos)' }, { a: S.sthRP, c: '#e53935', n: 'compradores recentes (STH)' }, { a: S.lthRP, c: '#1e88e5', n: 'longo prazo (LTH)' }], { log: 1, fmt: 'usd', vb: b3.map((x) => ({ t0: x.t0 - 864e5, t1: x.t1 + 864e5, c: OCP })), legend: 'amarelo = todos · vermelho = recentes · azul = longo prazo · rosa = preço abaixo das três' }), 'Preço realizado = preço ÷ MVRV (Coin Metrics) · recentes e longo prazo: BGeometrics (4 anos).'); }
     card(1, '% da oferta em lucro', R.prof == null ? '—' : f2(R.prof, 0) + '%', zOf('% em lucro'), R.prof == null ? nd : `${f2(R.prof, 0)}% de todos os BTC valem hoje mais do que quando foram comprados. Abaixo de ~50% só aconteceu em fundos de ciclo (metade do mercado em prejuízo); acima de 95% é euforia.`,
       ocSpark([{ a: S.inProfit, c: '#43a047' }], { fmt: 'pct', bands: [{ lo: null, hi: 50, c: OCB }, { lo: 95, hi: null, c: OCC }], legend: 'verde < 50% · vermelho > 95%' }), 'Fonte: BGeometrics.');
     card(1, 'Mayer Multiple · preço face à média de 200 dias', f2(R.mayer), zOf('Mayer'), R.mayer == null ? nd : `O BTC está a <b>${f2(R.mayer)}×</b> a sua média de 200 dias. Abaixo de 0,8 marcou zonas de fundo; acima de 2,4 zonas de euforia. Entre 1 e 1,5 é o normal de um mercado saudável.`,
@@ -9121,14 +9307,27 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     card(2, 'SOPR dos compradores recentes · vendem com lucro ou prejuízo?', f2(R.sopr, 3), R.soprSt == null ? null : { capitular: ['zb', 'a capitular'], 'vender com prejuízo': ['zb', 'a vender com prejuízo'], recuperar: ['zb', 'a recuperar (vendedores cansados)'], 'realizar lucros': ['zw', 'a realizar lucros'], normal: ['zn', 'normal'] }[R.soprSt],
       R.sopr == null ? nd : `Média de 7 dias: as moedas recentes que se movem estão a ser vendidas a ${f2(R.sopr, 3)}× o preço a que foram compradas. Abaixo de 1 = vendem com <b>prejuízo</b> (pânico, capitulação). Quando volta a subir acima de 1 depois de estar abaixo, costuma marcar o <b>fim da venda em pânico</b>. Muito acima de 1 = a realizar lucros.`,
       ocSpark([{ a: S.sopr, c: '#00838f' }], { days: 730, bands: [{ lo: null, hi: 1, c: OCB }], legend: 'verde = abaixo de 1 (prejuízo) · 2 anos' }), 'Fonte: BGeometrics (média de 7 dias calculada na app).');
+    { const md = ocUi.rp, Pz = md === 'lth' ? S.rpPL : md === 'sth' ? S.rpPS : S.rpP, Lz = md === 'lth' ? S.rpLL : md === 'sth' ? S.rpLS : S.rpL, dv = R.rpDiv, nm2 = { all: 'todos', lth: 'longo prazo (LTH)', sth: 'curto prazo (STH)' }[md];
+      const bt = `<div class="ocbt">${[['all', 'Todos'], ['lth', 'Longo prazo'], ['sth', 'Curto prazo']].map(([k, lab]) => `<button data-ocrp="${k}" class="${k === md ? 'on' : ''}">${lab}</button>`).join('')}</div>`;
+      const fm = S.rpRaw ? null : 'pct3', vv = (v) => (S.rpRaw ? f2(v, 0) : f2(v, 3) + '%');
+      card(2, 'Lucro e prejuízo realizado · quem vende embolsa ou perde?', R.rpP == null ? '—' : vv(R.rpP), R.rpP == null ? null : R.rpSig === 'topo' ? ['zc', 'muito lucro com o preço a parar: sinal de topo'] : R.rpSig === 'lucro alto' ? ['zw', 'muito lucro a ser realizado'] : R.rpSig === 'capitulação' ? ['zb', 'capitulação: prejuízo muito alto'] : dv ? (dv.type === 'baixa' ? ['zw', 'divergência de baixa'] : ['zb', 'divergência de alta']) : ['zn', 'normal'],
+        bt + (R.rpP == null ? `Sem dados ainda: ${ocErr.rProf || 'a aguardar'}.` : `Cada dia, quem vende BTC embolsa lucro (vendeu acima do preço a que a moeda se mexeu da última vez) ou realiza prejuízo. As barras mostram os dois${S.rpRaw ? '' : ', em % do valor realizado do mercado (assim os ciclos comparam-se, em vez de dólares que crescem sempre)'}, média de 7 dias, com o preço por cima. Hoje: lucro ${vv(R.rpP)}${R.rpPq != null ? ` (mais alto do que ${Math.round(R.rpPq)}% dos dias dos últimos 4 anos)` : ''} · prejuízo ${vv(R.rpL)}${R.rpLq != null ? ` (mais alto do que ${Math.round(R.rpLq)}% dos dias)` : ''}.${R.rpLthSh != null ? ` ${f2(R.rpLthSh, 0)}% do lucro vem dos detentores de longo prazo.` : ''}<br><b>Picos de lucro</b> (sobretudo dos de longo prazo) com o preço a parar de subir = distribuição, típico de topos. <b>Picos de prejuízo</b> = pânico, capitulação, típico de fundos. Também há picos de lucro a meio de um bull market: o sinal de topo é lucro alto <b>e</b> o preço a parar.${dv ? `<br><b>${dv.type === 'baixa' ? '⚠ Divergência de baixa' : '✔ Divergência de alta'}</b>: ${dv.type === 'baixa' ? `o preço fez um topo mais alto (${usd(dv.pR[1])}) mas o pico de lucro foi menor do que o anterior — menos gente a vender com lucro na subida, ou os que tinham lucro já saíram.` : `o preço fez um fundo mais baixo (${usd(dv.pR[1])}) mas o pico de prejuízo foi menor — a capitulação está a esgotar-se.`}` : ''}`),
+        Pz.length ? ocSpark([{ a: Pz, bars: 1, n: `lucro realizado (${nm2})` }, { a: Lz.map(([t, v]) => [t, -v]), bars: 1, n: `prejuízo realizado (${nm2})` }], { days: 1460, zero: 1, px: 1, fmt: fm, marks: dv ? [{ t: dv.t, c: dv.type === 'baixa' ? '#c62828' : '#2e7d32', lab: dv.type === 'baixa' ? '÷ baixa' : '÷ alta' }] : [], legend: `${nm2} · verde = lucro · vermelho = prejuízo · linha = preço` }) : '', 'Fonte: BGeometrics (lucro e prejuízo realizado; curto prazo = total − longo prazo). Normalizado na app pelo valor realizado (Coin Metrics).'); }
+    card(2, 'Longo prazo vs curto prazo · quanto BTC tem cada um', R.supSt == null ? '—' : R.supSt, R.supSt == null ? null : R.supSt === 'acumulação' ? ['zb', 'acumulação: as moedas estão a envelhecer'] : R.supSt === 'distribuição' ? ['zc', 'distribuição: os antigos vendem aos novos'] : ['zn', 'misto'],
+      R.supSt == null ? `Sem dados: ${ocErr.hodl || 'a aguardar'}.` : `<b>Longo prazo</b> (moedas paradas há mais de ~5 meses): ${Math.round(ocLast(S.lthSup)[1]).toLocaleString('pt-PT')} BTC, ${fmtB(R.lth90)} em 90 dias. <b>Curto prazo</b> (moedas que mudaram de mãos nos últimos ~5 meses): ${Math.round(ocLast(S.sthSup)[1]).toLocaleString('pt-PT')} BTC, ${fmtB(R.sth90)} em 90 dias — são ${f2(R.sthShare, 0)}% da oferta${R.sthShareQ != null ? ` (mais do que em ${Math.round(R.sthShareQ)}% dos dias dos últimos 4 anos)` : ''}.<br>É um ciclo de "passar a batata": num <b>bull market</b> os antigos vendem aos novos — a linha azul desce e a rosa sobe; quando a rosa dispara e a azul afunda, os convictos já passaram as moedas a quem chegou tarde (fase final do bull). Num <b>bear market</b> quase ninguém vende, as moedas "envelhecem" e passam para o longo prazo — azul a subir, rosa a descer: acumulação.<br><span class="mu">A linha azul vem sempre com ~5 meses de atraso (quem compra hoje só conta como longo prazo daqui a 5 meses); a rosa reage mais depressa.</span>`,
+      S.lthSup.length ? ocSpark([{ a: S.lthSup, c: '#1e88e5', own: 1, n: 'longo prazo (LTH)' }, { a: S.sthSup, c: '#d81b60', own: 1, n: 'curto prazo (STH)' }], { days: 1460, px: 1, fmt: 'btc', legend: 'azul = longo prazo · rosa = curto prazo · linha = preço (cada uma na sua escala)' }) : '', 'Fonte: BGeometrics (HODL waves: curto prazo = moedas com menos de ~6 meses, perto dos 155 dias da Glassnode).');
     card(2, 'Fear & Greed · medo ou ganância', R.fng == null ? '—' : Math.round(R.fng), R.fng == null ? null : R.fng < 25 ? ['zb', 'medo extremo'] : R.fng < 45 ? ['zb', 'medo'] : R.fng < 55 ? ['zn', 'neutro'] : R.fng < 75 ? ['zw', 'ganância'] : ['zc', 'ganância extrema'],
       R.fng == null ? nd : `De 0 (medo extremo) a 100 (ganância extrema), juntando volatilidade, volume, redes sociais e dominância. É um indicador <b>contrário</b>: o medo extremo aparece perto de fundos e a ganância extrema perto de topos — mas pode ficar muito tempo no extremo.`,
       ocSpark([{ a: S.fng, c: '#fb8c00' }], { days: 365, fmt: 'int', bands: [{ lo: null, hi: 25, c: OCB }, { lo: 75, hi: null, c: OCC }], legend: 'verde < 25 · vermelho > 75 · 1 ano' }), 'Fonte: alternative.me.');
     // ---- 3 · Compradores
-    { const jump = R.wB30 != null && Math.abs(R.wB30) > 30000 && R.wB7 != null && Math.abs(R.wB7) > Math.abs(R.wB30) * 0.5, lA = ocLast(S.A);
-      card(3, 'Baleias · carteiras de 1 000 a 10 000 BTC', fmtB(R.wA30), R.wA30 == null ? null : R.wA30 > 20000 ? ['zb', 'a acumular'] : R.wA30 < -20000 ? ['zc', 'a distribuir'] : R.wA30 > 5000 ? ['zb', 'a comprar, sem força'] : R.wA30 < -5000 ? ['zw', 'a vender, sem força'] : ['zn', 'sem grande mudança'],
-        !lA ? nd : `<b>Investidores grandes</b> (1 000 a 10 000 BTC): ${fmtB(R.wA30)} em 30 dias · ${fmtB(ocChg(S.A, 90))} em 90 dias. Têm ${Math.round(lA[1]).toLocaleString('pt-PT')} BTC.${R.wB30 != null ? `<br><b>≥ 10 000 BTC</b> (sobretudo exchanges, ETF e custodiantes): ${fmtB(R.wB30)} em 30 dias.${jump ? ` <span style="color:#e65100"><b>⚠ Salto brusco esta semana (${fmtB(R.wB7)}):</b> provável movimento de exchange ou custódia — não é compra nem venda de mercado.</span>` : ''}` : ''}<br><span class="mu">Uma carteira que muda de grupo leva o saldo todo: lê como pista, junto com o resto.</span>`,
-        ocSpark([{ a: S.A, c: '#00897b', n: 'baleias 1 000–10 000' }], { days: 730, fmt: 'btc', legend: 'BTC nas carteiras de 1 000 a 10 000 · 2 anos' }), 'Fonte: BGeometrics.'); }
+    { const lv = ocUi.wl, a = S.coh[lv] || [], c = R.coh[lv], g = c && c.sig, lvT = `≥ ${lv.toLocaleString('pt-PT')} BTC`;
+      const bt = `<div class="ocbt">${[10, 100, 1000, 10000].map((x) => `<button data-ocwl="${x}" class="${x === lv ? 'on' : ''}">≥ ${x.toLocaleString('pt-PT')} BTC</button>`).join('')}</div>`;
+      const z = !c ? null : g && g.sig === 'dist' ? ['zc', 'a vender com o preço a subir'] : g && g.sig === 'acc' ? ['zb', 'a comprar com o preço a descer'] : c.c30 > 0 ? ['zb', 'a comprar'] : c.c30 < 0 ? ['zw', 'a vender'] : ['zn', 'sem mudança'];
+      const sgT = !g || !g.sig ? '' : g.sig === 'dist' ? `<br><b>⚠ Divergência: o preço subiu ${f2(g.pc30, 0)}% em 30 dias e este grupo vendeu.</b> Os grandes a distribuir com o preço a subir costuma anunciar o fim de um bull market.` : g.sig === 'acc' ? `<br><b>✔ Divergência a favor: o preço caiu ${f2(Math.abs(g.pc30), 0)}% em 30 dias e este grupo comprou.</b> Os grandes a acumular com o preço a descer costuma preparar o próximo bull market.` : g.sig === 'subir com compras' ? '<br>Preço a subir com este grupo a comprar: confirma a subida.' : '<br>Preço a cair com este grupo a vender: confirma a descida.';
+      const jT = g && g.jumps.length ? ` <span style="color:#e65100">⚠ Salto anormal num só dia (${g.jumps.map(([t, v]) => `${new Date(t).toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit' })}: ${fmtB(v)}`).join('; ')}): provável movimento interno de exchange ou custódia, não compra nem venda de mercado.</span>` : '';
+      card(3, 'Carteiras grandes · estão a comprar ou a vender?', c ? fmtB(c.c30) : '—', z,
+        bt + (!c ? (a.length ? nd : `Sem dados ainda: ${ocErr.w10 || ocErr.w100 || ocErr.w1k || ocErr.w10k || 'a BGeometrics dá no máximo 10 pedidos por hora, os grupos chegam aos poucos'}.`) : `Carteiras com <b>${lvT}</b> guardam ${Math.round(c.now).toLocaleString('pt-PT')} BTC. Em 30 dias ${c.c30 >= 0 ? 'compraram' : 'venderam'} <b>${fmtB(c.c30).replace(/^[+−]/, '')}</b> · 7 dias ${fmtB(c.c7)} · 90 dias ${fmtB(c.c90)}.${g && g.streak && g.flowSign ? ` Estão a ${g.flowSign > 0 ? 'comprar' : 'vender'} há <b>${g.streak} dias</b> seguidos (média de 7 dias).` : ''}${sgT}${jT}<br><span class="mu">Conta o BTC guardado, não o número de carteiras: uma carteira de 1 milhão pesa mais do que mil pequenas. Uma carteira não é uma pessoa e as exchanges e ETF têm carteiras enormes — os grupos de 10 a 1 000 BTC são os mais limpos; o ≥ 10 000 é sobretudo exchanges, ETF e custodiantes.</span>`),
+        ocSpark([{ a: ocFlow(a, 7), bars: 1, n: `${lvT}: compra/venda por dia` }], { days: 1460, zero: 1, sym: 1, px: 1, fmt: 'btc', legend: `${lvT} · verde = compram · vermelho = vendem · linha = preço` }), 'Fonte: BGeometrics (BTC guardado por tamanho de carteira; barras = variação média por dia, 7 dias).'); }
     card(3, 'ETF de BTC · fluxos', fmtB(R.etf30), R.etf30 == null ? null : R.etf30 > 20000 ? ['zb', 'a entrar com força'] : R.etf30 > 5000 ? ['zb', 'a entrar'] : R.etf30 < -20000 ? ['zc', 'a sair com força'] : R.etf30 < -5000 ? ['zw', 'a sair'] : ['zn', 'parados'],
       R.etf30 == null ? nd : `Nos últimos 30 dias os ETF de BTC ${R.etf30 >= 0 ? 'compraram' : 'venderam'} <b>${fmtB(R.etf30).replace(/^[+−]/, '')}</b> (7 dias: ${fmtB(R.etf7)}). Os ETF são hoje um dos maiores compradores do mercado: entradas fortes = procura institucional; saídas = os institucionais a reduzir.`,
       ocSpark([{ a: S.etf, bars: 1, n: 'fluxo do dia' }], { days: 90, zero: 1, fmt: 'btc', legend: 'entradas (verde) e saídas (vermelho) por dia · 90 dias' }), 'Fonte: BGeometrics.');
@@ -9148,6 +9347,9 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     card(4, 'Long/short · traders grandes contra todos', R.lsTop == null ? '—' : f2(R.lsTop, 2), R.lsTop == null || R.lsAll == null ? null : R.lsAll > 1.5 && R.lsTop < 1 ? ['zc', 'pequenos long, grandes short'] : R.lsAll < 0.8 && R.lsTop > 1 ? ['zb', 'pequenos short, grandes long'] : ['zn', 'alinhados'],
       R.lsTop == null ? nd : `Posições dos <b>maiores traders</b>: ${f2(R.lsTop, 2)} long por cada short. ${R.lsAll != null ? `<b>Todas as contas</b>: ${f2(R.lsAll, 2)}.` : ''} Quando os pequenos estão muito long e os grandes não, o mercado costuma ir contra os pequenos (e ao contrário). Acima de 1 = mais long que short.`,
       ocSpark([{ a: S.lsTop, c: '#3949ab', n: 'maiores traders' }, { a: S.lsAll, c: '#90a4ae', dash: 1, n: 'todas as contas' }], { days: 30, legend: 'grandes (azul) · todas as contas (cinza) · 30 dias' }), 'Fonte: Binance Futures.');
+    card(4, 'Volume taker · quem compra e quem vende a mercado', R.tk7 == null ? '—' : sg(R.tk7, 1) + '%', R.tk7 == null ? null : R.tk7 > 3 ? ['zb', 'compradores agressivos'] : R.tk7 < -3 ? ['zw', 'vendedores agressivos'] : ['zn', 'equilibrado'],
+      R.tk7 == null ? nd : `Nos futuros de BTC da Binance, nos últimos 7 dias, quem <b>compra a mercado</b> (aceita o preço de quem vende, por pressa) contra quem <b>vende a mercado</b>: saldo de ${sg(R.tk7, 1)}% do volume (hoje: ${f2(R.tkR, 2)} de compra por cada 1 de venda). Positivo = compradores agressivos a empurrar o preço; negativo = vendedores agressivos. É dia a dia e tem muito ruído: serve o Swing e o Day trade, não o Longo prazo. Inclui toda a gente, pequenos e grandes, e posições alavancadas.`,
+      ocSpark([{ a: S.takerNet, bars: 1, n: 'saldo compra − venda' }], { days: 30, zero: 1, sym: 1, px: 1, fmt: 'pct', legend: 'verde = compram mais · vermelho = vendem mais · linha = preço · 30 dias' }), 'Fonte: Binance Futures (só dá 30 dias). Dado de mercado, não on-chain.');
     { const O = S.opt, hS = S.optH.filter((x) => x[1].skew != null).map(([t, v]) => [t, v.skew]);
       card(4, 'Opções · medo de queda ou euforia?', R.skew == null ? '—' : (R.skew >= 0 ? '+' : '−') + f2(Math.abs(R.skew), 1) + ' pts', R.optSt == null ? null : { 'medo forte de queda': ['zb', 'medo forte de queda'], 'proteção contra quedas cara': ['zw', 'proteção contra quedas cara'], 'euforia (calls caras)': ['zc', 'euforia (calls caras)'], neutro: ['zn', 'neutro'] }[R.optSt],
         !O ? nd : `Nas opções da <b>Deribit</b> (o maior mercado de opções de BTC): ${R.skew != null ? `uma proteção contra uma queda de 10% custa <b>${f2(Math.abs(R.skew), 1)} pontos de volatilidade ${R.skew >= 0 ? 'a mais' : 'a menos'}</b> do que uma aposta numa subida de 10% (vencimento de ${ocDt(O.skExp)}). ` : ''}${O.pc != null ? `Put/call (contratos abertos): <b>${f2(O.pc, 2)}</b> — ${f2(O.pc, 2)} puts (apostas/proteção na descida) por cada call. ` : ''}${O.pcv != null ? `Nas últimas 24 h: ${f2(O.pcv, 2)}.` : ''}<br>Skew positivo = o mercado <b>paga para se proteger de quedas</b> (medo); muito positivo costuma aparecer em pânicos, perto de fundos — lê-se ao contrário, como o Fear & Greed. Skew negativo = as calls estão caras: euforia, típico de topos.`,
@@ -9164,7 +9366,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     const tags = tag('Ciclo', R.cyc, ['barato', 'a ficar barato'], ['caro', 'a ficar caro', 'topo (Pi Cycle)']) + tag('Vendedores', R.sell, ['a capitular', 'cansados', 'medo extremo'], ['euforia']) + tag('Compradores', R.buy, ['a comprar', 'a comprar, sem força'], ['a vender', 'a vender, sem força']) + tag('Alavancagem', R.lev, ['shorts alavancados', 'desalavancado (limpeza)'], ['longs alavancados']);
     const G = (g, t, sub) => groups[g].length ? `<h3 style="margin:22px 0 4px;font-family:Newsreader, Georgia, serif;font-size:22px">${t}</h3><div class="mu small">${sub}</div><div class="ocg">${groups[g].join('')}</div>` : '';
     const help = `<div style="margin-top:22px"><button data-ochelp="1">${settings.ocHelp ? '▾' : '▸'} Como ler isto</button>${settings.ocHelp ? `<div class="ocsum" style="margin-top:8px">
-      <b>As quatro perguntas.</b> 1) <b>Ciclo</b> — o BTC está barato ou caro face ao que os donos pagaram? (MVRV, NUPL, preço realizado, % em lucro, Mayer, 200 semanas, Puell, Pi Cycle) — e o <b>ciclo de 4 anos</b> diz em que altura do calendário dos halvings estamos. 2) <b>Vendedores</b> — quem tinha de vender já vendeu? (SOPR dos recentes, Fear & Greed). 3) <b>Compradores</b> — quem está a comprar? (baleias, ETF, stablecoins, Coinbase Premium). 4) <b>Alavancagem e opções</b> — o mercado está inclinado demais para um lado? (funding, open interest, long/short, skew das opções, volatilidade esperada, max pain).<br>
+      <b>As quatro perguntas.</b> 1) <b>Ciclo</b> — o BTC está barato ou caro face ao que os donos pagaram? (MVRV, MVRV Momentum, preço realizado e as três linhas de custo, % em lucro, Mayer, 200 semanas, Puell, Pi Cycle) — e o <b>ciclo de 4 anos</b> diz em que altura do calendário dos halvings estamos. 2) <b>Vendedores</b> — quem tinha de vender já vendeu? (SOPR dos recentes, lucro e prejuízo realizado, longo prazo vs curto prazo, Fear & Greed). 3) <b>Compradores</b> — quem está a comprar? (carteiras grandes por nível, ETF, stablecoins, Coinbase Premium). 4) <b>Alavancagem e opções</b> — o mercado está inclinado demais para um lado? (funding, open interest, long/short, volume taker, skew das opções, volatilidade esperada, max pain).<br>
       <b>Fundo de ciclo</b> = barato + vendedores cansados (medo extremo, SOPR a voltar acima de 1) + compradores a aparecer. Barato <i>sem</i> compradores costuma ser a fase final da queda: os ressaltos falham mais.<br>
       <b>Topo de ciclo</b> = caro + euforia + ETF e baleias a vender + funding muito positivo; o Pi Cycle a cruzar confirma.<br>
       <b>Swing</b>: muitos longs alavancados (funding alto, open interest a subir) junto a uma resistência = risco de queda rápida; muitos shorts junto a um suporte = risco de subida rápida.<br>
@@ -9242,6 +9444,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
       case 'bn': return '$' + f2(v / 1e9, ax ? 0 : 1) + ' mM';
       case 'fund': return f2(v * 100, ax ? 3 : 4) + '%';
       case 'pctS': return Math.abs(v) < 1e-9 ? '0%' : (v >= 0 ? '+' : '−') + f2(Math.abs(v), ax ? 2 : 3) + '%';
+      case 'pct3': return (v < 0 ? '−' : '') + f2(Math.abs(v), ax ? 2 : 3) + '%';
       case 'pts': return f2(v, 1) + (ax ? '' : ' pts');
       case 'x': return '×' + f2(v, v < 10 ? 2 : 1);
       default: return Math.abs(v) >= 1e4 ? cp(v) : f2(v, Math.abs(v) < 10 ? 3 : 1);
@@ -9254,7 +9457,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     const RG = c.o.noRange ? [] : [[30, '30 dias'], [90, '3 meses'], [365, '1 ano'], [730, '2 anos'], [1460, '4 anos'], [0, 'Tudo']].filter(([d]) => d === 0 || d < spanD * 0.97);
     const want = c.o.days || 1460, pick = RG.find(([d]) => d && d >= want);
     const h3 = cardEl && cardEl.querySelector('h3'), tx = cardEl && cardEl.querySelector('.t'), ks = cardEl ? [...cardEl.querySelectorAll(':scope > .k')].map((k) => k.innerHTML) : [];
-    ocBigSt = { c, lines, tMin, tMax, RG, days: pick ? pick[0] : 0, px: false, title: h3 ? h3.innerHTML : '', txt: tx ? tx.innerHTML : '', key: ks.join('<br>') };
+    ocBigSt = { c, lines, tMin, tMax, RG, days: pick ? pick[0] : 0, px: !!c.o.px, title: h3 ? h3.innerHTML : '', txt: tx ? tx.innerHTML : '', key: ks.join('<br>') };
     let m = $('#ocBig');
     if (!m) { m = document.createElement('div'); m.id = 'ocBig'; document.body.appendChild(m); m.addEventListener('click', (e) => { if (e.target === m) ocCloseBig(); }); }
     m.style.display = 'flex'; ocBigRender();
@@ -9277,17 +9480,21 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     const t1 = st.tMax, t0 = st.days ? t1 - st.days * 864e5 : st.tMin;
     const pts = st.lines.map((l) => ({ ...l, a: l.a.filter(([t]) => t >= t0 && t <= t1) })).filter((l) => l.a.length);
     const tr = (v) => (o.log ? Math.log(Math.max(v, 1e-9)) : v), un = (y) => (o.log ? Math.exp(y) : y);
-    let lo = Infinity, hi = -Infinity; for (const l of pts) for (const [, v] of l.a) { lo = Math.min(lo, tr(v)); hi = Math.max(hi, tr(v)); }
+    let lo = Infinity, hi = -Infinity; for (const l of pts) if (!l.own) for (const [, v] of l.a) { lo = Math.min(lo, tr(v)); hi = Math.max(hi, tr(v)); }
+    const allOwn = pts.length && pts.every((l) => l.own); if (allOwn) { lo = 0; hi = 1; }
     if (o.zero || pts.some((l) => l.bars)) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
+    if (o.sym && o.zero && !allOwn) { const mm = Math.max(Math.abs(lo), Math.abs(hi)); lo = -mm; hi = mm; }
     if (!isFinite(lo)) { cw.insertAdjacentHTML('beforeend', '<p class="mu">Sem dados neste período.</p>'); return; }
     const pad = (hi - lo) * 0.06 || 1; lo -= pad; hi += pad;
     const X = (t) => ml + ((t - t0) / (t1 - t0 || 1)) * pw, Y = (v) => mt + ph - ((tr(v) - lo) / (hi - lo)) * ph;
+    for (const l of pts) if (l.own) { let a = Infinity, b = -Infinity; for (const [, v] of l.a) { a = Math.min(a, v); b = Math.max(b, v); } const pp = (b - a) * 0.08 || 1; a -= pp; b += pp; l.Y = (v) => mt + ph - ((v - a) / (b - a)) * ph; }
     let s = `<svg width="${W}" height="${H}" style="display:block;touch-action:pan-y">`;
     for (const b of o.bands || []) { const ya = b.hi == null ? mt : Y(b.hi), yb = b.lo == null ? mt + ph : Y(b.lo); const y1 = Math.max(mt, Math.min(ya, yb)), y2 = Math.min(mt + ph, Math.max(ya, yb)); if (y2 > y1) s += `<rect x="${ml}" y="${y1.toFixed(1)}" width="${pw}" height="${(y2 - y1).toFixed(1)}" fill="${b.c}"/>`; }
     // grelha do eixo Y (à direita)
     const yt = [];
     if (o.log) { const a = un(lo), b = un(hi); for (let k = Math.floor(Math.log10(a)) - 1; k <= Math.ceil(Math.log10(b)); k++) for (const mu of [1, 2, 5]) { const v = mu * 10 ** k; if (v >= a && v <= b) yt.push(v); } while (yt.length > 9) yt.splice(0, yt.length, ...yt.filter((_, i) => i % 2 === 0)); }
     else { const rg = hi - lo, raw = rg / 5, p10 = 10 ** Math.floor(Math.log10(raw)), stp = [1, 2, 2.5, 5, 10].map((x) => x * p10).find((x) => x >= raw) || raw; for (let v = Math.ceil(lo / stp) * stp; v <= hi; v += stp) yt.push(Math.abs(v) < stp * 1e-6 ? 0 : v); }
+    if (allOwn) yt.length = 0;
     for (const v of yt) { const y = Y(v).toFixed(1); s += `<line x1="${ml}" x2="${ml + pw}" y1="${y}" y2="${y}" stroke="rgba(128,128,128,.18)"/><text x="${ml + pw + 6}" y="${(+y + 4).toFixed(1)}" font-size="11" fill="currentColor" opacity=".65">${ocFmtV(v, fmt, 1)}</text>`; }
     if (o.zero) s += `<line x1="${ml}" x2="${ml + pw}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" stroke="rgba(128,128,128,.6)" stroke-dasharray="3 3"/>`;
     // eixo X
@@ -9297,18 +9504,20 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     else if (spanD > 100) { const stp = Math.max(1, Math.ceil(spanD / 30 / 7)); const d = new Date(t0); let y = d.getUTCFullYear(), mo = d.getUTCMonth() + 1; for (;;) { if (mo > 11) { y++; mo -= 12; } const t = Date.UTC(y, mo, 1); if (t > t1) break; xt.push([t, new Date(t).toLocaleDateString('pt-PT', { month: 'short', year: '2-digit' })]); mo += stp; } }
     else { const stp = Math.max(1, Math.round(spanD / 6)); for (let t = t0 + stp * 864e5 / 2; t < t1; t += stp * 864e5) xt.push([t, new Date(t).toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit' })]); }
     for (const [t, lab] of xt) { const x = X(t); if (x < ml + 12 || x > ml + pw - 12) continue; s += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${mt}" y2="${mt + ph}" stroke="rgba(128,128,128,.12)"/><text x="${x.toFixed(1)}" y="${H - 6}" font-size="11" text-anchor="middle" fill="currentColor" opacity=".65">${lab}</text>`; }
+    for (const b of o.vb || []) { const x1 = X(Math.max(b.t0, t0)), x2 = X(Math.min(b.t1, t1)); if (x2 > x1) s += `<rect x="${x1.toFixed(1)}" y="${mt}" width="${Math.max(1.5, x2 - x1).toFixed(1)}" height="${ph}" fill="${b.c}"/>`; }
     if (!o.xDays) for (const h of OC_HALV) if (h > t0 && h < t1) { const x = X(h).toFixed(1); s += `<line x1="${x}" x2="${x}" y1="${mt}" y2="${mt + ph}" stroke="#ef6c00" stroke-opacity=".55" stroke-dasharray="4 4"/><text x="${(+x + 3).toFixed(1)}" y="${mt + 11}" font-size="10" fill="#ef6c00">halving</text>`; }
     // preço do BTC em fundo (escala própria, logarítmica)
     let pxA = null;
-    if (canPx && st.px) { pxA = price.filter(([t]) => t >= t0 && t <= t1); if (pxA.length > 1) { let a = Infinity, b = -Infinity; for (const [, v] of pxA) { a = Math.min(a, Math.log(v)); b = Math.max(b, Math.log(v)); } const pp = (b - a) * 0.06 || 1; a -= pp; b += pp; const PY = (v) => mt + ph - ((Math.log(v) - a) / (b - a)) * ph; const sp = Math.max(1, Math.floor(pxA.length / 1500)); s += `<polyline fill="none" stroke="rgba(128,128,128,.55)" stroke-width="1.3" points="${pxA.filter((_, i) => i % sp === 0 || i === pxA.length - 1).map(([t, v]) => X(t).toFixed(1) + ',' + PY(v).toFixed(1)).join(' ')}"/>`; } else pxA = null; }
+    if (canPx && st.px) { pxA = price.filter(([t]) => t >= t0 && t <= t1); if (pxA.length > 1) { let a = Infinity, b = -Infinity; for (const [, v] of pxA) { a = Math.min(a, Math.log(v)); b = Math.max(b, Math.log(v)); } const pp = (b - a) * 0.06 || 1; a -= pp; b += pp; const PY = (v) => mt + ph - ((Math.log(v) - a) / (b - a)) * ph; const sp = Math.max(1, Math.floor(pxA.length / 1500)); s += `<polyline fill="none" stroke="${o.px ? 'currentColor' : 'rgba(128,128,128,.55)'}" stroke-opacity="${o.px ? 0.8 : 1}" stroke-width="1.3" points="${pxA.filter((_, i) => i % sp === 0 || i === pxA.length - 1).map(([t, v]) => X(t).toFixed(1) + ',' + PY(v).toFixed(1)).join(' ')}"/>`; } else pxA = null; }
     for (const l of pts) {
-      if (l.bars) { const bw = Math.max(1, pw / l.a.length - 0.6); for (const [t, v] of l.a) { const y0 = Y(0), y = Y(v); s += `<rect x="${(X(t) - bw / 2).toFixed(1)}" y="${Math.min(y, y0).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0.6, Math.abs(y - y0)).toFixed(1)}" fill="${v >= 0 ? '#2e7d32' : '#c62828'}"/>`; } continue; }
-      const sp = Math.max(1, Math.floor(l.a.length / 1500)); s += `<polyline fill="none" stroke="${l.c}" stroke-width="${(l.w || 1.4) + 0.3}" ${l.dash ? 'stroke-dasharray="4 3"' : ''} points="${l.a.filter((_, i) => i % sp === 0 || i === l.a.length - 1).map(([t, v]) => X(t).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ')}"/>`;
+      if (l.bars) { const bw = Math.max(1, pw / l.a.length - 0.6); for (const [t, v] of l.a) { const y0 = Y(0), y = Y(v); s += `<rect x="${(X(t) - bw / 2).toFixed(1)}" y="${Math.min(y, y0).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0.6, Math.abs(y - y0)).toFixed(1)}" fill="${v >= 0 ? (l.pos || '#2e7d32') : (l.neg || '#c62828')}"/>`; } continue; }
+      const sp = Math.max(1, Math.floor(l.a.length / 1500)), YY = l.Y || Y; s += `<polyline fill="none" stroke="${l.c}" stroke-width="${(l.w || 1.4) + 0.3}" ${l.dash ? 'stroke-dasharray="4 3"' : ''} points="${l.a.filter((_, i) => i % sp === 0 || i === l.a.length - 1).map(([t, v]) => X(t).toFixed(1) + ',' + YY(v).toFixed(1)).join(' ')}"/>`;
     }
+    for (const mk of o.marks || []) if (mk.t >= t0 && mk.t <= t1) { const x = X(mk.t).toFixed(1); s += `<line x1="${x}" x2="${x}" y1="${mt}" y2="${mt + ph}" stroke="${mk.c}" stroke-width="1.5" stroke-dasharray="4 3"/><text x="${(+x + 3).toFixed(1)}" y="${mt + 22}" font-size="10.5" font-weight="600" fill="${mk.c}">${mk.lab || ''}</text>`; }
     s += `<line class="hx" x1="0" x2="0" y1="${mt}" y2="${mt + ph}" stroke="currentColor" stroke-opacity=".45" stroke-dasharray="3 3" style="display:none"/>${pts.map((l, i) => `<circle class="hd" data-i="${i}" r="3.5" fill="${l.bars ? '#555' : l.c}" style="display:none"/>`).join('')}<rect x="${ml}" y="${mt}" width="${pw}" height="${ph}" fill="transparent" class="hz"/></svg>`;
     cw.insertAdjacentHTML('beforeend', s);
     const nm = (l) => l.n || (st.title.replace(/<[^>]+>/g, '').split(' · ')[0]);
-    m.querySelector('.lg').innerHTML = pts.filter((l) => !l.bars).map((l) => `<span><span style="display:inline-block;width:14px;height:3px;background:${l.c};vertical-align:middle;margin-right:4px"></span>${nm(l)}</span>`).join('') + (pxA ? '<span><span style="display:inline-block;width:14px;height:3px;background:rgba(128,128,128,.55);vertical-align:middle;margin-right:4px"></span>preço do BTC (escala própria)</span>' : '') + (o.legend && !o.xDays ? `<span>${o.legend}</span>` : '');
+    m.querySelector('.lg').innerHTML = pts.filter((l) => !l.bars).map((l) => `<span><span style="display:inline-block;width:14px;height:3px;background:${l.c};vertical-align:middle;margin-right:4px"></span>${nm(l)}</span>`).join('') + (pxA ? '<span><span style="display:inline-block;width:14px;height:3px;background:' + (o.px ? 'currentColor' : 'rgba(128,128,128,.55)') + ';vertical-align:middle;margin-right:4px"></span>preço do BTC (escala própria)</span>' : '') + (o.legend && !o.xDays ? `<span>${o.legend}</span>` : '');
     // passar o rato / o dedo: data e valores
     const svg = cw.querySelector('svg'), tip = cw.querySelector('.tip'), hx = svg.querySelector('.hx'), dots = svg.querySelectorAll('.hd');
     const near = (a, t) => { let l = 0, r = a.length - 1; while (r - l > 1) { const md = (l + r) >> 1; if (a[md][0] < t) l = md; else r = md; } return Math.abs(a[l][0] - t) <= Math.abs(a[r][0] - t) ? a[l] : a[r]; };
@@ -9316,7 +9525,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
       const rc = svg.getBoundingClientRect(), x = e.clientX - rc.left; if (x < ml || x > ml + pw) return hide();
       const t = t0 + ((x - ml) / pw) * (t1 - t0); let rows = [], tRef = null;
       pts.forEach((l, i) => { const p = near(l.a, t), d = dots[i]; if (Math.abs(p[0] - t) > Math.max(3 * 864e5, (t1 - t0) / 60)) { d.style.display = 'none'; return; } if (tRef == null) tRef = p[0];
-        d.setAttribute('cx', X(p[0]).toFixed(1)); d.setAttribute('cy', Y(p[1]).toFixed(1)); d.style.display = '';
+        d.setAttribute('cx', X(p[0]).toFixed(1)); d.setAttribute('cy', (l.Y || Y)(p[1]).toFixed(1)); d.style.display = '';
         rows.push(`<span style="color:${l.bars ? (p[1] >= 0 ? '#66bb6a' : '#ef5350') : l.c}">●</span> ${nm(l)}: <b>${ocFmtV(p[1], fmt)}</b>${l.h0 ? ` <span style="opacity:.7">(${new Date(l.h0 + p[0]).toLocaleDateString('pt-PT')})</span>` : ''}`); });
       if (tRef == null) return hide();
       if (pxA) { const p = near(pxA, tRef); rows.push(`<span style="opacity:.7">●</span> preço do BTC: <b>${usd(p[1])}</b>`); }
@@ -9331,10 +9540,10 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
   function ocNarr(R) {
     const out = [], P = R.price;
     const n = R.cycN || 0, conf = n >= 5 ? 'confiança boa' : n >= 3 ? 'confiança média' : 'confiança baixa (poucos dados)';
-    out.push(`<b>Ciclo:</b> ${R.cyc == null ? 'sem dados suficientes.' : `${R.cycParts.length} métricas de valor dão <b>${R.cyc}</b> (${R.cycParts.map(([k, v]) => `${k} ${v > 0 ? '🟢' : v < 0 ? '🔴' : '⚪'}`).join(' · ')}) — ${conf}.`} ${R.mvrv != null && R.mvrv < 1 ? `O preço está abaixo do custo médio de todos os detentores (${usd(R.rp)}): a maioria do mercado está em prejuízo, como nos fundos de 2015, 2018/19 e 2022.` : ''} ${R.w200 != null && R.w200 < 1.15 ? `Está perto da média de 200 semanas (${usd(R.ma200w)}), o "chão" histórico dos ciclos.` : ''} ${R.pi != null && R.pi > 0.9 ? '<b>O Pi Cycle está perto de cruzar ou cruzou: aviso de topo.</b>' : ''} ${R.cy && R.cy.cur ? `<b>Calendário do ciclo de 4 anos:</b> ${R.cy.phrase}.` : ''}`);
-    out.push(`<b>Vendedores:</b> ${R.sell == null ? 'sem dados.' : { 'a capitular': `os compradores recentes estão a vender com prejuízo${R.fng != null ? ` e o sentimento está em ${Math.round(R.fng)} (medo)` : ''} — é a fase de capitulação. Ainda há vendedores a sair; o fim costuma ver-se quando o SOPR volta acima de 1.`, cansados: 'o SOPR dos recentes voltou acima de 1 depois de estar abaixo: a venda em pânico parece ter acabado (os vendedores cansaram-se). Historicamente é um bom sinal depois de uma queda grande.', 'medo extremo': `o medo está extremo (${Math.round(R.fng)}) — indicador contrário, aparece perto de fundos, mas pode durar.`, euforia: 'há euforia (ganância alta e lucros a serem realizados) — típico de zonas de topo.', normal: 'sem sinais extremos de pânico nem de euforia.' }[R.sell]}${R.sth && P ? ` Os compradores recentes pagaram em média ${usd(R.sth)}: ${P < R.sth ? `com o preço ${f2((1 - P / R.sth) * 100, 0)}% abaixo, esse preço é uma <b>resistência</b> (muitos vão querer sair "a zeros" lá)` : 'com o preço acima, esse preço é <b>suporte</b>'}.` : ''}`);
-    out.push(`<b>Compradores:</b> ${R.buy == null ? 'sem dados.' : `<b>${R.buy}</b>.`} ${R.wA30 != null ? `Baleias de 1 000–10 000 BTC: ${fmtB(R.wA30)} em 30 dias.` : ''} ${R.etf30 != null ? `ETF: ${fmtB(R.etf30)} em 30 dias.` : ''} ${R.st30 != null ? `Stablecoins: ${sg(R.st30, 1)}% em 30 dias.` : ''} ${R.cbp7 != null ? `Coinbase Premium (7 dias): ${sg(R.cbp7, 3)}% — ${R.cbp7 > 0.03 ? 'os americanos estão a comprar' : R.cbp7 < -0.03 ? 'os americanos estão a vender' : 'sem pressão clara dos americanos'}.` : ''} ${R.wB30 != null && Math.abs(R.wB30) > 30000 ? '(O movimento grande das carteiras ≥ 10 000 BTC foi posto de parte: é sobretudo exchanges e ETF.)' : ''}`);
-    out.push(`<b>Alavancagem:</b> ${R.lev == null ? 'sem dados.' : { 'longs alavancados': 'há longs alavancados em excesso (funding alto e/ou open interest a subir): se o preço falhar uma resistência, pode haver uma <b>cascata de liquidações para baixo</b>.', 'shorts alavancados': 'o funding está negativo — os shorts estão a pagar: muitas apostas na descida. Se o preço subir, pode haver uma <b>subida brusca</b> (short squeeze).', 'desalavancado (limpeza)': 'o open interest caiu forte: muitas posições foram fechadas ou liquidadas. O mercado está mais "limpo", o que costuma dar movimentos mais sólidos a seguir.', normal: 'sem excessos de alavancagem para nenhum lado.' }[R.lev]}${R.optSt ? ` Nas opções: ${{ 'medo forte de queda': `<b>medo forte de queda</b> (skew ${f2(R.skew, 1)} pts) — o mercado está a pagar caro para se proteger; historicamente aparece perto de fundos.`, 'proteção contra quedas cara': `a proteção contra quedas está cara (skew ${f2(R.skew, 1)} pts): há cautela.`, 'euforia (calls caras)': `as calls estão caras (skew ${f2(R.skew, 1)} pts): euforia, típico de topos.`, neutro: 'sem medo nem euforia (skew neutro).' }[R.optSt]}` : ''}${R.dvol != null && R.dvol < 40 ? ` A volatilidade esperada está muito baixa (DVOL ${f2(R.dvol, 0)}%): costuma vir um movimento forte.` : ''}`);
+    out.push(`<b>Ciclo:</b> ${R.cyc == null ? 'sem dados suficientes.' : `${R.cycParts.length} métricas de valor dão <b>${R.cyc}</b> (${R.cycParts.map(([k, v]) => `${k} ${v > 0 ? '🟢' : v < 0 ? '🔴' : '⚪'}`).join(' · ')}) — ${conf}.`} ${R.mvrv != null && R.mvrv < 1 ? `O preço está abaixo do custo médio de todos os detentores (${usd(R.rp)}): a maioria do mercado está em prejuízo, como nos fundos de 2015, 2018/19 e 2022.` : ''} ${R.w200 != null && R.w200 < 1.15 ? `Está perto da média de 200 semanas (${usd(R.ma200w)}), o "chão" histórico dos ciclos.` : ''} ${R.pi != null && R.pi > 0.9 ? '<b>O Pi Cycle está perto de cruzar ou cruzou: aviso de topo.</b>' : ''} ${R.cy && R.cy.cur ? `<b>Calendário do ciclo de 4 anos:</b> ${R.cy.phrase}.` : ''} ${R.momSt ? `<b>MVRV Momentum:</b> ${R.momSt === 'em alta' ? 'verde (mercado em alta)' : 'vermelho (mercado em baixa)'} desde ${ocDt(R.momCross)}${R.momDiv ? `, com <b>divergência de ${R.momDiv.type}</b> (${ocDt(R.momDiv.t)})` : ''}.` : ''} ${R.below3 ? '<b>O preço está abaixo das três linhas de custo</b> (todos, recentes e longo prazo): zona dos fundos de 2015, 2018–19 e 2022.' : R.to3 != null && R.to3 > -12 ? `Faltam ${f2(Math.abs(R.to3), 0)}% de queda para o preço ficar abaixo das três linhas de custo (zona de fundo).` : ''}`);
+    out.push(`<b>Vendedores:</b> ${R.sell == null ? 'sem dados.' : { 'a capitular': `os compradores recentes estão a vender com prejuízo${R.fng != null ? ` e o sentimento está em ${Math.round(R.fng)} (medo)` : ''} — é a fase de capitulação. Ainda há vendedores a sair; o fim costuma ver-se quando o SOPR volta acima de 1.`, cansados: 'o SOPR dos recentes voltou acima de 1 depois de estar abaixo: a venda em pânico parece ter acabado (os vendedores cansaram-se). Historicamente é um bom sinal depois de uma queda grande.', 'medo extremo': `o medo está extremo (${Math.round(R.fng)}) — indicador contrário, aparece perto de fundos, mas pode durar.`, euforia: 'há euforia (ganância alta e lucros a serem realizados) — típico de zonas de topo.', normal: 'sem sinais extremos de pânico nem de euforia.' }[R.sell]}${R.sth && P ? ` Os compradores recentes pagaram em média ${usd(R.sth)}: ${P < R.sth ? `com o preço ${f2((1 - P / R.sth) * 100, 0)}% abaixo, esse preço é uma <b>resistência</b> (muitos vão querer sair "a zeros" lá)` : 'com o preço acima, esse preço é <b>suporte</b>'}.` : ''}${R.rpSig ? ` Lucro e prejuízo realizado: ${{ topo: '<b>muito lucro a ser realizado com o preço a parar</b> — sinal de topo.', 'lucro alto': 'muito lucro a ser realizado (distribuição em curso).', 'capitulação': '<b>prejuízo realizado muito alto</b> — capitulação, típico de fundos.' }[R.rpSig]}` : ''}${R.rpDiv ? ` Divergência de ${R.rpDiv.type} no lucro/prejuízo realizado.` : ''}${R.supSt && R.supSt !== 'misto' ? ` Longo vs curto prazo: <b>${R.supSt}</b> (${R.supSt === 'acumulação' ? 'as moedas estão a envelhecer, quase ninguém vende' : 'os detentores antigos estão a passar moedas aos novos'}).` : ''}`);
+    out.push(`<b>Compradores:</b> ${R.buy == null ? 'sem dados.' : `<b>${R.buy}</b>.`} ${R.cohClean30 != null ? `Carteiras de 100 a 10 000 BTC (os grupos mais limpos): ${fmtB(R.cohClean30)} em 30 dias${R.cohClean && R.cohClean.sig === 'dist' ? ' — <b>a vender com o preço a subir</b> (aviso de fim de bull)' : R.cohClean && R.cohClean.sig === 'acc' ? ' — <b>a comprar com o preço a descer</b> (a preparar o próximo bull)' : ''}.` : R.wA30 != null ? `Baleias de 1 000–10 000 BTC: ${fmtB(R.wA30)} em 30 dias.` : ''} ${R.etf30 != null ? `ETF: ${fmtB(R.etf30)} em 30 dias.` : ''} ${R.st30 != null ? `Stablecoins: ${sg(R.st30, 1)}% em 30 dias.` : ''} ${R.cbp7 != null ? `Coinbase Premium (7 dias): ${sg(R.cbp7, 3)}% — ${R.cbp7 > 0.03 ? 'os americanos estão a comprar' : R.cbp7 < -0.03 ? 'os americanos estão a vender' : 'sem pressão clara dos americanos'}.` : ''} ${R.wB30 != null && Math.abs(R.wB30) > 30000 ? '(O movimento grande das carteiras ≥ 10 000 BTC foi posto de parte: é sobretudo exchanges e ETF.)' : ''}`);
+    out.push(`<b>Alavancagem:</b> ${R.lev == null ? 'sem dados.' : { 'longs alavancados': 'há longs alavancados em excesso (funding alto e/ou open interest a subir): se o preço falhar uma resistência, pode haver uma <b>cascata de liquidações para baixo</b>.', 'shorts alavancados': 'o funding está negativo — os shorts estão a pagar: muitas apostas na descida. Se o preço subir, pode haver uma <b>subida brusca</b> (short squeeze).', 'desalavancado (limpeza)': 'o open interest caiu forte: muitas posições foram fechadas ou liquidadas. O mercado está mais "limpo", o que costuma dar movimentos mais sólidos a seguir.', normal: 'sem excessos de alavancagem para nenhum lado.' }[R.lev]}${R.optSt ? ` Nas opções: ${{ 'medo forte de queda': `<b>medo forte de queda</b> (skew ${f2(R.skew, 1)} pts) — o mercado está a pagar caro para se proteger; historicamente aparece perto de fundos.`, 'proteção contra quedas cara': `a proteção contra quedas está cara (skew ${f2(R.skew, 1)} pts): há cautela.`, 'euforia (calls caras)': `as calls estão caras (skew ${f2(R.skew, 1)} pts): euforia, típico de topos.`, neutro: 'sem medo nem euforia (skew neutro).' }[R.optSt]}` : ''}${R.dvol != null && R.dvol < 40 ? ` A volatilidade esperada está muito baixa (DVOL ${f2(R.dvol, 0)}%): costuma vir um movimento forte.` : ''}${R.tk7 != null && Math.abs(R.tk7) > 3 ? ` No volume a mercado dominam os ${R.tk7 > 0 ? 'compradores' : 'vendedores'} (${sg(R.tk7, 1)}% em 7 dias).` : ''}`);
     // síntese
     const cheap = ['barato', 'a ficar barato'].includes(R.cyc), dear = ['caro', 'a ficar caro', 'topo (Pi Cycle)'].includes(R.cyc), buying = ['a comprar', 'a comprar, sem força'].includes(R.buy), selling = ['a vender', 'a vender, sem força'].includes(R.buy);
     let syn, lp, sw, chg;
@@ -9366,7 +9575,11 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     const add = (s) => L.push('- ' + s);
     add(`Leitura da app — Ciclo: ${R.cyc || '?'} · Vendedores: ${R.sell || '?'} · Compradores: ${R.buy || '?'} · Alavancagem: ${R.lev || '?'}`);
     if (R.cy && R.cy.cur) { const C = R.cy; add(`Ciclo de 4 anos (alinhado nos halvings): dia ${C.dH} desde o halving de abril de 2024; topo do ciclo até agora ${usd(C.cur.top)} (${ocDt(C.cur.tTop)}, ${C.cur.dTop} dias depois do halving); ${C.dSince} dias desde o topo, preço ${f2(Math.abs(C.dd * 100), 0)}% abaixo. Ciclos passados: topo ${C.ht[0]}–${C.ht[1]} dias depois do halving, fundo ${C.tb[0]}–${C.tb[1]} dias depois do topo, quedas de ${f2(-C.dr[1] * 100, 0)}% a ${f2(-C.dr[0] * 100, 0)}% (subidas por ciclo: ${C.rows.map((r) => r.y + ' ×' + f2(r.mult, 1)).join(', ')} — a diminuir). Fase: ${C.phrase}. Só há 3 ciclos completos; os ETF podem ter mudado o padrão — usa como mapa, não como calendário.`); }
-    if (R.mvrv != null) add(`MVRV ${f2(R.mvrv)} (<1 = maioria em prejuízo/fundos; >3,5 = topos)${R.z != null ? `; MVRV Z-Score ${f2(R.z)}` : ''}; NUPL ${f2(R.nupl * 100, 0)}%`);
+    if (R.mvrv != null) add(`MVRV ${f2(R.mvrv)} (<1 = maioria em prejuízo/fundos; >3,5 = topos)${R.z != null ? `; MVRV Z-Score ${f2(R.z)}` : ''}`);
+    if (R.mom != null) add(`MVRV Momentum (MVRV ÷ média de 365 dias − 1): ${sg(R.mom * 100, 0)}% — ${R.mom >= 0 ? 'verde, mercado em alta' : 'vermelho, mercado em baixa'} desde ${ocDt(R.momCross)} (${R.momDays} dias)${R.momDiv ? `; DIVERGÊNCIA DE ${R.momDiv.type.toUpperCase()} em ${ocDt(R.momDiv.t)} (preço ${usd(R.momDiv.b.px)} contra ${usd(R.momDiv.a.px)}, momentum ${f2(R.momDiv.b.pk * 100, 0)}% contra ${f2(R.momDiv.a.pk * 100, 0)}%)` : ''}`);
+    if (R.lth) add(`Custo médio dos detentores de longo prazo (LTH) ${usd(R.lth)}; ${R.below3 ? 'o PREÇO ESTÁ ABAIXO DAS TRÊS LINHAS de custo (todos, STH, LTH) — zona dos fundos de 2015, 2018–19 e 2022' : `faltam ${f2(Math.abs(R.to3), 1)}% de queda para o preço ficar abaixo das três linhas de custo`}`);
+    if (R.rpP != null) add(`Lucro realizado (7 dias, % do valor realizado): ${f2(R.rpP, 3)}% (acima de ${Math.round(R.rpPq || 0)}% dos dias em 4 anos); prejuízo realizado ${f2(R.rpL, 3)}% (acima de ${Math.round(R.rpLq || 0)}% dos dias)${R.rpLthSh != null ? `; ${f2(R.rpLthSh, 0)}% do lucro é dos LTH` : ''}${R.rpSig ? ` — sinal: ${R.rpSig}` : ''}${R.rpDiv ? `; divergência de ${R.rpDiv.type}` : ''}`);
+    if (R.supSt) add(`BTC nas mãos de longo prazo: ${fmtB(R.lth90)} em 90 dias; curto prazo: ${fmtB(R.sth90)} em 90 dias (${f2(R.sthShare, 0)}% da oferta, acima de ${Math.round(R.sthShareQ || 0)}% dos dias em 4 anos) — fase: ${R.supSt}`);
     if (R.rp) add(`Preço realizado (custo médio de todos) ${usd(R.rp)}; preço atual ${usd(R.price)}`);
     if (R.sth) add(`Custo médio dos compradores recentes (STH) ${usd(R.sth)} — ${R.price < R.sth ? 'preço abaixo: resistência on-chain' : 'preço acima: suporte on-chain'}`);
     if (R.prof != null) add(`% da oferta em lucro ${f2(R.prof, 0)}% (<50% só em fundos)`);
@@ -9375,7 +9588,8 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     if (R.pi != null) add(`Pi Cycle Top: média 111d a ${f2(R.pi * 100, 0)}% do dobro da média 350d (100% = sinal de topo)`);
     if (R.sopr != null) add(`SOPR dos recentes (7 dias) ${f2(R.sopr, 3)} — estado: ${R.soprSt}`);
     if (R.fng != null) add(`Fear & Greed ${Math.round(R.fng)}`);
-    if (R.wA30 != null) add(`Baleias 1 000–10 000 BTC: ${fmtB(R.wA30)} em 30 dias${R.wB30 != null ? `; carteiras ≥ 10 000 BTC (sobretudo exchanges/ETF): ${fmtB(R.wB30)}` : ''}`);
+    { const cs = [10, 100, 1000, 10000].filter((lv) => R.coh[lv]).map((lv) => { const c = R.coh[lv], g = c.sig; return `≥${lv.toLocaleString('pt-PT')} BTC: ${fmtB(c.c30)} em 30 dias (${fmtB(c.c90)} em 90)${g && g.sig === 'dist' ? ' A VENDER COM O PREÇO A SUBIR' : g && g.sig === 'acc' ? ' A COMPRAR COM O PREÇO A DESCER' : ''}${g && g.jumps.length ? ' [salto de um dia: provável exchange]' : ''}`; });
+      if (cs.length) add(`Carteiras grandes (BTC guardado, não número de carteiras; ≥10 000 é sobretudo exchanges/ETF): ${cs.join('; ')}`); else if (R.wA30 != null) add(`Baleias 1 000–10 000 BTC: ${fmtB(R.wA30)} em 30 dias`); }
     if (R.etf30 != null) add(`ETF de BTC: ${fmtB(R.etf30)} em 30 dias (${fmtB(R.etf7)} em 7)`);
     if (R.st30 != null) add(`Stablecoins: ${f2(R.stNow / 1e9, 0)} mil milhões de USD, ${sg(R.st30, 1)}% em 30 dias`);
     if (R.fund != null) add(`Funding Binance (média 3 períodos) ${f2(R.fund * 100, 4)}%`);
@@ -9384,13 +9598,43 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     if (R.skew != null) add(`Opções Deribit: skew 30 dias (IV put −10% menos IV call +10%) ${f2(R.skew, 1)} pts — ${R.optSt}; put/call (contratos abertos) ${f2(R.pc, 2)}`);
     if (R.dvol != null) add(`DVOL (volatilidade esperada a 30 dias) ${f2(R.dvol, 0)}% ao ano (≈ ±${f2(R.dvol / Math.sqrt(365), 1)}% por dia)`);
     if (R.mp != null) add(`Max pain do vencimento grande de ${ocDt(R.mpExp)}: ${usd(R.mp)}`);
+    if (R.tk7 != null) add(`Volume taker nos futuros Binance (7 dias): saldo ${sg(R.tk7, 1)}% (positivo = compradores a mercado dominam)`);
     if (R.lsTop != null) add(`Long/short: maiores traders ${f2(R.lsTop, 2)}; todas as contas ${f2(R.lsAll, 2)}`);
     return L.join('\n');
   }
-  function ocCopyAi() {
-    const b = ocBtc();
-    if (/^BTC(USDT|USDC|FDUSD|EUR)?$/.test(symbol) && data[selectedTf]) { aiCopy(); return; }
-    npOpenAsset(b); setTimeout(() => alert('Abri a folha do BTC. Quando acabar de carregar, carrega em 📋 Copiar para IA — a análise já inclui o on-chain.'), 300);
+  // #199 · análise IA própria da aba On-chain: o on-chain à frente, a estrutura de preço do BTC como contexto
+  const OC_AI_FORMAT = `Analisa o ON-CHAIN do Bitcoin com estes dados do meu scanner e diz-me o que significam para o meu Longo prazo e o meu Swing.
+Responde em português de Portugal, numa linguagem simples e direta (sou novo no on-chain: quando usares uma métrica, explica-a numa frase), no máximo ~550 palavras. Não quero stops nem risco/retorno.
+Formato:
+0) Primeira linha: o PREÇO ATUAL (com a hora).
+1) FASE DO CICLO: o ciclo de 4 anos e as métricas de valor (MVRV, MVRV Momentum, preço realizado e as três linhas de custo, % em lucro, Mayer, 200 semanas, Puell, Pi Cycle) — barato ou caro, e se se confirmam ou se contradizem.
+2) VENDEDORES: quem tinha de vender já vendeu? (SOPR dos recentes, lucro e prejuízo realizado, longo prazo vs curto prazo, Fear & Greed)
+3) COMPRADORES: quem está a comprar? (carteiras grandes por nível — sobretudo divergências com o preço —, ETF, stablecoins, Coinbase Premium)
+4) ALAVANCAGEM E OPÇÕES: o mercado está inclinado para um lado? (funding, open interest, long/short, volume taker, skew, DVOL, max pain)
+5) LEITURA DE CONJUNTO: onde as métricas concordam e onde se contradizem. Métricas parecidas (ex.: MVRV, preço realizado e % em lucro olham todas para "o mercado está em lucro ou prejuízo?") contam como UMA só confirmação, não como várias.
+6) COMO ENCAIXA NA ESTRUTURA DE PREÇO: as zonas dos timeframes grandes (6M, 3M, Mensal, Semanal) com os níveis exatos e a distância ao preço. Se um timeframe "JÁ ESTEVE EM ZONA nesta correção", diz que voltar lá é um RE-TESTE, quando foi o toque e como o preço reagiu.
+7) CENÁRIOS — Longo prazo: entrar long / entrar short / sair se já estás long / sair se já estás short (cada um numa frase, com o que tem de acontecer). Swing: uma ou duas frases.
+8) ENQUADRAMENTO CRIPTO: uma linha para o TOTAL e uma para o USDT.D + USDC.D, e se confirmam ou contrariam.
+REGRAS: diz sempre de que timeframe falas e se é a tendência principal ou o movimento recente; cada número vem com o que é e o que significa; as divergências (MVRV Momentum, carteiras grandes, lucro realizado) dizem-se sempre; o on-chain diz a fase, o momento de agir é a estrutura (zona + quebra). Usa só os números destes dados.`;
+  function ocAiBrief() {
+    const oc = ocAiBlock(); if (!oc) return null;
+    const b = ocBtc(), isB = /^BTC(USDT|USDC|FDUSD|EUR)?$/.test(symbol) && data[selectedTf], dm = isB ? data : ((favData[b] || {}).tfs || null);
+    const px = isB ? data[selectedTf].price : favData[b] ? favData[b].price : ocLastS && ocLast(ocLastS.price) ? ocLast(ocLastS.price)[1] : null;
+    const out = [OC_AI_FORMAT, '', `BTC — preço ${px != null ? aiF(px) : '?'} (${new Date().toLocaleString('pt-PT')})`, '', oc];
+    if (dm) { const ls = ['1Y', '6M', '3M', '1M', '1w', '1d'].filter((id) => dm[id] && dm[id].ext).map((id) => { try { return aiTfLine(id, dm[id], dm); } catch (e) { return null; } }).filter(Boolean);
+      if (ls.length) out.push('', 'ESTRUTURA DE PREÇO DO BTC (timeframes grandes, da app):', ...ls); }
+    else out.push('', 'ESTRUTURA DE PREÇO DO BTC: não carregada (abre a folha do BTC uma vez e volta a copiar para a incluir).');
+    const ctx = [['TOTAL', 'Capitalização total do mercado cripto (TOTAL) — ▲ = entra dinheiro no mercado cripto'], ['STABLE.D', 'Domínio das stablecoins (USDT.D + USDC.D) — LEITURA INVERSA: ▲ = dinheiro a fugir para stablecoins (contra Longs em BTC)']];
+    out.push('', 'ENQUADRAMENTO DO MERCADO CRIPTO:');
+    ctx.forEach(([sy, lab]) => { const f = favData[sy]; if (!f || !f.tfs || !Object.keys(f.tfs).length) { out.push(`- ${lab}: sem dados`); return; }
+      out.push(`- ${lab}, valor ${aiF(f.price)}:`); ['1M', '1w', '1d'].forEach((id) => { if (f.tfs[id]) try { out.push('  ' + aiTfLine(id, f.tfs[id], f.tfs)); } catch (e) {} }); });
+    return out.join('\n');
+  }
+  async function ocCopyAi() {
+    const txt = ocAiBrief(); if (!txt) { alert('Os dados on-chain ainda estão a carregar. Espera uns segundos e tenta outra vez.'); return; }
+    let ok = false; try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {}
+    if (!ok) { const ta = document.createElement('textarea'); ta.value = txt; ta.style.cssText = 'position:fixed;left:-9999px'; document.body.appendChild(ta); ta.select(); try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); }
+    alert(ok ? 'Copiado ✔ — análise on-chain (com a estrutura do BTC como contexto).\n\nAbre uma conversa com o Claude, cola e envia.' : 'Não consegui copiar automaticamente. Tenta outra vez.');
   }
   // ---------- 💼 RESULTADOS: os números das empresas (Yahoo, pelo worker /fund; guardados 24 h no aparelho) ----------
   let fund = (() => { try { return JSON.parse(localStorage.getItem('mss_fund') || '{}'); } catch (e) { return {}; } })(), fundBusy = false, fundNoWk = false, fundProg = null, npResK = 'all', npResOpen = null;
@@ -10195,7 +10439,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     SRT_R.su = npRenderSetups0;
     const H_ = (c, t, tip, st) => thS('su', c, `<th${st ? ' style="text-align:left"' : ''} title="${tip}${SRT_TIP}">${t}</th>`);
     const head = `<tr>${H_('nm', 'Ativo', 'Ordem alfabética')}${H_('su', 'Setup', 'Pela ordem dos setups (Longo prazo, Swing…)', 1)}${H_('dir', 'Sentido', 'Long primeiro')}${H_('zona', 'Zona <span style="text-transform:none">(tend. principal)</span>', 'Os mais perto da zona ótima (61,8–65%) primeiro')}${H_('fvg', 'FVG perna', 'FVG na perna do timeframe da zona que fez estrutura: verde (subida) · vermelho (descida). Ordenar: FVG de desconto/prémio tocado primeiro, depois aberto')}${H_('brk', 'Quebra <span style="text-transform:none">(mov. recente)</span>', 'A quebra mais recente primeiro', 1)}${H_('est', 'Estado · extras', 'Mais extras a favor primeiro (FVG na quebra, sweep, ⭐)', 1)}${H_('ema', 'EMA D 8/21', 'EMA 8/21 do Diário (só informativo): 🟢 EMA 8 acima da 21 · 🔴 abaixo. Ordenar: a favor do sentido primeiro')}<th style="text-align:left">Em palavras</th>${H_('ctx', 'Contexto', 'A favor (e também em zona) primeiro, depois neutro, contra, bloqueado', 1)}</tr>`;
-    const wl = wait.slice(0, 12).map((r) => { const dm = (favData[r.s] || {}).tfs || {}, fz = fsOf(r); return `<li><a href="#" data-open="${r.s}"><b>${npEsc(nm(r.s))}</b></a> · ${npEsc(r.st0.name)} ${sideC(r.x.dir)}${fz && fz.react && fz.react.valid ? ' <span class="ev">⚡ Pronto pela reação</span>' : ''} — ${zoneC(r.x.st.zone, r.x.z, true)} ${npEsc(r.b.txt)} <span class="ctxn small ${ctxInfo(r.x.rsv, dm, r.x.dir).k}">· ${ctxInfo(r.x.rsv, dm, r.x.dir).txt}</span></li>`; }).join('');
+    const wl = wait.slice(0, 12).map((r) => { const dm = (favData[r.s] || {}).tfs || {}, fz = fsOf(r); return `<li><a href="#" data-open="${r.s}"><b>${npEsc(nm(r.s))}</b></a> · ${npEsc(r.st0.name)} ${sideC(r.x.dir)}${fz && fz.react && fz.react.valid ? ' <span class="ev">⚡ Pronto pela reação</span>' : ''} — ${zoneC(r.x.st.zone, r.x.z, true)}${zoneHistNote(dm, r.x.st.zone === '4h' && dm['4hc'] ? '4hc' : r.x.st.zone)} ${npEsc(r.b.txt)} <span class="ctxn small ${ctxInfo(r.x.rsv, dm, r.x.dir).k}">· ${ctxInfo(r.x.rsv, dm, r.x.dir).txt}</span></li>`; }).join('');
     box.innerHTML = `<div class="bhead"><div><h2>Setups prontos</h2><div class="sub">${ready0.length} pronto${ready0.length === 1 ? "" : "s"} nos favoritos${dbl.length ? ` (🔥 ${dbl.length} com FVG em sintonia)` : ""} · pronto = em zona e a quebra já feita no timeframe de quebra (o FVG é extra) · ${SRT.su ? 'ordenado pela coluna escolhida' : 'a quebra mais recente primeiro (clica num título para ordenar por essa coluna)'} · ${favProg || ''}</div></div></div>
       ${npOnlyBar() || npFQBox('npSuQ', 'Procurar (ex.: ouro, GC=F)…')}
       <div class="np-ff">${on.map((x) => `<button data-suf="${npEsc(x.name)}" class="${F[x.name] === false ? '' : 'on'}" title="Mostrar / esconder os setups ${npEsc(x.name)}">${npEsc(x.name)}</button>`).join('')}<button data-sufav="1" class="${settings.npSuFav ? 'on' : ''}" style="margin-left:14px" title="Esconder os setups contra o timeframe de cima (⚠)">✔ só a favor</button></div>
@@ -10272,7 +10516,8 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
   // linha por timeframe para a IA — só o que interessa para decidir agora: níveis a ±15% do preço (o limite aparece sempre, é o que invalida),
   // alvos de Fibonacci só quando estão ativos (o preço está a passar o 0 da perna), SMA 200 só quando está perto (±10%)
   const AI_NEAR = 0.15;
-  function aiTfLine(id, d) {
+  function aiTfLine(id, d, dm) {
+    dm = dm || (data[id] === d ? data : { [id]: d });
     const x = d.ext.snap, n = d.int.snap, f = d.fibs && d.fibs[0], P = d.price, near = (p, k) => p > 0 && P > 0 && Math.abs(p - P) / P <= (k || AI_NEAR);
     const dd = (p) => (P > 0 && p > 0 ? ` (${pct((p - P) / P * 100, true)})` : '');
     const tr = (sn) => (!sn || !sn.trend ? 'sem estrutura' : `${sn.trend === 1 ? '▲ SUBIDA' : '▼ DESCIDA'}${/virar/i.test(sn.label || '') ? ' (acabou de virar: CHoCH, ainda sem BOS)' : ''}, correção ${pct(sn.pullback)}${sn.pullback >= 50 && sn.pullback <= 100 ? ` — EM ZONA de ${sn.trend === 1 ? 'compra' : 'venda'}${sn.pullback > DEEP_FROM ? (sn.trend === 1 ? ', desconto profundo' : ', prémio profundo') : ''}` : ' — fora de zona (a zona começa nos 50%)'}; limite ${aiF(sn.protected)}${dd(sn.protected)} (fecho para lá dele parte a estrutura)${near(sn.extreme) ? `; ${sn.trend === 1 ? 'topo' : 'fundo'} da perna ${aiF(sn.extreme)}${dd(sn.extreme)}` : ''}`);
@@ -10294,7 +10539,8 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
       if (v) dv = `; divergência RSI ${v.dir === 1 ? 'de alta (a favor de subida)' : 'de baixa (a favor de descida)'} ativa, há ${d.closed.length - 1 - v.b.i} velas`;
       if (rs != null) dv += `; RSI ${rs.toFixed(0)}`; } catch (e) {}
     const sma = ['1d', '1w', '1M', '3M', '6M', '1Y'].includes(id) ? smaOfTf(d, 200) : null;   // médias só do Diário para cima e só quando perto
-    return `- ${tfLabel(id)}: ${tr(x)}${lb}${fib}${fX}${obs.length ? `; order blocks por mitigar perto: ${obs.join(', ')}` : ''}${fvg.length ? `; gaps/FVG por preencher perto: ${fvg.join(', ')}` : ''}${(() => { const p = provFvg(d, id); return p ? `; FVG PROVISÓRIO (vela de ${tfLabel(id)} ainda aberta — só conta se sobreviver ao fecho): ${p.dir === 1 ? 'de compra' : 'de venda'} ${aiF(p.bot)}–${aiF(p.top)}` : ''; })()}${sma && near(sma, 0.1) ? `; SMA 200 perto: ${aiF(sma)}${dd(sma)}` : ''}${dv}`;
+    const zh = zoneHistTxt(dm, id, aiF);
+    return `- ${tfLabel(id)}: ${tr(x)}${zh}${lb}${fib}${fX}${obs.length ? `; order blocks por mitigar perto: ${obs.join(', ')}` : ''}${fvg.length ? `; gaps/FVG por preencher perto: ${fvg.join(', ')}` : ''}${(() => { const p = provFvg(d, id); return p ? `; FVG PROVISÓRIO (vela de ${tfLabel(id)} ainda aberta — só conta se sobreviver ao fecho): ${p.dir === 1 ? 'de compra' : 'de venda'} ${aiF(p.bot)}–${aiF(p.top)}` : ''; })()}${sma && near(sma, 0.1) ? `; SMA 200 perto: ${aiF(sma)}${dd(sma)}` : ''}${dv}`;
   }
   // ---------- 📋 resumo para a IA: dados "mastigados" para decidir (obstáculos, risco/retorno, força relativa) e um formato de resposta curto ----------
   const AI_FORMAT = `Responde em português de Portugal, numa linguagem simples e direta (como um colega experiente a explicar), no máximo ~350 palavras. O meu método (ICT): SÓ HÁ TRADE QUANDO UM TIMEFRAME ESTÁ EM ZONA DE REVERSÃO (correção de 50% ou mais, até ao limite). O timeframe em zona dá o lado; os timeframes de baixo só servem para levar o preço à zona e, depois, para CONFIRMAR com uma quebra a favor (CHoCH): no Longo prazo a quebra é no 4H, no Swing no 1H. Correções de 20–30% não são sinal de nada. Manda sempre o timeframe maior em zona. Um trade contra o timeframe de cima só existe se este ainda tiver margem até à zona dele. Não quero stops nem risco/retorno: quero saber se há zona, o que falta e o que se junta à zona.
@@ -10314,7 +10560,9 @@ REGRAS:
 - OBSTÁCULOS E VENTO A FAVOR: em cada setup, usa as linhas "no caminho até à quebra", "depois, até ao topo/fundo da perna", "vento a favor" e "divergências" que vêm nos dados. Um obstáculo só se menciona se estiver no caminho ou a menos de ~5% do preço; diz o que é (ex.: "o teto do teu canal 4H em 70 900 (+2%) está antes da quebra: pode travar aí"). Uma divergência "⚠ contra" diz-se sempre, como aviso.
 - Médias: só a SMA 200 e só quando estiver perto (vem nos dados quando está).
 - Nunca comeces por "LONG" ou "SHORT" em maiúsculas nem escolhas um lado a partir da tendência dos timeframes de baixo.
-- Se os dados trouxerem ENQUADRAMENTO DO MERCADO CRIPTO, acaba com 7) ENQUADRAMENTO CRIPTO: uma linha para o TOTAL e uma para o USDT.D + USDC.D, e se confirmam ou contrariam a leitura.${AI_LF_RULES}
+- ZONA JÁ TOCADA: se os dados disserem que um timeframe "JÁ ESTEVE EM ZONA nesta correção", diz sempre que voltar lá é um RE-TESTE, quando foi o toque e como o preço reagiu desde aí. Nunca apresentes essa zona como "quase lá", "a chegar" ou "a caminho" como se fosse a primeira vez.
+- Se os dados trouxerem ENQUADRAMENTO DO MERCADO CRIPTO, acaba com 7) ENQUADRAMENTO CRIPTO: uma linha para o TOTAL e uma para o USDT.D + USDC.D, e se confirmam ou contrariam a leitura.
+- Se os dados trouxerem ON-CHAIN DO BTC, acaba com 8) ON-CHAIN: 2–3 linhas fixas — a fase do ciclo (ciclo de 4 anos, MVRV e MVRV Momentum), quem está a comprar/vender (carteiras grandes, ETF, lucro realizado) e se o on-chain confirma ou contraria a leitura da estrutura. Divergências do on-chain dizem-se sempre.${AI_LF_RULES}
 Usa só os números destes dados.`;
   // níveis à volta do preço, de todas as fontes da app (estrutura, liquidez, Fibonacci, médias, Keltner, as minhas linhas)
   function aiObstacles(price) {
@@ -10403,7 +10651,7 @@ Usa só os números destes dados.`;
     const evs = (settings.setups || []).filter((x) => x.on && noScalp(x) && !monOffSt(symbol, x)).map((st0) => ({ st0, r: evalSetup(st0) })).filter((e) => e.r);
     const ev = evs.map(({ st0, r }, k) => {
       const st = r.st, up = r.dir === 1, dt = data[st.trig], ts = dt && dt.ext.snap;
-      if (!r.zoneOk) return `- ${st0.name}: SEM TRADE — ${r.why}`;
+      if (!r.zoneOk) { const zt = zoneHistTxt(data, st.zone === '4h' && data['4hc'] ? '4hc' : st.zone, aiF); return `- ${st0.name}: SEM TRADE — ${r.why}${zt ? ` [ATENÇÃO: o ${tfLabel(st.zone)}${zt.replace(/^; /, ' ')}]` : ''}`; }
       const dp = evs.slice(0, k).find((e) => e.r.zoneOk && e.r.st.zone === st.zone && e.r.st.trig === st.trig && e.r.dir === r.dir);
       if (dp) return `- ${st0.name}: o mesmo trade que o ${dp.st0.name} (zona no ${tfLabel(st.zone)}, quebra no ${tfLabel(st.trig)}) — não repetir`;
       const turned = ts && ts.trend === r.dir, lvl = ts && ts.trend && ts.trend !== r.dir ? ts.protected : null;
@@ -10447,7 +10695,7 @@ Usa só os números destes dados.`;
       ctx.forEach(([sy, lab]) => { const f = favData[sy];
         if (!f || !f.tfs || !Object.keys(f.tfs).length) { out.push(`- ${lab}: sem dados (${(settings.favs || []).includes(sy) ? 'ainda a carregar ou sem histórico importado' : 'junta ' + sy + ' aos favoritos e importa o histórico do TradingView'})`); return; }
         out.push(`- ${lab}, valor ${aiF(f.price)}:`);
-        ['1M', '1w', '1d', '4h'].forEach((id) => { if (f.tfs[id]) out.push('  ' + aiTfLine(id, f.tfs[id])); });
+        ['1M', '1w', '1d', '4h'].forEach((id) => { if (f.tfs[id]) out.push('  ' + aiTfLine(id, f.tfs[id], f.tfs)); });
         const best = favEvals(sy).filter((x) => x && x.rank >= 2).sort((a, b) => b.rank - a.rank)[0]; if (best) out.push('  setup em zona: ' + npSetupTxt(best)); });      try { const oc = ocAiBlock(); out.push('', oc || 'ON-CHAIN DO BTC: ainda não carregado — abre a aba ₿ On-chain uma vez e volta a copiar.'); } catch (e) {}
     }
     return out.join('\n');
