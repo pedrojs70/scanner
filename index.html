@@ -1044,7 +1044,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 9dez 20h57</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 10dez 15h36</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -1184,7 +1184,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       <li><b>Em foco:</b> um cartão por ativo, só com o sinal mais forte dele: 🔥 Setup pronto + FVG em sintonia → PRONTO → ⚡ Pronto pela reação / ⚠ Pronto pelo topo/fundo. Por defeito só aparecem estes (“Sinais fortes”); “Em zona” e “Perto da inversão” estão nos botões de cima. Cada cartão mostra o setup, a sequência dos FVG da zona e do gatilho, a tua linha se o preço estiver colado a ela e 📅 os resultados se estiverem perto. No Jornal aparecem os 6 primeiros.</li>
       <li><b>Separadores</b> (por cima do gráfico): cada um tem um ativo e um timeframe. Abrir um ativo (listas, setups, favoritos, alertas do Telegram) troca o ativo <b>no separador em que estás</b>, como no TradingView. <b>+</b> abre um separador novo com o ativo e timeframe atuais; <b>×</b> fecha; arrasta para mudar a ordem. A lista sincroniza entre aparelhos; o separador ativo e a posição do gráfico de cada um ficam em cada aparelho.</li><li><b>📊 Backtest:</b> reconstrói vela a vela, sem ver o futuro, cada setup PRONTO dos teus favoritos (anos de velas). Ganhou = chegou ao topo/fundo da perna da zona; perdeu = fechou para lá do limite da zona antes disso. Mostra a taxa base de cada setup (e das entradas ⚡ antes da quebra e ⚠ topo/fundo) e, para cada input (profundidade da zona, quebra com FVG, 🔥, perna limpa, correção forte, contexto, bloqueio, 💧, Fibonacci, volume, EMA D e S, SMA 200, mercado), a taxa com e sem. Só diz “ajuda/prejudica” com 30+ casos de cada lado e o mesmo sinal nas duas metades do histórico. As tuas linhas e edições à mão não entram. Segundo modo, <b>“Só FVG + estrutura”</b>: cada timeframe (Semanal, Diário, 4H) sozinho — viés pela última quebra com FVG a favor ainda aberto (fica de fora se os FVG da quebra foram atravessados ou há um FVG contrário aberto a travar), entrada ao tocar um FVG a favor aberto com stop do outro lado dele (por fecho ou ao toque), três saídas (FVG contrário logo · FVG contrário confirmado · liquidez) e quatro gestões (sem limite · fecha a +3, +5 ou +10 R), Long e Short, com mediana, média sem os 5 melhores trades, custos opcionais e comparação com comprar e segurar.</li>
       <li><b>EMA 8/21 D:</b> só o Diário, só fechos, favoritos sem rácios. Três sub-abas: "8 acima da 21", "21 acima da 8" e "Toques ou cruzamentos" (médias a menos de 0,1% do preço, ou cruzamento, nos últimos 3 fechos — ficam aí 3 fechos e depois passam para uma das outras), com os fechos seguidos nesta ordem, a distância entre as médias em cada um dos últimos 7 dias (verde = 8 acima da 21; em branco = sem fecho, como o fim de semana nas ações), a tendência dessa distância (a aproximar-se ou a afastar-se, em quantos dos passos), onde está o preço e a EMA 8/21 do Semanal.</li>
-      <li><b>🔔 Alertas (linhas e preços, como no TradingView):</b> numa linha ou canal, carrega nela e liga o 🔔; para um alerta de preço, botão direito no gráfico → “🔔 Criar alerta aqui”. O toque é exato: conta a sombra da vela. Em cada alerta escolhes a entrega (Telegram + app · só Telegram · só na app) e se avisa <b>uma vez</b> (por defeito: ao disparar, o 🔔 da linha desliga-se e a linha fica; o alerta de preço sai do gráfico) ou <b>sempre</b>. A aba 🔔 Alertas tem os ativos (para mudar ou apagar) e os disparados (abre o gráfico no momento do toque; apaga um a um ou “limpar tudo”). Com a app aberta, a app vê de minuto a minuto; fechada, o vigia vê a cada volta.</li>
+      <li><b>🔔 Alertas (linhas e preços, como no TradingView):</b> numa linha ou canal, carrega nela e, na barrinha por cima, marca ☑ Preço (e/ou ☑ ICT); para um alerta de preço, botão direito no gráfico → “🔔 Criar alerta aqui”. O toque é exato: conta a sombra da vela. Em cada alerta escolhes a entrega (Telegram + app · só Telegram · só na app) e se avisa <b>uma vez</b> (alerta de preço, linha horizontal: como no TradingView, ao disparar sai do gráfico e fica em Disparados com <b>↺ reativar</b>; se tiver o 🧲 ICT ligado fica no gráfico <b>roxo a tracejado</b>, só com o ICT — arrastá-la ou ligar outra vez o ☑ Preço volta a armar o alerta) ou <b>sempre</b> (canais e diagonais: nunca saem e voltam a avisar depois de o preço se afastar e voltar). A aba 🔔 Alertas e o painel 📋 têm os Ativos e os <b>Disparados</b> — tudo o que disparou, visto pela app ou pelo vigia, com dia e hora (📲 = foi também para o Telegram); os filtros Todos · 🔔 Preço · 🧲 ICT mostram só um tipo. Carregar num abre o gráfico no momento do toque; apaga um a um ou “limpar tudo”. Com a app aberta, a app vê de minuto a minuto; fechada, o vigia vê a cada volta.</li>
       <li><b>Reversões prováveis:</b> link por baixo de “Favoritos”. Lista cada favorito × timeframe (1H, 4H, Diário, Semanal, Mensal) em zona de correção (≥ 50%) com ✔ em cada sinal a favor da reversão: Fib 0,618–0,786, ⭐, FVG por preencher na zona, SMA 200 a menos de 2%, Keltner ±3ATR, divergência RSI, 💧 sweep recente, linha tua, força relativa pelos rácios e contexto do timeframe de cima. Por defeito em <b>Numérico</b>: cada célula mostra o nível (em cima) e a distância ao preço atual (em baixo), a verde e negrito quando o sinal bate certo; mais as colunas Preço, Invalida (origem da perna — além dali a reversão falha) e R:R (do preço até ao topo/fundo da perna com stop na origem; verde se ≥ 2). A Força rel. diz que ativos estão a favor e contra no sentido do setup (passa o rato para a lista toda). O botão <b>Tick</b> volta à vista só com ✔. Ordena pelo score; a coluna Gatilho é só informativa — assim um gatilho mal lido não te esconde uma reversão. Alerta opcional “Reversão provável” no Telegram (Alertas → Ajustes).</li>
       <li><b>Lateralização (5m/15m/1H):</b> quando o gatilho está dentro de uma caixa (vários toques em cima e em baixo), as viragens lá dentro não contam; o gatilho passa a ser o fecho fora da caixa no sentido do setup (“quebrou a lateralização”). No gráfico aparece a caixa tracejada “↔ lateralização”.</li>
       <li><b>Swings mínimos nos 5m e 15m:</b> nas Definições, um topo/fundo do movimento recente só conta se o recuo for pelo menos N × a volatilidade média das últimas 100 velas (1 = recomendado, 0 = desligado). Acaba com os HH/LH de uma vela nas lateralizações.</li>
@@ -5644,10 +5644,10 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       const G = lineGeom(l); if (G.segs.some((p) => p.some((v) => v == null))) continue;
       const sel = lineSel === l.id || l === pv, PL = G.polys, col = l === pv ? '#ff9800' : lnCol(l), fd = fired.has(l.id);
       g.save(); if (fd && !sel) g.globalAlpha = 0.55;
-      g.strokeStyle = col; g.lineWidth = sel ? 2.2 : !l.alert && l.ictOff ? 1 : 1.5; g.setLineDash(l === pv ? [6, 4] : []);
+      g.strokeStyle = col; g.lineWidth = sel ? 2.2 : !l.alert && l.ictOff ? 1 : 1.5; g.setLineDash(l === pv || (l.fdash && !l.alert) ? [6, 4] : []);
       if (l.type === 'chan') { g.fillStyle = col + '14'; g.beginPath(); PL[0].forEach((q, k) => (k ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); PL[1].slice().reverse().forEach((q) => g.lineTo(q[0], q[1])); g.closePath(); g.fill(); }
       PL.forEach((P) => { g.beginPath(); P.forEach((q, k) => (k ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.stroke(); }); g.setLineDash([]);
-      if ((l.alert || fd) && !sel && l !== pv) { g.font = '11px Inter, sans-serif'; g.fillStyle = col; const q = l.hz ? [Math.max(4, (PL[0][PL[0].length - 1][0] || 60) - 70), PL[0][0][1]] : PL[0][0]; g.fillText((fd ? (l.hz ? '✓ disparou · em espera ' : '✓ disparou ') : '') + (l.alert ? '🔔' + (l.hz && lnIct(l) ? ' 🧲' : '') : '') + (l.name ? ' ' + l.name : ''), q[0] + 4, q[1] - 4); }
+      if ((l.alert || fd || l.fdash) && !sel && l !== pv) { g.font = '11px Inter, sans-serif'; g.fillStyle = col; const q = l.hz ? [Math.max(4, (PL[0][PL[0].length - 1][0] || 60) - 70), PL[0][0][1]] : PL[0][0]; g.fillText((l.fdash && !l.alert ? '✓ 🧲 só ICT ' : fd ? '✓ disparou ' : '') + (l.alert ? '🔔' + (l.hz && lnIct(l) ? ' 🧲' : '') : '') + (l.name ? ' ' + l.name : ''), q[0] + 4, q[1] - 4); }
       g.restore();
       if (sel && l !== pv) [G.h1, G.h2, G.h3, G.h4, G.h5, G.h6].filter(Boolean).forEach((h) => { g.fillStyle = '#fff'; g.strokeStyle = '#1e88e5'; g.lineWidth = 2; g.beginPath(); g.arc(h[0], h[1], 6, 0, 7); g.fill(); g.stroke(); });
     }
@@ -5738,7 +5738,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     xb.classList.toggle('on', lnExt(l)); xb.textContent = lnExt(l) ? '⟶ prolongada' : '⊢ acaba no 2.º ponto';
     xb.title = lnExt(l) ? 'Prolongada para a direita: vigia daqui para a frente — carrega para acabar no 2.º ponto' : 'Acaba no 2.º ponto: depois dele já não dá alertas — carrega para prolongar para a direita';
   }
-  function lineBellToggle(id) { id = id || lineSel; setLines(userLines().map((l) => (l.id === id ? Object.assign({}, l, { alert: !l.alert }, !l.alert ? { alAt: Date.now() } : {}) : l))); try { renderChart(true); } catch (e) {} }
+  function lineBellToggle(id) { id = id || lineSel; setLines(userLines().map((l) => (l.id === id ? Object.assign({}, l, { alert: !l.alert }, !l.alert ? { alAt: Date.now(), fdash: false } : {}) : l))); try { renderChart(true); } catch (e) {} }
   function lineIctToggle(id) { id = id || lineSel; setLines(userLines().map((l) => (l.id === id ? Object.assign({}, l, { ictOff: lnIct(l) }) : l))); try { renderChart(true); } catch (e) {} }
   // uma vez: as linhas de antes de 2/12 ficaram com o ICT desligado (desde 9/12 as novas também nascem com ele desligado)
   function lnIctMigrate() {
@@ -6122,7 +6122,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
         if (d.l.t1 !== d.orig.t1 || d.l.p1 !== d.orig.p1) { setLines(d.ls); lineSel = d.l.id; lineHintUi(); }
         return;
       }
-      if (JSON.stringify(d.ls) !== d.before) { settings.lines[symbol] = JSON.parse(d.before); if (d.l.alert) d.l.alAt = Date.now();   // mudou de sítio: o alerta volta a armar
+      if (JSON.stringify(d.ls) !== d.before) { settings.lines[symbol] = JSON.parse(d.before); if (d.l.alert) d.l.alAt = Date.now(); else if (d.l.fdash) { d.l.alert = true; d.l.alAt = Date.now(); d.l.fdash = false; }   // mudou de sítio: o alerta volta a armar (também o que já tinha disparado e ficou só com o ICT)
         setLines(d.ls); suppressClick = true; setTimeout(() => { suppressClick = false; }, 300); }
       else settings.lines[symbol] = JSON.parse(d.before);
     });
@@ -6177,7 +6177,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     }).join('');
     box.innerHTML = `<div class="lphead"><b>📐 As tuas linhas neste ativo</b></div>${rows || '<div class="muted small">Ainda sem linhas. Usa ／ Diagonal ou ▱ Canal na barra do gráfico. Liga 🔔 só nas principais — o vigia avisa quando o preço chega perto (e quando fecha fora de um canal).</div>'}`;
     const upd = (id, fn) => setLines(userLines().map((l) => (l.id === id ? fn(Object.assign({}, l)) : l)));
-    box.querySelectorAll('[data-la]').forEach((i) => i.addEventListener('change', () => upd(i.dataset.la, (l) => { l.alert = i.checked; if (i.checked) { l.alAt = Date.now(); l.alMode = l.alMode || settings.bellMode || 'both'; l.alRep = l.alRep || 'once'; } return l; })));
+    box.querySelectorAll('[data-la]').forEach((i) => i.addEventListener('change', () => upd(i.dataset.la, (l) => { l.alert = i.checked; if (i.checked) { l.alAt = Date.now(); l.fdash = false; l.alMode = l.alMode || settings.bellMode || 'both'; l.alRep = l.alRep || 'once'; } return l; })));
     box.querySelectorAll('[data-lp]').forEach((i) => i.addEventListener('change', () => upd(i.dataset.lp, (l) => { l.pct = Math.max(0.1, Math.min(20, +String(i.value).replace(',', '.') || 1)); return l; })));
     box.querySelectorAll('[data-ptf]').forEach((i) => i.addEventListener('change', () => lineToggleTf(i.dataset.ptf, i.dataset.ltf, i.checked)));
     box.querySelectorAll('[data-ld]').forEach((b) => b.addEventListener('click', () => { setLines(userLines().filter((l) => l.id !== b.dataset.ld)); if (lineSel === b.dataset.ld) lineSel = null; }));
@@ -8505,7 +8505,10 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
   }
   function bellFired() {
     const del = new Set(settings.firedDel || []), clr = +settings.firedClr || 0, seen = new Set();
-    return firedV.concat(settings.firedApp || []).filter((x) => x && x.k && !del.has(x.k) && x.at > clr && !seen.has(x.k) && seen.add(x.k)).sort((a, b) => b.at - a.at);
+    const out = [];   // os de "sempre" (canais, diagonais) vistos pela app e pelo vigia têm chaves diferentes (velas diferentes): o mesmo toque conta uma vez
+    for (const x of firedV.concat(settings.firedApp || []).filter((x) => x && x.k && !del.has(x.k) && x.at > clr && !seen.has(x.k) && seen.add(x.k)).sort((a, b) => b.at - a.at))
+      if (!out.some((y) => y.sym === x.sym && y.kind === x.kind && y.id === x.id && Math.abs((y.t || 0) - (x.t || 0)) < 2 * 3600e3 && Math.abs(y.v - x.v) <= Math.abs(y.v) * 0.01)) out.push(x);
+    return out;
   }
   const bellUnread = () => { const rd = new Set(settings.firedRead || []), r = +settings.firedSeen || 0; return bellFired().filter((x) => x.at > r && !rd.has(x.k)).length; };
   function bellBadge() { const n = bellUnread(), b = document.querySelector('#npTabs [data-tab="bell"]'); if (b) b.innerHTML = '🔔 Alertas' + (n ? ` <span class="bellN">${n}</span>` : ''); }
@@ -8514,7 +8517,10 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     let ch = false; const L = Object.assign({}, settings.lines || {}), P = Object.assign({}, settings.pAlerts || {});
     for (const f of list) {
       if (!f || !f.once) continue;
-      if (f.kind === 'line') { const ls = L[f.sym] || []; if (ls.some((l) => l.id === f.id && l.alert && (l.alAt || l.at || 0) === f.alAt)) { L[f.sym] = ls.map((l) => (l.id === f.id ? Object.assign({}, l, { alert: false }) : l)); ch = true; } }
+      if (f.kind === 'line') { const ls = L[f.sym] || [], l0 = ls.find((l) => l.id === f.id && l.alert && +(l.alAt || l.at || 0) === +f.alAt); if (l0) { ch = true;
+        // como no TradingView: o alerta de preço que disparou sai do gráfico (fica em Disparados com ↺ reativar); com o ICT ligado fica, roxo a tracejado, só com o ICT
+        if (l0.hz && !lnIct(l0)) { L[f.sym] = ls.filter((l) => l !== l0); if (!L[f.sym].length) delete L[f.sym]; const B = Object.assign({}, settings.lnBin || {}); B[f.sym + '|' + f.id] = l0; const ks = Object.keys(B); if (ks.length > 80) delete B[ks[0]]; settings.lnBin = B; }
+        else L[f.sym] = ls.map((l) => (l === l0 ? Object.assign({}, l, { alert: false }, l.hz ? { fdash: true } : {}) : l)); } }
       else if (f.kind === 'price') { const ps = P[f.sym] || []; if (ps.some((p) => p.id === f.id && (p.at || 0) === f.alAt)) { P[f.sym] = ps.filter((p) => p.id !== f.id); if (!P[f.sym].length) delete P[f.sym]; ch = true; } }
     }
     if (!ch) return;
@@ -8530,6 +8536,19 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     d.querySelector('[data-btx]').addEventListener('click', (e) => { e.preventDefault(); d.remove(); });
     setTimeout(() => d.remove(), 120e3);
     try { if (window.Notification && Notification.permission === 'granted') new Notification('🔔 ' + nm(f.sym), { body: f.kind === 'price' ? 'Tocou ' + fmt(f.v) : 'Tocou ' + (f.what || 'a tua linha') + ' em ' + fmt(f.v) }); } catch (e) {}
+  }
+  // ↺ reativar um alerta de preço que já disparou: volta ao gráfico no mesmo preço, com o alerta ligado
+  const bellCanRe = (f) => f && f.kind === 'line' && f.once && !((settings.lines || {})[f.sym] || []).some((l) => l.id === f.id && l.alert);
+  function bellReArm(f) {
+    if (!bellCanRe(f)) return;
+    const L = Object.assign({}, settings.lines || {}), ls = (L[f.sym] || []).slice(), now = Date.now(), i = ls.findIndex((l) => l.id === f.id);
+    if (i >= 0) ls[i] = Object.assign({}, ls[i], { alert: true, alAt: now, fdash: false });
+    else { const B = Object.assign({}, settings.lnBin || {}), b = B[f.sym + '|' + f.id], tf = TF_IDS.includes(f.tf) ? f.tf : '1d';
+      ls.push(b ? Object.assign({}, b, { alert: true, alAt: now, fdash: false }) : { id: f.id, type: 'line', hz: true, tf, tfs: lnDefTfs(tf), t1: f.t - 30 * 864e5, p1: f.v, t2: f.t - 20 * 864e5, p2: f.v, ext: true, pct: null, at: now, alert: true, alAt: now, ictOff: true, name: f.name || '' });
+      delete B[f.sym + '|' + f.id]; settings.lnBin = B; }
+    L[f.sym] = ls; settings.lines = L; save('mss_settings4', settings);
+    try { if (f.sym === symbol) renderChart(true); } catch (e) {}
+    bellBadge(); try { sideRender(); } catch (e) {} if (npView === 'bell') npRenderBell();
   }
   // abrir o gráfico no momento do toque
   function bellOpenAt(f) {
@@ -8551,6 +8570,8 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
   const fltA = (it) => { const k = alFlt(); return k === 'all' || (k === 'p' ? it.kind === 'price' || it.prc : it.ict); };
   const fltF = (f) => { const k = alFlt(); return k === 'all' || (k === 'i' ? f.kind === 'ict' : f.kind !== 'ict'); };
   const fltBtns = (attr) => [['all', 'Todos'], ['p', '🔔 Preço'], ['i', '🧲 ICT']].map(([k, t]) => `<button ${attr}="${k}" class="${alFlt() === k ? 'on' : ''}">${t}</button>`).join('');
+  const firedWhen = (t) => { const d = new Date(t), n = new Date(), hh = d.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }), y = new Date(n); y.setDate(n.getDate() - 1);
+    return d.toDateString() === n.toDateString() ? 'hoje ' + hh : d.toDateString() === y.toDateString() ? 'ontem ' + hh : d.toLocaleDateString('pt-PT', { day: 'numeric', month: 'short' }).replace('.', '') + ' ' + hh; };
   const firedTxt = (f) => (f.kind === 'price' ? `tocou o preço ${fmt(f.v)}` : f.kind === 'ict' ? `🧲 ${f.what || 'padrão ICT'} (nível ${fmt(f.v)})` : `tocou ${f.what || 'a tua linha'} em ${fmt(f.v)}`);
   function bellArmed() {
     const out = [], now = Date.now();
@@ -8580,20 +8601,21 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
             const near = vs.map((v, i) => ({ v, off: l && l.type === 'chan' ? [0, l.off || 0][i] : 0, d: v > 0 ? Math.abs(px - v) / v : 1 })).sort((a, b) => a.d - b.d)[0];
             if (!awayB[it.k]) { if (near && near.d > 0.003) { awayB[it.k] = px > near.v ? 1 : -1; save('mss_bellAway', awayB); } continue; }
             if (!near || (near.d > 0.0005 && (px > near.v ? 1 : -1) === awayB[it.k])) continue;   // ainda afastado e do mesmo lado
-            hit = { c: last, v: near.v, off: near.off };
+            hit = { c: last, v: near.v, off: near.off, tq: now };
           }
           if (!hit) for (const c of cs.filter((c) => (c.ct || c.t) > since)) {
             if (it.kind === 'price') { if (c.l <= it.a.p && c.h >= it.a.p) { hit = { c, v: it.a.p }; break; } }
             else { const l = it.a, lcs = (favData[s] && favData[s].tfs[l.tf] && favData[s].tfs[l.tf].candles) || null;
-              for (const off of l.type === 'chan' ? [0, l.off || 0] : [0]) { const v = lnVal(l, c.t, off, lcs); if (v > 0 && c.l <= v && c.h >= v) { hit = { c, v, off }; break; } } if (hit) break; }
+              for (const off of l.type === 'chan' ? [0, l.off || 0] : [0]) { const v = lnVal(l, c.t, off, lcs); if (v > 0 && c.l <= v && c.h >= v) { hit = { c, v, off, tq: c.t }; break; } } if (hit) break; }
           }
           if (!hit) continue;
           seenB[it.k] = now; save('mss_bellSeen', seenB); if (awayB[it.k]) { delete awayB[it.k]; save('mss_bellAway', awayB); }
           let what = '';
-          if (it.kind === 'line') { const l = it.a; if (l.hz) what = 'o teu alerta de preço'; else if (l.type === 'chan') { const a0 = lnVal(l, now, 0), b0 = lnVal(l, now, l.off || 0); what = (hit.off ? b0 : a0) >= Math.max(a0, b0) ? 'o teto do teu canal' : 'o chão do teu canal'; } else what = 'a tua diagonal'; }
-          const f = { k: it.once ? it.k : it.k + '|' + hit.c.t, sym: s, kind: it.kind, id: it.a.id, alAt: it.from, v: hit.v, t: hit.c.t, tf: it.kind === 'line' ? it.a.tf : null, ctf, name: it.a.name || '', what, mode: it.mode, once: it.once, at: now, src: 'app' };
+          if (it.kind === 'line') { const l = it.a; if (l.hz) what = 'o teu alerta de preço'; else if (l.type === 'chan') { const lcs = (favData[s] && favData[s].tfs[l.tf] && favData[s].tfs[l.tf].candles) || null, tq = hit.tq || hit.c.t, a0 = lnVal(l, tq, 0, lcs), b0 = lnVal(l, tq, l.off || 0, lcs), top = (hit.off ? b0 : a0) >= Math.max(a0, b0);   // teto/chão no momento do toque (antes era agora: num canal estreito e inclinado saía trocado)
+            what = l.rect ? (top ? 'o topo da tua zona' : 'o fundo da tua zona') : top ? 'o teto do teu canal' : 'o chão do teu canal'; } else what = 'a tua diagonal'; }
+          const f = { k: it.once ? it.k : it.k + '|' + hit.c.t, sym: s, kind: it.kind, id: it.a.id, alAt: it.from, v: hit.v, t: hit.c.t, tf: it.kind === 'line' ? it.a.tf : null, ctf, name: it.a.name || '', what, mode: it.kind === 'line' ? (lnTgOf(it.a, s) ? 'both' : 'app') : it.mode, once: it.once, at: now, src: 'app' };
           bellToast(f);
-          if (it.mode === 'app') { settings.firedApp = [f].concat(settings.firedApp || []).slice(0, 100); save('mss_settings4', settings); bellDisarm([f]); }
+          settings.firedApp = [f].concat(settings.firedApp || []).slice(0, 150); save('mss_settings4', settings); bellDisarm([f]);   // fica logo em Disparados (com a hora) e o alerta de preço desliga-se já — o vigia, se o vir também, junta-se a este (mesma chave)
           bellBadge(); if (npView === 'bell') npRenderBell();
         }
       }
@@ -8630,11 +8652,11 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
         <td>${isP ? '' : `<label class="small"><input type="checkbox" data-bt="${npEsc(s)}|${a.id}" ${lnTgOf(a, s) ? 'checked' : ''}> 📲</label>`}</td>
         <td><input type="text" data-bn="${it.kind}|${npEsc(s)}|${a.id}" value="${npEsc(a.name || '')}" placeholder="nome (opcional)" style="width:140px"></td>
         <td><button data-bdel="${it.kind}|${npEsc(s)}|${a.id}" title="${isP || a.hz ? 'Apagar o alerta' : 'Desligar o alerta de preço (a linha fica no gráfico)'}">${isP || a.hz ? '🗑' : '🔕'}</button></td></tr>`; };
-    const fRow = (f) => `<tr class="${f.at > seenT ? 'bnew' : ''}"><td class="small" style="white-space:nowrap">${new Date(f.at).toLocaleString('pt-PT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</td>
+    const fRow = (f) => `<tr class="${f.at > seenT ? 'bnew' : ''}"><td class="small" style="white-space:nowrap">${firedWhen(f.at)}</td>
       <td class="nm"><a href="#" data-open="${npEsc(f.sym)}"><b>${npEsc(nm(f.sym))}</b></a></td>
       <td>${npEsc(firedTxt(f))}${f.tf ? ` <span class="mu small">· ${tfLabel(f.tf)}</span>` : ''}${f.name ? `<div class="mu small">${npEsc(f.name)}</div>` : ''}</td>
       <td class="small">${f.kind === 'ict' ? '🧲 ICT' : '🔔 Preço'}</td>
-      <td><a href="#" class="np-chi" data-bfo="${npEsc(f.k)}" title="Abrir o gráfico no momento do toque">📈 ver</a></td><td><button data-bfd="${npEsc(f.k)}" title="Apagar do histórico">🗑</button></td></tr>`;
+      <td><a href="#" class="np-chi" data-bfo="${npEsc(f.k)}" title="Abrir o gráfico no momento do toque">📈 ver</a></td><td style="white-space:nowrap">${bellCanRe(f) ? `<button data-bre="${npEsc(f.k)}" title="Reativar: a linha volta ao gráfico neste preço, com o alerta ligado">↺ reativar</button> ` : ''}<button data-bfd="${npEsc(f.k)}" title="Apagar do histórico">🗑</button></td></tr>`;
     const nNew = fired.filter((f) => f.at > seenT).length;
     box.innerHTML = `<div class="bhead"><div><h2>🔔 Alertas</h2><div class="sub">${sub === 'fired' ? 'Os alertas que já tocaram — de preço e das tuas linhas e canais' : 'Todos os alertas a vigiar: alertas de preço (linhas horizontais), diagonais, canais e zonas · toque exato (a sombra da vela conta) · cria um com o botão direito no gráfico → “🔔 Criar alerta aqui”, ou carrega numa linha para mudar Preço / ICT / 📲.'}</div></div>
       <div class="np-ff"><button data-bsub="act" class="${sub === 'act' ? 'on' : ''}">Ativos (${act0.length})</button><button data-bsub="fired" class="${sub === 'fired' ? 'on' : ''}">Disparados (${fired0.length})${nNew ? ` <span class="bellN">${nNew}</span>` : ''}</button></div></div>
@@ -8646,7 +8668,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
       <p class="mu" style="font-size:12px;margin:6px 0 0">Os alertas ficam no gráfico depois de disparar e voltam a avisar quando o preço se afastar e regressar — apaga-os ou arrasta-os quando já não servirem. Por defeito só avisam na app; o 📲 manda também para o Telegram (o padrão de cada ativo/lista escolhe-se em Alertas → Por ativo → “📲 Linhas e alertas de preço no Telegram”).</p>`}`;
     box.querySelectorAll('[data-bsub]').forEach((b) => b.addEventListener('click', () => { npBellSub = b.dataset.bsub; npRenderBell(); }));
     box.querySelectorAll('[data-bflt]').forEach((b) => b.addEventListener('click', () => { settings.alFlt = b.dataset.bflt; save('mss_settings4', settings); npRenderBell(); try { sideRender(); } catch (e) {} }));
-    box.querySelectorAll('[data-bpp]').forEach((i) => i.addEventListener('change', () => updA('line|' + i.dataset.bpp, (a) => { a.alert = i.checked; if (i.checked) a.alAt = Date.now(); return a; })));
+    box.querySelectorAll('[data-bpp]').forEach((i) => i.addEventListener('change', () => updA('line|' + i.dataset.bpp, (a) => { a.alert = i.checked; if (i.checked) { a.alAt = Date.now(); a.fdash = false; } return a; })));
     box.querySelectorAll('[data-sumgo]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); const g = a.dataset.sumgo; if (g === 'act' || g === 'fired') { npBellSub = g; npRenderBell(); return; } if (g === 'sig') { const b = document.querySelector('#npTabs [data-tab="feed"]'); if (b) b.click(); return; } try { openAlerts(); alSetTab(g); } catch (er) {} }));
     const find = (key) => { const [kind, s, id] = key.split('|'); return { kind, s, id }; };
     const updA = (key, fn) => { const { kind, s, id } = find(key);
@@ -8657,6 +8679,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     box.querySelectorAll('[data-bn]').forEach((i) => i.addEventListener('change', () => updA(i.dataset.bn, (a) => { a.name = i.value.trim().slice(0, 60); return a; })));
     box.querySelectorAll('[data-bp]').forEach((i) => i.addEventListener('change', () => { const [s, id] = i.dataset.bp.split('|'), v = +String(i.value).replace(',', '.'); if (v > 0) pAlSet(s, pAl(s).map((p) => (p.id === id ? Object.assign({}, p, { p: v, at: Date.now() }) : p))); }));
     box.querySelectorAll('[data-bdel]').forEach((b) => b.addEventListener('click', () => { const { kind, s, id } = find(b.dataset.bdel); if (kind === 'price') pAlSet(s, pAl(s).filter((p) => p.id !== id)); else { const l = ((settings.lines || {})[s] || []).find((x) => x.id === id); if (l && l.hz) { const L = Object.assign({}, settings.lines); L[s] = L[s].filter((x) => x.id !== id); settings.lines = L; save('mss_settings4', settings); if (s === symbol && drawState) { try { renderChart(true); } catch (e) {} } npRenderBell(); } else updA(b.dataset.bdel, (l2) => { l2.alert = false; return l2; }); } }));
+    box.querySelectorAll('[data-bre]').forEach((b) => b.addEventListener('click', () => bellReArm(bellFired().find((x) => x.k === b.dataset.bre))));
     box.querySelectorAll('[data-bfd]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.bfd; firedDelLines(bellFired().filter((x) => x.k === k)); settings.firedDel = (settings.firedDel || []).filter((x) => x !== k).concat([k]).slice(-300); settings.firedApp = (settings.firedApp || []).filter((x) => x.k !== k); save('mss_settings4', settings); bellBadge(); npRenderBell(); }));
     box.querySelectorAll('[data-bfo]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); const f = fired.find((x) => x.k === a.dataset.bfo); if (f) bellOpenAt(f); }));
     box.querySelectorAll('[data-bch]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); if (a.dataset.btf) { selectedTf = a.dataset.btf; save('mss_tf', selectedTf); npKeepTf = true; } npOpenChart(a.dataset.bch); }));
@@ -8728,7 +8751,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     let rows = '', items = [], tools = '';
     if (sideTab === 'fired') {
       items = fired.map((f) => ({ k: 'f|' + f.k, go: () => { sideMarkRead(f.k); sideGo(f.sym, tfOfF(f), { t: f.t, line: f.kind === 'line' ? f.id : null }); } }));
-      rows = fired.map((f) => `<div class="sp-it${firedIsNew(f, rd) ? ' new' : ''}${sideCur === 'f|' + f.k ? ' cur' : ''}" data-sk="f|${npEsc(f.k)}"><div class="t"><b>${npEsc(nm(f.sym))}</b> · ${tfLabel(tfOfF(f))}<div class="d">${npEsc(firedTxt(f))}${f.name && f.kind !== 'ict' ? ' · ' + npEsc(f.name) : ''}</div><div class="m">${hm(f.at)}</div></div><button class="x" data-sfd="${npEsc(f.k)}" title="Apagar do histórico">🗑</button></div>`).join('') || '<div class="sp-empty">Ainda nada disparou.</div>';
+      rows = fired.map((f) => `<div class="sp-it${firedIsNew(f, rd) ? ' new' : ''}${sideCur === 'f|' + f.k ? ' cur' : ''}" data-sk="f|${npEsc(f.k)}"><div class="t"><b>${npEsc(nm(f.sym))}</b> · ${tfLabel(tfOfF(f))}<div class="d">${npEsc(firedTxt(f))}${f.name && f.kind !== 'ict' ? ' · ' + npEsc(f.name) : ''}</div><div class="m">${firedWhen(f.at)}${f.mode === 'both' || (f.mode === 'auto' && lnTgDef(f.sym)) ? ' · 📲' : ''}</div></div>${bellCanRe(f) ? `<button class="x" data-sre="${npEsc(f.k)}" title="Reativar: a linha volta ao gráfico neste preço, com o alerta ligado">↺</button>` : ''}<button class="x" data-sfd="${npEsc(f.k)}" title="Apagar do histórico">🗑</button></div>`).join('') || '<div class="sp-empty">Ainda nada disparou.</div>';
       tools = fltBtns('data-sflt') + (fired0.length ? `<span style="flex:1"></span><button data-sclr="read" title="Apaga do histórico os que já viste (os destacados ficam)">limpar vistos</button><button data-sclr="all">limpar tudo</button>` : '');
     } else if (sideTab === 'act') {
       const lv = (it) => { const l = it.a; if (it.kind === 'price') return fmt(l.p); const cs = favData[it.s] && favData[it.s].tfs && favData[it.s].tfs[l.tf] && favData[it.s].tfs[l.tf].candles; try { return l.type === 'chan' ? `${fmt(lnVal(l, now, 0, cs))} / ${fmt(lnVal(l, now, l.off || 0, cs))}` : fmt(lnVal(l, now, 0, cs)); } catch (e) { return ''; } };
@@ -8755,6 +8778,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     box.querySelectorAll('[data-stab]').forEach((b) => b.addEventListener('click', () => { sideTab = b.dataset.stab; settings.sideTab = sideTab; save('mss_settings4', settings); sideRender(); }));
     { const sx = box.querySelector('[data-sclose]'); if (sx) sx.addEventListener('click', () => sideShow(false)); }   // ✕ só no telemóvel; no computador fecha-se no 📋 Painel (onde se abre)
     box.querySelectorAll('[data-sk]').forEach((el) => el.addEventListener('click', (e) => { if (e.target.closest('button')) return; const it = items.find((x) => x.k === el.dataset.sk); if (it) { sideCur = it.k; it.go(); sideRender(); } }));
+    box.querySelectorAll('[data-sre]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); bellReArm(bellFired().find((x) => x.k === b.dataset.sre)); }));
     box.querySelectorAll('[data-sfd]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); const k = b.dataset.sfd; firedDelLines(bellFired().filter((x) => x.k === k)); settings.firedDel = (settings.firedDel || []).filter((x) => x !== k).concat([k]).slice(-300); settings.firedApp = (settings.firedApp || []).filter((x) => x.k !== k); save('mss_settings4', settings); bellBadge(); sideRender(); if (npView === 'bell') npRenderBell(); }));
     box.querySelectorAll('[data-sad]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); const [kind, sy, id] = b.dataset.sad.split('|');
       if (kind === 'price') pAlSet(sy, pAl(sy).filter((p) => p.id !== id));

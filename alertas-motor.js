@@ -2007,10 +2007,10 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     st.ta = st.ta || {}; st.ta[once ? ak : ak + '|w'] = now;
     if (once) st.ta[ak + '|w'] = now;   // a vigilância geral ("todas as linhas") só volta a avisar depois de o preço se afastar e voltar
     if (st.silent) return;
-    const chHi = l.type === 'chan' ? Math.max(lnAt(l, now)(0), lnAt(l, now)(l.off || 0)) : null, vNow = lnAt(l, now)(hit.off);
+    const tq = hit.c.t + ((hit.c.ct || hit.c.t) - hit.c.t) / 2, chHi = l.type === 'chan' ? Math.max(lnAt(l, tq)(0), lnAt(l, tq)(l.off || 0)) : null, vNow = lnAt(l, tq)(hit.off);   // teto/chão no momento do toque
     const what = l.hz ? 'o teu alerta de preço' : l.type === 'chan' ? (l.rect ? (vNow === chHi ? 'o topo da tua zona' : 'o fundo da tua zona') : (vNow === chHi ? 'o teto do teu canal' : 'o chão do teu canal')) : 'a tua diagonal';
     const mode = l.tg === true ? 'both' : l.tg === false ? 'app' : 'auto';
-    out.push({ kind: 'line', sym, tf: l.tf, lo: hit.v, hi: hit.v, bd: 0.01, tgL: l.tg, text: `🔔 <b>${esc(sym)} · ${LBL[l.tf] || l.tf}</b>\nO preço tocou ${what} em ${fmt(hit.v)}${l.name ? ' · ' + esc(l.name) : ''}.${once ? '\n<i>Alerta de preço: avisa uma vez e fica em espera. Apaga o aviso em Disparados para tirar a linha (se tiver o ICT ligado fica só com o ICT), ou arrasta-a para um preço novo.</i>' : ''}`,
+    out.push({ kind: 'line', sym, tf: l.tf, lo: hit.v, hi: hit.v, bd: 0.01, tgL: l.tg, text: `🔔 <b>${esc(sym)} · ${LBL[l.tf] || l.tf}</b>\nO preço tocou ${what} em ${fmt(hit.v)}${l.name ? ' · ' + esc(l.name) : ''}.${once ? '\n<i>Alerta de preço: avisa uma vez e sai do gráfico (com o ICT ligado fica roxo a tracejado, só com o ICT). Para voltar a vigiar: ↺ reativar em Disparados.</i>' : ''}`,
       fire: firedRec({ k: once ? ak : ak + '|' + hit.c.t, sym, kind: 'line', id: l.id, alAt: l.alAt || l.at || 0, v: hit.v, t: hit.c.t, tf: l.tf, ctf: lc.id, name: l.name || '', what, mode, once }) });
   }
   // alertas de preço (linha horizontal criada com o botão direito no gráfico)
@@ -2290,8 +2290,10 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     trackerAlerts(sym, dm, A, st, now, out, S);   // primeiro os setups já seguidos (podem ser substituídos por uma quebra nova)
     if (A.setupOn) setupAlerts(sym, dm, S, A, st, now, out);
     if (A.setupOn && A.confOn !== false) confAlerts(sym, dm, S, A, st, now, out);
-    kzAlerts(sym, raw['5m'], raw['1h'], S, A, st, now, out);
-    weekAlerts(sym, raw['1h'], raw['5m'], S, A, st, now, out, raw['1d']);
+    // #172: com a tabela ICT ligada neste ativo, as Killzones e a liquidez do dia/semana/mês já vêm dentro do ICT (Liquidez extra) — os alertas antigos calam-se para não repetir
+    const ictHere = ((S.ictA || {})[sym] || []).length > 0, AUx = S.ictAuto || {};
+    if (!(ictHere && AUx.kz)) kzAlerts(sym, raw['5m'], raw['1h'], S, A, st, now, out);
+    if (!(ictHere && AUx.per)) weekAlerts(sym, raw['1h'], raw['5m'], S, A, st, now, out, raw['1d']);
     brkAlerts(sym, dm, A, st, now, out);
     emaAlerts(sym, dm, A, st, now, out);
     if (myPos.length) posAlerts(sym, dm, myPos, st, now, out, A0, S);
@@ -2326,7 +2328,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     if (ce > L.t && ce < L.ct) L.ct = ce;
     return cs;
   }
-  root.MSS_ALERT_CORE = { stockCloseFix, hasTouch, _touch: (sym, raw, S, A, st, now) => { const out = []; curRaw = raw; curS = S; lineAlerts(sym, raw, S, A, st, now, out); priceAlerts(sym, raw, S, A, st, now, out); return out; }, _fl: fvglAlerts, _ict: ictAlerts, earnAlerts, fvgCnt, anyOn, effA, isRatio, ratioRaw, baseTfs, A_DEF, TF_MS, LBL, MAGG, nyParts, nyOffsetH, fmt, deserEd, earliestEdit, computeTf, aggregateMonths, aggregateSession, monthlyFix, deriveWM, dataCheck, validateIv, dailyFix, neededTfs, levels, evaluateAsset, pruneState, ctxOf };
+  root.MSS_ALERT_CORE = { stockCloseFix, hasTouch, lnAtT: (l, t) => lnAt(l, t, null), lnLive, _touch: (sym, raw, S, A, st, now) => { const out = []; curRaw = raw; curS = S; lineAlerts(sym, raw, S, A, st, now, out); priceAlerts(sym, raw, S, A, st, now, out); return out; }, _fl: fvglAlerts, _ict: ictAlerts, earnAlerts, fvgCnt, anyOn, effA, isRatio, ratioRaw, baseTfs, A_DEF, TF_MS, LBL, MAGG, nyParts, nyOffsetH, fmt, deserEd, earliestEdit, computeTf, aggregateMonths, aggregateSession, monthlyFix, deriveWM, dataCheck, validateIv, dailyFix, neededTfs, levels, evaluateAsset, pruneState, ctxOf };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 // Ativos sintéticos (índices que não existem na Binance nem na Yahoo), por agora só o STABLE.D = USDT.D + USDC.D.
@@ -2754,19 +2756,51 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     // o ICT num timeframe mais baixo do que a monitorização do ativo puxa a monitorização para baixo (ex.: ICT no 15m → analisado a cada vela de 15m)
     const monX = (s) => { const m = SYN.monOf(S, s), t = ((S.ictA || {})[s] || []), lo = ['5m', '15m', '1h', '4h'].find((x) => t.indexOf(x) >= 0); return lo && SYN.MON_MS[lo] < (SYN.MON_MS[m] || 36e5) ? lo : m; };
     const due = (s) => { const ev = SYN.monEvery(monX(s)), l = st.lastAn[s]; return !ev || !l || Math.floor(now / ev) > Math.floor(l / ev); };
-    const order = [...new Set(st.trk.map((x) => x.sym).concat(act.filter((s) => C.hasTouch(S, s))))].filter((s) => act.indexOf(s) >= 0);   // os setups seguidos e os ativos com alertas 🔔 (linhas e preços) primeiro
-    for (let k = 0; k < act.length; k++) { const s = act[(st.cur + k) % act.length]; if (order.indexOf(s) < 0 && due(s)) order.push(s); }
-    hb.due = order.length;
+    // ---- #208 · cotações rápidas: UM pedido para todas as cripto (Binance, preço e máx./mín. de 24 h) e um por cada 50 ações (worker → Yahoo, com o máx./mín. do dia e a hora do último negócio)
+    const quick = {};
+    if (!relay) try { const cs = [...new Set(act.flatMap(legsOf).filter((x) => isCrypto(x) && !SYN.isSynth(x)))];
+      if (cs.length) pickRoute();   // a Binance pode recusar o Google: nesse caso vai pelo Worker
+      for (let i = 0; i < cs.length; i += 100) { const q = 'symbols=' + encodeURIComponent(JSON.stringify(cs.slice(i, i + 100))), r = http(viaProxy ? STOCK_API + '/ticker?' + q : BINANCE + '/api/v3/ticker/24hr?type=MINI&' + q);
+        if (r.code === 200) JSON.parse(r.text).forEach((q) => { if (+q.lastPrice > 0) quick[q.symbol] = { p: +q.lastPrice, h: +q.highPrice, l: +q.lowPrice }; }); else hb.err.push('cotações cripto: ' + r.code); } }
+    catch (e) { hb.err.push('cotações cripto: ' + (e.message || e)); }
+    try { const eq = [...new Set(act.flatMap(legsOf).filter((x) => !isCrypto(x) && !SYN.isSynth(x)))].map((x) => [x, yahooSym(x)]).filter(([, y]) => /^[A-Za-z0-9.\-=^]{1,20}$/.test(y));
+      for (let i = 0; i < eq.length; i += 50) { const g = eq.slice(i, i + 50), r = http(STOCK_API + '/quotes?s=' + g.map(([, y]) => encodeURIComponent(y)).join(','));
+        if (r.code === 200) { const j = JSON.parse(r.text); g.forEach(([x, y]) => { if (j[y] && j[y].p > 0) quick[x] = j[y]; }); } else hb.err.push('cotações ações: ' + r.code); } }
+    catch (e) { hb.err.push('cotações ações: ' + (e.message || e)); }
+    const qOf = (s) => { if (!C.isRatio(s)) return quick[s] || null; const [a1, b1] = s.split('/'), A1 = quick[a1], B1 = quick[b1]; if (!A1 || !B1) return null;
+      return { p: A1.p / B1.p, h: A1.h && B1.l ? A1.h / B1.l : A1.p / B1.p, l: A1.l && B1.h ? A1.l / B1.h : A1.p / B1.p, t: A1.t && B1.t ? Math.max(A1.t, B1.t) : null }; };
+    // há preço novo desde a última análise? (ações com a bolsa fechada: não — só se analisam uma vez depois do fecho)
+    const fresh = (s) => { const q = qOf(s), l = st.lastAn[s]; return !(q && q.t && l && q.t < l); };
+    // níveis dos alertas (preço, linhas, canais) neste momento — aproximação pelo tempo, só para decidir quem vê primeiro
+    const lvls = (s) => { const out = []; ((S.pAlerts || {})[s] || []).forEach((p) => { if (p && p.p > 0) out.push(+p.p); });
+      ((S.lines || {})[s] || []).filter((l) => l.alert && C.lnLive(l, now)).forEach((l) => { try { const v = C.lnAtT(l, now); out.push(v(0)); if (l.type === 'chan') out.push(v(l.off || 0)); } catch (e) {} });
+      return out.filter((x) => x > 0 && isFinite(x)); };
+    // "quente": o preço está a menos de 3% de um nível, ou o máx./mín. recente já lhe tocou → vê nesta volta; "frio": vê à vez, pelo menos de hora a hora
+    const isHot = (s) => { const q = qOf(s); if (!q) return true; return lvls(s).some((v) => Math.abs(v - q.p) / q.p < 0.03 || (q.l > 0 && q.h > 0 && q.l <= v && v <= q.h)); };
+    const byAge = (xs) => xs.slice().sort((x, y) => (st.lastAn[x] || 0) - (st.lastAn[y] || 0));   // quem está há mais tempo sem ser visto vai primeiro (nenhum fica esquecido)
+    const touch = act.filter((s) => C.hasTouch(S, s) && fresh(s)), hotT = byAge(touch.filter(isHot)), coldT = byAge(touch.filter((s) => !isHot(s) && now - (st.lastAn[s] || 0) >= 55 * 6e4));
+    // ordem: setups seguidos → alertas 🔔 perto do preço → alertas 🔔 longe e sem ser vistos há ~1 hora (os mais antigos primeiro) → o resto à vez
+    const order = [...new Set(st.trk.map((x) => x.sym).concat(hotT, coldT))].filter((s) => act.indexOf(s) >= 0), rotK = {};
+    for (let k = 0; k < act.length; k++) { const s = act[(st.cur + k) % act.length]; if (order.indexOf(s) < 0 && due(s) && fresh(s)) { order.push(s); rotK[s] = k; } }
+    hb.due = order.length; hb.quick = Object.keys(quick).length; hb.hot = hotT.length; hb.touch = act.filter((s) => C.hasTouch(S, s)).length;
+    // ativos que ficaram tempo a mais sem ser vistos (com a bolsa aberta) — a app mostra-os na página Alertas
+    hb.stale = act.filter((s) => fresh(s)).map((s) => { const ev = Math.max(2 * 36e5, 3 * (SYN.monEvery(monX(s)) || 0)), l = st.lastAn[s] || 0; return l && now - l > ev ? [s, Math.round((now - l) / 6e4)] : null; }).filter(Boolean).sort((x, y) => y[1] - x[1]).slice(0, 10);
+    // quantos ativos cabem nesta volta: o Google dá ~90 min de execução por dia; a app reparte o que falta pelas voltas que faltam até à meia-noite (UTC),
+    // pelo tempo médio que cada análise tem levado — com a bolsa fechada as voltas são leves e sobra para as horas de bolsa (entre 6 e 24 ativos por volta)
+    const dKey = Math.floor(now / 864e5); if (!st.rt || st.rt.d !== dKey) st.rt = { d: dKey, ms: 0 };
+    const perAn = Math.max(300, st.avgAn || 1200), leftMs = Math.max(0, 80 * 6e4 - st.rt.ms), leftRounds = Math.max(1, Math.ceil(((dKey + 1) * 864e5 - now) / 3e5));
+    const cap = Math.max(6, Math.min(24, Math.floor(leftMs / leftRounds / perAn))); hb.cap = cap;
     const batch = [], dl = new Set(); let used = 0;
     for (const s of order) {
       const nw = legsOf(s).filter((x) => !dl.has(x)), c = nw.reduce((n, x) => n + costOf(x), 0);
-      if (batch.length && (used + c > BUDGET || dl.size + nw.length > MAX_ASSETS || batch.length >= MAX_AN)) break;
+      if (batch.length && (used + c > BUDGET || dl.size + nw.length > Math.max(MAX_ASSETS, cap) || batch.length >= Math.max(MAX_AN, cap + 6))) break;
       batch.push(s); nw.forEach((x) => dl.add(x)); used += c;
     }
     batch.forEach((s) => { st.lastAn[s] = now; });
     for (const k of Object.keys(st.lastAn)) if (favs.indexOf(k) < 0) delete st.lastAn[k];
-    const rotated = batch.filter((s) => !st.trk.some((x) => x.sym === s)).length;
-    st.cur = act.length ? (st.cur + Math.max(1, rotated)) % act.length : 0;
+    // a rotação avança só até ao último ativo que entrou POR ELA (antes avançava também pelos 🔔 e saltava ativos)
+    const rk = batch.filter((s) => rotK[s] != null).map((s) => rotK[s]);
+    st.cur = act.length ? (st.cur + (rk.length ? Math.max(...rk) + 1 : 0)) % act.length : 0;
     hb.dl = dl.size; hb.an = batch.length; hb.maxDl = MAX_ASSETS; hb.maxAn = MAX_AN;
     hb.needDl = new Set([].concat(...act.map(legsOf))).size;
     const legs = [...dl], crypto = legs.filter(isCrypto);
@@ -2835,6 +2869,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     if (st.ln) for (const k of Object.keys(st.ln)) if (favs.indexOf(k.split('|')[0]) < 0) delete st.ln[k];
     if (st.tgw) st.tgw = st.tgw.filter((x) => favs.indexOf(x.sym) >= 0);
     for (const o of [st.fibz, st.kc, st.rev, st.ta, st.tt]) if (o) for (const k of Object.keys(o)) if (favs.indexOf(k.split('|')[0]) < 0) delete o[k];
+    { const ms = Date.now() - t0; try { st.rt.ms += ms; if (hb.done && hb.done.length) st.avgAn = Math.round(0.8 * (st.avgAn || ms / hb.done.length) + 0.2 * (ms / hb.done.length)); } catch (e) {} }   // tempo gasto hoje (quota diária do Google)
     saveState(st);
     hb.ms = Date.now() - t0;
     const e = fsSet(a, 'meta/alertlog', JSON.stringify(Object.assign(hb, { log: st.log, sig: st.sig })));
