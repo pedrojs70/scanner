@@ -1044,7 +1044,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 10dez 15h36</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 11dez 10h06</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -8869,7 +8869,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
   }
   function npRenderEma() {
     const box = $('#npEma'); if (!box) return;
-    const all = emaRows().filter((r) => !r.nodata && npInL(r.s) && (!npOnly || r.s === npOnly)), so = settings.emaSort || 'days';
+    const all = emaRows().filter((r) => !r.nodata && (npOnly ? r.s === npOnly : npInL(r.s))), so = settings.emaSort || 'days';   // dentro de um ativo: só esse, seja qual for a lista escolhida
     const sec3 = all.filter((r) => r.ev).sort((a, b) => a.ev.k - b.ev.k), rest = all.filter((r) => !r.ev);
     const srt = (L) => L.sort(so === 'gap' ? (a, b) => Math.abs(a.gap) - Math.abs(b.gap) : (a, b) => a.days - b.days);
     const upL = srt(rest.filter((r) => r.up)), dnL = srt(rest.filter((r) => !r.up)), nod = emaRows().filter((r) => r.nodata).length;
@@ -8897,11 +8897,11 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     const row3 = (r) => `<tr>${nmC(r)}<td>${r.ev.cross ? (r.ev.dir === 1 ? '<span class="up">▲ cruzou para cima</span>' : '<span class="dn">▼ cruzou para baixo</span>') : '<span class="wn">tocaram</span> <span class="mu small">(a ' + pct(Math.abs(r.ev.gap)) + ')</span>'}<div class="mu small">${r.ev.k === 0 ? 'no último fecho' : r.ev.k === 1 ? 'no fecho anterior' : `há ${r.ev.k} fechos`} · ${dt(r.ev.t)}</div></td>${d7C(r)}${trC(r)}${posC(r)}${wkC(r)}</tr>`;
     const head3 = `<tr><th>Ativo</th><th>O que aconteceu</th>${h7}<th>Preço</th><th class="rn" title="EMA 8/21 do Semanal: 🟢 8 acima da 21 · 🔴 8 abaixo">EMA 8/21 Semanal</th></tr>`;
     const tbl = (h, L, rf, empty) => `<div class="revwrap"><table class="revtbl ematbl">${h}${L.map(rf).join('') || `<tr><td colspan="13" class="mu">${empty}</td></tr>`}</table></div>`;
-    box.innerHTML = `${npOnlyBar()}<div class="bhead"><div><h2>EMA 8/21 · Diário</h2><div class="sub">Favoritos sem rácios · só fechos diários · os 7 dias (o da direita é hoje, em itálico enquanto a vela está aberta) = a distância entre a EMA 8 e a EMA 21 em cada fecho (% do preço; verde = 8 acima) · toque = as duas médias a menos de 0,1% do preço${nod ? ` · ${nod} sem dados ainda` : ''}</div></div>
-      <div class="revbar">${npKindBtns(npEmaK, 'data-ek')}
-      <div class="np-ff">${[['days', 'Ordenar por dias'], ['gap', 'por distância']].map(([k, t]) => `<button data-es="${k}" class="${so === k ? 'on' : ''}">${t}</button>`).join('')}</div></div></div>
-      <div class="np-ff emasub" style="margin-top:14px">${[['up', `<span class="np-dot g">●</span> 8 acima da 21 (${upL.length})`], ['dn', `<span class="np-dot r">●</span> 21 acima da 8 (${dnL.length})`], ['ev', `Toques ou cruzamentos · últimos 3 fechos (${sec3.length})`]].map(([k, t]) => `<button data-esub="${k}" class="${npEmaSub === k ? 'on' : ''}">${t}</button>`).join('')}</div>
-      <div style="margin-top:10px">${npEmaSub === 'ev' ? tbl(head3, sec3, row3, 'Nenhum toque nem cruzamento nos últimos 3 fechos.') : npEmaSub === 'dn' ? tbl(head, srtList('ema', dnL, ER), row, 'Nenhum.') : tbl(head, srtList('ema', upL, ER), row, 'Nenhum.')}</div>`;
+    box.innerHTML = `${npOnlyBar()}<div class="bhead"><div><h2>EMA 8/21 · Diário</h2><div class="sub">Favoritos sem rácios · só fechos diários · os 7 dias (o da direita é hoje, em itálico enquanto a vela está aberta) = a distância entre a EMA 8 e a EMA 21 em cada fecho (% do preço; verde = 8 acima) · toque = as duas médias a menos de 0,1% do preço${nod && !npOnly ? ` · ${nod} sem dados ainda` : ''}</div></div>
+      ${npOnly ? '</div>' : `<div class="revbar">${npKindBtns(npEmaK, 'data-ek')}
+      <div class="np-ff">${[['days', 'Ordenar por dias'], ['gap', 'por distância']].map(([k, t]) => `<button data-es="${k}" class="${so === k ? 'on' : ''}">${t}</button>`).join('')}</div></div></div>`}
+      ${npOnly ? `<div style="margin-top:14px">${sec3.length ? tbl(head3, sec3, row3, '') : tbl(head, all, row, 'Sem dados da EMA 8/21 para este ativo (só favoritos, sem rácios).')}</div>` : `<div class="np-ff emasub" style="margin-top:14px">${[['up', `<span class="np-dot g">●</span> 8 acima da 21 (${upL.length})`], ['dn', `<span class="np-dot r">●</span> 21 acima da 8 (${dnL.length})`], ['ev', `Toques ou cruzamentos · últimos 3 fechos (${sec3.length})`]].map(([k, t]) => `<button data-esub="${k}" class="${npEmaSub === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+      <div style="margin-top:10px">${npEmaSub === 'ev' ? tbl(head3, sec3, row3, 'Nenhum toque nem cruzamento nos últimos 3 fechos.') : npEmaSub === 'dn' ? tbl(head, srtList('ema', dnL, ER), row, 'Nenhum.') : tbl(head, srtList('ema', upL, ER), row, 'Nenhum.')}</div>`}`;
     box.querySelectorAll('[data-esub]').forEach((b) => b.addEventListener('click', () => { npEmaSub = b.dataset.esub; npRenderEma(); }));
     npOnlyWire(box, npRenderEma);
     box.querySelectorAll('[data-ek]').forEach((b) => b.addEventListener('click', () => { npEmaK = b.dataset.ek; npRenderEma(); }));
@@ -9702,7 +9702,7 @@ REGRAS: diz sempre de que timeframe falas e se é a tendência principal ou o mo
   }
   function npRenderRes() {
     const box = $('#npRes'); if (!box) return;
-    const eqs = (settings.favs || []).filter(isEq).filter((s) => npInL(s) && (!npOnly || s === npOnly));
+    const eqs = (settings.favs || []).filter(isEq).filter((s) => (npOnly ? s === npOnly : npInL(s)));
     const notCo = eqs.filter((s) => fund[s] && fund[s].qt && fund[s].qt !== 'EQUITY'), rows = eqs.filter((s) => !notCo.includes(s)).map((s) => ({ s, f: fund[s] || null, e: fundEval(fund[s]) }));
     const n1 = (x, d) => (x == null || !isFinite(x) ? '—' : x.toFixed(d == null ? 1 : d).replace('.', ','));
     const P_ = (x) => (x == null || !isFinite(x) ? '—' : (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(1).replace('.', ',') + '%');
@@ -9769,7 +9769,7 @@ REGRAS: diz sempre de que timeframe falas e se é a tendência principal ou o mo
     const st = fundNoWk ? '<div class="np-only dn">O worker ainda não tem o pedido <b>/fund</b>: publica o worker novo (scanner-data) no Cloudflare e volta a abrir esta aba.</div>'
       : fundProg ? `<div class="np-only">A ler os números das empresas na Yahoo… ${fundProg.n} de ${fundProg.of}</div>` : '';
     box.innerHTML = `${npOnlyBar()}<div class="bhead"><div><h2>💼 Resultados</h2><div class="sub">Os números das empresas dos favoritos (só ações; sem cripto, rácios, índices, futuros nem ETF) · clica no nome para abrir a folha do ativo · <b>▸ detalhe</b> = últimos trimestres · cabeçalhos ordenam · passa o rato sobre os cabeçalhos para a explicação${notCo.length ? ` · ${notCo.length} ETF/fundo${notCo.length === 1 ? '' : 's'} fora da tabela` : ''}</div></div>
-      <div class="revbar">${npKindBtns(npResK, 'data-rk')}<div class="np-ff"><button data-rrf="1" title="Volta a pedir os números de todas as empresas à Yahoo (normalmente é uma vez por dia, sozinho)">↻ Atualizar</button></div></div></div>
+      <div class="revbar">${npOnly ? '' : npKindBtns(npResK, 'data-rk')}<div class="np-ff"><button data-rrf="1" title="Volta a pedir os números de todas as empresas à Yahoo (normalmente é uma vez por dia, sozinho)">↻ Atualizar</button></div></div></div>
       ${st}
       <div class="revwrap" style="margin-top:10px"><table class="revtbl restbl">${head}${body || `<tr><td colspan="${NC}" class="mu">${fundBusy ? 'A ler…' : 'Nenhuma empresa nesta lista.'}</td></tr>`}</table></div>
       ${miss.length || bad.length ? `<p class="mu small">${miss.length ? `Ainda sem números: ${miss.map((r) => npEsc(nm(r.s))).join(', ')}. ` : ''}${bad.length ? `A Yahoo não tem números para: ${bad.map((r) => npEsc(nm(r.s))).join(', ')}.` : ''}</p>` : ''}${legend}`;
