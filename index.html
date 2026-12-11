@@ -1048,7 +1048,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 11dez 11h47</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 11dez 12h09</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -7385,7 +7385,7 @@ function motor_() {
     return fv.slice().sort((a, b) => (settings.favManual ? idx(a) - idx(b) : a.localeCompare(b)));
   }
   // ---------- pesquisa nos favoritos (lista e Quadro): nome, ticker, nome teu, inglês dos metais; os rácios entram se uma das pernas bater ----------
-  let npFQ = '', npKind = 'all', npJKind = 'all';
+  let npFQ = '', npKind = 'all', npJKind = 'all', npNavOrd = null;
   // ---------- LISTAS (como as watch lists do TradingView): nome + uma letra/número; um ativo pode estar em várias ----------
   const lsAll = () => settings.lists || [];
   const lsOf = (s) => lsAll().filter((L) => (L.syms || []).includes(s));
@@ -10940,6 +10940,7 @@ Usa só os números destes dados.`;
     let list;
     if (cmp) list = rows.sort(cmp);
     else { const ord = npSorted(); list = rows.sort((a, b) => ord.indexOf(a.s) - ord.indexOf(b.s)); }
+    npNavOrd = list.map((r) => r.s);   // ‹ › no gráfico / na folha do ativo aberto daqui: andam só por estes (com a pesquisa e a ordem do quadro)
     let body = '', lastG = null;
     [...npFavSel].forEach((x) => { if (!(settings.favs || []).includes(x)) npFavSel.delete(x); }); const nSel = npFavSel.size;
     for (const r of list) {
@@ -10987,7 +10988,7 @@ Usa só os números destes dados.`;
     h.innerHTML = `<div><div class="np-kick">ATIVO</div><h2>${nmHtml(symbol, true)} <button class="np-ren" id="npMaxGo" title="Abrir já o gráfico maior (ao fechar voltas a esta página)">📈</button> <button class="np-ren" id="npRen" title="Mudar o nome que aparece (o ticker não muda)">✎</button></h2>${earnB(symbol)}</div><div><div class="px">${dd ? fmt(dd.price) : '…'}</div><div class="st"></div></div>
       <div class="acts"><button id="npStar">${on ? '★ Nos favoritos' : '☆ Juntar aos favoritos'}</button>${on ? `<button id="npPosB" title="Abri posição neste ativo">📌 Abri posição</button><button id="npGoRev" title="Abre a aba Reversões só com este ativo"><span class="npEye" aria-hidden="true">👁</span> Reversões</button><button id="npGoSu" title="Abre a aba Setups só com este ativo"><span class="npEye" aria-hidden="true">👁</span> Setups</button><button id="npGoFv" title="Abre a aba FVG só com este ativo"><span class="npEye" aria-hidden="true">👁</span> FVG</button>${isRatio(symbol) ? '' : '<button id="npGoEma" title="Abre a aba EMA 8/21 D só com este ativo"><span class="npEye" aria-hidden="true">👁</span> EMA 8/21 D</button><button id="npGoVw" title="Abre a aba VWAP ⚓ só com este ativo: todos os timeframes, agrupados pelos setups"><span class="npEye" aria-hidden="true">👁</span> VWAP ⚓</button>'}<button id="npGoDiv" title="Abre a aba Divergências só com este ativo: todos os timeframes de uma vez"><span class="npEye" aria-hidden="true">👁</span> Divergências</button>${isEq(symbol) ? '<button id="npGoRes" title="Abre a aba Resultados só com esta empresa, com o detalhe aberto"><span class="npEye" aria-hidden="true">👁</span> Resultados</button>' : ''}` : ''}${on ? '<button id="npReauto" title="Apaga todas as tuas marcas deste ativo e volta ao automático">⟲ Recriar gráfico em automático</button>' : ''}<button id="npAI" title="Copia um resumo completo deste ativo (todos os timeframes, setups, Fibonacci, liquidez, as tuas linhas e os rácios em que entra) para colares numa conversa com o Claude">📋 Copiar para IA</button> ${isSynth(symbol) ? '<button id="npImp" title="Escolhe os CSV exportados do TradingView (Mensal, Semanal, Diário, 4H, 1H) — podes escolher vários de uma vez">📥 Importar histórico (CSV)</button><input type="file" id="npImpF" accept=".csv,text/csv" multiple hidden>' : ''}${isRatio(symbol) ? `<button id="npInv" title="Abre o rácio ao contrário (${ratioLegs(symbol).reverse().join(' ÷ ')})">⇅ Inverter</button>` : ''}<button id="npBack" class="dark">← Voltar ${npFrom === 'board' ? 'aos favoritos' : npFrom === 'focus' ? 'ao Em foco' : npFrom === 'rev' ? 'às Reversões' : 'ao jornal'}</button></div>`;
     $('#npBack').addEventListener('click', npBack);
-    { const ord = npSorted(), k = ord.indexOf(symbol);
+    { const ord = navFromBoard() ? npNavOrd : npSorted(), k = ord.indexOf(symbol);
       if (k >= 0 && ord.length > 1) {   // setas fixas antes do nome (como no gráfico): nada muda de tamanho nem de lugar ao avançar
         const pv = ord[(k - 1 + ord.length) % ord.length], nx = ord[(k + 1) % ord.length], h2 = h.querySelector('h2'), kick = h.querySelector('.np-kick');
         const nv = document.createElement('span'); nv.className = 'np-arw';
@@ -11001,7 +11002,8 @@ Usa só os números destes dados.`;
       const gv = $('#npGoVw'); if (gv) gv.addEventListener('click', () => { npOnly = symbol; npShowVw(); });
       const ge = $('#npGoEma'); if (ge) ge.addEventListener('click', () => { const r = emaRows().find((x) => x.s === symbol && !x.nodata); if (r) npEmaSub = r.ev ? 'ev' : r.up ? 'up' : 'dn'; npOnly = symbol; npShowEma(); }); }
     $('#npRen').addEventListener('click', () => renameAsset(symbol));
-    $('#npMaxGo').addEventListener('click', () => { npChartDirect = false; const mb = $('#maxBtn'); const box = $('.chartbox'); if (mb && box && !box.classList.contains('max')) mb.click(); });
+    $('#npMaxGo').addEventListener('click', () => { if (npView !== 'asset') { npOnly = null; npOpenChart(symbol); return; }   // numa aba só com este ativo (👁 EMA, Setups…): abre o gráfico deste ativo
+      npChartDirect = false; const mb = $('#maxBtn'); const box = $('.chartbox'); if (mb && box && !box.classList.contains('max')) mb.click(); });
     const inv = $('#npInv'); if (inv) inv.addEventListener('click', () => npOpenAsset(ratioLegs(symbol).reverse().join('/')));
     if (isSynth(symbol)) {
       const sym = symbol, fi = $('#npImpF');
@@ -11233,7 +11235,8 @@ Usa só os números destes dados.`;
   let npChartDirect = false, chartOrigin = null;
   // ---------- ‹ › ativo anterior / seguinte dos favoritos, sem sair do gráfico (e continuando a editar, se estavas a editar) ----------
   let pendingNav = null;
-  const symNavList = () => { const lk = curL(), lst = lsAll().find((x) => x.id === lk); return (settings.favs || []).filter((s) => !lst || (lst.syms || []).includes(s)); };
+  const navFromBoard = () => npFrom === 'board' && npNavOrd && npNavOrd.length > 0 && npNavOrd.includes(symbol);
+  const symNavList = () => { if (navFromBoard()) return npNavOrd; const lk = curL(), lst = lsAll().find((x) => x.id === lk); return (settings.favs || []).filter((s) => !lst || (lst.syms || []).includes(s)); };
   function symNavTarget(dir) { const l = symNavList(); if (l.length < 1) return null; const i = l.indexOf(symbol); return i < 0 ? l[dir > 0 ? 0 : l.length - 1] : l[(i + dir + l.length) % l.length]; }
   function symNavUi() {
     const l = symNavList(), box = $('#symNav'); if (!box) return; box.style.display = l.length > 1 || (l.length === 1 && l[0] !== symbol) ? '' : 'none';
