@@ -253,7 +253,9 @@
   body[data-npv="bell"] #npFocus, body[data-npv="bell"] #npFilters, body[data-npv="bell"] #npFeedWrap, body[data-npv="bell"] #npRail { display:none; }
   body:not([data-npv="bell"]) #npBell { display:none; }
   body[data-npv="ema"] #npFocus, body[data-npv="ema"] #npFilters, body[data-npv="ema"] #npFeedWrap, body[data-npv="ema"] #npRail { display:none; }
+  body[data-npv="vw"] #npFocus, body[data-npv="vw"] #npFilters, body[data-npv="vw"] #npFeedWrap, body[data-npv="vw"] #npRail { display:none; }
   body:not([data-npv="ema"]) #npEma { display:none; }
+  body:not([data-npv="vw"]) #npVw { display:none; }
   body:not([data-npv="div"]) #npDiv { display:none; }
   body[data-npv="div"] #npFocus, body[data-npv="div"] #npFilters, body[data-npv="div"] #npFeedWrap, body[data-npv="div"] #npRail { display:none; }
   body:not([data-npv="chain"]) #npChain { display:none; }
@@ -285,18 +287,19 @@
   .sp-row { position:relative; } .sp-del { display:none; position:absolute; right:6px; top:50%; transform:translateY(-50%); padding:3px 7px !important; z-index:2; } .sp-row:hover .sp-del { display:block; } @media (hover:none) { .sp-row.cur .sp-del { display:block; } }
   #npToast { display:none; position:fixed; left:50%; bottom:22px; transform:translateX(-50%); z-index:99999; background:#263238; color:#fff; padding:10px 16px; border-radius:8px; box-shadow:0 4px 18px rgba(0,0,0,.35); font-size:14px; } #npToast a { color:#ffd54f; font-weight:700; }
   .ressur { width:auto !important; } .ressur td { padding:3px 12px 3px 0 !important; background:none !important; border-bottom:1px solid rgba(127,127,127,.2); text-align:right; } .ressur td:first-child { text-align:left; }
-  body[data-np="1"][data-npv="ema"] #np { max-width:none; }
+  body[data-np="1"][data-npv="ema"] #np, body[data-np="1"][data-npv="vw"] #np { max-width:none; }
   body[data-npv="bt"] #npFocus, body[data-npv="bt"] #npFilters, body[data-npv="bt"] #npFeedWrap, body[data-npv="bt"] #npRail { display:none; }
   body:not([data-npv="bt"]) #npBt { display:none; }
   body[data-np="1"][data-npv="bt"] #np { max-width:none; }
-  #npEma .bhead, #npBt .bhead { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap; border-bottom:1px solid var(--np-ink); padding-bottom:8px; }
-  #npEma .revbar, #npBt .revbar { display:flex; gap:10px; flex-wrap:wrap; }
-  #npEma .revtbl td, #npEma .revtbl th, #npBt .revtbl td, #npBt .revtbl th, #npBell .revtbl td, #npBell .revtbl th { text-align:left; }
+  #npEma .bhead, #npVw .bhead, #npBt .bhead { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap; border-bottom:1px solid var(--np-ink); padding-bottom:8px; }
+  #npEma .revbar, #npVw .revbar, #npBt .revbar { display:flex; gap:10px; flex-wrap:wrap; }
+  #npEma .revtbl td, #npEma .revtbl th, #npVw .revtbl td, #npVw .revtbl th, #npBt .revtbl td, #npBt .revtbl th, #npBell .revtbl td, #npBell .revtbl th { text-align:left; }
   #npBt .revtbl td.cfbx { display:table-cell; } #npBt .cfbx > span { display:inline-block; margin:2px 3px 2px 0; }
   .cfbx { max-width:560px; }
   .cf { font-size:12px; padding:2px 7px; border-radius:10px; border:1px solid rgba(127,127,127,.35); color:var(--np-mu); opacity:.55; white-space:nowrap; }
   .cf.on { opacity:1; color:var(--np-ink); background:rgba(46,125,50,.14); border-color:rgba(46,125,50,.6); font-weight:600; }
-  #npEma .wn, #npBt .wn { color:#b26a00; } #npEma .up { color:#2e7d32; font-weight:600; } #npEma .dn { color:#c62828; font-weight:600; }
+  #npEma .wn, #npVw .wn, #npBt .wn { color:#b26a00; } #npEma .up, #npVw .up { color:#2e7d32; font-weight:600; } #npEma .dn, #npVw .dn { color:#c62828; font-weight:600; }
+  #npVw .vw-perdeu { color:#c62828; font-weight:600; } #npVw .vw-defende, #npVw .vw-recuperou { color:#2e7d32; font-weight:600; } #npVw .vw-esticado { color:#b26a00; font-weight:600; }
   .btctl { display:flex; flex-direction:column; gap:10px; margin-top:12px; font-size:14px; } .btctl .np-ff { display:inline-flex; margin-left:6px; } .btck { margin-right:12px; white-space:nowrap; } .btgo { font:inherit; font-weight:700; padding:6px 14px; } #npBt .up { color:#2e7d32; } #npBt .dn { color:#c62828; }
   .cfbar { width:70px; height:5px; background:rgba(127,127,127,.2); border-radius:3px; margin-top:3px; } .cfbar i { display:block; height:100%; background:#2e7d32; border-radius:3px; }
   body[data-np="1"][data-npv="bell"] #np { max-width:none; }
@@ -856,7 +859,7 @@
 .tabbar .tadd { border:1px dashed var(--np-ln, var(--line)); background:none; border-radius:6px; padding:3px 10px; cursor:pointer; font-size:15px; color:inherit; flex:0 0 auto; }
 body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
  .ematbl .e7 { text-align:right; padding-left:6px !important; padding-right:6px !important; font-variant-numeric:tabular-nums; white-space:nowrap; } .ematbl th.e7 { font-size:11px; }
-  body[data-npv="feed"] .np-tabs [data-tab="feed"], body[data-npv="chain"] .np-tabs [data-tab="chain"], body[data-npv="board"] .np-tabs [data-tab="board"], body[data-npv="focus"] .np-tabs [data-tab="focus"], body[data-npv="rev"] .np-tabs [data-tab="rev"], body[data-npv="setups"] .np-tabs [data-tab="setups"], body[data-npv="fvg"] .np-tabs [data-tab="fvg"], body[data-npv="ai"] .np-tabs [data-tab="ai"], body[data-npv="watch"] .np-tabs [data-tab="watch"], body[data-npv="bell"] .np-tabs [data-tab="bell"], body[data-npv="ema"] .np-tabs [data-tab="ema"], body[data-npv="div"] .np-tabs [data-tab="div"], body[data-npv="res"] .np-tabs [data-tab="res"], body[data-npv="bt"] .np-tabs [data-tab="bt"] { background:var(--np-ink) !important; color:var(--np-bg); }
+  body[data-npv="feed"] .np-tabs [data-tab="feed"], body[data-npv="chain"] .np-tabs [data-tab="chain"], body[data-npv="board"] .np-tabs [data-tab="board"], body[data-npv="focus"] .np-tabs [data-tab="focus"], body[data-npv="rev"] .np-tabs [data-tab="rev"], body[data-npv="setups"] .np-tabs [data-tab="setups"], body[data-npv="fvg"] .np-tabs [data-tab="fvg"], body[data-npv="ai"] .np-tabs [data-tab="ai"], body[data-npv="watch"] .np-tabs [data-tab="watch"], body[data-npv="bell"] .np-tabs [data-tab="bell"], body[data-npv="ema"] .np-tabs [data-tab="ema"], body[data-npv="vw"] .np-tabs [data-tab="vw"], body[data-npv="div"] .np-tabs [data-tab="div"], body[data-npv="res"] .np-tabs [data-tab="res"], body[data-npv="bt"] .np-tabs [data-tab="bt"] { background:var(--np-ink) !important; color:var(--np-bg); }
   .np-day-ai.wait, button.np-day-ai.wait { background:#777 !important; }
   body[data-nponly="1"] .np-tabs [data-tab] { background:transparent !important; color:inherit !important; }   /* a ver só um ativo: nenhuma aba geral fica marcada (a marcada é a da barra do ativo) */
   /* fora da edição: indicadores + Fibonacci + mostrar/esconder linhas; dentro da edição: só as ferramentas de desenho (Linha, Canal, Íman) */
@@ -1044,13 +1047,13 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 11dez 10h26</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 11dez 10h46</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
   <div class="np-bar"><form id="npSearch" autocomplete="off" style="position:relative"><span class="np-sic" aria-hidden="true">⌕</span><input id="npQ" type="search" placeholder="Abrir ou juntar ativo…" aria-label="Abrir ou juntar ativo" spellcheck="false" autocomplete="off" data-lpignore="true" data-1p-ignore="true"><button type="button" id="npQX" class="np-qx" title="Apagar" aria-label="Apagar">✕</button><div id="npSug" class="sug"></div></form><a href="#" id="npMulti" class="np-multi" title="Colar ou importar a lista de rácios do TradingView e juntar todos de uma vez (também serve para ativos individuais)">＋ Adicionar rácios</a>
     <div id="npFilters" class="np-filters"><button data-f="today" class="on">Hoje</button><button data-f="week">Esta semana</button></div></div>
-  <nav id="npTabs" class="np-tabs" aria-label="Páginas"><button type="button" data-tab="feed" title="A página inicial: os sinais de todos os favoritos (também abre ao carregar no título)">Home</button><button type="button" data-tab="chart" title="O gráfico, no separador onde estavas (mesmo ativo, timeframe e zoom)">📈 Gráfico</button><button type="button" data-tab="board">Favoritos</button><button type="button" data-tab="focus">Em foco</button><button type="button" data-tab="rev">Reversões</button><button type="button" data-tab="setups">Setups</button><button type="button" data-tab="fvg">FVG</button><button type="button" data-tab="ema">EMA 8/21 D</button><button type="button" data-tab="div" title="Os ativos da lista com divergência RSI ativa no timeframe que escolheres">Divergências</button><button type="button" data-tab="res" title="Os números das empresas: avaliação, margens, dívida, analistas, dividendos">💼 Resultados</button><button type="button" data-tab="chain" title="Dados on-chain do Bitcoin: em que fase do ciclo estamos (MVRV, preço realizado, Puell) e o que fazem as carteiras grandes">₿ On-chain</button><button type="button" data-tab="ai">Análise IA</button><button type="button" data-tab="watch" title="Os teus trades abertos e o histórico">📌 Trades</button><button type="button" data-tab="bell">🔔 Alertas</button><button type="button" data-tab="bt" class="np-tab-bt">📊 Backtest</button></nav>
+  <nav id="npTabs" class="np-tabs" aria-label="Páginas"><button type="button" data-tab="feed" title="A página inicial: os sinais de todos os favoritos (também abre ao carregar no título)">Home</button><button type="button" data-tab="chart" title="O gráfico, no separador onde estavas (mesmo ativo, timeframe e zoom)">📈 Gráfico</button><button type="button" data-tab="board">Favoritos</button><button type="button" data-tab="focus">Em foco</button><button type="button" data-tab="rev">Reversões</button><button type="button" data-tab="setups">Setups</button><button type="button" data-tab="fvg">FVG</button><button type="button" data-tab="ema">EMA 8/21 D</button><button type="button" data-tab="vw" title="A VWAP ancorada na perna atual: quem entrou na perna está a ganhar ou a perder">VWAP ⚓</button><button type="button" data-tab="div" title="Os ativos da lista com divergência RSI ativa no timeframe que escolheres">Divergências</button><button type="button" data-tab="res" title="Os números das empresas: avaliação, margens, dívida, analistas, dividendos">💼 Resultados</button><button type="button" data-tab="chain" title="Dados on-chain do Bitcoin: em que fase do ciclo estamos (MVRV, preço realizado, Puell) e o que fazem as carteiras grandes">₿ On-chain</button><button type="button" data-tab="ai">Análise IA</button><button type="button" data-tab="watch" title="Os teus trades abertos e o histórico">📌 Trades</button><button type="button" data-tab="bell">🔔 Alertas</button><button type="button" data-tab="bt" class="np-tab-bt">📊 Backtest</button></nav>
   <div id="npStrip"></div>
   <div class="np-cols">
     <aside id="npRail"></aside>
@@ -1065,6 +1068,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       <div id="npFvg"></div>
       <div id="npBell"></div>
       <div id="npEma"></div>
+      <div id="npVw"></div>
       <div id="npDiv"></div>
       <div id="npChain"></div>
       <div id="npRes"></div>
@@ -1183,6 +1187,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       <li><b>Top do dia</b> (coluna da direita, por cima do “Em foco”): os 5 setups mais fortes para Long e para Short nos favoritos, sem scalp (só setups com zona de 4H para cima) e sem rácios. Um por ativo (o melhor; os outros vão como “também em zona” no resumo). Ordem: estado do setup (pronto → falta FVG → falta quebra), sinais da página Reversões, contexto do timeframe de cima, força relativa e R:R. ⚠ = vai contra o timeframe de cima ou contra a força relativa. Por cima, quantos favoritos de cada grupo estão em alta/baixa no Diário. O botão <b>🤖 Análise IA do dia</b> copia um brief (panorama, rácios, até 8 candidatos de cada lado com entrada, invalidação, alvo e sinais) para colares numa conversa com o Claude. O brief leva os nomes dos ativos em alta e em baixa por grupo, e a IA responde sempre com o lado e o veredicto (ex.: “SHORT Níquel (Day trade) — Entrar já”). Enquanto os favoritos ainda estão a carregar, o botão fica cinzento com “⏳ a carregar X de Y”; se carregares nele assim, o brief avisa a IA de que os dados estão incompletos.</li>
       <li><b>Em foco:</b> um cartão por ativo, só com o sinal mais forte dele: 🔥 Setup pronto + FVG em sintonia → PRONTO → ⚡ Pronto pela reação / ⚠ Pronto pelo topo/fundo. Por defeito só aparecem estes (“Sinais fortes”); “Em zona” e “Perto da inversão” estão nos botões de cima. Cada cartão mostra o setup, a sequência dos FVG da zona e do gatilho, a tua linha se o preço estiver colado a ela e 📅 os resultados se estiverem perto. No Jornal aparecem os 6 primeiros.</li>
       <li><b>Separadores</b> (por cima do gráfico): cada um tem um ativo e um timeframe. Abrir um ativo (listas, setups, favoritos, alertas do Telegram) troca o ativo <b>no separador em que estás</b>, como no TradingView. <b>+</b> abre um separador novo com o ativo e timeframe atuais; <b>×</b> fecha; arrasta para mudar a ordem. A lista sincroniza entre aparelhos; o separador ativo e a posição do gráfico de cada um ficam em cada aparelho.</li><li><b>📊 Backtest:</b> reconstrói vela a vela, sem ver o futuro, cada setup PRONTO dos teus favoritos (anos de velas). Ganhou = chegou ao topo/fundo da perna da zona; perdeu = fechou para lá do limite da zona antes disso. Mostra a taxa base de cada setup (e das entradas ⚡ antes da quebra e ⚠ topo/fundo) e, para cada input (profundidade da zona, quebra com FVG, 🔥, perna limpa, correção forte, contexto, bloqueio, 💧, Fibonacci, volume, EMA D e S, SMA 200, mercado), a taxa com e sem. Só diz “ajuda/prejudica” com 30+ casos de cada lado e o mesmo sinal nas duas metades do histórico. As tuas linhas e edições à mão não entram. Segundo modo, <b>“Só FVG + estrutura”</b>: cada timeframe (Semanal, Diário, 4H) sozinho — viés pela última quebra com FVG a favor ainda aberto (fica de fora se os FVG da quebra foram atravessados ou há um FVG contrário aberto a travar), entrada ao tocar um FVG a favor aberto com stop do outro lado dele (por fecho ou ao toque), três saídas (FVG contrário logo · FVG contrário confirmado · liquidez) e quatro gestões (sem limite · fecha a +3, +5 ou +10 R), Long e Short, com mediana, média sem os 5 melhores trades, custos opcionais e comparação com comprar e segurar.</li>
+      <li><b>VWAP ⚓:</b> a VWAP ancorada no início da perna atual da tendência principal (a mesma âncora do VRVP e do botão VWAP ⚓ do gráfico) — o preço médio pago por quem entrou na perna. Geral: Semanal ou Diário, com "Acima", "Abaixo" e "Toques ou cruzamentos" (últimos 3 fechos). Estados: 🛡 a defender (veio à linha e segurou do lado da perna) · ⚠ perdeu (fechou contra a perna: quem entrou está a perder) · ↩ recuperou · 🔥 esticado (a mais de 3 ATR: tomada de lucros provável) · ✓ a favor · ↔ lateral (linha plana: é o preço justo, abaixo barato e acima caro) · 🎯 confluência (a VWAP dentro da zona de 50–65% ou de um FVG a favor). "Ver na VWAP ⚓" (folha do ativo): todos os timeframes agrupados pelos setups (Longo prazo: Mensal · Semanal · 4H; Swing: Semanal · Diário · 1H) com uma frase de leitura — o timeframe maior manda na direção, o menor dá o momento. Sem rácios (não têm volume).</li>
       <li><b>EMA 8/21 D:</b> só o Diário, só fechos, favoritos sem rácios. Três sub-abas: "8 acima da 21", "21 acima da 8" e "Toques ou cruzamentos" (médias a menos de 0,1% do preço, ou cruzamento, nos últimos 3 fechos — ficam aí 3 fechos e depois passam para uma das outras), com os fechos seguidos nesta ordem, a distância entre as médias em cada um dos últimos 7 dias (verde = 8 acima da 21; em branco = sem fecho, como o fim de semana nas ações), a tendência dessa distância (a aproximar-se ou a afastar-se, em quantos dos passos), onde está o preço e a EMA 8/21 do Semanal.</li>
       <li><b>🔔 Alertas (linhas e preços, como no TradingView):</b> numa linha ou canal, carrega nela e, na barrinha por cima, marca ☑ Preço (e/ou ☑ ICT); para um alerta de preço, botão direito no gráfico → “🔔 Criar alerta aqui”. O toque é exato: conta a sombra da vela. Em cada alerta escolhes a entrega (Telegram + app · só Telegram · só na app) e se avisa <b>uma vez</b> (alerta de preço, linha horizontal: como no TradingView, ao disparar sai do gráfico e fica em Disparados com <b>↺ reativar</b>; se tiver o 🧲 ICT ligado fica no gráfico <b>roxo a tracejado</b>, só com o ICT — arrastá-la ou ligar outra vez o ☑ Preço volta a armar o alerta) ou <b>sempre</b> (canais e diagonais: nunca saem e voltam a avisar depois de o preço se afastar e voltar). A aba 🔔 Alertas e o painel 📋 têm os Ativos e os <b>Disparados</b> — tudo o que disparou, visto pela app ou pelo vigia, com dia e hora (📲 = foi também para o Telegram); os filtros Todos · 🔔 Preço · 🧲 ICT mostram só um tipo. Carregar num abre o gráfico no momento do toque; apaga um a um ou “limpar tudo”. Com a app aberta, a app vê de minuto a minuto; fechada, o vigia vê a cada volta.</li>
       <li><b>Reversões prováveis:</b> link por baixo de “Favoritos”. Lista cada favorito × timeframe (1H, 4H, Diário, Semanal, Mensal) em zona de correção (≥ 50%) com ✔ em cada sinal a favor da reversão: Fib 0,618–0,786, ⭐, FVG por preencher na zona, SMA 200 a menos de 2%, Keltner ±3ATR, divergência RSI, 💧 sweep recente, linha tua, força relativa pelos rácios e contexto do timeframe de cima. Por defeito em <b>Numérico</b>: cada célula mostra o nível (em cima) e a distância ao preço atual (em baixo), a verde e negrito quando o sinal bate certo; mais as colunas Preço, Invalida (origem da perna — além dali a reversão falha) e R:R (do preço até ao topo/fundo da perna com stop na origem; verde se ≥ 2). A Força rel. diz que ativos estão a favor e contra no sentido do setup (passa o rato para a lista toda). O botão <b>Tick</b> volta à vista só com ✔. Ordena pelo score; a coluna Gatilho é só informativa — assim um gatilho mal lido não te esconde uma reversão. Alerta opcional “Reversão provável” no Telegram (Alertas → Ajustes).</li>
@@ -8306,7 +8311,7 @@ Usa só os números destes dados.`;
   const npOnlyPx = (s) => { let p = pxOf(s); if (p == null) try { const fd = fund[s] && (fund[s].d || fund[s]); if (fd && fd.px) p = fd.px; } catch (e) {} return p; };
   const npOnlyBar = () => (!npOnly ? '' : npOnly === symbol ? `<div class="np-only">A mostrar só <b>${npEsc(nm(npOnly))}</b> nesta aba · <a href="#" data-onlyall="1">ver todos</a></div>` : `<div class="np-only">A mostrar só <b>${npEsc(nm(npOnly))}</b>${npOnlyPx(npOnly) != null ? ` <b style="font-size:1.25em;margin-left:6px" title="Preço atual">${fmt(npOnlyPx(npOnly))}</b>` : ''} · <a href="#" data-onlyback="1">← Voltar à folha do ${npEsc(nm(npOnly))}</a> · <a href="#" data-onlyall="1">ver todos</a></div>`);
   // a ver só um ativo numa aba: em cima fica o mesmo cabeçalho da folha do ativo (nome, preço e os mesmos botões, no mesmo sítio)
-  const NP_ONLY_V = { rev: 'npGoRev', setups: 'npGoSu', fvg: 'npGoFv', ema: 'npGoEma', div: 'npGoDiv', res: 'npGoRes' };
+  const NP_ONLY_V = { rev: 'npGoRev', setups: 'npGoSu', fvg: 'npGoFv', ema: 'npGoEma', vw: 'npGoVw', div: 'npGoDiv', res: 'npGoRes' };
   function npOnlyHead() {
     const h = $('#npAssetHead'), slot = $('#npOnlySlot'), home = $('#npAsset'); if (!h || !slot || !home) return;
     document.body.dataset.nponly = npOnly && NP_ONLY_V[npView] ? '1' : '';
@@ -8320,7 +8325,7 @@ Usa só os números destes dados.`;
     box.querySelectorAll('[data-onlyall]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); npOnly = null; re(); }));
     box.querySelectorAll('[data-onlygo]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.onlygo, s = npOnly; if (!s) return;
       if (k === 'chart') { npOnly = null; npOpenChart(s); return; }
-      ({ rev: npShowRev, setups: npShowSetups, fvg: npShowFvg, ema: npShowEma, div: npShowDiv, res: npShowRes })[k](); }));
+      ({ rev: npShowRev, setups: npShowSetups, fvg: npShowFvg, ema: npShowEma, vw: npShowVw, div: npShowDiv, res: npShowRes })[k](); }));
   }
   // ---------- aba FVG: a leitura dos setups pelos FVG (radar) ----------
   function npShowFvg() {
@@ -8865,6 +8870,99 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
       out.push({ s, up, days, gap, closing: Math.abs(gap) < Math.abs(gap3), pos, since, ev, pr, e8: a[n - 1], e21: b[n - 1], byDay, lastK: emaDayK(cl[n - 1].t), live, rate, crossN, force, contra, wkUp, g4: [4, 3, 2, 1].map((k) => (n - k > 21 ? (a[n - k] - b[n - k]) / v[n - k] * 100 : null)).filter((x) => x != null) });   // g4: distância nos últimos 4 fechos (3 passos) para a coluna Tendência
     }
     return out;
+  }
+  // ---------- aba VWAP ⚓: a VWAP ancorada no início da perna atual da tendência principal (a mesma âncora do VRVP), em todos os favoritos ----------
+  // geral: um timeframe (Semanal ou Diário) com Acima · Abaixo · Toques ou cruzamentos; dentro de um ativo: todos os timeframes, agrupados pelos setups
+  let npVwK = 'all', npVwSub = 'up';
+  const VW_ST = {
+    defende: ['🛡 a defender', 'O preço veio à linha nos últimos fechos e segurou do lado da perna: quem entrou na perna está a defender o preço médio'],
+    perdeu: ['⚠ perdeu', 'Fechou do outro lado da linha, contra a perna: a maioria de quem entrou na perna está a perder — primeiro aviso de cansaço (a linha passa a travar)'],
+    recuperou: ['↩ recuperou', 'Tinha perdido a linha e voltou a fechar do lado da perna: quem entrou na perna voltou ao controlo'],
+    esticado: ['🔥 esticado', 'Longe da linha (mais de 3 ATR) do lado da perna: quem entrou está com muito lucro — é provável alguma tomada de lucros e regresso em direção à linha'],
+    favor: ['✓ a favor', 'Do lado da perna, sem tocar na linha nos últimos fechos'],
+    lateral: ['↔ lateral', 'A linha está plana e o preço cruza-a várias vezes: compradores e vendedores em equilíbrio — a linha é o "preço justo" (abaixo barato, acima caro)'],
+    novo: ['· perna nova', 'A perna começou há poucas velas: a linha ainda mexe muito e não conta'],
+  };
+  function vwOf(d, px) {
+    if (!d || !d.closed || d.closed.length < 20) return null;
+    const cl = d.closed, n = cl.length, fA = (d.fibs || []).find((x) => x.role === 'atual' && x.Ai != null); if (!fA) return null;
+    const i0 = Math.max(0, Math.min(n - 1, fA.Ai)), W = new Array(n).fill(null); let pv = 0, vv = 0;
+    for (let i = i0; i < n; i++) { const v = +cl[i].v || 0; pv += (cl[i].h + cl[i].l + cl[i].c) / 3 * v; vv += v; W[i] = vv > 0 ? pv / vv : null; }
+    if (!(vv > 0) || W[n - 1] == null) return null;
+    let at = 0; for (let i = Math.max(1, n - 14); i < n; i++) at += Math.max(cl[i].h - cl[i].l, Math.abs(cl[i].h - cl[i - 1].c), Math.abs(cl[i].l - cl[i - 1].c)); at /= Math.min(14, n - 1);
+    const dir = fA.dir, nb = n - i0, w = W[n - 1], c = cl[n - 1].c, up = c > w, fav = dir === 1 ? up : !up;
+    let days = 0; for (let i = n - 1; i >= i0 && W[i] != null && (cl[i].c > W[i]) === up; i--) days++;
+    let ev = null;
+    for (let i = n - 1; i >= Math.max(i0 + 1, n - 3); i--) { if (W[i] == null || W[i - 1] == null) continue; const s1 = cl[i].c > W[i], s0 = cl[i - 1].c > W[i - 1];
+      if (s1 !== s0) { ev = { k: n - 1 - i, cross: true, dir: s1 ? 1 : -1, t: cl[i].t }; break; }
+      if (cl[i].l <= W[i] && cl[i].h >= W[i]) { ev = { k: n - 1 - i, cross: false, dir: 0, t: cl[i].t }; break; } }
+    const k5 = Math.max(i0, n - 6), sl = at > 0 ? (w - W[k5]) / at : 0, slope = nb < 8 ? 0 : sl > 0.3 ? 1 : sl < -0.3 ? -1 : 0;
+    let nx = 0; for (let i = Math.max(i0 + 1, n - 20); i < n; i++) if (W[i - 1] != null && (cl[i].c > W[i]) !== (cl[i - 1].c > W[i - 1])) nx++;
+    const zlo = Math.min(fA.mid, fA.entry.lo, fA.entry.hi), zhi = Math.max(fA.mid, fA.entry.lo, fA.entry.hi), inZ = w >= zlo && w <= zhi;
+    const fv = ((d.ext && d.ext.res && d.ext.res.fvgs) || []).some((f) => f.filled == null && f.dir === dir && w >= f.bot && w <= f.top);
+    const lost = days < nb - 1, distA = at > 0 ? (c - w) / at : 0;
+    const st = nb < 8 ? 'novo' : slope === 0 && nx >= 3 ? 'lateral' : !fav ? 'perdeu' : days <= 5 && lost ? 'recuperou' : ev && !ev.cross ? 'defende' : Math.abs(distA) > 3 ? 'esticado' : 'favor';
+    return { w, c, dist: (c - w) / w * 100,   // tudo pelo último fecho (o lado, os fechos e a distância batem certo)
+      days, since: cl[n - days] ? cl[n - days].t : null, ev, slope, dir, nb, inZ, fv, st, fav, up, anchorT: cl[i0].t };
+  }
+  function vwRows(tf) {
+    const out = [];
+    for (const s of settings.favs || []) { if (isRatio(s)) continue; const f = favData[s], d = f && f.tfs && f.tfs[tf];
+      const v = d ? vwOf(d, f.price) : null; out.push(v ? Object.assign({ s }, v) : { s, nodata: true }); }
+    return out;
+  }
+  const vwStC = (v) => `<span class="vw-${v.st}" title="${npEsc(VW_ST[v.st][1])}">${VW_ST[v.st][0]}</span>${v.inZ || v.fv ? ` <span class="ev" title="A VWAP está ${v.inZ ? 'dentro da zona de 50–65% da perna' : ''}${v.inZ && v.fv ? ' e ' : ''}${v.fv ? 'dentro de um FVG a favor por preencher' : ''}: zona mais forte">🎯 confluência</span>` : ''}`;
+  const vwSlC = (v) => (v.slope === 1 ? '<span class="up">↗ a subir</span>' : v.slope === -1 ? '<span class="dn">↘ a descer</span>' : '<span class="mu">→ plana</span>');
+  const vwLegC = (v) => (v.dir === 1 ? '<span class="up">▲ alta</span>' : '<span class="dn">▼ baixa</span>');
+  function npShowVw() {
+    if (editMode) { requestExitEdit(); if (editMode) return; }
+    npView = 'vw'; document.body.dataset.npv = 'vw'; clearInterval(npPxTimer);
+    npRender(); window.scrollTo(0, 0); navPush({ v: 'vw' });
+  }
+  function npRenderVw() {
+    const box = $('#npVw'); if (!box) return;
+    const dt = (t) => (t ? new Date(t).toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit' }) : '');
+    const nmC = (s, tf) => `<td class="nm"><a href="#" class="np-chi" data-vch="${npEsc(s)}" data-vtf="${tf}" title="Abrir o gráfico neste timeframe">📈</a><a href="#" data-open="${npEsc(s)}"><b>${npEsc(nm(s))}</b></a>${wIc(s)}${nm(s) !== s ? `<div class="mu" style="font-size:11px;margin-left:24px">${s}</div>` : ''}</td>`;
+    const distC = (v) => `<td class="small"><b class="${v.up ? 'c-up' : 'c-dn'}">${pct(v.dist, true)}</b><div class="mu">VWAP ${fmt(v.w)}</div></td>`;
+    const daysC = (v) => `<td class="small"><b>${v.days}</b> fecho${v.days === 1 ? '' : 's'} ${v.up ? 'acima' : 'abaixo'}<div class="mu">desde ${dt(v.since)}</div></td>`;
+    const evC = (v) => `<td class="small">${v.ev ? (v.ev.cross ? (v.ev.dir === 1 ? '<span class="up">▲ cruzou para cima</span>' : '<span class="dn">▼ cruzou para baixo</span>') : '<span class="wn">tocou</span>') + `<div class="mu">${v.ev.k === 0 ? 'no último fecho' : v.ev.k === 1 ? 'no fecho anterior' : `há ${v.ev.k} fechos`} · ${dt(v.ev.t)}</div>` : '<span class="mu">—</span>'}</td>`;
+    const hd = (ev) => `<tr><th>Ativo</th><th title="A leitura da VWAP: passa o rato por cima de cada estado">Estado</th><th title="O sentido da perna atual da tendência principal (onde a VWAP está ancorada)">Perna</th><th title="Distância do último fecho à VWAP (%)">Fecho vs VWAP</th>${ev ? '<th>O que aconteceu</th>' : '<th>Deste lado</th>'}<th title="A inclinação da VWAP nas últimas 5 velas: a subir/descer = há tendência (a linha é suporte/teto); plana = equilíbrio (a linha é o preço justo)">Inclinação</th><th title="Quando começou a perna (a âncora)">Âncora</th></tr>`;
+    const row = (r, tf, ev) => `<tr>${nmC(r.s, tf)}<td class="small">${vwStC(r)}</td><td class="small">${vwLegC(r)}</td>${distC(r)}${ev ? evC(r) : daysC(r)}<td class="small">${vwSlC(r)}</td><td class="small mu">${dt(r.anchorT)} · ${r.nb} velas</td></tr>`;
+    const tbl = (h, L, rf, empty) => `<div class="revwrap"><table class="revtbl ematbl">${h}${L.map(rf).join('') || `<tr><td colspan="8" class="mu">${empty}</td></tr>`}</table></div>`;
+    const sub = `A VWAP ancorada no início da perna atual da tendência principal (a mesma âncora do VRVP): o preço médio pago por quem entrou na perna, pesado pelo volume · acima = quem entrou está a ganhar · abaixo = a perder · sem rácios`;
+    if (npOnly) {   // dentro de um ativo: todos os timeframes, agrupados pelos setups (contexto · zona · gatilho)
+      const s = npOnly, f = favData[s], T = (tf) => { const d = f && f.tfs && f.tfs[tf]; return d ? vwOf(d, f.price) : null; };
+      const G = [['Longo prazo', [['1M', 'contexto'], ['1w', 'zona'], ['4h', 'gatilho']]], ['Swing', [['1w', 'contexto'], ['1d', 'zona'], ['1h', 'gatilho']]]];
+      const read = (H, L, hN, lN) => { if (!H || !L) return ''; const hUp = H.dir === 1, Lside = hUp ? L.up : !L.up, lado = hUp ? 'alta' : 'baixa';
+        if (H.fav && Lside) return `Alinhado: o ${hN} e o ${lN} do lado da perna de ${lado} do ${hN} — os recuos à VWAP do ${lN} são para ${hUp ? 'comprar' : 'vender'}.`;
+        if (H.fav && !Lside) return `Pullback dentro da ${lado}: o ${lN} passou para o outro lado da linha, mas o ${hN} continua do lado da perna — à espera de o ${lN} voltar a fechar ${hUp ? 'acima' : 'abaixo'} da VWAP (${fmt(L.w)}).`;
+        if (!H.fav && Lside) return `Cuidado: o ${hN} perdeu a VWAP (${fmt(H.w)}) e o ${lN} ainda está ${hUp ? 'acima' : 'abaixo'} — o movimento do ${lN} costuma parar na VWAP do ${hN}, que agora trava.`;
+        return `Os dois perderam a VWAP: a perna de ${lado} do ${hN} está fraca — sem razão para ${hUp ? 'longs' : 'shorts'} a favor dela.`; };
+      const body = G.map(([g, L]) => { const V = L.map(([tf]) => T(tf)), rd = read(V[0], V[1], tfLabel(L[0][0]), tfLabel(L[1][0]));
+        return `<tr class="sush"><td colspan="8"><b>${g}</b>${rd ? ` <span class="mu">— ${npEsc(rd)}</span>` : ''}</td></tr>` + L.map(([tf, role], k) => { const v = V[k];
+          return v ? row(Object.assign({ s }, v), tf, false).replace(/<td class="nm">[\s\S]*?<\/td>/, `<td class="nm"><a href="#" class="np-chi" data-vch="${npEsc(s)}" data-vtf="${tf}" title="Abrir o gráfico neste timeframe">📈</a><b>${tfLabel(tf)}</b><div class="mu small">${role}</div></td>`)
+            : `<tr><td class="nm"><b>${tfLabel(tf)}</b><div class="mu small">${role}</div></td><td colspan="7" class="mu small">${isRatio(s) ? 'rácio: sem volume' : 'sem dados (sem volume, poucas velas ou ainda a carregar)'}</td></tr>`; }).join(''); }).join('');
+      box.innerHTML = `${npOnlyBar()}<div class="bhead"><div><h2>VWAP ⚓</h2><div class="sub">${sub} · o timeframe maior manda na direção, o menor dá o momento</div></div></div>
+        <div style="margin-top:14px"><div class="revwrap"><table class="revtbl ematbl">${hd(false).replace('<th>Ativo</th>', '<th>Timeframe</th>')}${body}</table></div></div>`;
+    } else {
+      const tf = settings.vwTf === '1w' ? '1w' : '1d', all = vwRows(tf).filter((r) => npInL(r.s)), ok = all.filter((r) => !r.nodata), nod = all.length - ok.length;
+      const so = settings.vwSort || 'dist', srt = (L) => L.sort(so === 'days' ? (a, b) => a.days - b.days : (a, b) => Math.abs(a.dist) - Math.abs(b.dist));
+      const evL = ok.filter((r) => r.ev).sort((a, b) => a.ev.k - b.ev.k), upL = srt(ok.filter((r) => r.up)), dnL = srt(ok.filter((r) => !r.up));
+      box.innerHTML = `<div class="bhead"><div><h2>VWAP ⚓ · ${tfLabel(tf)}</h2><div class="sub">${sub}${nod ? ` · ${nod} sem dados (sem volume ou ainda a carregar)` : ''}</div></div>
+        <div class="revbar">${npKindBtns(npVwK, 'data-vk')}
+        <div class="np-ff">${[['1w', 'Semanal'], ['1d', 'Diário']].map(([k, t]) => `<button data-vtfb="${k}" class="${tf === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+        <div class="np-ff">${[['dist', 'Ordenar por distância'], ['days', 'por fechos']].map(([k, t]) => `<button data-vso="${k}" class="${so === k ? 'on' : ''}">${t}</button>`).join('')}</div></div></div>
+        <div class="np-ff emasub" style="margin-top:14px">${[['up', `<span class="np-dot g">●</span> Acima da VWAP (${upL.length})`], ['dn', `<span class="np-dot r">●</span> Abaixo da VWAP (${dnL.length})`], ['ev', `Toques ou cruzamentos · últimos 3 fechos (${evL.length})`]].map(([k, t]) => `<button data-vsub="${k}" class="${npVwSub === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+        <div style="margin-top:10px">${npVwSub === 'ev' ? tbl(hd(true), evL, (r) => row(r, tf, true), 'Nenhum toque nem cruzamento nos últimos 3 fechos.') : tbl(hd(false), npVwSub === 'dn' ? dnL : upL, (r) => row(r, tf, false), 'Nenhum.')}</div>`;
+      box.querySelectorAll('[data-vsub]').forEach((b) => b.addEventListener('click', () => { npVwSub = b.dataset.vsub; npRenderVw(); }));
+      box.querySelectorAll('[data-vk]').forEach((b) => b.addEventListener('click', () => { npVwK = b.dataset.vk; npRenderVw(); }));
+      box.querySelectorAll('.np-lsman').forEach((b) => b.addEventListener('click', () => lsManage()));
+      box.querySelectorAll('[data-vtfb]').forEach((b) => b.addEventListener('click', () => { settings.vwTf = b.dataset.vtfb; save('mss_settings4', settings); npRenderVw(); }));
+      box.querySelectorAll('[data-vso]').forEach((b) => b.addEventListener('click', () => { settings.vwSort = b.dataset.vso; save('mss_settings4', settings); npRenderVw(); }));
+    }
+    npOnlyWire(box, npRenderVw);
+    box.querySelectorAll('[data-vch]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); selectedTf = a.dataset.vtf; save('mss_tf', selectedTf); npKeepTf = true; if (!settings.vwOn) { settings.vwOn = true; save('mss_settings4', settings); } npOpenChart(a.dataset.vch); }));
+    box.querySelectorAll('[data-open]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); npOpenAsset(a.dataset.open); }));
   }
   function npShowEma() {
     if (editMode) { requestExitEdit(); if (editMode) return; }
@@ -10519,7 +10617,7 @@ REGRAS: diz sempre de que timeframe falas e se é a tendência principal ou o mo
     box.querySelectorAll('[data-open]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); npOpenAsset(a.dataset.open); }));
     box.querySelectorAll('[data-chart]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); selectedTf = a.dataset.tf; save('mss_tf', selectedTf); npKeepTf = true; npOpenChart(a.dataset.chart); }));
   }
-  function npRender() { if (document.body.dataset.np !== '1') return; lsMigrate(); try { pAlMigrate(); lnIctMigrate(); } catch (e) {} if (npView === 'feed') { npRenderRail(); npRenderFocus(); npRenderFeed(); } else if (npView === 'board') npRenderBoard(); else if (npView === 'focus') npRenderFocusAll(); else if (npView === 'rev') npRenderRev(); else if (npView === 'setups') npRenderSetups(); else if (npView === 'fvg') npRenderFvg(); else if (npView === 'bell') npRenderBell(); else if (npView === 'ema') npRenderEma(); else if (npView === 'div') npRenderDiv(); else if (npView === 'chain') npRenderChain(); else if (npView === 'res') npRenderRes(); else if (npView === 'bt') npRenderBt(); else if (npView === 'ai') npRenderAiTab(); else if (npView === 'watch') npRenderWatch(); else npRenderAssetHead(); npOnlyHead(); npSyncStatus(); }
+  function npRender() { if (document.body.dataset.np !== '1') return; lsMigrate(); try { pAlMigrate(); lnIctMigrate(); } catch (e) {} if (npView === 'feed') { npRenderRail(); npRenderFocus(); npRenderFeed(); } else if (npView === 'board') npRenderBoard(); else if (npView === 'focus') npRenderFocusAll(); else if (npView === 'rev') npRenderRev(); else if (npView === 'setups') npRenderSetups(); else if (npView === 'fvg') npRenderFvg(); else if (npView === 'bell') npRenderBell(); else if (npView === 'ema') npRenderEma(); else if (npView === 'vw') npRenderVw(); else if (npView === 'div') npRenderDiv(); else if (npView === 'chain') npRenderChain(); else if (npView === 'res') npRenderRes(); else if (npView === 'bt') npRenderBt(); else if (npView === 'ai') npRenderAiTab(); else if (npView === 'watch') npRenderWatch(); else npRenderAssetHead(); npOnlyHead(); npSyncStatus(); }
   function npBack() {
     if (npFrom === 'board') { npShowBoard(); setTimeout(() => window.scrollTo(0, npBoardY), 30); }
     else if (npFrom === 'focus') { npShowFocusAll(); setTimeout(() => window.scrollTo(0, npBoardY), 30); }
@@ -10530,6 +10628,7 @@ REGRAS: diz sempre de que timeframe falas e se é a tendência principal ou o mo
     else if (npFrom === 'fvg') { npShowFvg(); setTimeout(() => window.scrollTo(0, npBoardY), 30); }
     else if (npFrom === 'bell') { npShowBell(); setTimeout(() => window.scrollTo(0, npBoardY), 30); }
     else if (npFrom === 'ema') { npShowEma(); setTimeout(() => window.scrollTo(0, npBoardY), 30); }
+    else if (npFrom === 'vw') { npShowVw(); setTimeout(() => window.scrollTo(0, npBoardY), 30); }
     else if (npFrom === 'div') { npShowDiv(); setTimeout(() => window.scrollTo(0, npBoardY), 30); }
     else if (npFrom === 'res') { npShowRes(); setTimeout(() => window.scrollTo(0, npBoardY), 30); }
     else if (npFrom === 'bt') { npShowBt(); setTimeout(() => window.scrollTo(0, npBoardY), 30); }
@@ -10877,7 +10976,7 @@ Usa só os números destes dados.`;
     const h = $('#npAssetHead'); if (!h) return;
     const on = (settings.favs || []).includes(symbol), dd = data[selectedTf] || Object.values(data)[0];
     h.innerHTML = `<div><div class="np-kick">ATIVO</div><h2>${nmHtml(symbol, true)} <button class="np-ren" id="npMaxGo" title="Abrir já o gráfico maior (ao fechar voltas a esta página)">📈</button> <button class="np-ren" id="npRen" title="Mudar o nome que aparece (o ticker não muda)">✎</button></h2>${earnB(symbol)}</div><div><div class="px">${dd ? fmt(dd.price) : '…'}</div><div class="st"></div></div>
-      <div class="acts"><button id="npStar">${on ? '★ Nos favoritos' : '☆ Juntar aos favoritos'}</button>${on ? `<button id="npPosB" title="Abri posição neste ativo">📌 Abri posição</button><button id="npGoRev" title="Abre a aba Reversões só com este ativo">↗ Ver nas Reversões</button><button id="npGoSu" title="Abre a aba Setups só com este ativo">↗ Ver nos Setups</button><button id="npGoFv" title="Abre a aba FVG só com este ativo">↗ Ver nos FVG</button>${isRatio(symbol) ? '' : '<button id="npGoEma" title="Abre a aba EMA 8/21 D só com este ativo">↗ Ver na EMA 8/21 D</button>'}<button id="npGoDiv" title="Abre a aba Divergências só com este ativo: todos os timeframes de uma vez">↗ Ver nas Divergências</button>${isEq(symbol) ? '<button id="npGoRes" title="Abre a aba Resultados só com esta empresa, com o detalhe aberto">↗ Ver nos Resultados</button>' : ''}` : ''}${on ? '<button id="npReauto" title="Apaga todas as tuas marcas deste ativo e volta ao automático">⟲ Recriar gráfico em automático</button>' : ''}<button id="npAI" title="Copia um resumo completo deste ativo (todos os timeframes, setups, Fibonacci, liquidez, as tuas linhas e os rácios em que entra) para colares numa conversa com o Claude">📋 Copiar para IA</button> ${isSynth(symbol) ? '<button id="npImp" title="Escolhe os CSV exportados do TradingView (Mensal, Semanal, Diário, 4H, 1H) — podes escolher vários de uma vez">📥 Importar histórico (CSV)</button><input type="file" id="npImpF" accept=".csv,text/csv" multiple hidden>' : ''}${isRatio(symbol) ? `<button id="npInv" title="Abre o rácio ao contrário (${ratioLegs(symbol).reverse().join(' ÷ ')})">⇅ Inverter</button>` : ''}<button id="npBack" class="dark">← Voltar ${npFrom === 'board' ? 'aos favoritos' : npFrom === 'focus' ? 'ao Em foco' : npFrom === 'rev' ? 'às Reversões' : 'ao jornal'}</button></div>`;
+      <div class="acts"><button id="npStar">${on ? '★ Nos favoritos' : '☆ Juntar aos favoritos'}</button>${on ? `<button id="npPosB" title="Abri posição neste ativo">📌 Abri posição</button><button id="npGoRev" title="Abre a aba Reversões só com este ativo">↗ Ver nas Reversões</button><button id="npGoSu" title="Abre a aba Setups só com este ativo">↗ Ver nos Setups</button><button id="npGoFv" title="Abre a aba FVG só com este ativo">↗ Ver nos FVG</button>${isRatio(symbol) ? '' : '<button id="npGoEma" title="Abre a aba EMA 8/21 D só com este ativo">↗ Ver na EMA 8/21 D</button><button id="npGoVw" title="Abre a aba VWAP ⚓ só com este ativo: todos os timeframes, agrupados pelos setups">↗ Ver na VWAP ⚓</button>'}<button id="npGoDiv" title="Abre a aba Divergências só com este ativo: todos os timeframes de uma vez">↗ Ver nas Divergências</button>${isEq(symbol) ? '<button id="npGoRes" title="Abre a aba Resultados só com esta empresa, com o detalhe aberto">↗ Ver nos Resultados</button>' : ''}` : ''}${on ? '<button id="npReauto" title="Apaga todas as tuas marcas deste ativo e volta ao automático">⟲ Recriar gráfico em automático</button>' : ''}<button id="npAI" title="Copia um resumo completo deste ativo (todos os timeframes, setups, Fibonacci, liquidez, as tuas linhas e os rácios em que entra) para colares numa conversa com o Claude">📋 Copiar para IA</button> ${isSynth(symbol) ? '<button id="npImp" title="Escolhe os CSV exportados do TradingView (Mensal, Semanal, Diário, 4H, 1H) — podes escolher vários de uma vez">📥 Importar histórico (CSV)</button><input type="file" id="npImpF" accept=".csv,text/csv" multiple hidden>' : ''}${isRatio(symbol) ? `<button id="npInv" title="Abre o rácio ao contrário (${ratioLegs(symbol).reverse().join(' ÷ ')})">⇅ Inverter</button>` : ''}<button id="npBack" class="dark">← Voltar ${npFrom === 'board' ? 'aos favoritos' : npFrom === 'focus' ? 'ao Em foco' : npFrom === 'rev' ? 'às Reversões' : 'ao jornal'}</button></div>`;
     $('#npBack').addEventListener('click', npBack);
     { const ord = npSorted(), k = ord.indexOf(symbol);
       if (k >= 0 && ord.length > 1) {   // setas fixas antes do nome (como no gráfico): nada muda de tamanho nem de lugar ao avançar
@@ -10890,6 +10989,7 @@ Usa só os números destes dados.`;
     { const gr = $('#npGoRev'), gs = $('#npGoSu'); if (gr) gr.addEventListener('click', () => { npOnly = symbol; npShowRev(); }); if (gs) gs.addEventListener('click', () => { npOnly = symbol; npShowSetups(); }); const gf = $('#npGoFv'); if (gf) gf.addEventListener('click', () => { npOnly = symbol; npShowFvg(); });
       const gDv = $('#npGoDiv'); if (gDv) gDv.addEventListener('click', () => { npOnly = symbol; npShowDiv(); });
       const gRes = $('#npGoRes'); if (gRes) gRes.addEventListener('click', () => { npOnly = symbol; npResOpen = symbol; npShowRes(); });
+      const gv = $('#npGoVw'); if (gv) gv.addEventListener('click', () => { npOnly = symbol; npShowVw(); });
       const ge = $('#npGoEma'); if (ge) ge.addEventListener('click', () => { const r = emaRows().find((x) => x.s === symbol && !x.nodata); if (r) npEmaSub = r.ev ? 'ev' : r.up ? 'up' : 'dn'; npOnly = symbol; npShowEma(); }); }
     $('#npRen').addEventListener('click', () => renameAsset(symbol));
     $('#npMaxGo').addEventListener('click', () => { npChartDirect = false; const mb = $('#maxBtn'); const box = $('.chartbox'); if (mb && box && !box.classList.contains('max')) mb.click(); });
@@ -10937,6 +11037,7 @@ Usa só os números destes dados.`;
       else if (st.v === 'fvg') { if (npView !== 'fvg') npShowFvg(); }
       else if (st.v === 'bell') { if (npView !== 'bell') npShowBell(); }
       else if (st.v === 'ema') { if (npView !== 'ema') npShowEma(); }
+      else if (st.v === 'vw') { if (npView !== 'vw') npShowVw(); }
       else if (st.v === 'div') { if (npView !== 'div') npShowDiv(); }
       else if (st.v === 'chain') { if (npView !== 'chain') npShowChain(); }
       else if (st.v === 'res') { if (npView !== 'res') npShowRes(); }
@@ -10975,7 +11076,7 @@ Usa só os números destes dados.`;
 
   // ---------- como no TradingView: o gráfico é o ecrã principal ----------
   // ☰ páginas (fecha o gráfico e abre a página) · escrever em cima do gráfico abre a pesquisa de ativo/timeframe
-  const PG = [['feed', 'Home'], ['board', 'Favoritos'], ['focus', 'Em foco'], ['rev', 'Reversões'], ['setups', 'Setups'], ['fvg', 'FVG'], ['ema', 'EMA 8/21 D'], ['div', 'Divergências'], ['res', '💼 Resultados'], ['chain', '₿ On-chain'], ['ai', 'Análise IA'], ['watch', '📌 Trades'], ['bell', '🔔 Alertas'], ['bt', '📊 Backtest'], ['_set', '⚙ Definições'], ['_help', 'Ajuda']];
+  const PG = [['feed', 'Home'], ['board', 'Favoritos'], ['focus', 'Em foco'], ['rev', 'Reversões'], ['setups', 'Setups'], ['fvg', 'FVG'], ['ema', 'EMA 8/21 D'], ['vw', 'VWAP ⚓'], ['div', 'Divergências'], ['res', '💼 Resultados'], ['chain', '₿ On-chain'], ['ai', 'Análise IA'], ['watch', '📌 Trades'], ['bell', '🔔 Alertas'], ['bt', '📊 Backtest'], ['_set', '⚙ Definições'], ['_help', 'Ajuda']];
   function pgGo(id) {
     const m = $('#pgMenu'); if (m) m.style.display = 'none';
     if (editMode) { requestExitEdit(); if (editMode) return; }
@@ -11113,7 +11214,7 @@ Usa só os números destes dados.`;
     const sameSym = symbol === s, wantTf = npKeepTf ? selectedTf : '1d'; npKeepTf = false;
     if (tabT) { tabT.tf = wantTf === '4hc' ? '4h' : wantTf; tabSave(); }
     if (selectedTf !== wantTf) { selectedTf = wantTf; save('mss_tf', wantTf); if (sameSym) setTimeout(() => { try { if (!data[wantTf]) loadAll(); else { renderTable(); renderPrev(); renderChart(false); updateEditUi(); } } catch (e) {} }, 0); }
-    if (npView !== 'asset') { npFrom = npView; if (npView === 'board' || npView === 'focus' || npView === 'rev' || npView === 'setups' || npView === 'fvg' || npView === 'ai' || npView === 'watch' || npView === 'ema' || npView === 'div' || npView === 'res') npBoardY = window.scrollY; }
+    if (npView !== 'asset') { npFrom = npView; if (npView === 'board' || npView === 'focus' || npView === 'rev' || npView === 'setups' || npView === 'fvg' || npView === 'ai' || npView === 'watch' || npView === 'ema' || npView === 'vw' || npView === 'div' || npView === 'res') npBoardY = window.scrollY; }
     if (symbol !== s) swapSym(s);
     npView = 'asset'; document.body.dataset.npv = 'asset'; renderTabs();
     npMountDetail(); npRender(); window.scrollTo(0, 0);
@@ -11234,7 +11335,7 @@ Usa só os números destes dados.`;
     $('#npHome').addEventListener('click', (e) => { e.preventDefault(); npShowFeed(); });
     document.querySelectorAll('#npFilters button').forEach((b) => b.addEventListener('click', () => npSetFilter(b.dataset.f)));
     const q = $('#npQ'), sug = $('#npSug');
-    document.querySelectorAll('#npTabs [data-tab]').forEach((b) => b.addEventListener('click', () => { const t = b.dataset.tab; if (t === 'chart') { npOnly = null; try { chartHomeBoot(true); } catch (e) {} return; } npOnly = null; /* a barra de cima é sempre a geral: a aba com todos os ativos da lista */ if (t === 'board') npShowBoard(); else if (t === 'focus') npShowFocusAll(); else if (t === 'rev') npShowRev(); else if (t === 'setups') npShowSetups(); else if (t === 'fvg') npShowFvg(); else if (t === 'bell') npShowBell(); else if (t === 'ema') npShowEma(); else if (t === 'div') npShowDiv(); else if (t === 'chain') npShowChain(); else if (t === 'res') npShowRes(); else if (t === 'bt') npShowBt(); else if (t === 'ai') npShowAiTab(); else if (t === 'watch') npShowWatch(); else npShowFeed(); }));
+    document.querySelectorAll('#npTabs [data-tab]').forEach((b) => b.addEventListener('click', () => { const t = b.dataset.tab; if (t === 'chart') { npOnly = null; try { chartHomeBoot(true); } catch (e) {} return; } npOnly = null; /* a barra de cima é sempre a geral: a aba com todos os ativos da lista */ if (t === 'board') npShowBoard(); else if (t === 'focus') npShowFocusAll(); else if (t === 'rev') npShowRev(); else if (t === 'setups') npShowSetups(); else if (t === 'fvg') npShowFvg(); else if (t === 'bell') npShowBell(); else if (t === 'ema') npShowEma(); else if (t === 'vw') npShowVw(); else if (t === 'div') npShowDiv(); else if (t === 'chain') npShowChain(); else if (t === 'res') npShowRes(); else if (t === 'bt') npShowBt(); else if (t === 'ai') npShowAiTab(); else if (t === 'watch') npShowWatch(); else npShowFeed(); }));
     const qx = $('#npQX'), qxSync = () => $('#npSearch').classList.toggle('has', !!q.value);
     q.addEventListener('input', qxSync); qx.addEventListener('mousedown', (e) => e.preventDefault());
     qx.addEventListener('click', () => { clearTimeout(tq); q.value = ''; sug.style.display = 'none'; qxSync(); q.focus(); });
