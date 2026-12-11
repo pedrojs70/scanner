@@ -1991,7 +1991,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
   const TOUCH_TFS = ['5m', '15m', '1h', '4h', '1d', '1w'];
   const lowCs = (raw) => { for (const id of TOUCH_TFS) if (raw[id] && raw[id].length > 1) return { id, cs: raw[id] }; return null; };
   // velas a ver: as que acabam depois da última volta (na primeira volta, só a vela atual)
-  const sinceCs = (cs, since, from) => { const lo = Math.max(since || 0, from || 0); const r = since ? cs.filter((c) => (c.ct || c.t) > lo) : cs.slice(-1).filter((c) => (c.ct || c.t) > (from || 0)); return r; };
+  const sinceCs = (cs, since, from) => { const lo = Math.max(since || 0, from || 0); const r = since ? cs.filter((c) => (c.ct || c.t) > lo) : cs.slice(-1).filter((c) => (c.ct || c.t) > (from || 0)); return r.filter((c) => c.t >= (from || 0)); };   // só velas abertas depois de o alerta ser criado/movido: a vela em curso já trazia máximos/mínimos de antes (o alerta disparava logo ao ser criado)
   const firedRec = (o) => Object.assign({ at: Date.now() }, o);
   function touchLine(sym, raw, l, A, st, now, out, ak, once) {
     const lc = lowCs(raw); if (!lc) return;

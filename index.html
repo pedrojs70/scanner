@@ -1049,7 +1049,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 11dez 12h44</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 11dez 13h02</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -8622,7 +8622,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
             if (!near || (near.d > 0.0005 && (px > near.v ? 1 : -1) === awayB[it.k])) continue;   // ainda afastado e do mesmo lado
             hit = { c: last, v: near.v, off: near.off, tq: now };
           }
-          if (!hit) for (const c of cs.filter((c) => (c.ct || c.t) > since)) {
+          if (!hit) for (const c of cs.filter((c) => (c.ct || c.t) > since && c.t >= it.from)) {   // só velas abertas depois de o alerta ser criado/movido (a vela em curso já tinha máximos/mínimos de antes: disparava logo e, como o alerta de preço sai ao disparar, parecia que não ficava criado)
             if (it.kind === 'price') { if (c.l <= it.a.p && c.h >= it.a.p) { hit = { c, v: it.a.p }; break; } }
             else { const l = it.a, lcs = (favData[s] && favData[s].tfs[l.tf] && favData[s].tfs[l.tf].candles) || null;
               for (const off of l.type === 'chan' ? [0, l.off || 0] : [0]) { const v = lnVal(l, c.t, off, lcs); if (v > 0 && c.l <= v && c.h >= v) { hit = { c, v, off, tq: c.t }; break; } } if (hit) break; }
