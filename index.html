@@ -1049,7 +1049,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 11dez 13h02</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 12dez 16h11</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -8074,7 +8074,10 @@ ${AI_DAY_FORMAT}`;
     };
     m.innerHTML = body(); document.body.appendChild(m); const r = m.getBoundingClientRect();
     m.style.left = Math.max(4, Math.min(x, innerWidth - r.width - 8)) + 'px'; m.style.top = Math.max(4, Math.min(y, innerHeight - r.height - 8)) + 'px';
-    wire(); wMenu = m; return true;
+    wire(); wMenu = m;
+    // fecha sozinha quando o rato sai dela (uma pequena folga para não fechar com um tremor do rato)
+    let lvT = null; m.addEventListener('mouseleave', () => { lvT = setTimeout(() => { if (wMenu === m) wMenuClose(); }, 250); }); m.addEventListener('mouseenter', () => clearTimeout(lvT));
+    return true;
   }
   const lsChOk = (c, skip) => /^[A-Za-z0-9]$/.test(c) && !lsAll().some((L) => L.id !== skip && L.ch.toUpperCase() === c.toUpperCase());
   function lsNew() {
@@ -8496,6 +8499,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
   // alerta de preço = linha horizontal com o Preço ligado, só no timeframe onde foi criada (arrasta-se para mudar o preço)
   function hzAdd(p) {
     if (!(p > 0) || !data[selectedTf]) return null;
+    if (!linesOn()) { if (+settings.dvAll === 1) settings.dvAll = 0; settings.linesOn = true; save('mss_settings4', settings); try { updateEditUi(); } catch (e) {} }   // com 📐 Linhas desligado o alerta era criado mas ficava invisível
     const now0 = Date.now(), tf = lnSel(), cs = data[selectedTf].candles, t1 = cs.length ? cs[Math.max(0, cs.length - 30)].t : now0;
     const l = { id: 'l' + now0.toString(36), type: 'line', hz: true, tf, tfs: lnDefTfs(tf), t1, p1: +p, t2: t1 + (TF_MS0[selectedTf] || 864e5) * 10, p2: +p, ext: true, pct: null, at: now0, alert: true, alAt: now0, ictOff: true, pa: true };
     setLines(userLines().concat(l)); lineSel = l.id; lineHintUi(); try { renderChart(true); } catch (e) {}
