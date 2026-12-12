@@ -2010,8 +2010,8 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     const tq = hit.c.t + ((hit.c.ct || hit.c.t) - hit.c.t) / 2, chHi = l.type === 'chan' ? Math.max(lnAt(l, tq)(0), lnAt(l, tq)(l.off || 0)) : null, vNow = lnAt(l, tq)(hit.off);   // teto/chão no momento do toque
     const what = l.hz ? 'o teu alerta de preço' : l.type === 'chan' ? (l.rect ? (vNow === chHi ? 'o topo da tua zona' : 'o fundo da tua zona') : (vNow === chHi ? 'o teto do teu canal' : 'o chão do teu canal')) : 'a tua diagonal';
     const mode = l.tg === true ? 'both' : l.tg === false ? 'app' : 'auto';
-    out.push({ kind: 'line', sym, tf: l.tf, lo: hit.v, hi: hit.v, bd: 0.01, tgL: l.tg, text: `🔔 <b>${esc(sym)} · ${LBL[l.tf] || l.tf}</b>\nO preço tocou ${what} em ${fmt(hit.v)}${l.name ? ' · ' + esc(l.name) : ''}.${once ? '\n<i>Alerta de preço: avisa uma vez e sai do gráfico (com o ICT ligado fica roxo a tracejado, só com o ICT). Para voltar a vigiar: ↺ reativar em Disparados.</i>' : ''}`,
-      fire: firedRec({ k: once ? ak : ak + '|' + hit.c.t, sym, kind: 'line', id: l.id, alAt: l.alAt || l.at || 0, v: hit.v, t: hit.c.t, tf: l.tf, ctf: lc.id, name: l.name || '', what, mode, once }) });
+    out.push({ kind: 'line', sym, tf: l.home || l.tf, lo: hit.v, hi: hit.v, bd: 0.01, tgL: l.tg, text: `🔔 <b>${esc(sym)} · ${LBL[l.home || l.tf] || l.home || l.tf}</b>\nO preço tocou ${what} em ${fmt(hit.v)}${l.name ? ' · ' + esc(l.name) : ''}.${once ? '\n<i>Alerta de preço: avisa uma vez e sai do gráfico (com o ICT ligado fica roxo a tracejado, só com o ICT). Para voltar a vigiar: ↺ reativar em Disparados.</i>' : ''}`,
+      fire: firedRec({ k: once ? ak : ak + '|' + hit.c.t, sym, kind: 'line', id: l.id, alAt: l.alAt || l.at || 0, v: hit.v, t: hit.c.t, tf: l.home || l.tf, ctf: lc.id, name: l.name || '', what, mode, once }) });
   }
   // alertas de preço (linha horizontal criada com o botão direito no gráfico)
   function priceAlerts(sym, raw, S, A, st, now, out) {
@@ -2035,7 +2035,9 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
   const hasTouch = (S, sym) => (((S.pAlerts || {})[sym] || []).length > 0) || (((S.lines || {})[sym] || []).some((l) => l.alert));
   function lineAlerts(sym, raw, S, A, st, now, out) {
     // uma linha pode estar em vários timeframes: um só alerta por linha; o fecho fora do canal conta no timeframe mais pequeno marcado (e vigiado)
-    const ls = ((S.lines || {})[sym] || []).filter((l) => l.alert && lnLive(l, now)).map((l) => { const t = lnTfs(l).filter((id) => (TF_MS[id] || 0) >= (A.lineMinMs || 0) && !(A.tfOff && A.tfOff[id])); return t.length ? Object.assign({}, l, { tf: t[0], home: l.tf }) : null; }).filter(Boolean);
+    // as TUAS linhas e alertas de preço são vigiados em qualquer timeframe (o "vigiar a partir de" só conta para o que a app procura sozinha); se as velas do timeframe da linha não vieram nesta volta, usa as que houver (as mais pequenas)
+    const rawTfs = Object.keys(raw || {}).filter((id) => TF_MS[id] && raw[id] && raw[id].length).sort((a, b) => TF_MS[a] - TF_MS[b]);
+    const ls = ((S.lines || {})[sym] || []).filter((l) => l.alert && lnLive(l, now)).map((l) => { const t = lnTfs(l).filter((id) => !(A.tfOff && A.tfOff[id])); if (!t.length) return null; const tf = t.find((id) => raw[id] && raw[id].length) || rawTfs[0] || t[0]; return Object.assign({}, l, { tf, home: l.tf }); }).filter(Boolean);
     if (!A.lineOn || !ls.length) return;
     st.ln = st.ln || {};
     for (const l of ls) {
