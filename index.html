@@ -989,6 +989,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   .mttbl td { white-space:nowrap; padding:4px 3px; } .mtc { font-size:11px; padding:1px 5px; margin:0 1px; border:1px solid var(--evm); background:transparent; color:var(--evm); border-radius:3px; cursor:pointer; } .mtc.on { background:var(--evf); color:var(--prf); border-color:var(--evf); } .mtc:disabled { opacity:.35; cursor:default; }
   .fseq { font-size:14px; letter-spacing:1px; display:inline-flex; align-items:stretch; white-space:nowrap; } .fseq .fpart { display:inline-block; white-space:nowrap; } .fseq .farr { align-self:center; font-size:11px; letter-spacing:0; margin-right:5px; } .fseq .fpart:first-child { text-align:right; } .fbar { color:transparent; font-size:0; width:0; border-left:1.5px solid var(--evm); margin:2px 5px; align-self:stretch; } td.fvgs { max-width:150px; }
   .tfchi { font-size:13px; margin-right:6px; text-decoration:none; vertical-align:2px; }
+  .futdate { position:absolute; z-index:6; transform:translateX(-50%); pointer-events:none; display:none; background:#4c525e; color:#fff; font:11px Inter, system-ui, sans-serif; padding:3px 7px; border-radius:2px; white-space:nowrap; }
   .npEye { font-size:11px; opacity:.75; margin-right:1px; }
   .np-only { margin:6px 0 12px; padding:9px 12px; background:var(--evb); border-radius:3px; font-size:13.5px; }
   body.uni .nunirow, body.uni .nunicell { display:none; }
@@ -1055,7 +1056,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 12dez 16h50</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 12dez 22h15</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -4760,6 +4761,19 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     ctx2d = overlay.getContext('2d');
     const loop = () => { draw(); try { mcFrame(); } catch (e) {} requestAnimationFrame(loop); }; requestAnimationFrame(loop);
     chart.subscribeCrosshairMove((pa) => { try { if (mc.panes.length) mcCross('main', pa); } catch (e) {} });
+    // data no eixo do tempo também na zona do futuro (o gráfico só a mostra até à última vela)
+    { const fut = document.createElement('div'); fut.className = 'futdate'; el.appendChild(fut); el.addEventListener('mouseleave', () => { fut.style.display = 'none'; });
+      chart.subscribeCrosshairMove((pa) => { try {
+        const cs = (data[selectedTf] && data[selectedTf].candles) || [], ts = chart.timeScale();
+        if (!pa.point || !pa.sourceEvent) return;   // eventos sem rato (sincronização dos painéis) não mexem na etiqueta
+        if (pa.time != null || cs.length < 5) { fut.style.display = 'none'; return; }
+        const lt = cs[cs.length - 1].tt, xl = ts.timeToCoordinate(lt), bs = ts.options().barSpacing;
+        if (xl == null || !(bs > 0) || pa.point.x <= xl + bs / 2) { fut.style.display = 'none'; return; }
+        const df = []; for (let i = Math.max(1, cs.length - 12); i < cs.length; i++) df.push(cs[i].tt - cs[i - 1].tt); df.sort((a, b) => a - b);
+        const step = df[Math.floor(df.length / 2)] || 86400, t = lt + Math.round((pa.point.x - xl) / bs) * step;
+        fut.textContent = new Date(t * 1000).toLocaleString('pt-PT', { day: '2-digit', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+        fut.style.left = pa.point.x + 'px'; fut.style.top = (el.clientHeight - ts.height() + 2) + 'px'; fut.style.display = 'block';
+      } catch (e) { fut.style.display = 'none'; } }); }
     axPlusInit(el);
   }
   // ---------- "+" no eixo dos preços (como no TradingView): um clique esquerdo cria o alerta de preço nesse nível ----------
