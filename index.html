@@ -313,6 +313,10 @@
   .palmenu button:hover { background:rgba(127,127,127,.15); }
   .palmenu label { display:flex; gap:8px; align-items:center; padding:6px 12px; font-size:14px; cursor:pointer; white-space:nowrap; } .palmenu label:hover { background:rgba(127,127,127,.15); } .palmenu .pmh { font-size:12px; opacity:.6; padding:4px 12px 2px; }
   #bellToast { position:fixed; right:14px; bottom:14px; z-index:9998; display:flex; flex-direction:column; gap:8px; max-width:340px; }
+  .fk-pr { --fk:#ff2fa0; } .fk-ln { --fk:#ffd600; } .fk-ict { --fk:#ab47bc; }
+  #sideP .sp-it.fk-pr, #sideP .sp-it.fk-ln, #sideP .sp-it.fk-ict { border-left:4px solid var(--fk); padding-left:8px; }
+  #bellToast .bt-it.fk-pr, #bellToast .bt-it.fk-ln, #bellToast .bt-it.fk-ict { border-left-color:var(--fk) !important; }
+  tr.fk-pr > td:first-child, tr.fk-ln > td:first-child, tr.fk-ict > td:first-child { box-shadow:inset 4px 0 0 var(--fk); }
   #bellToast .bt-it { background:#1d2430; color:#fff; border-left:4px solid #ffb300; border-radius:8px; padding:10px 12px; font-size:14px; box-shadow:0 6px 24px rgba(0,0,0,.3); }
   #bellToast .bt-it a { color:#ffd54f; }
   #lineMenu select { font-size:12px; padding:2px; max-width:130px; }
@@ -1049,7 +1053,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 12dez 16h11</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 12dez 16h21</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -8552,8 +8556,8 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
   }
   function bellToast(f) {
     let el = $('#bellToast'); if (!el) { el = document.createElement('div'); el.id = 'bellToast'; document.body.appendChild(el); }
-    const d = document.createElement('div'); d.className = 'bt-it';
-    d.innerHTML = `<b>🔔 ${npEsc(nm(f.sym))}</b> · ${f.kind === 'price' ? `tocou ${fmt(f.v)}` : `tocou ${npEsc(f.what || 'a tua linha')} em ${fmt(f.v)}`}${f.name ? ' · ' + npEsc(f.name) : ''}<div><a href="#" data-bto="1">📈 ver</a> · <a href="#" data-btx="1">fechar</a></div>`;
+    const d = document.createElement('div'); d.className = 'bt-it' + firedCls(f);
+    d.innerHTML = `<b>${firedIc(f) || '🔔 '}${npEsc(nm(f.sym))}</b> · ${f.kind === 'price' ? `tocou ${fmt(f.v)}` : `tocou ${npEsc(f.what || 'a tua linha')} em ${fmt(f.v)}`}${f.name ? ' · ' + npEsc(f.name) : ''}<div><a href="#" data-bto="1">📈 ver</a> · <a href="#" data-btx="1">fechar</a></div>`;
     el.appendChild(d);
     d.querySelector('[data-bto]').addEventListener('click', (e) => { e.preventDefault(); d.remove(); bellOpenAt(f); });
     d.querySelector('[data-btx]').addEventListener('click', (e) => { e.preventDefault(); d.remove(); });
@@ -8595,6 +8599,10 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
   const fltBtns = (attr) => [['all', 'Todos'], ['p', '🔔 Preço'], ['i', '🧲 ICT']].map(([k, t]) => `<button ${attr}="${k}" class="${alFlt() === k ? 'on' : ''}">${t}</button>`).join('');
   const firedWhen = (t) => { const d = new Date(t), n = new Date(), hh = d.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }), y = new Date(n); y.setDate(n.getDate() - 1);
     return d.toDateString() === n.toDateString() ? 'hoje ' + hh : d.toDateString() === y.toDateString() ? 'ontem ' + hh : d.toLocaleDateString('pt-PT', { day: 'numeric', month: 'short' }).replace('.', '') + ' ' + hh; };
+  // cor e ícone do tipo de aviso, iguais aos do gráfico: alerta de preço cor-de-rosa · canal/diagonal/zona amarelo · ICT roxo
+  const firedK = (f) => (!f ? '' : f.kind === 'ict' ? 'ict' : f.kind === 'price' || (f.kind === 'line' && f.once) ? 'pr' : f.kind === 'line' ? 'ln' : '');
+  const firedCls = (f) => { const k = firedK(f); return k ? ' fk-' + k : ''; };
+  const firedIc = (f) => ({ pr: '🔔 ', ln: '📐 ', ict: '🧲 ' }[firedK(f)] || '');
   const firedTxt = (f) => (f.kind === 'price' ? `tocou o preço ${fmt(f.v)}` : f.kind === 'ict' ? `🧲 ${f.what || 'padrão ICT'} (nível ${fmt(f.v)})` : `tocou ${f.what || 'a tua linha'} em ${fmt(f.v)}`);
   function bellArmed() {
     const out = [], now = Date.now();
@@ -8675,8 +8683,8 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
         <td>${isP ? '' : `<label class="small"><input type="checkbox" data-bt="${npEsc(s)}|${a.id}" ${lnTgOf(a, s) ? 'checked' : ''}> 📲</label>`}</td>
         <td><input type="text" data-bn="${it.kind}|${npEsc(s)}|${a.id}" value="${npEsc(a.name || '')}" placeholder="nome (opcional)" style="width:140px"></td>
         <td><button data-bdel="${it.kind}|${npEsc(s)}|${a.id}" title="${isP || a.hz ? 'Apagar o alerta' : 'Desligar o alerta de preço (a linha fica no gráfico)'}">${isP || a.hz ? '🗑' : '🔕'}</button></td></tr>`; };
-    const fRow = (f) => `<tr class="${f.at > seenT ? 'bnew' : ''}"><td class="small" style="white-space:nowrap">${firedWhen(f.at)}</td>
-      <td class="nm"><a href="#" data-open="${npEsc(f.sym)}"><b>${npEsc(nm(f.sym))}</b></a></td>
+    const fRow = (f) => `<tr class="${f.at > seenT ? 'bnew' : ''}${firedCls(f)}"><td class="small" style="white-space:nowrap">${firedWhen(f.at)}</td>
+      <td class="nm">${firedIc(f)}<a href="#" data-open="${npEsc(f.sym)}"><b>${npEsc(nm(f.sym))}</b></a></td>
       <td>${npEsc(firedTxt(f))}${f.tf ? ` <span class="mu small">· ${tfLabel(f.tf)}</span>` : ''}${f.name ? `<div class="mu small">${npEsc(f.name)}</div>` : ''}</td>
       <td class="small">${f.kind === 'ict' ? '🧲 ICT' : '🔔 Preço'}</td>
       <td><a href="#" class="np-chi" data-bfo="${npEsc(f.k)}" title="Abrir o gráfico no momento do toque">📈 ver</a></td><td style="white-space:nowrap">${bellCanRe(f) ? `<button data-bre="${npEsc(f.k)}" title="Reativar: a linha volta ao gráfico neste preço, com o alerta ligado">↺ reativar</button> ` : ''}<button data-bfd="${npEsc(f.k)}" title="Apagar do histórico">🗑</button></td></tr>`;
@@ -8774,7 +8782,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     let rows = '', items = [], tools = '';
     if (sideTab === 'fired') {
       items = fired.map((f) => ({ k: 'f|' + f.k, go: () => { sideMarkRead(f.k); sideGo(f.sym, tfOfF(f), { t: f.t, line: f.kind === 'line' ? f.id : null }); } }));
-      rows = fired.map((f) => `<div class="sp-it${firedIsNew(f, rd) ? ' new' : ''}${sideCur === 'f|' + f.k ? ' cur' : ''}" data-sk="f|${npEsc(f.k)}"><div class="t"><b>${npEsc(nm(f.sym))}</b> · ${tfLabel(tfOfF(f))}<div class="d">${npEsc(firedTxt(f))}${f.name && f.kind !== 'ict' ? ' · ' + npEsc(f.name) : ''}</div><div class="m">${firedWhen(f.at)}${f.mode === 'both' || (f.mode === 'auto' && lnTgDef(f.sym)) ? ' · 📲' : ''}</div></div>${bellCanRe(f) ? `<button class="x" data-sre="${npEsc(f.k)}" title="Reativar: a linha volta ao gráfico neste preço, com o alerta ligado">↺</button>` : ''}<button class="x" data-sfd="${npEsc(f.k)}" title="Apagar do histórico">🗑</button></div>`).join('') || '<div class="sp-empty">Ainda nada disparou.</div>';
+      rows = fired.map((f) => `<div class="sp-it${firedCls(f)}${firedIsNew(f, rd) ? ' new' : ''}${sideCur === 'f|' + f.k ? ' cur' : ''}" data-sk="f|${npEsc(f.k)}"><div class="t">${firedIc(f)}<b>${npEsc(nm(f.sym))}</b> · ${tfLabel(tfOfF(f))}<div class="d">${npEsc(firedTxt(f))}${f.name && f.kind !== 'ict' ? ' · ' + npEsc(f.name) : ''}</div><div class="m">${firedWhen(f.at)}${f.mode === 'both' || (f.mode === 'auto' && lnTgDef(f.sym)) ? ' · 📲' : ''}</div></div>${bellCanRe(f) ? `<button class="x" data-sre="${npEsc(f.k)}" title="Reativar: a linha volta ao gráfico neste preço, com o alerta ligado">↺</button>` : ''}<button class="x" data-sfd="${npEsc(f.k)}" title="Apagar do histórico">🗑</button></div>`).join('') || '<div class="sp-empty">Ainda nada disparou.</div>';
       tools = fltBtns('data-sflt') + (fired0.length ? `<span style="flex:1"></span><button data-sclr="read" title="Apaga do histórico os que já viste (os destacados ficam)">limpar vistos</button><button data-sclr="all">limpar tudo</button>` : '');
     } else if (sideTab === 'act') {
       const lv = (it) => { const l = it.a; if (it.kind === 'price') return fmt(l.p); const cs = favData[it.s] && favData[it.s].tfs && favData[it.s].tfs[l.tf] && favData[it.s].tfs[l.tf].candles; try { return l.type === 'chan' ? `${fmt(lnVal(l, now, 0, cs))} / ${fmt(lnVal(l, now, l.off || 0, cs))}` : fmt(lnVal(l, now, 0, cs)); } catch (e) { return ''; } };
