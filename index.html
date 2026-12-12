@@ -923,6 +923,8 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   #sideP .sp-tools { display:flex; gap:6px; padding:6px 8px; } #sideP .sp-tools button { font:inherit; font-size:12px; padding:2px 8px; cursor:pointer; }
   #sideP .sp-list { flex:1; overflow-y:auto; }
   #sideP .sp-it { display:flex; gap:6px; align-items:flex-start; padding:7px 10px; border-bottom:1px solid var(--np-ln, var(--line)); cursor:pointer; font-size:13px; }
+  #sideP .sp-it { user-select:none; } #sideP .sp-it .sp-xr { order:2; } #sideP .sp-it.msel { background:rgba(41,98,255,.22) !important; outline:1px solid rgba(41,98,255,.6); outline-offset:-1px; }
+  #sideP .sp-selbar { background:rgba(41,98,255,.12); }
   #sideP .sp-it:hover { background:rgba(128,128,128,.10); } #sideP .sp-it.new { background:rgba(41,98,255,.10); } #sideP .sp-it.cur { box-shadow:inset 3px 0 0 #1e88e5; background:rgba(30,136,229,.16); }
   #sideP .sp-it .t { flex:1; min-width:0; } #sideP .sp-it .d { font-size:12.5px; opacity:.85; margin-top:1px; } #sideP .sp-it .m { font-size:11.5px; opacity:.6; margin-top:1px; }
   #sideP .sp-it .x { border:0; background:none; cursor:pointer; font-size:14px; opacity:.6; padding:2px 4px; } #sideP .sp-it .x:hover { opacity:1; }
@@ -1053,7 +1055,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 12dez 16h21</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 12dez 16h35</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -6161,7 +6163,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       else if ((e.key === 'Delete' || e.key === 'Backspace') && drawSel && !lineMode) { e.preventDefault(); setDraws(userDraws().filter((x) => x.id !== drawSel)); drawSel = null; }
       else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !editMode && chartVisible()) { e.preventDefault(); gUndoDo(); }
       else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z')) && !editMode && chartVisible()) { e.preventDefault(); gRedoDo(); }
-      else if ((e.key === 'Delete' || e.key === 'Backspace') && lineSel && !lineMode && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || '')) { e.preventDefault(); lineDelete(lineSel); lineSel = null; lineHintUi(); }
+      else if ((e.key === 'Delete' || e.key === 'Backspace') && lineSel && !lineMode && !(sideSel.size > 1 && sideOpen()) && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || '')) { e.preventDefault(); lineDelete(lineSel); lineSel = null; lineHintUi(); }
       else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && editMode && !$('#editMenu').innerHTML) { e.preventDefault(); if (e.shiftKey) redoAll(); else undoAll(); }
       // atalhos como no TradingView: Alt+T linha · Alt+H horizontal · Alt+A alerta (na linha escolhida, ou alerta de preço)
       else if (e.altKey && !e.ctrlKey && !e.metaKey && chartVisible() && ['KeyT', 'KeyH', 'KeyA', 'KeyV', 'KeyF', 'KeyS'].includes(e.code)) {
@@ -8723,7 +8725,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
   }
 
   // ---------- painel de alertas no gráfico (como o "Alerts / Log" do TradingView): Disparados · Ativos · Sinais ----------
-  let sideTab = 'fired', sideCur = null, sideItems = [], sideSess = null;   // sideSess: aberto/fechado nesta sessão (até ao reload), não vem da conta
+  let sideTab = 'fired', sideCur = null, sideItems = [], sideSess = null, sideSel = new Set(), sideAnc = null, sideSelTab = null;   // sideSel: escolhidos com Cmd/Ctrl/Shift (para apagar vários)   // sideSess: aberto/fechado nesta sessão (até ao reload), não vem da conta
   const sideMob = () => window.matchMedia('(hover:none) and (pointer:coarse)').matches || window.innerWidth < 900;
   const firedRead = () => new Set(settings.firedRead || []);
   const firedIsNew = (f, rd) => f.at > (+settings.firedSeen || 0) && !(rd || firedRead()).has(f.k);
@@ -8770,10 +8772,12 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     if (editMode && draft && draft.dirty) { pendingNav = go; $('#saveDlg').classList.add('open'); return; }
     go();
   }
+  const sigKey = (x) => x.sym + '|' + x.kind + '|' + x.tf + '|' + (x.su || '') + '|' + x.at;
   function sideRender() {
     const box = $('#sideP'); if (!box || !$('.chartbox').classList.contains('sidep')) return;
     const now = Date.now(), rd = firedRead(), fired0 = bellFired(), armed0 = bellArmed(), fired = fired0.filter(fltF), armed = armed0.filter(fltA);
-    let sig = []; try { sig = sigActive().concat(divSigs()); } catch (e) {}
+    let sig = []; try { const sd = new Set(settings.sigDel || []); sig = sigActive().concat(divSigs()).filter((x) => !sd.has(sigKey(x))); } catch (e) {}
+    if (sideSelTab !== sideTab) { sideSel = new Set(); sideAnc = null; sideSelTab = sideTab; }
     const gOfSym = {}; sig.forEach((x) => { (gOfSym[x.sym] = gOfSym[x.sym] || new Set()).add(x.g); });
     sig.sort((p, q) => (gOfSym[q.sym].size - gOfSym[p.sym].size) || q.at - p.at);
     const nNew = fired0.filter((f) => firedIsNew(f, rd)).length;
@@ -8790,7 +8794,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
       tools = fltBtns('data-sflt');
       const A = armed.slice().sort((p, q) => nm(p.s).localeCompare(nm(q.s)) || (q.from - p.from));
       items = A.map((it) => ({ k: 'a|' + it.k, go: () => sideGo(it.s, it.kind === 'line' ? it.a.tf : selectedTf, { line: it.kind === 'line' ? it.a.id : null }) }));
-      rows = A.map((it) => `<div class="sp-it${sideCur === 'a|' + it.k ? ' cur' : ''}" data-sk="a|${npEsc(it.k)}"><div class="t"><b>${npEsc(nm(it.s))}</b> · ${ty(it)}${it.kind === 'line' ? ' · ' + tfLabel(it.a.tf) : ''}<div class="d">${lv(it)}${it.a.name ? ' · ' + npEsc(it.a.name) : ''}</div><div class="m">${it.kind === 'line' ? [it.a.alert ? '🔔 Preço' : '', lnIct(it.a) ? '🧲 ICT' : '', lnTgOf(it.a, it.s) ? '📲' : 'só app'].filter(Boolean).join(' · ') : ''}${(settings.favs || []).includes(it.s) ? '' : ' · <span style="color:var(--np-red)">não é favorito</span>'}</div></div><button class="x" data-sad="${it.kind}|${npEsc(it.s)}|${npEsc(it.a.id)}"  title="${it.kind === 'price' || it.a.hz ? 'Apagar o alerta' : 'Desligar o alerta de preço (a linha fica)'}">${it.kind === 'price' || it.a.hz ? '🗑' : '🔕'}</button></div>`).join('') || '<div class="sp-empty">Nenhum alerta ativo.</div>';
+      rows = A.map((it) => `<div class="sp-it${it.kind === 'price' || it.a.hz ? ' fk-pr' : it.kind === 'line' && !it.a.alert ? ' fk-ict' : ' fk-ln'}${sideCur === 'a|' + it.k ? ' cur' : ''}" data-sk="a|${npEsc(it.k)}"><div class="t"><b>${npEsc(nm(it.s))}</b> · ${ty(it)}${it.kind === 'line' ? ' · ' + tfLabel(it.a.tf) : ''}<div class="d">${lv(it)}${it.a.name ? ' · ' + npEsc(it.a.name) : ''}</div><div class="m">${it.kind === 'line' ? [it.a.alert ? '🔔 Preço' : '', lnIct(it.a) ? '🧲 ICT' : '', lnTgOf(it.a, it.s) ? '📲' : 'só app'].filter(Boolean).join(' · ') : ''}${(settings.favs || []).includes(it.s) ? '' : ' · <span style="color:var(--np-red)">não é favorito</span>'}</div></div><button class="x" data-sad="${it.kind}|${npEsc(it.s)}|${npEsc(it.a.id)}"  title="${it.kind === 'price' || it.a.hz ? 'Apagar o alerta' : 'Desligar o alerta de preço (a linha fica)'}">${it.kind === 'price' || it.a.hz ? '🗑' : '🔕'}</button></div>`).join('') || '<div class="sp-empty">Nenhum alerta ativo.</div>';
     } else if (sideTab === 'lst') {   // a watch list do TradingView: os favoritos (ou uma lista), com preço e variação do dia; carregar troca o gráfico e mantém o timeframe
       const lk = curL(), Ls = lsAll(), lst = Ls.find((x) => x.id === lk), syms = (settings.favs || []).filter((s) => !lst || (lst.syms || []).includes(s));
       tools = `${Ls.map((x) => `<button data-slst="${x.id}" class="${lst && lst.id === x.id ? 'on' : ''}" title="${npEsc(x.name || '')}">${npEsc(x.ch || x.name || '?')}</button>`).join('')}<button data-sadd="1" title="Juntar um ativo a esta lista (e aos favoritos)" style="margin-left:auto;font-weight:700">＋</button><div class="sp-addw" style="display:none;width:100%;position:relative"><input type="search" class="sp-addq" placeholder="Juntar à lista ${npEsc(lst ? lst.ch : '')}: nome ou ticker…" style="width:100%;box-sizing:border-box;margin-top:6px"><div class="sp-sug sug" style="display:none;flex-direction:column;position:absolute;left:0;right:0;z-index:30"></div></div>`;
@@ -8799,16 +8803,23 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
         return `<div class="sp-it sp-row${sideCur === k || (cur && !sideCur) ? ' cur' : ''}" data-sk="${npEsc(k)}" data-wsym="${npEsc(s)}"><button class="sp-del" data-sdel="${npEsc(s)}" title="Tirar desta lista (Delete)">🗑</button><div class="t"><b>${npEsc(nm(s))}</b>${lsTags(s)}<div class="m">${npEsc(s)}</div></div><div class="pr"><div>${px != null ? fmt(px) : '…'}</div><div style="color:${ch == null ? 'inherit' : ch >= 0 ? 'var(--np-green, #26a69a)' : 'var(--np-red, #ef5350)'}">${ch == null ? '' : (ch >= 0 ? '+' : '') + ch.toFixed(2).replace('.', ',') + '%'}</div></div></div>`; }).join('') || '<div class="sp-empty">Sem favoritos nesta lista.</div>';
     } else {
       const lab = (g) => (SIG_G.find((x) => x[0] === g) || [g, g])[1];
-      items = sig.map((x) => ({ k: 's|' + x.sym + '|' + x.kind + '|' + x.tf + '|' + (x.su || ''), go: () => sideGo(x.sym, x.tf) }));
+      items = sig.map((x) => ({ k: 's|' + sigKey(x), go: () => sideGo(x.sym, x.tf) }));
       rows = sig.map((x, i) => { const k = items[i].k, ln = String(x.text || '').split('\n').map(npStrip).filter((l) => l && !/^Preço agora/.test(l));
-        return `<div class="sp-it${sideCur === k ? ' cur' : ''}" data-sk="${npEsc(k)}"><div class="t"><b>${npEsc(nm(x.sym))}</b> · ${npEsc(lab(x.g))} · ${sigTfL(x.tf, x.sym)}${gOfSym[x.sym].size > 1 ? ` <span class="cnt" title="alertas diferentes válidos neste ativo">${gOfSym[x.sym].size}</span>` : ''}<div class="d">${npEsc(ln[1] || ln[0] || '')}</div><div class="m">${agoTxt(x.at)}${x.tg ? ' · 📲' : ''}</div></div></div>`; }).join('') || '<div class="sp-empty">Nenhum sinal válido agora.</div>';
+        return `<div class="sp-it${sideCur === k ? ' cur' : ''}" data-sk="${npEsc(k)}"><button class="x sp-xr" data-sgd="${npEsc(k)}" title="Apagar este sinal (Delete)">🗑</button><div class="t"><b>${npEsc(nm(x.sym))}</b> · ${npEsc(lab(x.g))} · ${sigTfL(x.tf, x.sym)}${gOfSym[x.sym].size > 1 ? ` <span class="cnt" title="alertas diferentes válidos neste ativo">${gOfSym[x.sym].size}</span>` : ''}<div class="d">${npEsc(ln[1] || ln[0] || '')}</div><div class="m">${agoTxt(x.at)}${x.tg ? ' · 📲' : ''}</div></div></div>`; }).join('') || '<div class="sp-empty">Nenhum sinal válido agora.</div>';
     }
     sideItems = items;
     box.innerHTML = `<div class="sp-h"><div class="sp-tabs"><button data-stab="fired" class="${sideTab === 'fired' ? 'on' : ''}">Disparados${nNew ? ` <span class="bellN">${nNew}</span>` : ''}</button><button data-stab="act" class="${sideTab === 'act' ? 'on' : ''}">Ativos <span class="n">${armed0.length}</span></button><button data-stab="sig" class="${sideTab === 'sig' ? 'on' : ''}">Sinais <span class="n">${new Set(sig.map((x) => x.sym)).size}</span></button><button data-stab="lst" class="${sideTab === 'lst' ? 'on' : ''}">Lista</button></div>${sideMob() ? '<button class="sp-x" data-sclose="1" title="Fechar o painel">✕</button>' : ''}</div>
-      ${tools ? `<div class="sp-tools">${tools}</div>` : ''}<div class="sp-list">${rows}</div><div class="sp-foot">↑ ↓ passa ao anterior / seguinte</div>`;
+      ${tools ? `<div class="sp-tools">${tools}</div>` : ''}${sideSel.size > 1 ? `<div class="sp-tools sp-selbar"><b>${sideSel.size} escolhidos</b><span style="flex:1"></span><button data-sdsel="1">🗑 apagar (Delete)</button></div>` : ''}<div class="sp-list">${rows}</div><div class="sp-foot">↑ ↓ passa ao anterior / seguinte · Cmd/Ctrl ou Shift + clique escolhe vários · Delete apaga</div>`;
     box.querySelectorAll('[data-stab]').forEach((b) => b.addEventListener('click', () => { sideTab = b.dataset.stab; settings.sideTab = sideTab; save('mss_settings4', settings); sideRender(); }));
     { const sx = box.querySelector('[data-sclose]'); if (sx) sx.addEventListener('click', () => sideShow(false)); }   // ✕ só no telemóvel; no computador fecha-se no 📋 Painel (onde se abre)
-    box.querySelectorAll('[data-sk]').forEach((el) => el.addEventListener('click', (e) => { if (e.target.closest('button')) return; const it = items.find((x) => x.k === el.dataset.sk); if (it) { sideCur = it.k; it.go(); sideRender(); } }));
+    box.querySelectorAll('[data-sk]').forEach((el) => { if (sideSel.size > 1 && sideSel.has(el.dataset.sk)) el.classList.add('msel'); });
+    box.querySelectorAll('[data-sk]').forEach((el) => el.addEventListener('mousedown', (e) => { if (e.shiftKey) e.preventDefault(); }));   // Shift sem selecionar texto
+    box.querySelectorAll('[data-sk]').forEach((el) => el.addEventListener('click', (e) => { if (e.target.closest('button')) return; const k0 = el.dataset.sk;
+      if (e.metaKey || e.ctrlKey) { if (!sideSel.size && sideCur && items.some((x) => x.k === sideCur)) sideSel.add(sideCur); if (sideSel.has(k0)) sideSel.delete(k0); else sideSel.add(k0); sideAnc = k0; sideRender(); return; }
+      if (e.shiftKey) { const ks = items.map((x) => x.k), a = ks.indexOf(sideAnc || sideCur), b = ks.indexOf(k0); if (b >= 0) sideSel = new Set(a >= 0 ? ks.slice(Math.min(a, b), Math.max(a, b) + 1) : [k0]); sideRender(); return; }
+      sideSel = new Set(); sideAnc = k0; const it = items.find((x) => x.k === el.dataset.sk); if (it) { sideCur = it.k; it.go(); sideRender(); } }));
+    box.querySelectorAll('[data-sgd]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); sideDelKeys([b.dataset.sgd]); }));
+    { const db = box.querySelector('[data-sdsel]'); if (db) db.addEventListener('click', () => sideDelKeys([...sideSel])); }
     box.querySelectorAll('[data-sre]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); bellReArm(bellFired().find((x) => x.k === b.dataset.sre)); }));
     box.querySelectorAll('[data-sfd]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); const k = b.dataset.sfd; firedDelLines(bellFired().filter((x) => x.k === k)); settings.firedDel = (settings.firedDel || []).filter((x) => x !== k).concat([k]).slice(-300); settings.firedApp = (settings.firedApp || []).filter((x) => x.k !== k); save('mss_settings4', settings); bellBadge(); sideRender(); if (npView === 'bell') npRenderBell(); }));
     box.querySelectorAll('[data-sad]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); const [kind, sy, id] = b.dataset.sad.split('|');
@@ -8829,6 +8840,21 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
       else { const rd2 = firedRead(), del = fired.filter((f) => !firedIsNew(f, rd2)).map((f) => f.k); firedDelLines(fired.filter((f) => del.includes(f.k))); settings.firedDel = (settings.firedDel || []).concat(del).slice(-300); settings.firedApp = (settings.firedApp || []).filter((x) => !del.includes(x.k)); }
       save('mss_settings4', settings); bellBadge(); sideRender(); if (npView === 'bell') npRenderBell(); }));
     const cur = box.querySelector('.sp-it.cur'); if (cur) cur.scrollIntoView({ block: 'nearest' });
+  }
+  // apagar os escolhidos (ou o atual) na aba aberta do painel
+  function sideDelKeys(keys) {
+    keys = keys.filter(Boolean); if (!keys.length) return;
+    const tab = sideTab, n = keys.length, what = { fired: 'avisos disparados', act: 'alertas ativos', sig: 'sinais', lst: 'ativos desta lista' }[tab] || 'itens';
+    if (n > 1 && !confirm(`Apagar ${n} ${what}?${tab === 'act' ? '\n(Alertas de preço saem do gráfico; canais e diagonais ficam como desenho, sem alerta.)' : tab === 'lst' ? '\n(Saem desta lista; os que não estão noutra lista saem também dos favoritos.)' : ''}`)) return;
+    if (tab === 'fired') { const ks = keys.map((k) => k.slice(2)); firedDelLines(bellFired().filter((x) => ks.includes(x.k))); settings.firedDel = (settings.firedDel || []).filter((x) => !ks.includes(x)).concat(ks).slice(-300); settings.firedApp = (settings.firedApp || []).filter((x) => !ks.includes(x.k)); save('mss_settings4', settings); bellBadge(); }
+    else if (tab === 'act') { const ks = new Set(keys.map((k) => k.slice(2))), A = bellArmed().filter((it) => ks.has(it.k)), fl = alFlt(), L = Object.assign({}, settings.lines || {}); let redraw = false;
+      for (const it of A) { if (it.s === symbol) redraw = true;
+        if (it.kind === 'price') { pAlSet(it.s, pAl(it.s).filter((p) => p.id !== it.a.id)); continue; }
+        L[it.s] = (L[it.s] || []).map((l) => (l.id !== it.a.id ? l : l.hz ? null : Object.assign({}, l, fl === 'ict' ? { ictOff: true } : fl === 'p' ? { alert: false } : { alert: false, ictOff: true }))).filter(Boolean); if (!L[it.s].length) delete L[it.s]; }
+      settings.lines = L; save('mss_settings4', settings); if (redraw) { try { renderChart(true); positionLineMenu(); } catch (e) {} } }
+    else if (tab === 'sig') { settings.sigDel = (settings.sigDel || []).concat(keys.map((k) => k.slice(2))).slice(-600); save('mss_settings4', settings); }
+    else if (tab === 'lst') { const Lx = lsAll().find((x) => x.id === curL()); if (Lx) { const ss = keys.map((k) => k.slice(2)); Lx.syms = (Lx.syms || []).filter((x) => !ss.includes(x)); ss.forEach((s) => { if (!lsOf(s).length) settings.favs = (settings.favs || []).filter((x) => x !== s); }); save('mss_settings4', settings); npRender(); try { renderFavs(); updateStar(); } catch (e) {} } }
+    sideSel = new Set(); if (keys.includes(sideCur)) sideCur = null; sideRender(); if (npView === 'bell') npRenderBell();
   }
   function sideStep(d) {
     if (!sideItems.length) return; let i = sideItems.findIndex((x) => x.k === sideCur); if (i < 0 && sideTab === 'lst') i = sideItems.findIndex((x) => x.k === 'l|' + symbol); i = i < 0 ? (d > 0 ? 0 : sideItems.length - 1) : Math.max(0, Math.min(sideItems.length - 1, i + d));
@@ -11625,8 +11651,10 @@ Usa só os números destes dados.`;
     { const b = $('#mcBtn'); b.addEventListener('click', mcToggle); const n = +settings.multi || 0; b.classList.toggle('on', n > 0); b.textContent = n === 4 ? '⊞ 4' : n === 2 ? '◫ 2' : '▢ 1'; }
     try { new ResizeObserver(() => { try { mcPlace(); } catch (e) {} }).observe($('#chart')); } catch (e) {}
     // Delete no painel "Lista": tira da lista o ativo escolhido (só se não houver uma linha ou desenho escolhido no gráfico)
-    document.addEventListener('keydown', (e) => { if (e.defaultPrevented || !sideOpen() || sideTab !== 'lst' || e.key !== 'Delete' || lineSel || drawSel || lineMode || editMode || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) return;
-      const s = sideCur && sideCur.startsWith('l|') ? sideCur.slice(2) : symbol; if (!s || !npInL(s)) return; e.preventDefault(); lsRemove(s, curL()); });
+    document.addEventListener('keydown', (e) => { if (e.defaultPrevented || !sideOpen() || !(e.key === 'Delete' || (e.key === 'Backspace' && (e.metaKey || sideSel.size > 1))) || ((lineSel || drawSel) && sideSel.size < 2) || lineMode || editMode || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) return;
+      if (sideSel.size > 1) { e.preventDefault(); sideDelKeys([...sideSel]); return; }
+      if (sideTab === 'lst') { const s = sideCur && sideCur.startsWith('l|') ? sideCur.slice(2) : symbol; if (!s || !npInL(s)) return; e.preventDefault(); lsRemove(s, curL()); return; }
+      if (sideCur && sideItems.some((x) => x.k === sideCur)) { e.preventDefault(); sideDelKeys([sideCur]); } });
     document.addEventListener('keydown', (e) => { if (!sideOpen() || e.altKey || e.ctrlKey || e.metaKey || !['ArrowUp', 'ArrowDown'].includes(e.key) || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '') || lineMode || lineDrag) return; e.preventDefault(); sideStep(e.key === 'ArrowDown' ? 1 : -1); });
     setInterval(() => { if (sideOpen() && sideTab !== 'fired') sideRender(); }, 60e3);
     $('#csvBtn').addEventListener('click', exportCsv);
