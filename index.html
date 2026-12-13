@@ -1056,7 +1056,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 12dez 22h38</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 13dez 19h16</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -7223,7 +7223,7 @@ function motor_() {
         lt.querySelectorAll('[data-ictla]').forEach((b) => b.addEventListener('click', () => { b.closest('tr').querySelectorAll('[data-ictl]').forEach((i) => { i.checked = b.dataset.ictla === '1'; }); push(b.closest('tr')); })); }
       { let lr = $('#ictLnRow'); if (!lr) { lr = document.createElement('div'); lr.id = 'ictLnRow'; lr.className = 'field'; lr.style.display = 'block'; r.parentNode.insertBefore(lr, $('#ictLTbl') || r); }
         const LT = Array.isArray(settings.ictLnTfs) ? settings.ictLnTfs : ['4h', '1d'];
-        lr.innerHTML = `<div style="margin:2px 0 4px"><b>As tuas linhas</b> <span class="muted small">— nos ativos sem tabela, o ICT vigia só as tuas linhas/canais/zonas/alertas de preço com ICT ligado, nestes timeframes (o padrão forma-se nas velas destes timeframes; a linha pode ter sido desenhada em qualquer um). Os avisos ficam só na app, salvo 📲.</span></div>${T5.map(([k, t]) => `<label style="margin-right:10px"><input type="checkbox" data-iln="${k}"${LT.includes(k) ? ' checked' : ''}> ${t}</label>`).join('')}`; }
+        lr.innerHTML = `<div style="margin:2px 0 4px"><b>As tuas linhas</b> <span class="muted small">— nos ativos sem tabela, o ICT vigia só as tuas linhas/canais/zonas/alertas de preço com ICT ligado, nestes timeframes (o padrão forma-se nas velas destes timeframes; a linha pode ter sido desenhada em qualquer um). Os avisos ficam só na app, salvo 📲. <b>Timeframes curtos (5m, 15m…):</b> quando o preço está a menos de 1% de uma linha tua com ICT ligado, o vigia passa a ver esse ativo ao ritmo do timeframe mais curto marcado aqui (ex.: a cada 5 min) e volta ao ritmo normal quando o preço se afasta.</span></div>${T5.map(([k, t]) => `<label style="margin-right:10px"><input type="checkbox" data-iln="${k}"${LT.includes(k) ? ' checked' : ''}> ${t}</label>`).join('')}`; }
       const q = $('#ictRecRow'), R = Array.isArray(settings.ictRecent) ? settings.ictRecent : ['4h'];
       if (q) q.innerHTML = 'Movimento recente também na estrutura de: ' + T5.map(([k, t]) => `<label style="margin-right:8px"><input type="checkbox" data-irc="${k}"${R.includes(k) ? ' checked' : ''}> ${t}</label>`).join(''); }
   }

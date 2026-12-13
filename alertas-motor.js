@@ -2330,7 +2330,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     if (ce > L.t && ce < L.ct) L.ct = ce;
     return cs;
   }
-  root.MSS_ALERT_CORE = { stockCloseFix, hasTouch, lnAtT: (l, t) => lnAt(l, t, null), lnLive, _touch: (sym, raw, S, A, st, now) => { const out = []; curRaw = raw; curS = S; lineAlerts(sym, raw, S, A, st, now, out); priceAlerts(sym, raw, S, A, st, now, out); return out; }, _fl: fvglAlerts, _ict: ictAlerts, earnAlerts, fvgCnt, anyOn, effA, isRatio, ratioRaw, baseTfs, A_DEF, TF_MS, LBL, MAGG, nyParts, nyOffsetH, fmt, deserEd, earliestEdit, computeTf, aggregateMonths, aggregateSession, monthlyFix, deriveWM, dataCheck, validateIv, dailyFix, neededTfs, levels, evaluateAsset, pruneState, ctxOf };
+  root.MSS_ALERT_CORE = { ictLineTfs, ictLnOn, stockCloseFix, hasTouch, lnAtT: (l, t) => lnAt(l, t, null), lnLive, _touch: (sym, raw, S, A, st, now) => { const out = []; curRaw = raw; curS = S; lineAlerts(sym, raw, S, A, st, now, out); priceAlerts(sym, raw, S, A, st, now, out); return out; }, _fl: fvglAlerts, _ict: ictAlerts, earnAlerts, fvgCnt, anyOn, effA, isRatio, ratioRaw, baseTfs, A_DEF, TF_MS, LBL, MAGG, nyParts, nyOffsetH, fmt, deserEd, earliestEdit, computeTf, aggregateMonths, aggregateSession, monthlyFix, deriveWM, dataCheck, validateIv, dailyFix, neededTfs, levels, evaluateAsset, pruneState, ctxOf };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 // Ativos sintéticos (índices que não existem na Binance nem na Yahoo), por agora só o STABLE.D = USDT.D + USDC.D.
@@ -2756,7 +2756,11 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     // monitorização: cada favorito só é analisado quando "lhe toca" (5m a cada volta; 15m depois de fechar uma vela de 15m; 1H/4H de hora a hora)
     st.lastAn = st.lastAn || {};
     // o ICT num timeframe mais baixo do que a monitorização do ativo puxa a monitorização para baixo (ex.: ICT no 15m → analisado a cada vela de 15m)
-    const monX = (s) => { const m = SYN.monOf(S, s), t = ((S.ictA || {})[s] || []), lo = ['5m', '15m', '1h', '4h'].find((x) => t.indexOf(x) >= 0); return lo && SYN.MON_MS[lo] < (SYN.MON_MS[m] || 36e5) ? lo : m; };
+    // ICT só nas tuas linhas: quando o preço está perto (< 1%) de uma linha tua com ICT ligado, o ativo é visto ao ritmo do timeframe ICT mais curto escolhido em "As tuas linhas" (ex.: 5m) — longe das linhas, volta ao ritmo normal
+    const icLn = (s) => { try { if (((S.ictA || {})[s] || []).length) return null; const t = C.ictLineTfs(S, s); if (!t.length) return null; const q = qOf(s); if (!q || !(q.p > 0)) return null;
+      const near = ((S.lines || {})[s] || []).filter((l) => C.ictLnOn(l) && C.lnLive(l, now)).some((l) => { const v = C.lnAtT(l, now); return [v(0)].concat(l.type === 'chan' ? [v(l.off || 0)] : []).some((x) => x > 0 && Math.abs(x - q.p) / q.p < 0.01); });
+      return near ? t[0] : null; } catch (e) { return null; } };
+    const monX = (s) => { const m = SYN.monOf(S, s), t = ((S.ictA || {})[s] || []), lo = ['5m', '15m', '1h', '4h'].find((x) => t.indexOf(x) >= 0); let r = lo && SYN.MON_MS[lo] < (SYN.MON_MS[m] || 36e5) ? lo : m; const il = icLn(s); if (il && SYN.MON_MS[il] && SYN.MON_MS[il] < (SYN.MON_MS[r] || 36e5)) r = il; return r; };
     const due = (s) => { const ev = SYN.monEvery(monX(s)), l = st.lastAn[s]; return !ev || !l || Math.floor(now / ev) > Math.floor(l / ev); };
     // ---- #208 · cotações rápidas: UM pedido para todas as cripto (Binance, preço e máx./mín. de 24 h) e um por cada 50 ações (worker → Yahoo, com o máx./mín. do dia e a hora do último negócio)
     const quick = {};
