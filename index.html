@@ -1010,7 +1010,15 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   #provDlg .pv-sig .pv-sub th { font-size:11px; opacity:.6; padding-top:0; } #provDlg .pv-open td { background:rgba(41,98,255,.1); } #provDlg .pv-num td { text-align:left; background:rgba(41,98,255,.06); font-size:12.5px; }
   #provDlg .pv-sw { display:block; margin:0 0 8px; font-size:13.5px; }
   #provDlg .pv-hoje { font-size:11.5px; opacity:.5; margin:6px 0 14px; font-style:italic; }
-  #provDlg .pv-foot { border-top:1px solid rgba(255,255,255,.08); padding-top:8px; margin-top:8px; }
+  #provDlg .pv-foot { border-top:1px solid rgba(255,255,255,.08); padding-top:8px; margin-top:8px; display:flex; align-items:center; gap:10px; }
+  #provDlg .pv-ct { margin-bottom:4px; } #provDlg .pv-ck { white-space:nowrap; margin-right:6px; } #provDlg .pv-in { padding:2px 4px; }
+  #provDlg .pv-i { display:inline-block; margin-left:5px; opacity:.55; cursor:help; font-size:12px; }
+  #provDlg details.pv-fold > summary { cursor:pointer; font-weight:600; } #provDlg details.pv-fold[open] > summary { margin-bottom:8px; } #provDlg .pv-fb .field { margin:6px 0; }
+  #provDlg .pv-f { margin:6px 0; } #provDlg .field.pv-f { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 14px; grid-template-columns:none; } #provDlg .field.pv-f > div:first-child { flex:1 1 240px; font-weight:500; } #provDlg .field.pv-f > :not(:first-child) { max-width:100%; } #provDlg .field.pv-f select { max-width:280px; } #provDlg .pv-f input[type=text] { max-width:320px; } #provDlg .pv-f label.chk { margin-right:10px; white-space:nowrap; } #provDlg .pv-card { overflow:hidden; }
+  #provDlg .pv-mc { display:inline-block; padding:2px 8px; border-radius:6px; font-size:12px; opacity:.45; } #provDlg .pv-mc.on { background:#2e7d32; color:#fff; opacity:1; font-weight:700; } #provDlg .pv-mc.fix { opacity:.7; border:1px solid rgba(128,128,128,.4); }
+  #provDlg .pv-gear { background:none; border:0; cursor:pointer; font-size:14px; padding:0 4px; } #provDlg .pv-sr:hover td { background:rgba(128,128,128,.06); }
+  #provDlg .pv-chipx { display:inline-block; border:1px solid rgba(128,128,128,.4); border-radius:12px; padding:1px 9px; margin:2px; font-size:12.5px; }
+  #provDlg .pv-okc { color:#43a047; } #provDlg .pv-off { color:#e0a030; } #provDlg .pv-lig td { vertical-align:top; text-align:left !important; padding:7px 10px; }
   body.light #provDlg .pv-ban { background:#ede7f6; } body.light #provDlg .pv-card { border-color:rgba(0,0,0,.12); }
   .npEye { font-size:11px; opacity:.75; margin-right:1px; }
   .np-only { margin:6px 0 12px; padding:9px 12px; background:var(--evb); border-radius:3px; font-size:13.5px; }
@@ -1078,7 +1086,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 13dez 22h54</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 13dez 23h06</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="prov" title="Proposta de menu único de definições — só visual, não funciona">🧪 Provisório</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -1538,10 +1546,11 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
 <div id="provDlg" class="modal"><div class="dialog pv">
   <button class="dlgclose" data-pvx title="Fechar">✕</button>
   <h2>⚙ Definições <span class="pv-tag">🧪 provisório</span></h2>
-  <div class="pv-ban">Só para veres a arrumação proposta. <b>Nada aqui funciona nem grava</b>: as definições verdadeiras continuam em <b>Alertas</b> e <b>Definições</b>. Os valores são exemplos. Em cada secção, “<i>hoje em</i>” diz onde isso está agora.</div>
+  <div class="pv-ban">O menu novo, completo e com os <b>teus valores de agora</b> — mas <b>ainda não ativo</b>: podes mexer nas caixas e abrir os ⚙ e ▸, nada é gravado nem muda a app. As definições verdadeiras continuam em <b>Alertas</b> e <b>Definições</b>. Em cada secção, “<i>hoje em</i>” diz onde isso está agora.</div>
   <div class="pv-wrap">
     <nav class="pv-nav">
       <button data-pv="ativos" class="on">📋 Ativos e listas</button>
+      <button data-pv="setups">🎯 Setups</button>
       <button data-pv="sinais">🔔 Sinais</button>
       <button data-pv="linhas">✏️ Linhas e alertas de preço</button>
       <button data-pv="ict">🧲 ICT</button>
@@ -1550,129 +1559,10 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       <button data-pv="estrutura">🧠 Estrutura <span class="pv-m">avançado</span></button>
       <button data-pv="ligacoes">🔗 Ligações e conta</button>
     </nav>
-    <div class="pv-body">
-
-    <section data-pvs="ativos">
-      <h3>📋 Ativos e listas</h3>
-      <p class="pv-q">Que ativos sigo, em que listas, e a partir de que timeframe a app os analisa sozinha.</p>
-      <div class="pv-card"><b>Listas</b> <span class="pv-m">criar, mudar o nome, a letra e a ordem</span>
-        <div class="pv-chips"><span>C Cripto · 3</span><span>A Ações/futuros · 40</span><span>R Rácios · 25</span><span>B borja · 29</span><span>T Trading · 21</span><span class="pv-add">＋ nova lista</span></div></div>
-      <div class="pv-card"><b>Vigiar a partir de</b> <span class="pv-m">só para o que a app procura sozinha (setups, quebras, FVG…) · as tuas linhas são sempre vigiadas</span>
-        <table class="pv-t"><tr><th></th><th>5m</th><th>15m</th><th>1H</th><th>4H</th><th>D·S·M</th><th>fica com</th></tr>
-        <tr><td><b>C</b> Cripto</td><td>·</td><td class="on">●</td><td>·</td><td>·</td><td>·</td><td class="pv-m">Longo prazo, Swing, Day trade</td></tr>
-        <tr><td><b>A</b> Ações/futuros</td><td>·</td><td>·</td><td>·</td><td class="on">●</td><td>·</td><td class="pv-m">Longo prazo</td></tr>
-        <tr><td><b>R</b> Rácios</td><td>·</td><td>·</td><td>·</td><td class="on">●</td><td>·</td><td class="pv-m">Longo prazo</td></tr></table>
-        <div class="pv-m" style="margin-top:6px">▸ Exceções por ativo (ex.: BTC a partir de 5m) · ▸ Timeframes desligados por ativo — <i>fechados até os abrires</i></div></div>
-      <div class="pv-hoje">hoje em: Definições → Monitorização · listas no menu ☰ / painel</div>
-    </section>
-
-    <section data-pvs="sinais" hidden>
-      <h3>🔔 Sinais</h3>
-      <p class="pv-q">O que a app me avisa, e o que também vai para o telemóvel. Na app (aba Sinais) aparece sempre tudo; aqui escolhes o 📲.</p>
-      <label class="pv-sw"><input type="checkbox" checked disabled> <b>Alertas ligados</b> <span class="pv-m">desliga tudo de uma vez sem perder as escolhas</span></label>
-      <table class="pv-t pv-sig">
-        <tr><th>Sinal</th><th title="Na app aparece sempre">App</th><th colspan="5">📲 Telegram por lista</th><th></th></tr>
-        <tr class="pv-sub"><th></th><th></th><th>C</th><th>A</th><th>R</th><th>B</th><th>T</th><th></th></tr>
-        <tr class="pv-grp"><td colspan="8">Setups</td></tr>
-        <tr class="pv-open"><td>Setup · Longo prazo</td><td>✓</td><td>☑</td><td>☑</td><td>☑</td><td>☑</td><td>☑</td><td>⚙</td></tr>
-        <tr class="pv-num"><td colspan="8"><div>Correção mínima da zona <i>50 %</i> · Filtros: ☐ só com 🔥 FVG em sintonia ☐ só com FVG ☐ só vela forte ☐ só volume alto ☐ só contexto a favor · ✅ Confirmação ☑ · <span class="pv-m">(os números abrem só ao carregar em ⚙)</span></div></td></tr>
-        <tr><td>Setup · Swing</td><td>✓</td><td>☑</td><td>☐</td><td>☐</td><td>☐</td><td>☐</td><td>⚙</td></tr>
-        <tr><td>Setup · Day trade / Scalp</td><td>✓</td><td>☑</td><td class="pv-na">–</td><td class="pv-na">–</td><td class="pv-na">–</td><td class="pv-na">–</td><td>⚙</td></tr>
-        <tr><td>FVG no pullback · Perto do alvo</td><td>✓</td><td>☑</td><td>☐</td><td>☐</td><td>☐</td><td>☐</td><td>⚙</td></tr>
-        <tr><td>⚡ Pronto pela reação (FVG)</td><td>✓</td><td>☑</td><td>☐</td><td>☐</td><td>☐</td><td>☐</td><td>⚙</td></tr>
-        <tr class="pv-grp"><td colspan="8">Estrutura</td></tr>
-        <tr><td>Perto da quebra / inversão</td><td>✓</td><td>☑</td><td>☐</td><td>☑</td><td>☐</td><td>☐</td><td>⚙</td></tr>
-        <tr><td>Quebra confirmada</td><td>✓</td><td>☑</td><td>☐</td><td>☐</td><td>☐</td><td>☐</td><td>⚙</td></tr>
-        <tr><td>Reversão provável</td><td>✓</td><td>☐</td><td>☐</td><td>☐</td><td>☐</td><td>☐</td><td>⚙</td></tr>
-        <tr class="pv-grp"><td colspan="8">Médias e níveis</td></tr>
-        <tr><td>SMA 200</td><td>✓</td><td>☑</td><td>☐</td><td>☐</td><td>☐</td><td>☐</td><td>⚙</td></tr>
-        <tr><td>Cruzamento EMA 8/21 (Diário)</td><td>✓</td><td>☐</td><td>☐</td><td>☐</td><td>☐</td><td>☐</td><td>⚙</td></tr>
-        <tr><td>Liquidez mês / semana / dia</td><td>✓</td><td>☑</td><td>☐</td><td>☐</td><td>☐</td><td>☐</td><td>⚙</td></tr>
-        <tr><td>Killzones</td><td>✓</td><td>☑</td><td class="pv-na">–</td><td class="pv-na">–</td><td class="pv-na">–</td><td class="pv-na">–</td><td>⚙</td></tr>
-        <tr><td>FVG colado a linha tua</td><td>✓</td><td>☑</td><td>☑</td><td>☑</td><td>☑</td><td>☑</td><td>⚙</td></tr>
-        <tr class="pv-grp"><td colspan="8">Empresas</td></tr>
-        <tr><td>Resultados (dias antes)</td><td>✓</td><td class="pv-na">–</td><td>☑</td><td class="pv-na">–</td><td>☑</td><td>☑</td><td>⚙</td></tr>
-      </table>
-      <div class="pv-m" style="margin-top:6px">▸ Exceções por ativo (ex.: só o BTC com Swing no Telegram) — <i>fechado até o abrires</i> · “–” = não se aplica a essa lista (ex.: Day trade só nos ativos com intraday)</div>
-      <div class="pv-hoje">hoje em: Alertas → 📲 Telegram por ativo + Quadro (o 📲) e Alertas → Ajustes 1 a 9 (os números)</div>
-    </section>
-
-    <section data-pvs="linhas" hidden>
-      <h3>✏️ Linhas e alertas de preço</h3>
-      <p class="pv-q">Como nascem as linhas que desenho, e como me avisam.</p>
-      <div class="pv-card"><b>Uma linha nova nasce com</b>
-        <div class="pv-row"><label>☑ Preço</label><label>☐ ICT</label><label>☐ 📲 Telegram</label><label>☐ prolongar para a direita</label></div>
-        <div class="pv-row pv-m">Mensal → também no Semanal e Diário · Semanal → também no Diário · apagar num timeframe apaga em todos</div></div>
-      <div class="pv-card"><b>Quando avisa</b>
-        <div class="pv-row"><span>Distância de aviso por defeito <i>0 = automática</i></span><span>☑ aviso quando uma vela fecha do outro lado / fora do canal</span></div>
-        <div class="pv-row pv-m">Alerta de preço: uma vez e sai do gráfico (↺ reativar em Disparados) · canais e diagonais: sempre</div></div>
-      <div class="pv-card"><b>📲 Telegram das linhas, por lista</b><div class="pv-chips"><span class="on">C</span><span>A</span><span class="on">R</span><span>B</span><span>T</span></div><div class="pv-m">cada linha pode mudar o seu 📲 na barrinha da linha</div></div>
-      <div class="pv-card"><b>Cores</b> <span class="pv-m">só para veres — cor-de-rosa preço · amarelo Preço · laranja Preço+ICT · roxo só ICT · cinzento não vigia</span></div>
-      <div class="pv-hoje">hoje em: Alertas → Ajustes 4h e 8 · Alertas → 📲 Telegram por ativo · regras fixas no código</div>
-    </section>
-
-    <section data-pvs="ict" hidden>
-      <h3>🧲 ICT <span class="pv-m">sweep → quebra rápida → FVG</span></h3>
-      <div class="pv-card"><b>1 · Nas tuas linhas e alertas de preço</b> <span class="pv-m">todos os ativos · só as linhas com ☑ ICT · os avisos seguem o 📲 da linha</span>
-        <div class="pv-row"><label>☑ D</label><label>☑ 4H</label><label>☑ 1H</label><label>☑ 15m</label><label>☑ 5m</label></div>
-        <div class="pv-m">perto de uma linha com ICT (&lt; 1%), o vigia acelera para o timeframe mais curto marcado</div></div>
-      <div class="pv-card"><b>2 · ICT completo</b> <span class="pv-m">também na estrutura · dá muitos mais avisos · vai para o Telegram</span>
-        <table class="pv-t"><tr><th></th><th>D</th><th>4H</th><th>1H</th><th>15m</th><th>5m</th><th>estrutura a partir de</th></tr>
-        <tr><td><b>C</b> Cripto</td><td>☑</td><td>☑</td><td>☑</td><td>☐</td><td>☐</td><td>4H</td></tr>
-        <tr><td><b>A</b> Ações/futuros</td><td>☐</td><td>☐</td><td>☐</td><td>☐</td><td>☐</td><td>—</td></tr></table>
-        <div class="pv-m" style="margin-top:6px">▸ Por ativo (ordem alfabética, mostra quem é diferente da lista) · ▸ Liquidez extra (killzones, máx./mín., fractais…) · ▸ Movimento recente também na estrutura</div></div>
-      <div class="pv-card"><b>Janelas de velas por timeframe</b> <span class="pv-m">avançado · fechado</span></div>
-      <div class="pv-hoje">hoje em: Alertas → 🧲 ICT + Definições → Padrão ICT (janelas)</div>
-    </section>
-
-    <section data-pvs="trades" hidden>
-      <h3>📌 Trades</h3>
-      <p class="pv-q">Avisos das posições que abri (o que vai contra, saída…).</p>
-      <div class="pv-card pv-m">o mesmo conteúdo do separador Trades de hoje, sem mudanças</div>
-      <div class="pv-hoje">hoje em: Alertas → 📌 Trades</div>
-    </section>
-
-    <section data-pvs="grafico" hidden>
-      <h3>📈 Gráfico e tabela</h3>
-      <div class="pv-card"><b>Gráfico</b>
-        <div class="pv-row"><span>Início do dia <i>00:00 Nova Iorque</i></span><span>☑ abrir a app no gráfico</span><span>☑ painel do RSI</span><span>Divergências: velas de cada lado <i>5</i></span></div></div>
-      <div class="pv-card"><b>Sessões e killzones</b>
-        <div class="pv-row"><span>Horário <i>Cripto e ações</i></span><span>No gráfico: ☑ Ásia ☑ Londres ☑ Nova Iorque</span><span>Ranges automáticos: ☑ dia ant. ☑ semana ant. ☐ Ásia ☐ Londres</span></div>
-        <div class="pv-m">▸ Ajustar sessões à mão — fechado</div></div>
-      <div class="pv-card"><b>Tabela da estrutura</b>
-        <div class="pv-row"><span>Timeframes visíveis</span><span>☑ coluna “Liquidez próxima”</span><span>☑ liquidez dia/semana anteriores</span><span>Quebra “recente” até <i>N</i> velas</span></div></div>
-      <div class="pv-hoje">hoje em: Definições → Gráfico + Tabela e setups</div>
-    </section>
-
-    <section data-pvs="estrutura" hidden>
-      <h3>🧠 Estrutura <span class="pv-m">avançado — muda a estrutura em todos os gráficos</span></h3>
-      <p class="pv-q">Como a app lê topos, fundos e quebras. Mexe-se raramente; tudo fechado por defeito.</p>
-      <div class="pv-card pv-fold">▸ Quebras (fechos, margem, aceitação)</div>
-      <div class="pv-card pv-fold">▸ Quebra falhada e sweeps</div>
-      <div class="pv-card pv-fold">▸ Pontos e tamanho dos swings</div>
-      <div class="pv-card pv-fold">▸ Displacement e volume</div>
-      <div class="pv-card pv-fold">▸ FVG — tamanho mínimo</div>
-      <div class="pv-card pv-fold">▸ Teste histórico (comissões…)</div>
-      <div class="pv-hoje">hoje em: Definições → Avançado + FVG tamanho mínimo</div>
-    </section>
-
-    <section data-pvs="ligacoes" hidden>
-      <h3>🔗 Ligações e conta</h3>
-      <p class="pv-q">Configura-se uma vez e esquece-se. Cada linha mostra o estado.</p>
-      <table class="pv-t"><tr><td>📲 Telegram</td><td class="pv-ok">● ligado</td><td>▸ mudar / testar</td></tr>
-      <tr><td>🛰 Vigia (Apps Script)</td><td class="pv-ok">● ativo · última volta há 2 min</td><td>▸ instalar / copiar código</td></tr>
-      <tr><td>🕯 Intermediário das velas (Vercel)</td><td class="pv-ok">● ok</td><td>▸ testar</td></tr>
-      <tr><td>🦎 CoinGecko (STABLE.D)</td><td class="pv-ok">● ok</td><td>▸ testar</td></tr>
-      <tr><td>☁ Conta</td><td class="pv-ok">● gravado</td><td>▸ cópias de segurança · exportar velas</td></tr>
-      <tr><td>🔄 Atualizar sozinho</td><td>☑ a cada minuto</td><td></td></tr></table>
-      <div class="pv-hoje">hoje em: Alertas → Ajustes (fim) + Definições → Conta e dados</div>
-    </section>
-
-    </div>
+    <div class="pv-body"></div>
   </div>
-  <div class="pv-foot pv-m">Menos linhas: os números de cada sinal só abrem no ⚙ · as explicações passam para um ⓘ ao lado de cada título · o botão 🔔 Alertas abriria aqui, na secção Sinais.</div>
+  <div class="pv-foot"><span class="pv-m">Os números de cada sinal só abrem no ⚙ · as explicações estão no ⓘ (passa o rato) · o botão 🔔 Alertas abriria aqui, em Sinais.</span><span style="flex:1"></span><button type="button" disabled title="Ainda não ativo — nada é gravado">Guardar (ainda não ativo)</button></div>
 </div></div>
-
 <div id="settings" class="modal"><div class="dialog">
   <button id="setX" class="dlgclose" title="Fechar">✕</button><h2>Definições</h2>
   <h3 class="sethead">Gráfico</h3>
@@ -7364,6 +7254,182 @@ function motor_() {
     }));
     box.querySelectorAll('[data-go]').forEach((td) => td.addEventListener('click', () => { alSel = new Set([td.dataset.go]); alSetTab('a'); }));
   }
+  // ================= 🧪 Provisório: o menu único de definições, completo, com os valores de agora — mas sem gravar nada =================
+  // Para veres a lógica: as caixas mexem, os ⚙ e os ▸ abrem, mas nada é guardado nem muda a app. As definições verdadeiras continuam em Alertas e Definições.
+  const PV_T5 = [['1d', 'D'], ['4h', '4H'], ['1h', '1H'], ['15m', '15m'], ['5m', '5m']];
+  const pvE = (s) => npEsc(String(s == null ? '' : s));
+  const pvChk = (on, lab, extra) => `<label class="pv-ck"><input type="checkbox"${on ? ' checked' : ''}${extra || ''}> ${lab}</label>`;
+  const pvNum = (v, w, step) => `<input type="number" class="pv-in" value="${pvE(v)}" style="width:${w || 64}px" step="${step || 'any'}">`;
+  const pvTfL = (id) => (id === '4hc' ? '4H contexto' : tfLabel(id));
+  const pvTfs = (all, on) => all.map((id) => pvChk((on || []).includes(id), pvTfL(id))).join('');
+  // estado de uma caixa por lista: todos ☑ / alguns (meio) / nenhum
+  const pvTri = (n, of, tip) => (!of ? '<td class="pv-na" title="lista sem ativos">–</td>' : `<td><input type="checkbox"${n === of ? ' checked' : ''}${n > 0 && n < of ? ' data-mix="1"' : ''} title="${pvE(tip || '')}${n > 0 && n < of ? ` — só ${n} de ${of} ativos` : ''}"></td>`);
+  // um campo das Definições de hoje, copiado com o valor de agora (sem ids: não mexe no original); a explicação passa para um ⓘ
+  function pvField(id) {
+    const o = document.getElementById(id); if (!o) return '';
+    const f = o.closest('.field') || o.closest('label') || o; const c = f.cloneNode(true);
+    const oi = [...f.querySelectorAll('input,select,textarea')].concat(f.matches('input,select,textarea') ? [f] : []), ci = [...c.querySelectorAll('input,select,textarea')].concat(c.matches('input,select,textarea') ? [c] : []);
+    oi.forEach((x, k) => { const y = ci[k]; if (!y) return; if (x.type === 'checkbox' || x.type === 'radio') y.checked = x.checked; else y.value = x.value; if (x.indeterminate) y.indeterminate = true; });
+    c.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id')); c.removeAttribute('id'); c.querySelectorAll('[for]').forEach((x) => x.removeAttribute('for'));
+    c.querySelectorAll('small').forEach((sm) => { const t = sm.textContent.trim(); if (!t) return sm.remove(); const i = document.createElement('span'); i.className = 'pv-i'; i.textContent = 'ⓘ'; i.title = t; sm.replaceWith(i); });
+    c.classList.add('pv-f'); const w = document.createElement('div'); w.appendChild(c);
+    // os valores atuais ficam nos atributos (o HTML copiado não leva o que o JS pôs nas caixas)
+    w.querySelectorAll('input,select,textarea').forEach((y) => { if (y.type === 'checkbox' || y.type === 'radio') { if (y.checked) y.setAttribute('checked', ''); else y.removeAttribute('checked'); } else if (y.tagName === 'SELECT') { [...y.options].forEach((op) => { if (op.value === y.value) op.setAttribute('selected', ''); else op.removeAttribute('selected'); }); } else y.setAttribute('value', y.value); });
+    return w.innerHTML;
+  }
+  const pvFields = (ids) => ids.map(pvField).join('');
+  const pvSec = (k, t, q, body, hoje) => `<section data-pvs="${k}" hidden><h3>${t}</h3>${q ? `<p class="pv-q">${q}</p>` : ''}${body}${hoje ? `<div class="pv-hoje">hoje em: ${hoje}</div>` : ''}</section>`;
+  const pvCard = (t, sub, body) => `<div class="pv-card">${t ? `<div class="pv-ct"><b>${t}</b>${sub ? ` <span class="pv-m">${sub}</span>` : ''}</div>` : ''}${body || ''}</div>`;
+  const pvFold = (t, body, open) => `<details class="pv-card pv-fold"${open ? ' open' : ''}><summary>${t}</summary><div class="pv-fb">${body}</div></details>`;
+
+  function provBuild() {
+    // os formulários de hoje preenchem-se com os valores atuais (sem abrir nem gravar)
+    try { openSettings(); $('#settings').classList.remove('open'); } catch (e) {}
+    try { openAlerts(); $('#alerts').classList.remove('open'); } catch (e) {}
+    const A = alDraft || alCfg(), favs = npSorted(), LS = lsAll(), mem = (L) => (L.syms || []).filter((s) => favs.includes(s));
+    const listHead = LS.map((L) => `<th title="${pvE(L.name)}">${pvE(L.ch)}</th>`).join('');
+    const ex = [];   // ativos com escolhas próprias (diferentes das gerais)
+
+    // ---------- 1 · Ativos e listas ----------
+    const MD = settings.mon || SY.MON_DEF, mv = (s) => SY.monOf({ mon: MD, lists: settings.lists }, s);
+    const keepOf = (tf) => { const ms = TF_MS0[tf] || 0, k = (settings.setups || []).filter((x) => x.on && (TF_MS0[x.trig] || 0) >= ms).map((x) => x.name); return k.length ? k.join(', ') : 'nenhum setup'; };
+    const monRow = (lab, cnt, v) => `<tr><td>${lab} <span class="pv-m">${cnt}</span></td>${['5m', '15m', '1h', '4h'].map((c) => `<td><span class="pv-mc${c === v ? ' on' : ''}">${tfLabel(c)}</span></td>`).join('')}<td><span class="pv-mc fix">D·S·M</span></td><td class="pv-m" style="text-align:left">${keepOf(v)}</td></tr>`;
+    const monCommon = (L) => { const m = mem(L).map(mv); return m.length && m.every((x) => x === m[0]) ? m[0] : null; };
+    const monEx = favs.filter((s) => (MD.per || {})[s]);
+    const tfEx = Object.keys(settings.monTfs || {}).filter((s) => favs.includes(s));
+    const secAtivos = pvSec('ativos', '📋 Ativos e listas', 'Que ativos sigo, em que listas, e a partir de que timeframe a app os analisa sozinha.',
+      pvCard('Listas', 'criar, mudar o nome, a letra e a ordem · um ativo pode estar em várias e conta como um só', `<div class="pv-chips">${LS.map((L) => `<span><b>${pvE(L.ch)}</b> ${pvE(L.name)} · ${mem(L).length}</span>`).join('')}<span class="pv-add">＋ nova lista</span></div>`)
+      + pvCard('Vigiar a partir de', 'só para o que a app procura sozinha (setups, quebras, FVG…) — as tuas linhas e alertas de preço são sempre vigiados',
+        `<table class="pv-t"><tr><th></th><th>5m</th><th>15m</th><th>1H</th><th>4H</th><th></th><th style="text-align:left">fica com</th></tr>${LS.map((L) => monRow(`<b>${pvE(L.ch)}</b> ${pvE(L.name)}`, mem(L).length, monCommon(L) || '4h')).join('')}</table>`
+        + pvFold(`Exceções por ativo <span class="pv-m">${monEx.length}</span>`, monEx.length ? `<table class="pv-t">${monEx.map((s) => monRow(`<b>${pvE(nm(s))}</b>`, '', mv(s))).join('')}</table>` : '<span class="pv-m">nenhuma</span>')
+        + pvFold(`Timeframes desligados por ativo <span class="pv-m">${tfEx.length}</span> <span class="pv-i" title="Para cada ativo e timeframe: 👁 vigiar · IA (FVG na análise IA) · 🔔 alertas">ⓘ</span>`, tfEx.length ? tfEx.map((s) => `<div><b>${pvE(nm(s))}</b> <span class="pv-m">${Object.keys(settings.monTfs[s]).map((tf) => tfLabel(tf)).join(', ')}</span></div>`).join('') : '<span class="pv-m">nenhum</span>')),
+      'Definições → Monitorização · listas no ☰ e no painel');
+
+    // ---------- 2 · Setups ----------
+    const secSetups = pvSec('setups', '🎯 Setups', 'Que setups a app procura (contexto · zona → gatilho). Valem para a tabela, a análise IA e os sinais.',
+      pvCard('Setups', 'contexto · zona → gatilho · os que usam 15m ou 5m (Day trade, Scalp) só valem nos ativos com intraday', pvField('setSetups')) + pvCard('Gatilho', '', pvField('setRecent')),
+      'Definições → Tabela e setups');
+
+    // ---------- 3 · Sinais ----------
+    const keys = alKeys().filter(([k]) => k !== 'lnt');
+    const grpOf = (k) => (k.indexOf('su:') === 0 || k === 'fvg' || k === 'tgt' || k === 'fvgr' ? 'Setups' : k === 'near' || k === 'brk' || k === 'rev' ? 'Estrutura' : 'Médias, liquidez e níveis');
+    const numOf = (k) => {
+      if (k.indexOf('su:') === 0) return `<div class="pv-row"><span>Correção mínima da zona ${pvNum(A.minPull, 56)} %</span><span>${pvChk(A.confOn !== false, '✅ Confirmação (a estrutura abaixo da zona vira a favor)')}</span></div><div class="pv-row"><span class="pv-m">só avisar…</span>${pvChk(A.fOnlySync, 'com 🔥 FVG em sintonia')}${pvChk(A.fOnlyFvg, 'com FVG')}${pvChk(A.fOnlyStrong, 'com vela forte')}${pvChk(A.fOnlyVol, 'com volume alto')}${pvChk(A.fOnlyCtx, 'com contexto a favor')}</div>`;
+      if (k === 'brk') return `<div class="pv-row"><span class="pv-m">Timeframes</span>${pvTfs(['1Y', '6M', '3M', '1M', '1w', '1d', '4h'], A.brkTfs)}</div><div class="pv-row">${pvChk(A.brkBos, 'também BOS (quebra a favor — a tendência continua)')}</div>`;
+      if (k === 'fvgl') return `<div class="pv-row"><span class="pv-m">FVG de</span>${pvTfs(['1M', '1w', '1d', '4hc', '1h'], A.fvglTfs || AL_DEF.fvglTfs)}</div><div class="pv-row"><span>“Colado” = a linha a menos de ${pvNum(A.fvglPct != null ? A.fvglPct : 0.5, 56)} % do FVG</span></div>`;
+      if (k === 'kz') return `<div class="pv-row"><span class="pv-m">Killzones</span>${pvChk(A.kzLondon, 'Londres')}${pvChk(A.kzNy, 'Nova Iorque')}</div><div class="pv-row"><span class="pv-m">Liquidez</span>${pvChk(A.kzAsia, 'topo/fundo da Ásia')}${pvChk(A.kzDay, 'do dia anterior')}${pvChk(A.kzLon, 'de Londres (na NY)')}</div><div class="pv-m">o horário fica em 📈 Gráfico → Sessões e killzones · só nos ativos com intraday</div>`;
+      if (k === 'week') return `<div class="pv-row"><span class="pv-m">Máx./mín. do</span>${pvChk(A.monthOn, 'mês anterior')}${pvChk(A.weekOn, 'semana anterior')}${pvChk(A.dayOn, 'dia anterior')}</div><div class="pv-row"><span class="pv-m">Tipo</span>${pvChk(A.weekSweep, '💧 sweep (fecha de volta para dentro)')}${pvChk(A.weekClose, 'com vela (fecha além)')}</div>`;
+      if (k === 'near') return `<div class="pv-row"><span class="pv-m">Ativos — timeframe e distância (%)</span>${['1Y', '6M', '3M', '1M', '1w', '1d', '4h'].map((id) => `<span class="pv-ck">${pvChk((A.nearTfs || []).includes(id), tfLabel(id))} ${pvNum((A.nearPct || {})[id], 48)}</span>`).join('')}</div><div class="pv-row"><span class="pv-m">Rácios</span>${pvTfs(['1Y', '6M', '3M', '1M', '1w', '1d', '4h'], A.nearTfsR)}</div><div class="pv-row">${pvChk(A.nearInv, 'inversão (perto do limite)')}${pvChk(A.nearCont, 'continuação (perto do topo/fundo da perna)')}</div>`;
+      if (k === 'sma') return `<div class="pv-row"><span class="pv-m">Timeframes</span>${pvTfs(['1M', '1w', '1d', '4h', '1h'], A.smaTfs)}</div><div class="pv-row"><span>Avisar antes, a ${pvNum(A.smaPre, 48)} % <span class="pv-m">(0 = só quando toca)</span></span><span>Volta a avisar depois de se afastar ${pvNum(A.smaRearm, 48)} %</span></div>`;
+      if (k === 'tgt') return `<div class="pv-row"><span>Avisar a ${pvNum(A.tgtPct, 48)} % do alvo <span class="pv-m">(topo/fundo da perna e Fibonacci de extensão)</span></span></div>`;
+      if (k === 'rev') return `<div class="pv-row"><span class="pv-m">Timeframes</span>${pvTfs(['1h', '4h', '1d', '1w', '1M'], A.revTfs)}</div><div class="pv-row"><span>Mínimo de sinais ${pvNum(A.revMin || 5, 48)} de 8</span></div>`;
+      if (k === 'fvgr') return '<div class="pv-m">o timeframe da zona está em zona, o preço tocou o FVG de desconto/prémio e o gatilho criou o 1.º FVG a favor — sem números para ajustar</div>';
+      if (k === 'fvg') return '<div class="pv-m">depois do aviso de setup: o preço toca num FVG do gatilho para lá dos 50% da pernada; e quando o setup fica invalidado — sem números para ajustar</div>';
+      if (k === 'ema') return '<div class="pv-m">EMA 8 cruza a EMA 21 no Diário, no fecho da vela — sem números para ajustar</div>';
+      return '';
+    };
+    const GO = ['Setups', 'Estrutura', 'Médias, liquidez e níveis'], KO = (k) => (k.indexOf('su:') === 0 ? 0 : ['fvgr', 'fvg', 'tgt', 'brk', 'near', 'rev', 'sma', 'ema', 'week', 'kz', 'fvgl'].indexOf(k) + 1);
+    keys.sort((a, b) => GO.indexOf(grpOf(a[0])) - GO.indexOf(grpOf(b[0])) || KO(a[0]) - KO(b[0]));
+    let lastG = null, sigRows = '';
+    for (const [k, t] of keys) {
+      const g = grpOf(k); if (g !== lastG) { sigRows += `<tr class="pv-grp"><td colspan="${LS.length + 4}">${g}</td></tr>`; lastG = g; }
+      const cells = LS.map((L) => { const m = mem(L).filter((s) => !alHid(k, s)); return pvTri(m.filter((s) => alEff(A, s)[k]).length, m.length, L.name); }).join('');
+      const nw = (A.perNew || {})[k];
+      const own = favs.filter((s) => { const p = (A.per || {})[s]; return p && p[k] != null && LS.some((L) => mem(L).includes(s)) && !LS.filter((L) => mem(L).includes(s)).every((L) => { const m = mem(L).filter((x) => x !== s); return !m.length || m.every((x) => !!alEff(A, x)[k] === !!alEff(A, s)[k]); }); });
+      own.forEach((s) => { if (!ex.includes(s)) ex.push(s); });
+      const n = numOf(k);
+      sigRows += `<tr class="pv-sr"><td>${pvE(t.replace('Setup · ', 'Setup · '))}${own.length ? ` <span class="pv-m" title="${pvE(own.map(nm).join(', '))}">· ${own.length} exceç${own.length > 1 ? 'ões' : 'ão'}</span>` : ''}</td><td class="pv-ok">✓</td>${cells}<td><input type="checkbox"${nw ? ' checked' : ''} title="favoritos que juntares daqui para a frente"></td><td>${n ? '<button type="button" class="pv-gear" title="números deste sinal">⚙</button>' : ''}</td></tr>${n ? `<tr class="pv-num" hidden><td colspan="${LS.length + 4}">${n}</td></tr>` : ''}`;
+    }
+    sigRows += `<tr class="pv-grp"><td colspan="${LS.length + 4}">Empresas</td></tr><tr class="pv-sr"><td>Resultados das empresas <span class="pv-m">(ações)</span></td><td class="pv-ok">✓</td><td colspan="${LS.length + 1}" style="text-align:left">${pvChk(A.earnOn !== false, 'todas as ações dos favoritos')}</td><td><button type="button" class="pv-gear">⚙</button></td></tr><tr class="pv-num" hidden><td colspan="${LS.length + 4}"><div class="pv-row"><span>Avisar ${pvNum(A.earnDays || 2, 48)} dias antes <span class="pv-m">· a data vem da Yahoo</span></span></div></td></tr>`;
+    const secSinais = pvSec('sinais', '🔔 Sinais', 'Na app (aba Sinais) aparece <b>sempre tudo</b>, de todos os favoritos. Aqui escolhes o que <b>também vai para o 📲 Telegram</b>, por lista — e os números de cada sinal no ⚙.',
+      `<label class="pv-sw">${pvChk(A.on !== false, '<b>Alertas ligados</b> <span class="pv-m">— desliga tudo de uma vez, sem perder as escolhas</span>')}</label>
+      <table class="pv-t pv-sig"><tr><th>Sinal</th><th title="Na app aparece sempre">App</th><th colspan="${LS.length}">📲 Telegram por lista</th><th title="Favoritos que juntares daqui para a frente">Novos</th><th></th></tr><tr class="pv-sub"><th></th><th></th>${listHead}<th></th><th></th></tr>${sigRows}</table>
+      <div class="pv-m" style="margin:6px 0">caixa a meio = só alguns ativos da lista · “–” = não se aplica (ex.: Day trade só nos ativos com intraday)</div>`
+      + pvFold(`Exceções por ativo <span class="pv-m">${ex.length} ativo${ex.length === 1 ? '' : 's'} diferente${ex.length === 1 ? '' : 's'} da sua lista</span>`, ex.length ? ex.map((s) => `<span class="pv-chipx">${pvE(nm(s))}</span>`).join(' ') + '<div class="pv-m" style="margin-top:6px">carregar num ativo abriria só as caixas dele, como hoje em “Telegram por ativo”</div>' : '<span class="pv-m">nenhum — todos seguem a sua lista</span>'),
+      'Alertas → 📲 Telegram por ativo + Quadro (o 📲) e Alertas → Ajustes 1 a 9 (os números)');
+
+    // ---------- 4 · Linhas e alertas de preço ----------
+    const lntCells = LS.map((L) => { const m = mem(L); return pvTri(m.filter((s) => alEff(A, s).lnt).length, m.length, L.name); }).join('');
+    const secLinhas = pvSec('linhas', '✏️ Linhas e alertas de preço', 'As linhas, canais, zonas e alertas de preço que desenhas. São sempre vigiados, em qualquer timeframe.',
+      pvCard('Uma linha nova nasce com', '', `<div class="pv-row">${pvChk(true, 'Preço')}${pvChk(false, 'ICT')}${pvChk(false, 'prolongar para a direita')}</div><div class="pv-m">Mensal → também no Semanal e Diário · Semanal → também no Diário · apagar num timeframe apaga em todos (para tirar só de um: menu da linha)</div>`)
+      + pvCard('Como avisa', '', `<div class="pv-row">${pvChk(A.lineOn !== false, 'aproximação e vela a fechar do outro lado / fora do canal')}</div><div class="pv-row"><span>Distância de aviso ${pvNum(A.linePct || 0, 56)} % <span class="pv-m">0 = automática (1% do Diário para cima, 0,5% abaixo) · cada linha pode ter a sua</span></span></div><div class="pv-row">${pvChk(A.lineAll, 'vigiar também as linhas e canais sem 🔔')}</div><div class="pv-m">alerta de preço: avisa uma vez e sai do gráfico (↺ reativar em Disparados) · canais e diagonais: sempre</div>`)
+      + pvCard('📲 Telegram das linhas, por lista', 'cada linha pode mudar o seu 📲 na barrinha da linha', `<table class="pv-t" style="width:auto"><tr>${listHead}</tr><tr>${lntCells}</tr></table>`)
+      + pvCard('Cores no gráfico', '', '<div class="pv-row"><span><i style="color:#ff2fa0">▬</i> alerta de preço</span><span><i style="color:#ffd600">▬</i> com Preço</span><span><i style="color:#ff9100">▬</i> Preço + ICT</span><span><i style="color:#ab47bc">▬</i> só ICT (tracejado: já disparou)</span><span><i style="color:#78909c">▬</i> cinzento = não vigia</span></div>'),
+      'Alertas → Ajustes 4h e 8 · Alertas → 📲 Telegram por ativo (linha 📲) · regras fixas');
+
+    // ---------- 5 · ICT ----------
+    const IA = settings.ictA || {}, MN = settings.ictMin || {}, LT = Array.isArray(settings.ictLnTfs) ? settings.ictLnTfs : ['4h', '1d'], AU = settings.ictAuto || {}, RC = Array.isArray(settings.ictRecent) ? settings.ictRecent : ['4h'];
+    const minSel = (v) => `<select class="pv-in">${[['own', 'Própria'], ['15m', '15m'], ['1h', '1H'], ['4h', '4H'], ['1d', 'Diário'], ['1w', 'Semanal'], ['1M', 'Mensal']].map(([k, t]) => `<option${k === (v || 'own') ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
+    const ictL = LS.map((L) => { const m = mem(L); return `<tr><td><b>${pvE(L.ch)}</b> ${pvE(L.name)} <span class="pv-m">${m.length}</span></td>${PV_T5.map(([k]) => pvTri(m.filter((s) => (IA[s] || []).includes(k)).length, m.length)).join('')}<td>${minSel(m.length && m.every((s) => (MN[s] || 'own') === (MN[m[0]] || 'own')) ? MN[m[0]] : 'own')}</td></tr>`; }).join('');
+    const ictOn = favs.filter((s) => (IA[s] || []).length).sort((a, b) => nm(a).localeCompare(nm(b), 'pt'));
+    const ictRowA = (s) => `<tr><td>${pvE(nm(s))}${nm(s) !== s ? ` <span class="pv-m">${pvE(s)}</span>` : ''}</td>${PV_T5.map(([k]) => `<td><input type="checkbox"${(IA[s] || []).includes(k) ? ' checked' : ''}></td>`).join('')}<td>${minSel(MN[s])}</td></tr>`;
+    const secIct = pvSec('ict', '🧲 ICT <span class="pv-m">sweep → quebra rápida → FVG</span>', '',
+      pvCard('1 · Nas tuas linhas e alertas de preço', 'todos os ativos sem ICT completo · só as linhas com ☑ ICT · o aviso segue o 📲 da linha',
+        `<div class="pv-row"><span class="pv-m">o padrão forma-se nas velas de</span>${PV_T5.map(([k, t]) => pvChk(LT.includes(k), t)).join('')}</div><div class="pv-m">perto de uma linha com ICT (a menos de 1%) o vigia acelera para o timeframe mais curto marcado</div>`)
+      + pvCard('2 · ICT completo', 'também na estrutura (topos e fundos) · dá muitos mais avisos · vai para o Telegram',
+        `<table class="pv-t"><tr><th>Por lista</th>${PV_T5.map(([, t]) => `<th>${t}</th>`).join('')}<th>estrutura a partir de <span class="pv-i" title="De que timeframe para cima vêm os topos/fundos onde o padrão procura sweeps. Própria = só a do timeframe do padrão">ⓘ</span></th></tr>${ictL}</table>`
+        + pvFold(`Por ativo <span class="pv-m">${ictOn.length} com ICT completo · ordem alfabética</span>`, `<table class="pv-t"><tr><th></th>${PV_T5.map(([, t]) => `<th>${t}</th>`).join('')}<th></th></tr>${(ictOn.length ? ictOn : []).map(ictRowA).join('') || `<tr><td colspan="7" class="pv-m">nenhum</td></tr>`}</table><div class="pv-m" style="margin-top:4px">▸ mostrar todos os ${favs.length} favoritos</div>`)
+        + pvFold('Liquidez extra <span class="pv-m">níveis a mais onde procurar o padrão</span>', `<div class="pv-row" style="flex-direction:column;gap:4px">${[['kz', 'Killzones: máx./mín. da Ásia, Londres e Nova Iorque'], ['per', 'Máx./mín. do dia, semana e mês anteriores'], ['eq', 'Topos/fundos iguais (≤ 0,1×ATR)'], ['fr', 'Fractais (3 velas de cada lado)'], ['frh', 'Fractais do timeframe de cima']].map(([k, t]) => pvChk(!!AU[k], t)).join('')}</div>`)
+        + pvFold('Movimento recente também na estrutura de', `<div class="pv-row">${PV_T5.map(([k, t]) => pvChk(RC.includes(k), t)).join('')}</div>`))
+      + pvFold('Janelas de velas por timeframe <span class="pv-m">avançado</span>', pvField('amdWinRow')),
+      'Alertas → 🧲 ICT + Definições → Padrão ICT (janelas)');
+
+    // ---------- 6 · Trades ----------
+    const PK = Object.assign({}, AL_DEF.posK, A.posK || {}), P = settings.pos || [];
+    const secTrades = pvSec('trades', '📌 Trades', 'Avisos dos trades que abriste (📌 Abri posição) — só no sentido <b>contra</b> o teu trade.',
+      pvCard('', '', `<div class="pv-row">${pvChk(A.posOn !== false, '<b>Avisos dos trades abertos ligados</b>')}${pvChk(A.posTg !== false, '📲 também no Telegram')}</div><div class="pv-row" style="flex-direction:column;gap:4px">${POS_K.map(([k, t]) => pvChk(PK[k] !== false, t)).join('')}</div><div class="pv-row"><span>1.º FVG contrário: mínimo de FVG a favor antes de avisar <select class="pv-in">${[1, 2, 3].map((n) => `<option${(+A.fvgxMin || 1) === n ? ' selected' : ''}>${n}</option>`).join('')}</select></span></div><div class="pv-m">abertos agora: ${P.length ? P.map((p) => `${pvE(nm(p.sym))} ${p.dir === 1 ? '▲' : '▼'} ${pvE(p.su || '')}`).join(' · ') : 'nenhum'}</div>`),
+      'Alertas → 📌 Trades');
+
+    // ---------- 7 · Gráfico e tabela ----------
+    const secGraf = pvSec('grafico', '📈 Gráfico e tabela', '',
+      pvCard('Gráfico', '', pvFields(['setDayStart', 'setStartChart', 'setRsiPane', 'setDivPiv']))
+      + pvCard('Sessões e killzones', '', pvFields(['setKzProf', 'setKzA', 'setRDay']) + pvFold('Ajustar sessões à mão', pvField('setSess')))
+      + pvCard('Tabela da estrutura', '', `<div class="pv-ct">Timeframes visíveis</div>${pvField('setTfs')}<div class="pv-ct" style="margin-top:8px">Coluna “Liquidez próxima” <span class="pv-i" title="o aviso no cartão funciona sempre, em todos">ⓘ</span></div>${pvField('setLiq')}${pvField('setPrev')}`),
+      'Definições → Gráfico + Tabela e setups');
+
+    // ---------- 8 · Estrutura (avançado) ----------
+    const secEst = pvSec('estrutura', '🧠 Estrutura <span class="pv-m">avançado — muda a leitura em todos os gráficos</span>', 'Como a app lê topos, fundos e quebras. Mexe-se raramente: tudo fechado por defeito.',
+      pvFold('Quebras', pvFields(['setConfirm', 'setMargin', 'setAccept']))
+      + pvFold('Quebra falhada e sweeps', pvFields(['setFail', 'setFailTf', 'setRangeTol']))
+      + pvFold('Pontos da estrutura', pvFields(['setUni', 'setSensCtx', 'setSensTrig']))
+      + pvFold('Tamanho dos swings', pvFields(['setExt', 'setInt', 'setSwF', 'setLegRatio', 'setFloor', 'setLock']))
+      + pvFold('Displacement e volume', pvFields(['setDispInt', 'setDispExt', 'setDispAtr', 'setFvgMin', 'setContAtr', 'setCont', 'setVol']))
+      + pvFold('FVG — tamanho mínimo por timeframe', pvField('fvgKRow'))
+      + pvFold('Teste histórico', pvFields(['setMinRR', 'setBuf', 'setFee'])),
+      'Definições → Avançado + FVG tamanho mínimo');
+
+    // ---------- 9 · Ligações e conta ----------
+    const stTxt = ($('#alSt') && $('#alSt').innerHTML) || '<span class="pv-m">—</span>';
+    const okI = (on, t) => `<span class="${on ? 'pv-okc' : 'pv-off'}">● ${t}</span>`;
+    const secLig = pvSec('ligacoes', '🔗 Ligações e conta', 'Configura-se uma vez e esquece-se. Cada linha mostra o estado.',
+      `<table class="pv-t pv-lig"><tr><td>🛰 Vigia (Apps Script)</td><td colspan="2" style="text-align:left">${stTxt}</td></tr>
+      <tr><td>📲 Telegram</td><td>${okI(!!(A.tgToken && A.tgChat), A.tgToken && A.tgChat ? 'ligado' : 'por ligar')}</td><td>▸ mudar o robô / enviar teste</td></tr>
+      <tr><td>🕯 Intermediário das velas (Vercel)</td><td>${okI(!!A.relay, A.relay ? 'configurado' : 'por configurar')}</td><td>▸ testar</td></tr>
+      <tr><td>🦎 CoinGecko (STABLE.D)</td><td>${okI(!!A.cgKey, A.cgKey ? 'chave posta' : 'sem chave')}</td><td>▸ testar</td></tr>
+      <tr><td>☁ Conta</td><td>${okI(!!(cloud && cloud.user), cloud && cloud.user ? 'ligada' : 'sem ligação')}</td><td>▸ cópias de segurança · exportar velas · sair</td></tr></table>`
+      + pvCard('', '', pvField('setRefresh'))
+      + pvFold('Instalar o vigia <span class="pv-m">passo a passo — só uma vez</span>', '<div class="pv-m">os mesmos passos de hoje (copiar código → script.google.com → instalar)</div>'),
+      'Alertas → Ajustes (fim) + Definições → Conta e dados');
+
+    return secAtivos + secSetups + secSinais + secLinhas + secIct + secTrades + secGraf + secEst + secLig;
+  }
+  function provOpen() {
+    const m = $('#provDlg'); if (!m) return;
+    const body = m.querySelector('.pv-body'); body.innerHTML = provBuild();
+    body.querySelectorAll('[data-mix]').forEach((i) => { i.indeterminate = true; });
+    const cur = m.dataset.cur || 'ativos';
+    m.querySelectorAll('[data-pv]').forEach((x) => x.classList.toggle('on', x.dataset.pv === cur)); body.querySelectorAll('[data-pvs]').forEach((s) => { s.hidden = s.dataset.pvs !== cur; });
+    body.querySelectorAll('.pv-gear').forEach((b) => b.addEventListener('click', () => { const r = b.closest('tr').nextElementSibling; if (r && r.classList.contains('pv-num')) { r.hidden = !r.hidden; b.closest('tr').classList.toggle('pv-open', !r.hidden); } }));
+    // nada aqui grava: impede formulários/botões copiados de fazerem alguma coisa
+    body.querySelectorAll('button:not(.pv-gear)').forEach((b) => { b.type = 'button'; b.addEventListener('click', (e) => e.preventDefault()); });
+    m.classList.add('open');
+    setTimeout(() => { const c = body.querySelector('.pv-lig td[colspan]'); if (c && $('#alSt')) c.innerHTML = $('#alSt').innerHTML; }, 2500);   // o estado do vigia chega um pouco depois
+    if (!m.dataset.w) { m.dataset.w = 1;
+      m.querySelectorAll('[data-pv]').forEach((b) => b.addEventListener('click', () => { m.dataset.cur = b.dataset.pv; m.querySelectorAll('[data-pv]').forEach((x) => x.classList.toggle('on', x === b)); m.querySelectorAll('[data-pvs]').forEach((s) => { s.hidden = s.dataset.pvs !== b.dataset.pv; }); body.scrollTop = 0; }));
+      m.querySelector('[data-pvx]').addEventListener('click', () => m.classList.remove('open'));
+      m.addEventListener('click', (e) => { if (e.target === m) m.classList.remove('open'); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && m.classList.contains('open')) m.classList.remove('open'); }); }
+  }
   function ictRender() {
     { const r = $('#ictAutoRow'), A = settings.ictAuto || {}; if (r) r.innerHTML = [['kz', 'Killzones: máx./mín. da Ásia, Londres e Nova Iorque (5m, 15m, 1H)'], ['per', 'Máx./mín. do dia, semana e mês anteriores'], ['eq', 'Topos/fundos iguais (marca os níveis que estejam a ≤ 0,1×ATR)'], ['fr', 'Fractais (topo/fundo com 3 velas mais baixas/altas de cada lado)'], ['htf', 'Fractais do timeframe de cima']].map(([k, t]) => `<label style="display:block"><input type="checkbox" data-ia="${k}"${A[k] ? ' checked' : ''}> ${t}</label>`).join(''); }
     { const r = $('#ictTbl'), IA = settings.ictA || {}, T5 = [['1d', 'D'], ['4h', '4H'], ['1h', '1H'], ['15m', '15m'], ['5m', '5m']];
@@ -11487,13 +11553,6 @@ Usa só os números destes dados.`;
     npRender(); npRenderFeed(); window.scrollTo(0, 0);
     navPush({ v: 'feed' });
   }
-  // 🧪 Provisório: maqueta do menu único de definições (só visual — não grava nada)
-  function provOpen() { const m = $('#provDlg'); if (!m) return; m.classList.add('open');
-    if (!m.dataset.w) { m.dataset.w = 1;
-      m.querySelectorAll('[data-pv]').forEach((b) => b.addEventListener('click', () => { m.querySelectorAll('[data-pv]').forEach((x) => x.classList.toggle('on', x === b)); m.querySelectorAll('[data-pvs]').forEach((s) => { s.hidden = s.dataset.pvs !== b.dataset.pv; }); m.querySelector('.pv-body').scrollTop = 0; }));
-      m.querySelector('[data-pvx]').addEventListener('click', () => m.classList.remove('open'));
-      m.addEventListener('click', (e) => { if (e.target === m) m.classList.remove('open'); });
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && m.classList.contains('open')) m.classList.remove('open'); }); } }
   function npLinkWire(a) {
     a.addEventListener('click', (e) => {
       e.preventDefault(); const k = a.dataset.npl;
