@@ -1086,7 +1086,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 13dez 23h06</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 14dez 16h01</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="prov" title="Proposta de menu único de definições — só visual, não funciona">🧪 Provisório</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -7630,7 +7630,10 @@ function motor_() {
     const setups = (settings.setups || []).filter((x) => x.on), f = favData[s], ev = f ? favEvals(s) : [];
     const near = f ? npNear(s) : null, fz = f ? npFrozen(s) : [], disp = ev.some((x) => x && x.disp);
     const best = ev.filter(Boolean).sort((a, b) => b.rank - a.rank || b.z.pullback - a.z.pullback)[0];
-    const chg = f && f.tfs && f.tfs['1d'] && f.tfs['1d'].candles ? (() => { const c = f.tfs['1d'].candles, a = c[c.length - 2], b = c[c.length - 1]; return a ? (b.c / a.c - 1) * 100 : null; })() : null;
+    const chg = f && f.tfs && f.tfs['1d'] && f.tfs['1d'].candles ? (() => { const c = f.tfs['1d'].candles, b = c[c.length - 1]; let i = c.length - 2;
+      // variação do dia contra o FECHO DA SESSÃO ANTERIOR (como o TradingView e as corretoras): nos futuros/índices/moedas, a vela de domingo à noite (abertura da semana) não conta como "ontem" — compara com o fecho de sexta, e o movimento de domingo entra na variação de segunda
+      if (/=F$|=X$|^\^|\.NYB$/.test(s) || (isRatio(s) && /=F|=X|\^|\.NYB/.test(s))) { const wd = (t) => new Date(t + 12 * 36e5).getUTCDay(); while (i > 0 && (wd(c[i].t) === 0 || wd(c[i].t) === 6)) i--; }
+      const a = c[i]; return a ? (b.c / a.c - 1) * 100 : null; })() : null;
     const marks = `${near ? `<span class="np-dot" data-tip="${npEsc(near)}"></span>` : ''}${disp ? '<span data-tip="disputa por decidir" style="font-size:11px">⚖</span>' : ''}${fz.length ? `<span data-tip="${npEsc('✋ em modo manual — não atualiza: ' + fz.join(', '))}" style="font-size:11px">✋</span>` : ''}`;
     return { f, ev, setups, best, chg, marks, sigs: setups.map((st, k) => npSig(f ? ev[k] : null, st, s)).join('') };
   }
