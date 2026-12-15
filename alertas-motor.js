@@ -1993,6 +1993,8 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
   // velas a ver: as que acabam depois da última volta (na primeira volta, só a vela atual)
   const sinceCs = (cs, since, from) => { const lo = Math.max(since || 0, from || 0); const r = since ? cs.filter((c) => (c.ct || c.t) > lo) : cs.slice(-1).filter((c) => (c.ct || c.t) > (from || 0)); return r.filter((c) => c.t >= (from || 0)); };   // só velas abertas depois de o alerta ser criado/movido: a vela em curso já trazia máximos/mínimos de antes (o alerta disparava logo ao ser criado)
   const firedRec = (o) => Object.assign({ at: Date.now() }, o);
+  // linhas "sempre": depois de avisar, só voltam a avisar quando o preço se afastar a sério (conforme o timeframe da linha) e já passou um mínimo de tempo
+  const lnRearm = (tf) => (/^(1w|1M|3M|6M|1Y)$/.test(tf) ? { pct: 0.015, gap: 864e5 } : tf === '1d' ? { pct: 0.01, gap: 12 * 36e5 } : /^4h/.test(tf) ? { pct: 0.005, gap: 4 * 36e5 } : { pct: 0.005, gap: 36e5 });
   function touchLine(sym, raw, l, A, st, now, out, ak, once) {
     const lc = lowCs(raw); if (!lc) return;
     st.tt = st.tt || {}; const since = st.tt[ak]; st.tt[ak] = now;
@@ -2002,9 +2004,10 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
       for (const off of sides) { const v = lnAt(l, c.t + ((c.ct || c.t) - c.t) / 2)(off); if (v > 0 && c.l <= v && c.h >= v) { hit = { c, v, off }; break; } }
       if (hit) break;
     }
-    if (!hit) { if (!once && st.ta && st.ta[ak + '|w']) { const v = lnAt(l, now)(0), p = lc.cs[lc.cs.length - 1].c; if (Math.abs(p - v) / v > 0.003) delete st.ta[ak + '|w']; } return; }
-    if (!once && st.ta && st.ta[ak + '|w']) return;   // "sempre": volta a avisar depois de o preço se afastar
-    st.ta = st.ta || {}; st.ta[once ? ak : ak + '|w'] = now;
+    const RA = lnRearm(l.home || l.tf);
+    if (!hit) { if (!once && st.ta && st.ta[ak + '|w']) { const p = lc.cs[lc.cs.length - 1].c, d = Math.min(...sides.map((off) => { const v = lnAt(l, now)(off); return v > 0 ? Math.abs(p - v) / v : 1; })); if (d > RA.pct) st.ta[ak + '|a'] = 1; } return; }
+    if (!once && st.ta && st.ta[ak + '|w'] && !(st.ta[ak + '|a'] && now - st.ta[ak + '|w'] >= RA.gap)) return;   // "sempre": volta a avisar depois de o preço se afastar a sério e de passar o tempo mínimo
+    st.ta = st.ta || {}; st.ta[once ? ak : ak + '|w'] = now; delete st.ta[ak + '|a'];
     if (once) st.ta[ak + '|w'] = now;   // a vigilância geral ("todas as linhas") só volta a avisar depois de o preço se afastar e voltar
     if (st.silent) return;
     const tq = hit.c.t + ((hit.c.ct || hit.c.t) - hit.c.t) / 2, chHi = l.type === 'chan' ? Math.max(lnAt(l, tq)(0), lnAt(l, tq)(l.off || 0)) : null, vNow = lnAt(l, tq)(hit.off);   // teto/chão no momento do toque
@@ -2037,7 +2040,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     // uma linha pode estar em vários timeframes: um só alerta por linha; o fecho fora do canal conta no timeframe mais pequeno marcado (e vigiado)
     // as TUAS linhas e alertas de preço são vigiados em qualquer timeframe (o "vigiar a partir de" só conta para o que a app procura sozinha); se as velas do timeframe da linha não vieram nesta volta, usa as que houver (as mais pequenas)
     const rawTfs = Object.keys(raw || {}).filter((id) => TF_MS[id] && raw[id] && raw[id].length).sort((a, b) => TF_MS[a] - TF_MS[b]);
-    const ls = ((S.lines || {})[sym] || []).filter((l) => l.alert && lnLive(l, now)).map((l) => { const t = lnTfs(l).filter((id) => !(A.tfOff && A.tfOff[id])); if (!t.length) return null; const tf = t.find((id) => raw[id] && raw[id].length) || rawTfs[0] || t[0]; return Object.assign({}, l, { tf, home: l.tf }); }).filter(Boolean);
+    const ls = ((S.lines || {})[sym] || []).filter((l) => l.alert && lnLive(l, now)).map((l) => { const t = lnTfs(l).filter((id) => !(A.tfOff && A.tfOff[id])); if (!t.length) return null; const own = t.find((id) => raw[id] && raw[id].length), tf = own || rawTfs[0] || t[0]; return Object.assign({}, l, { tf, home: l.tf, own: !!own }); }).filter(Boolean);
     if (!A.lineOn || !ls.length) return;
     st.ln = st.ln || {};
     for (const l of ls) {
@@ -2046,7 +2049,8 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
       // diagonais, canais e zonas: ficam no gráfico e voltam a avisar depois de o preço se afastar
       const once = !!l.hz, ak = sym + '|' + l.id + '|' + (l.alAt || l.at || 0);
       if (!(once && st.ta && st.ta[ak])) touchLine(sym, raw, l, A, st, now, out, ak, once);
-      if (l.type !== 'chan' && !l.hz) {   // quebra da diagonal: uma vela fecha do outro lado da linha
+      // o fecho do outro lado só conta nas velas do timeframe da própria linha (com velas mais pequenas, um preço a oscilar em cima da linha dava um aviso por vela)
+      if (l.type !== 'chan' && !l.hz && l.own) {   // quebra da diagonal: uma vela fecha do outro lado da linha
         const cl = cs.filter((c) => c.ct < now), lc = cl[cl.length - 1]; if (lc) {
           const v = lnAt(l, lc.t + (lc.ct - lc.t) / 2, cs)(0), side = lc.c > v ? 1 : lc.c < v ? -1 : 0, key = sym + '|' + l.id + '|x', rec = st.ln[key];
           if (!rec) st.ln[key] = { side, t: lc.t };
@@ -2056,7 +2060,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
           } else if (side) { rec.side = side; rec.t = lc.t; }
         }
       }
-      if (l.type === 'chan') {   // quebra do canal: fecho de uma vela fora
+      if (l.type === 'chan' && l.own) {   // quebra do canal: fecho de uma vela fora
         const cl = cs.filter((c) => c.ct < now), lc = cl[cl.length - 1]; if (!lc) continue;
         const g = lnAt(l, lc.t + (lc.ct - lc.t) / 2, cs), a = g(0), b = g(l.off || 0), hi = Math.max(a, b), lo = Math.min(a, b);
         const key = sym + '|' + l.id + '|out', side = lc.c > hi ? 1 : lc.c < lo ? -1 : 0, rec = st.ln[key] || (st.ln[key] = { side });

@@ -1092,7 +1092,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 15dez 15h00</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 15dez 19h06</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="prov" title="Proposta de menu único de definições — só visual, não funciona">🧪 Provisório</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -8877,6 +8877,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     for (const s in settings.lines || {}) for (const l of (settings.lines[s] || []).filter((l) => (l.alert || l.ictOff === false) && lnLive(l, now))) out.push({ s, kind: 'line', a: l, prc: !!l.alert, ict: l.ictOff === false, once: !!l.hz, mode: 'both', k: s + '|' + l.id + '|' + (l.alAt || l.at || 0), from: l.alAt || l.at || 0 });   // ficam no gráfico depois de disparar (o vigia regista os disparos)
     return out;
   }
+  const lnRearmA = (tf) => (/^(1w|1M|3M|6M|1Y)$/.test(tf) ? { pct: 0.015, gap: 864e5 } : tf === '1d' ? { pct: 0.01, gap: 12 * 36e5 } : /^4h/.test(tf) ? { pct: 0.005, gap: 4 * 36e5 } : { pct: 0.005, gap: 36e5 });
   async function bellCheck() {
     if (bellBusy) return; bellBusy = true;
     try {
@@ -8891,14 +8892,17 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
           if (it.once && it.kind === 'line' && bellFired().some((f) => f.kind === 'line' && f.id === it.a.id && +f.alAt === +it.from)) { seenB[it.k] = now; save('mss_bellSeen', seenB); continue; }   // o vigia já avisou: fica em espera
           const since = Math.max(bellLast[it.k] || now - 3 * 60e3, it.from); bellLast[it.k] = now;
           let hit = null;
-          // linhas (avisam sempre): depois de um aviso, só voltam a avisar quando o preço se afastar 0,3% da linha e voltar a tocá-la
+          // linhas (avisam sempre): depois de um aviso, só voltam a avisar quando o preço se afastar da linha (0,5% até 4H, 1% no Diário, 1,5% Semanal/Mensal),
+          // voltar a tocá-la e já tiver passado o tempo mínimo (1 h · 4 h · 12 h · 1 dia) — igual ao vigia
           // (igual ao vigia) — antes, com o preço colado à linha, a mesma vela repetia o aviso de 15 em 15 min
           if (!it.once && seenB[it.k]) {
             const l = it.a, lcs = it.kind === 'line' ? ((favData[s] && favData[s].tfs[l.tf] && favData[s].tfs[l.tf].candles) || null) : null, last = cs[cs.length - 1], px = last.c;
             const vs = it.kind === 'price' ? [it.a.p] : (l.type === 'chan' ? [0, l.off || 0] : [0]).map((off) => lnVal(l, now, off, lcs));
             const near = vs.map((v, i) => ({ v, off: l && l.type === 'chan' ? [0, l.off || 0][i] : 0, d: v > 0 ? Math.abs(px - v) / v : 1 })).sort((a, b) => a.d - b.d)[0];
-            if (!awayB[it.k]) { if (near && near.d > 0.003) { awayB[it.k] = px > near.v ? 1 : -1; save('mss_bellAway', awayB); } continue; }
+            const RA = lnRearmA(it.kind === 'line' ? (l.home || l.tf) : '1h');
+            if (!awayB[it.k]) { if (near && near.d > RA.pct) { awayB[it.k] = px > near.v ? 1 : -1; save('mss_bellAway', awayB); } continue; }
             if (!near || (near.d > 0.0005 && (px > near.v ? 1 : -1) === awayB[it.k])) continue;   // ainda afastado e do mesmo lado
+            if (now - seenB[it.k] < RA.gap) continue;   // ainda cedo para voltar a avisar
             hit = { c: last, v: near.v, off: near.off, tq: now };
           }
           if (!hit) for (const c of cs.filter((c) => (c.ct || c.t) > since && c.t >= it.from)) {   // só velas abertas depois de o alerta ser criado/movido (a vela em curso já tinha máximos/mínimos de antes: disparava logo e, como o alerta de preço sai ao disparar, parecia que não ficava criado)
