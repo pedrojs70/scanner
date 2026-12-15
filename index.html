@@ -920,6 +920,8 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   #sideP .sp-h { display:flex; align-items:center; gap:4px; padding:6px 6px 4px; border-bottom:1px solid var(--np-ln, var(--line)); }
   #sideP .sp-tabs { display:flex; gap:3px; flex:1; } #sideP .sp-tabs button { flex:1; font:inherit; font-size:13px; padding:5px 4px; border:1px solid var(--np-ln, var(--line)); border-radius:6px; background:none; color:inherit; cursor:pointer; white-space:nowrap; } #sideP .sp-tabs button.on { background:var(--np-ink, var(--text)); color:var(--np-bg, var(--bg)); }
   #sideP .sp-tabs .n { opacity:.6; font-size:11px; } #sideP .sp-x { border:0; background:none; font-size:18px; cursor:pointer; color:inherit; padding:2px 6px; }
+  .tfbtn.tfno { opacity:.3; cursor:not-allowed; }
+  #chartMsg { position:absolute; inset:0; z-index:20; display:none; align-items:center; justify-content:center; text-align:center; background:rgba(16,18,22,.94); color:#ddd; font-size:15px; line-height:1.6; padding:20px; }
   #sideP .sp-tools { display:flex; flex-wrap:wrap; gap:6px; padding:6px 8px; } #sideP .sp-addw { flex:0 0 100%; } #sideP .sp-tools button { font:inherit; font-size:12px; padding:2px 8px; cursor:pointer; }
   #sideP .sp-list { flex:1; overflow-y:auto; }
   #sideP .sp-it { display:flex; gap:6px; align-items:flex-start; padding:7px 10px; border-bottom:1px solid var(--np-ln, var(--line)); cursor:pointer; font-size:13px; }
@@ -1094,7 +1096,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 15dez 20h21</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 15dez 21h06</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="prov" title="Proposta de menu único de definições — só visual, não funciona">🧪 Provisório</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -3676,7 +3678,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     e.wm2 = 1; try { persistEdits(); } catch (er) {}
   }
   // mínimo de velas para mostrar um timeframe: ativos recentes (ex.: Circle, cotada em 2025) têm poucas velas mensais/semanais
-  const minC = (id) => (Y_MAGG[id] ? 3 : id === '1M' ? 5 : id === '1w' ? 10 : 30);
+  const minC = (id) => (Y_MAGG[id] ? 2 : id === '1M' ? 2 : id === '1w' ? 3 : id === '1d' ? 5 : 10);   // ativos cotados há pouco (ex.: Anthropic): mostra o que houver, desde poucas velas
   async function stockCandles(sym, tfIds) {
     const y = await yahooSym(sym);
     const ivs = new Set();
@@ -3905,6 +3907,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       setStatus((isCrypto(symbol) ? 'Erro a obter dados da Binance: ' : isSynth(symbol) ? 'Sem dados do ' + symbol + ': ' : isRatio(symbol) ? 'Erro a obter dados do rácio: ' : 'Erro a obter dados da ação: ') + (e.message || e) + (/sem resposta|servidor de ações (429|5\d\d)|Failed to fetch|NetworkError/i.test(String(e.message || e)) ? ' — o servidor não respondeu; volta a abrir o ativo (ou ‹ ›) daqui a uns segundos.' : isSynth(symbol) ? '' : ' — confirma o símbolo (ex.: BTCUSDT, AAPL, NASDAQ:AAPL).'), true);
       // não deixar no ecrã a análise do ativo anterior
       if (dataSym !== symbol) { Object.keys(data).forEach((k) => delete data[k]); $('#price').textContent = '—'; try { renderTable(); renderConfluence(); renderPrev(); renderChart(true); } catch (er) {} }
+      if (!data[selectedTf]) try { chartMsg(null); } catch (er) {}
     }
     clearTimeout(timer);
     if (settings.refresh) timer = setTimeout(loadAll, 60000);
@@ -4990,13 +4993,24 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   function atrOf(cs, n) { const o = new Array(cs.length).fill(null); let a = 0; for (let i = 0; i < cs.length; i++) { const c = cs[i], tr = i ? Math.max(c.h - c.l, Math.abs(c.h - cs[i - 1].c), Math.abs(c.l - cs[i - 1].c)) : c.h - c.l; if (i < n) { a += tr; if (i === n - 1) { a /= n; o[i] = a; } } else { a = (a * (n - 1) + tr) / n; o[i] = a; } } return o; }
   // o interruptor do 4H fica na posição escolhida: ao abrir o 4H (botão, recarregar, outro ativo) mostra a estrutura gravada
   function fix4h() { const w = settings.c4On && uniOn(settings) && data['4hc'] ? '4hc' : '4h'; if ((selectedTf === '4h' || selectedTf === '4hc') && selectedTf !== w) { selectedTf = w; if (uniOn(settings)) editLayer = uniL(w); } }
+  // sem velas do ativo pedido (a carregar ou erro): tapa o gráfico com um aviso, em vez de deixar o gráfico do ativo anterior
+  function chartMsg(t) {
+    const box = $('#chart'); if (!box) return; let m = document.getElementById('chartMsg');
+    if (t === '') { if (m) m.style.display = 'none'; return; }
+    if (!m) { m = document.createElement('div'); m.id = 'chartMsg'; box.appendChild(m); }
+    const st = ($('#status') && $('#status').textContent) || '', err = $('#status') && $('#status').classList.contains('err');
+    m.innerHTML = `<div><b>${npEsc(nm(symbol))}</b>${nm(symbol) !== symbol ? ` <span style="opacity:.6">${npEsc(symbol)}</span>` : ''}<br><span style="opacity:.8">${err ? '⚠ ' + npEsc(st) : 'A carregar as velas…'}</span></div>`;
+    m.style.display = 'flex';
+    try { $('#chartTitle').innerHTML = `${npEsc(nm(symbol))} <span style="font-weight:400;opacity:.6;font-size:.8em">${err ? 'sem dados' : 'a carregar…'}</span>`; } catch (e) {}
+  }
   function renderChart(keepRange) {
     try { fix4h(); } catch (e) {}
-    const d = data[selectedTf]; if (!d) return;
+    const d = data[selectedTf]; chartMsg(d ? '' : null); if (!d) return;
     try { symNavUi(); } catch (e) {}
     { const n = nm(symbol), e = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;'); $('#chartTitle').innerHTML = `${e(n)}${n !== symbol ? ` <span style="font-weight:400;opacity:.6;font-size:.8em">${e(symbol)}</span>` : ''} · ${tfLabel(selectedTf)}`; }
     { const c4 = $('#c4Sw'); if (c4) { const on4 = selectedTf === '4h' || selectedTf === '4hc'; c4.style.display = on4 && data['4hc'] ? '' : 'none'; c4.innerHTML = `<span class="${selectedTf === '4h' ? 'on' : ''}">quebra</span><span class="${selectedTf === '4hc' ? 'on' : ''}">contexto</span>`; } }
     document.querySelectorAll('.tfbtn').forEach((b) => { b.classList.toggle('on', b.dataset.tf === lnSel()); b.style.display = tfHid(b.dataset.tf) || (!isCrypto(symbol) && !Y_IV[b.dataset.tf] && !Y_AGG[b.dataset.tf] && !Y_MAGG[b.dataset.tf]) ? 'none' : ''; });   // ações: sem 3m
+    document.querySelectorAll('.tfbtn').forEach((b) => { const no = dataSym === symbol && !data[b.dataset.tf] && !(b.dataset.tf === '4h' && data['4hc']); b.classList.toggle('tfno', no); b.title = no ? 'Sem velas suficientes neste timeframe (ativo cotado há pouco tempo)' : ''; });
     $('#tgExt').classList.toggle('on', vE()); $('#tgInt').classList.toggle('on', vI());
     $('#tgExt').classList.toggle('editing', editLayer === 'ext'); $('#tgInt').classList.toggle('editing', editLayer === 'int');
     { const u = uniOn(settings), set = (id, h) => { const e = document.getElementById(id); if (e) e.innerHTML = h; };   // legenda: no modo de uma estrutura não há tendência principal / movimento recente
@@ -6983,7 +6997,8 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   }
   const lnSel = () => (selectedTf === '4hc' ? '4h' : selectedTf);   // as tuas linhas no 4H de contexto ficam no 4H (são as mesmas velas)
   document.addEventListener('click', (e) => { if (e.target && e.target.id === 'posChart') posDialog(symbol); });
-  function selectTf(id) { if (id === '4h' && settings.c4On && uniOn(settings) && data['4hc']) id = '4hc'; const changed = id !== selectedTf; setTimeout(() => { try { mcBuild(); } catch (e) {} }, 0); selectedTf = id; save('mss_tf', id === '4hc' ? '4h' : id); try { tabSyncTf(); } catch (e) {} closeMenu(); if (uniOn(settings)) { editLayer = uniL(id); try { updateEditUi(); } catch (e) {} } try { sensUi(); } catch (e) {} if (changed && chart) { try { chart.priceScale('right').applyOptions({ autoScale: true }); } catch (e) {} } if (!data[id]) loadAll(); else { renderTable(); renderPrev(); renderChart(false); } updateEditUi(); }
+  function selectTf(id) {
+    if (dataSym === symbol && Object.keys(data).length && !data[id] && !(id === '4h' && data['4hc'])) { setStatus(`${tfLabel(id)}: sem velas suficientes para ${nm(symbol)} (cotado há pouco tempo ou sem dados neste timeframe)`, true); return; } if (id === '4h' && settings.c4On && uniOn(settings) && data['4hc']) id = '4hc'; const changed = id !== selectedTf; setTimeout(() => { try { mcBuild(); } catch (e) {} }, 0); selectedTf = id; save('mss_tf', id === '4hc' ? '4h' : id); try { tabSyncTf(); } catch (e) {} closeMenu(); if (uniOn(settings)) { editLayer = uniL(id); try { updateEditUi(); } catch (e) {} } try { sensUi(); } catch (e) {} if (changed && chart) { try { chart.priceScale('right').applyOptions({ autoScale: true }); } catch (e) {} } if (!data[id]) loadAll(); else { renderTable(); renderPrev(); renderChart(false); } updateEditUi(); }
   function recomputeAll() { for (const id of Object.keys(data)) data[id] = computeTf(data[id].candles, id); renderTable(); renderConfluence(); renderPrev(); renderChart(true); }
 
   // ---------- definições ----------
@@ -9086,7 +9101,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
       tools = `${Ls.map((x) => `<button data-slst="${x.id}" draggable="true" class="${lst && lst.id === x.id ? 'on' : ''}" title="${npEsc(x.name || '')}">${npEsc(x.ch || x.name || '?')}</button>`).join('')}<button data-sadd="1" title="Juntar um ativo a esta lista (e aos favoritos)" style="margin-left:auto;font-weight:700">＋</button><div class="sp-addw" style="display:none;width:100%;position:relative"><input type="search" class="sp-addq" placeholder="Juntar à lista ${npEsc(lst ? lst.ch : '')}: nome ou ticker…" style="width:100%;box-sizing:border-box;margin-top:6px"><div class="sp-sug sug" style="display:none;flex-direction:column;position:absolute;left:0;right:0;z-index:30"></div></div>`;
       items = syms.map((s) => ({ k: 'l|' + s, go: () => sideGo(s, selectedTf === '4hc' ? '4h' : selectedTf) }));
       rows = syms.map((s) => { let ch = null; try { ch = npInfo(s).chg; } catch (e) {} const px = favData[s] && favData[s].price, k = 'l|' + s, cur = s === symbol;
-        return `<div class="sp-it sp-row${sideCur === k || (cur && !sideCur) ? ' cur' : ''}" data-sk="${npEsc(k)}" data-wsym="${npEsc(s)}"><button class="sp-del" data-sdel="${npEsc(s)}" title="Tirar desta lista (Delete)">🗑</button><div class="t"><b>${npEsc(nm(s))}</b>${lsTags(s)}<div class="m">${npEsc(s)}</div></div><div class="pr"><div>${px != null ? fmt(px) : '…'}</div><div style="color:${ch == null ? 'inherit' : ch >= 0 ? 'var(--np-green, #26a69a)' : 'var(--np-red, #ef5350)'}">${ch == null ? '' : (ch >= 0 ? '+' : '') + ch.toFixed(2).replace('.', ',') + '%'}</div></div></div>`; }).join('') || '<div class="sp-empty">Sem favoritos nesta lista.</div>';
+        return `<div class="sp-it sp-row${cur ? ' cur' : ''}" data-sk="${npEsc(k)}" data-wsym="${npEsc(s)}"><button class="sp-del" data-sdel="${npEsc(s)}" title="Tirar desta lista (Delete)">🗑</button><div class="t"><b>${npEsc(nm(s))}</b>${lsTags(s)}<div class="m">${npEsc(s)}</div></div><div class="pr"><div>${px != null ? fmt(px) : '…'}</div><div style="color:${ch == null ? 'inherit' : ch >= 0 ? 'var(--np-green, #26a69a)' : 'var(--np-red, #ef5350)'}">${ch == null ? '' : (ch >= 0 ? '+' : '') + ch.toFixed(2).replace('.', ',') + '%'}</div></div></div>`; }).join('') || '<div class="sp-empty">Sem favoritos nesta lista.</div>';
     } else {
       const lab = (g) => (SIG_G.find((x) => x[0] === g) || [g, g])[1];
       items = sig.map((x) => ({ k: 's|' + sigKey(x), go: () => sideGo(x.sym, x.tf) }));
@@ -11539,8 +11554,9 @@ Usa só os números destes dados.`;
       Object.assign(data, c.d); dataSym = s;
       if (!data[selectedTf]) selectedTf = data['1d'] ? '1d' : Object.keys(data)[0];
       try { $('#price').textContent = fmt(data[selectedTf].price); renderTable(); renderConfluence(); renderPrev(); renderChart(false); updateEditUi(); } catch (e) {}
-    }
+    } else try { setStatus('A carregar dados…'); chartMsg(null); } catch (e) {}
     loadAll(); updateStar();
+    try { if (sideTab === 'lst') { sideCur = null; sideRender(); const r = document.querySelector('#sideP .sp-row.cur'); if (r) r.scrollIntoView({ block: 'nearest' }); } } catch (e) {}   // a lista do painel marca sempre o ativo do gráfico (também com ‹ › e com as abas)
   }
   let npFrom = 'feed', npBoardY = 0;   // de onde se abriu o ativo (jornal, quadro dos favoritos ou Em foco)
   let npKeepTf = false;   // um link com timeframe (alerta do Telegram, página Reversões) escolhe o TF; de resto abre sempre no Diário
