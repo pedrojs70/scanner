@@ -1096,7 +1096,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 15dez 21h06</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 16dez 13h27</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="alerts">Alertas</a><a href="#" data-npl="settings">Definições</a><a href="#" data-npl="prov" title="Proposta de menu único de definições — só visual, não funciona">🧪 Provisório</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -7315,7 +7315,7 @@ function motor_() {
     const most = (arr) => { const c = {}; arr.forEach((x) => { c[x] = (c[x] || 0) + 1; }); return Object.keys(c).sort((a, b) => c[b] - c[a])[0]; };
 
     // os sinais que podem ir para o Telegram (todos os setups + os fixos) e os atalhos
-    const TGK = SU.map((x) => ['su:' + x.name, 'Setup · ' + x.name]).concat(AK_FIX);
+    const TGK = SU.map((x) => ['su:' + x.name, 'Setup · ' + x.name]).concat(AK_FIX, [['earn', 'Resultados das empresas']]);
     const TG_PRE = { none: [], setups: TGK.map(([k]) => k).filter((k) => isSu(k) || k === 'fvgr' || k === 'lnt'), all: TGK.map(([k]) => k) };
     const tgTip = (p) => TGK.filter(([k]) => TG_PRE[p].includes(k)).map(([, t]) => t.replace(/^📲 /, '')).join(' · ');
     // o que cada lista faz hoje (lido das escolhas por ativo de agora; onde há mistura, fica a escolha da maioria)
@@ -7329,7 +7329,7 @@ function motor_() {
       ic.length && ic.length < m.length && (ic.length * 2 >= m.length ? m.filter((s) => !ic.includes(s)) : ic).forEach((s) => exIct.add(s));
       const ict = m.length && ic.length * 2 >= m.length ? 'full' : 'lines';
       // Telegram: maioria por sinal → Nada / Setups e linhas / Tudo
-      const maj = {}; for (const [k] of TGK) { const v = m.filter((s) => !alHid(k, s)); const n = v.filter((s) => alEff(A, s)[k]).length; maj[k] = v.length ? n * 2 >= v.length : null; v.forEach((s) => { if (!!alEff(A, s)[k] !== maj[k] && ((A.per || {})[s] || {})[k] != null) exSig.add(s); }); }
+      const maj = {}; for (const [k] of TGK) { if (k === 'earn') { maj[k] = A.earnOn !== false && m.some((s) => !isRatio(s) && !/USDT$|^TOTAL|\.D$/.test(s)) ? true : m.length ? false : null; continue; } const v = m.filter((s) => !alHid(k, s)); const n = v.filter((s) => alEff(A, s)[k]).length; maj[k] = v.length ? n * 2 >= v.length : null; v.forEach((s) => { if (!!alEff(A, s)[k] !== maj[k] && ((A.per || {})[s] || {})[k] != null) exSig.add(s); }); }
       const ks = Object.keys(maj).filter((k) => maj[k] != null), on = ks.filter((k) => maj[k]);
       const tg = !on.length ? 'none' : on.length === ks.length || on.filter((k) => !isSu(k) && k !== 'lnt').length >= 3 ? 'all' : 'setups';
       return { L, m, floor, su, ict, tg, maj };
@@ -7337,12 +7337,14 @@ function motor_() {
 
     // ---------- 1 · Watch lists ----------
     const floorOf = (su) => { let best = null; SU.forEach((x, i) => { if (su[i] && (!best || TF_MS0[x.trig] < TF_MS0[best])) best = x.trig; }); return best; };
+    const FR = Object.assign({}, AL_DEF.forR, (A.forRv2 ? A.forR : null) || {}), grpOf = (k) => (isSu(k) ? 'setup' : k);
+    const okR = (k) => k === 'lnt' || k === 'rev' ? true : k === 'earn' ? false : FR[grpOf(k)] !== false;
     const card = ({ L, m, su, ict, tg, maj }) => `<div class="pv-card pv-wl">
       <div class="pv-wlh"><b class="pv-wlc">${pvE(L.ch)}</b> <b>${pvE(L.name)}</b> <span class="pv-m">${m.length} ativo${m.length === 1 ? '' : 's'}</span></div>
       <div class="pv-wlr"><span class="pv-wll">🎯 Setups</span><div class="pv-seg">${SU.map((x, i) => pvChk(su[i], pvE(x.name), ` title="${pvE(tfLabel(x.ctx))} · ${pvE(tfLabel(x.zone))} → ${pvE(tfLabel(x.trig))}"`)).join('')}</div><span class="pv-m pv-wlf">${floorOf(su) ? `vigia a partir do ${pvE(tfLabel(floorOf(su)))}` : 'só as tuas linhas'}</span></div>
       <div class="pv-wlr"><span class="pv-wll">🧲 ICT</span>${rad('pvi' + L.id, [['off', 'Desligado'], ['lines', 'Só nas minhas linhas'], ['full', 'Completo']], ict)}</div>
       <div class="pv-wlr"><span class="pv-wll">📲 Telegram</span><div class="pv-seg pv-tgp">${[['none', 'Nada'], ['setups', 'Setups e linhas'], ['all', 'Tudo']].map(([p, t]) => `<button type="button" class="pv-pre" data-pre="${p}" title="${p === 'none' ? 'Nada vai para o Telegram (na app vês tudo na aba Sinais)' : pvE(tgTip(p))}">${t}</button>`).join('')}</div></div>
-      <details class="pv-wls"><summary>escolher sinais <span class="pv-m pv-tgsum"></span></summary><div class="pv-tgg">${TGK.map(([k, t]) => `<label class="pv-ck"><input type="checkbox" data-tgk="${pvE(k)}"${maj[k] ? ' checked' : ''}> ${pvE(t)}</label>`).join('')}</div></details>
+      <details class="pv-wls"><summary>escolher sinais <span class="pv-m pv-tgsum"></span></summary><div class="pv-tgg">${(m.length && m.every(isRatio) ? `<div class="pv-m" style="grid-column:1/-1">rácios: por defeito só mandam as tuas linhas e canais, alertas de preço, quebra, perto da inversão e FVG colado — podes ligar os outros, se quiseres</div>` : '')}${TGK.filter(([k]) => !(m.length && m.every(isRatio)) || k !== 'earn').map(([k, t]) => `<label class="pv-ck"><input type="checkbox" data-tgk="${pvE(k)}"${maj[k] ? ' checked' : ''}> ${pvE(t)}</label>`).join('')}</div></details>
       <details class="pv-wla"><summary>ver os ativos</summary>${m.length ? m.map((s) => `<span class="pv-chipx">${pvE(s)}${nm(s) !== s ? ` <span class="pv-m">${pvE(nm(s))}</span>` : ''}</span>`).join('') : '<span class="pv-m">lista vazia</span>'}</details></div>`;
     const exAll = [...new Set([...exMon, ...exSig, ...exIct])].sort(tkCmp);
     const exLine = (s) => { const w = []; if (exMon.includes(s)) w.push(`vigia a partir do ${tfLabel(mv(s))}`); if (exSig.has(s)) w.push('Telegram diferente da lista'); if (exIct.has(s)) w.push((IA[s] || []).length ? 'ICT completo (a lista não tem)' : 'sem ICT completo (a lista tem)'); const ls = LS.filter((L) => mem(L).includes(s)).map((L) => L.ch).join(' '); return `<div><b>${pvE(s)}</b> <span class="pv-m">${pvE(nm(s) !== s ? nm(s) + ' · ' : '')}listas ${pvE(ls || '—')}</span> — ${w.join(' · ')}</div>`; };
@@ -7370,7 +7372,7 @@ function motor_() {
 
     // ---------- 4 · Gráfico e tabela ----------
     const secGraf = pvSec('grafico', '📈 Gráfico e tabela', '',
-      pvCard('Gráfico', '', pvFields(['setStartChart', 'setRsiPane']) + '<div class="pv-m" style="margin-top:6px">killzones e caixas do dia/semana anteriores: botões <b>Killzones</b> (novo) e <b>▭ Dia/Sem ant.</b> na barra do gráfico</div>')
+      pvCard('Gráfico', '', pvFields(['setStartChart', 'setRsiPane']) + '<div class="pv-m" style="margin-top:6px">killzones e caixas do dia/semana anteriores: botões <b>⏱ Killzones</b> (no 1H e abaixo) e <b>▭ Dia/Sem ant.</b> na barra do gráfico · quais killzones: Avançado → Horários</div>')
       + pvCard('Tabela da estrutura', '', `<div class="pv-ct">Timeframes visíveis</div>${pvField('setTfs')}<div class="pv-ct" style="margin-top:8px">Coluna “Liquidez próxima” <span class="pv-i" title="o aviso no cartão funciona sempre, em todos">ⓘ</span></div>${pvField('setLiq')}${pvField('setPrev')}`),
       'Definições → Gráfico + Tabela e setups');
 
@@ -7411,11 +7413,12 @@ function motor_() {
       pvFold('Receitas dos setups', rec + pvField('setRecent'))
       + pvFold('Números dos sinais', sigNums)
       + pvFold('ICT', `<div class="pv-ct">Liquidez extra — níveis a mais onde procurar o padrão</div><div class="pv-row" style="flex-direction:column;gap:4px">${[['kz', 'Killzones: máx./mín. da Ásia, Londres e Nova Iorque'], ['per', 'Máx./mín. do dia, semana e mês anteriores'], ['eq', 'Topos/fundos iguais (≤ 0,1×ATR)'], ['fr', 'Fractais (3 velas de cada lado)'], ['htf', 'Fractais do timeframe de cima']].map(([k, t]) => pvChk(!!AU[k], t)).join('')}</div><div class="pv-ct" style="margin-top:8px">Janelas de velas por timeframe</div>${pvField('amdWinRow')}`)
+      + pvFold('Análise IA', `<div class="pv-row"><span class="pv-m">FVG que entram na análise IA (todos os ativos)</span>${[['1Y', 'Anual', 0], ['6M', '6M', 0], ['3M', '3M', 0], ['1M', 'Mensal', 1], ['1w', 'Semanal', 1], ['1d', 'Diário', 1], ['4hc', '4H contexto', 1], ['4h', '4H gatilho', 0], ['1h', '1H', 1], ['15m', '15m', 0], ['5m', '5m', 0]].map(([, t, on]) => pvChk(!!on, t)).join('')}</div><div class="pv-m">substitui o botão “IA” da tabela por ativo e timeframe, que sai</div>`)
       + pvFold('Trades', `<div class="pv-row"><span>1.º FVG contrário: mínimo de FVG a favor antes de avisar <select class="pv-in">${[1, 2, 3].map((n) => `<option${(+A.fvgxMin || 1) === n ? ' selected' : ''}>${n}</option>`).join('')}</select></span></div>`)
-      + pvFold('Horários e gráfico', pvFields(['setDayStart', 'setKzProf', 'setDivPiv']) + pvFold('Ajustar sessões à mão', pvField('setSess')))
+      + pvFold('Horários e gráfico', pvFields(['setDayStart', 'setKzProf']) + `<div class="pv-row"><span class="pv-m">Killzones no gráfico (botão ⏱)</span>${pvChk(settings.kzAsia !== false, 'Ásia')}${pvChk(settings.kzLondon !== false, 'Londres')}${pvChk(settings.kzNy !== false, 'Nova Iorque')}</div>` + pvFields(['setDivPiv']) + pvFold('Ajustar sessões à mão', pvField('setSess')))
       + pvFold('Estrutura — quebras', pvFields(['setConfirm', 'setMargin', 'setAccept']))
       + pvFold('Estrutura — quebra falhada e sweeps', pvFields(['setFail', 'setFailTf', 'setRangeTol']))
-      + pvFold('Estrutura — pontos', pvFields(['setUni', 'setSensCtx', 'setSensTrig']))
+      + pvFold('Estrutura — pontos', pvFields(['setSensCtx', 'setSensTrig']) + '<div class="pv-m">uma estrutura por gráfico (o 4H com quebra e contexto) — fixo; o modo antigo sai</div>')
       + pvFold('Estrutura — tamanho dos swings', pvFields(['setExt', 'setInt', 'setSwF', 'setLegRatio', 'setFloor', 'setLock']))
       + pvFold('Estrutura — displacement e volume', pvFields(['setDispInt', 'setDispExt', 'setDispAtr', 'setFvgMin', 'setContAtr', 'setCont', 'setVol']))
       + pvFold('FVG — tamanho mínimo por timeframe', pvField('fvgKRow'))
