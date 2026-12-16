@@ -2154,6 +2154,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
   // linhas com ICT ligado num ativo sem a tabela ICT: vigia o padrão nessas linhas no 15m (se o ativo é vigiado a partir de 15m ou menos), 1H e 4H
   const ictLnOn = (l) => l.ictOff === false && (!l.type || l.type === 'line' || l.type === 'chan');   // ICT ligado de propósito (as linhas novas nascem assim; as antigas ficaram desligadas)
   function ictLineTfs(S, sym) {
+    if ((S.ictNo || {})[sym]) return [];   // ICT desligado na lista do ativo (menu novo)
     if (!((S.lines || {})[sym] || []).some((l) => ictLnOn(l) && lnLive(l, Date.now()))) return [];
     const t = Array.isArray(S.ictLnTfs) ? S.ictLnTfs : ['4h', '1d'];
     return ICT_ORD.filter((id) => t.indexOf(id) >= 0);
