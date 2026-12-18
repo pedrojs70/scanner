@@ -239,7 +239,7 @@
         const i0 = j - o.confirm + 1;
         // nível marcado como "não foi quebrado" (ignoraste o HH/LL que essa quebra criava): nunca conta enquanto for este o nível
         const lk = T(from) + '|' + dir;
-        const lkFull = ov && ov.noLvl && [...ov.noLvl].find((s) => s === lk || s.startsWith(lk + '|'));
+        const lkFull = ov && ov.noLvl && [...ov.noLvl].find((s) => typeof s === 'string' && (s === lk || s.startsWith(lk + '|')));
         if (lkFull) {
           const last = res.rejected[res.rejected.length - 1];
           if (last && last.lvl === lkFull) last.end = j; else res.rejected.push({ type, dir, level, from, i: i0, end: j, manual: true, lvl: lkFull });
@@ -615,7 +615,7 @@
         if (pend || cnt < o.confirm) return;
         const i0 = j - o.confirm + 1;
         const lk = T(sw.i) + '|' + dir;
-        const lkFull = ov && ov.noLvl && [...ov.noLvl].find((s) => s === lk || s.startsWith(lk + '|'));
+        const lkFull = ov && ov.noLvl && [...ov.noLvl].find((s) => typeof s === 'string' && (s === lk || s.startsWith(lk + '|')));
         if (lkFull) {
           const last = res.rejected[res.rejected.length - 1];
           if (last && last.lvl === lkFull) last.end = j; else res.rejected.push({ type: trend === -dir ? 'CHoCH' : 'BOS', dir, level: sw.p, from: sw.i, i: i0, end: j, manual: true, lvl: lkFull });
