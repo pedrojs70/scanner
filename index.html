@@ -134,7 +134,7 @@
   .tfbtn { padding:3px 8px; font-size:12px; } .tfbtn.on { background:var(--acc); color:#06121a; border-color:var(--acc); font-weight:600; }
   #chart { position:relative; height:560px; }
   /* bloco da direita (camadas, edição, fechar): anda sempre junto e alinhado à direita; se não couber, desce inteiro */
-  #cbRight { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-left:auto; justify-content:flex-end; }
+  #cbRight { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-left:auto; justify-content:flex-end; flex:1 1 0; min-width:max-content; }   /* fica na linha de cima, encostado à direita, quando cabe */
   body[data-np="1"] #npSlot #cbRight { gap:5px; }
   @media (max-width:760px) { #cbRight { flex:0 0 auto; flex-wrap:nowrap; margin-left:0; } .chartbox.editing #cbRight { flex-wrap:wrap; justify-content:flex-start; } }
   /* barra do gráfico (computador): [timeframes] ……… [Principal | Recente] │ [Editar · desfazer · apagar · automático] │ [Fechar] */
@@ -1105,7 +1105,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 18dez 20h20</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 18dez 20h30</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="prov">⚙ Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -5520,7 +5520,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     // ↶ ↷ servem para tudo: a editar a estrutura desfazem a estrutura; fora disso, os desenhos e alertas deste ativo
     topUndoUi(nU, nR);
     // Apagar estrutura e Voltar ao automático só a editar (o espaço fica: os outros botões não mudam de sítio)
-    $('#clearBtn').style.visibility = $('#resetBtn').style.visibility = editMode ? '' : 'hidden';
+    $('#clearBtn').style.display = $('#resetBtn').style.display = editMode ? '' : 'none';   // fora da edição não ocupam espaço (assim os botões cabem na linha de cima)
     $('#resetBtn').textContent = nEd ? `↺ Voltar ao automático (${nEd} marcas)` : '↺ Voltar ao automático';
   }
   function closeMenu() { const m = $('#editMenu'); m.style.display = 'none'; m.innerHTML = ''; }
