@@ -1027,7 +1027,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   #provDlg .pv-gear { background:none; border:0; cursor:pointer; font-size:14px; padding:0 4px; } #provDlg .pv-sr:hover td { background:rgba(128,128,128,.06); }
   #provDlg .pv-chipx { display:inline-block; border:1px solid rgba(128,128,128,.4); border-radius:12px; padding:1px 9px; margin:2px; font-size:12.5px; }
   #provDlg .pv-pre { border:1px solid var(--line,#444); background:transparent; color:inherit; border-radius:6px; padding:3px 10px; cursor:pointer; font:inherit; font-size:13px; } #provDlg .pv-pre.on { background:#2962ff; border-color:#2962ff; color:#fff; } #provDlg .pv-tgp { gap:6px; }
-  #provDlg .pv-wls summary { cursor:pointer; font-size:12.5px; opacity:.8; margin:2px 0 0 119px; } #provDlg .pv-tgg { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:3px 14px; margin:6px 0 4px 119px; font-size:13px; }
+  #provDlg .pv-wls summary { cursor:pointer; font-size:12.5px; opacity:.85; margin:2px 0 0; } #provDlg .pv-wlr > .pv-wls { flex:1 1 0; min-width:0; } #provDlg .pv-sgt { width:auto !important; min-width:0 !important; border-collapse:collapse; margin:6px 0 4px; font-size:13px; } #provDlg .pv-sgt th { font-weight:600; text-align:center; padding:2px 14px; vertical-align:bottom; } #provDlg .pv-sgt th:first-child, #provDlg .pv-sgt td:first-child { text-align:left; padding-left:0; } #provDlg .pv-sgt th div { font-weight:400; font-size:11.5px; } #provDlg .pv-sgt td { text-align:center; padding:2px 14px; border-top:1px solid #ffffff12; } #provDlg .pv-sgt tr:hover td { background:#ffffff08; } #provDlg .pv-tgg { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:3px 14px; margin:6px 0 4px 119px; font-size:13px; }
   #provDlg .pv-go { background:#2962ff; color:#fff; border:0; border-radius:6px; padding:7px 16px; cursor:pointer; font:inherit; } #provDlg .pv-cancel { background:transparent; color:inherit; border:1px solid var(--line,#555); border-radius:6px; padding:7px 14px; cursor:pointer; font:inherit; margin-right:6px; }
   #provDlg .pv-prev { padding:4px 18px 14px; overflow:auto; max-height:72vh; } #provDlg .pv-pr { padding:6px 0; border-bottom:1px solid rgba(128,128,128,.15); }
   #provToast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); z-index:60; background:#1b5e20; color:#fff; padding:10px 14px; border-radius:8px; font-size:14px; box-shadow:0 4px 18px rgba(0,0,0,.4); } #provToast button { margin-left:8px; background:#fff; color:#1b5e20; border:0; border-radius:5px; padding:3px 9px; cursor:pointer; font:inherit; }
@@ -1105,7 +1105,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 18dez 20h30</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 18dez 21h22</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="prov">⚙ Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -7354,7 +7354,7 @@ function motor_() {
     const A = alDraft || alCfg(), favs = npSorted(), LS = lsAll(), mem = (L) => (L.syms || []).filter((s) => favs.includes(s)).sort(tkCmp);
     const SU = settings.setups || [], keys = alKeys().filter(([k]) => k !== 'lnt'), isSu = (k) => k.indexOf('su:') === 0;
     const MD = settings.mon || SY.MON_DEF, mv = (s) => SY.monOf({ mon: MD, lists: settings.lists }, s);
-    const IA = settings.ictA || {};
+    const IA = settings.ictA || {}, apOf = (id) => ((A.listApp || {})[id]);
     const rad = (name, opts, cur) => `<div class="pv-seg">${opts.map(([k, t]) => `<label class="pv-ck"><input type="radio" name="${name}" value="${k}"${k === cur ? ' checked' : ''}> ${t}</label>`).join('')}</div>`;
     const most = (arr) => { const c = {}; arr.forEach((x) => { c[x] = (c[x] || 0) + 1; }); return Object.keys(c).sort((a, b) => c[b] - c[a])[0]; };
 
@@ -7388,8 +7388,8 @@ function motor_() {
       <div class="pv-wlr"><span class="pv-wll">🎯 Setups</span><div class="pv-seg">${SU.map((x, i) => pvChk(su[i], pvE(x.name), ` data-wsu="${i}" title="${pvE(tfLabel(x.ctx))} · ${pvE(tfLabel(x.zone))} → ${pvE(tfLabel(x.trig))}"`)).join('')}</div><span class="pv-m pv-wlf">${floorOf(su) ? `vigia a partir do ${pvE(tfLabel(floorOf(su)))}` : 'só as tuas linhas'}</span></div>
       <div class="pv-wlr"><span class="pv-wll">🧲 ICT</span>${rad('pvi' + L.id, [['off', 'Desligado'], ['lines', 'Só nas minhas linhas'], ['full', 'Completo']], ict)}</div>
       <div class="pv-wlr"><span class="pv-wll">📲 Telegram</span><div class="pv-seg pv-tgp">${[['none', 'Nada'], ['setups', 'Setups e linhas'], ['all', 'Tudo']].map(([p, t]) => `<button type="button" class="pv-pre" data-pre="${p}" title="${p === 'none' ? 'Nada vai para o Telegram (na app vês tudo na aba Sinais)' : pvE(tgTip(p))}">${t}</button>`).join('')}</div></div>
-      <details class="pv-wls"><summary>escolher sinais <span class="pv-m pv-tgsum"></span></summary><div class="pv-tgg">${(m.length && m.every(isRatio) ? `<div class="pv-m" style="grid-column:1/-1">rácios: por defeito só mandam as tuas linhas e canais, alertas de preço, quebra, perto da inversão e FVG colado — podes ligar os outros, se quiseres</div>` : '')}${TGK.filter(([k]) => !(m.length && m.every(isRatio)) || k !== 'earn').map(([k, t]) => `<label class="pv-ck"><input type="checkbox" data-tgk="${pvE(k)}"${maj[k] ? ' checked' : ''}> ${pvE(t)}</label>`).join('')}</div></details>
-      <details class="pv-wla"><summary>ver os ativos</summary>${m.length ? m.map((s) => `<span class="pv-chipx">${pvE(s)}${nm(s) !== s ? ` <span class="pv-m">${pvE(nm(s))}</span>` : ''}</span>`).join('') : '<span class="pv-m">lista vazia</span>'}</details></div>`;
+      <div class="pv-wlr" style="align-items:flex-start"><span class="pv-wll">🔔 Sinais</span><details class="pv-wls"><summary>escolher sinais <span class="pv-m pv-tgsum"></span></summary>${(m.length && m.every(isRatio) ? `<div class="pv-m" style="margin:4px 0">rácios: por defeito só mandam para o Telegram as tuas linhas e canais, alertas de preço, quebra, perto da inversão e FVG colado — podes ligar os outros, se quiseres</div>` : '')}<table class="pv-sgt"><tr><th>Sinal</th><th title="aparece na aba Sinais, no painel e no número dos Sinais">📱 App<div><a href="#" data-apall="1">todos</a> · <a href="#" data-apall="0">nenhum</a></div></th><th title="manda mensagem para o telemóvel">📲 Telegram<div class="pv-m">atalhos acima</div></th></tr>${TGK.concat([['ict', '🧲 ICT (sweep → quebra → FVG)'], ['div', 'Divergência RSI (Diário e Semanal)']]).filter(([k]) => !(m.length && m.every(isRatio)) || k !== 'earn').map(([k, t]) => `<tr><td>${pvE(t.replace(/^📲 /, '').replace(/ no Telegram$/, ''))}</td><td><input type="checkbox" data-apk="${pvE(k)}"${(apOf(L.id) || {})[k] === false ? '' : ' checked'}></td><td>${k === 'ict' ? '<span class="pv-m" title="no Telegram, o ICT segue a escolha 🧲 ICT da lista">pela 🧲 ICT</span>' : k === 'div' ? '<span class="pv-m" title="as divergências são calculadas na app; não vão para o Telegram">só na app</span>' : `<input type="checkbox" data-tgk="${pvE(k)}"${maj[k] ? ' checked' : ''}>`}</td></tr>`).join('')}</table></details></div>
+      </div>`;
     const exAll = [...new Set([...exMon, ...exSig, ...exIct])].sort(tkCmp);
     const exLine = (s) => { const w = []; if (exMon.includes(s)) w.push(`vigia a partir do ${tfLabel(mv(s))}`); if (exSig.has(s)) w.push('Telegram diferente da lista'); if (exIct.has(s)) w.push((IA[s] || []).length ? 'ICT completo (a lista não tem)' : 'sem ICT completo (a lista tem)'); const ls = LS.filter((L) => mem(L).includes(s)).map((L) => L.ch).join(' '); return `<div><b>${pvE(s)}</b> <span class="pv-m">${pvE(nm(s) !== s ? nm(s) + ' · ' : '')}listas ${pvE(ls || '—')}</span> — ${w.join(' · ')}</div>`; };
     const secListas = pvSec('listas', '📋 Watch lists', '<b>Um só sítio</b> para tudo: este menu substitui Definições, Alertas e Ajustes. Tudo se decide <b>por lista</b>: cada lista tem 3 escolhas. Um ativo faz o que as suas listas fazem — se estiver em duas, soma as duas. Um ativo novo segue a lista onde o pões.',
@@ -7478,10 +7478,12 @@ function motor_() {
     const upd = (card) => { const bs = [...card.querySelectorAll('[data-tgk]')], on = bs.filter((i) => i.checked), P = PRE(card), ks = on.map((i) => i.dataset.tgk).sort().join(',');
       const cur = !on.length ? 'none' : on.length === bs.length ? 'all' : ks === P.setups.slice().sort().join(',') ? 'setups' : '';
       card.querySelectorAll('.pv-pre').forEach((b) => b.classList.toggle('on', b.dataset.pre === cur));
-      const s = card.querySelector('.pv-tgsum'); if (s) s.textContent = `(${on.length} de ${bs.length}${on.length && on.length < bs.length && !cur ? ': ' + on.map((i) => i.parentNode.textContent.trim().replace(/^Setup · /, '')).join(', ') : cur === 'setups' ? ': setups, ⚡ reação, linhas' : ''})`; };
+      const ap = [...card.querySelectorAll('[data-apk]')], apOn = ap.filter((i) => i.checked).length, nmOf = (i) => i.closest('tr').firstElementChild.textContent.trim().replace(/^Setup · /, '');
+      const s = card.querySelector('.pv-tgsum'); if (s) s.textContent = `(📱 app: ${apOn === ap.length ? 'todos' : apOn ? apOn + ' de ' + ap.length : 'nenhum'} · 📲 Telegram: ${on.length} de ${bs.length}${on.length && on.length <= 5 && !cur ? ' — ' + on.map(nmOf).join(', ') : cur === 'setups' ? ' — setups, ⚡ reação, linhas' : ''})`; };
     body.querySelectorAll('.pv-wl').forEach((card) => { upd(card);
       card.querySelectorAll('.pv-pre').forEach((b) => b.addEventListener('click', () => { const P = PRE(card), p = b.dataset.pre; card.querySelectorAll('[data-tgk]').forEach((i) => { i.checked = p === 'all' || (p === 'setups' && P.setups.includes(i.dataset.tgk)); }); upd(card); }));
-      card.querySelectorAll('[data-tgk]').forEach((i) => i.addEventListener('change', () => upd(card))); });
+      card.querySelectorAll('[data-tgk],[data-apk]').forEach((i) => i.addEventListener('change', () => upd(card)));
+      card.querySelectorAll('[data-apall]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); card.querySelectorAll('[data-apk]').forEach((i) => { i.checked = a.dataset.apall === '1'; }); upd(card); })); });
   }
   function provVigia(body) {
     const j = window.__alStJ, c = body.querySelector('.pv-vg'), pb = body.querySelector('.pv-probs'), d = body.querySelector('.pv-vgd');
@@ -7502,7 +7504,7 @@ function motor_() {
   const PV_SAFE = (k) => ['lines', 'draws', 'favs', 'favManual', 'favPrev', 'favSort', 'lists', 'listsV', 'curList', 'pos', 'posBak', 'posHist', 'fibTpls', 'fibTplDef', 'tabs', 'linesOn', 'structHide'].includes(k);   // linhas, desenhos, favoritos, listas, trades: o menu nunca os pode mudar
   function provRead(body) {
     const SU = settings.setups || [], LS = lsAll(), favs = npSorted();
-    const lists = [...body.querySelectorAll('.pv-wl[data-lid]')].map((c) => ({ id: c.dataset.lid, su: SU.map((x, i) => !!(c.querySelector(`[data-wsu="${i}"]`) || {}).checked), ict: ((c.querySelector('input[type=radio][name^="pvi"]:checked') || {}).value) || 'lines', tg: Object.fromEntries([...c.querySelectorAll('[data-tgk]')].map((i) => [i.dataset.tgk, i.checked])) }));
+    const lists = [...body.querySelectorAll('.pv-wl[data-lid]')].map((c) => ({ id: c.dataset.lid, su: SU.map((x, i) => !!(c.querySelector(`[data-wsu="${i}"]`) || {}).checked), ict: ((c.querySelector('input[type=radio][name^="pvi"]:checked') || {}).value) || 'lines', tg: Object.fromEntries([...c.querySelectorAll('[data-tgk]')].map((i) => [i.dataset.tgk, i.checked])), ap: Object.fromEntries([...c.querySelectorAll('[data-apk]')].filter((i) => !i.checked).map((i) => [i.dataset.apk, false])) }));
     const L = (id) => LS.find((x) => x.id === id), memOf = (s) => lists.filter((l) => ((L(l.id) || {}).syms || []).includes(s));
     const floorOf = (su) => { let best = null; SU.forEach((x, i) => { if (su[i] && SY.MON_MS[x.trig] && (!best || SY.MON_MS[x.trig] < SY.MON_MS[best])) best = x.trig; }); return best || '4h'; };
     const RK = { off: 0, lines: 1, full: 2 };
@@ -7529,6 +7531,10 @@ function motor_() {
     const gen = [];
     body.querySelectorAll('[data-sv]').forEach((i) => { const k = i.dataset.sv.slice(2), v0 = A0[k]; const v = i.type === 'checkbox' ? i.checked : i.tagName === 'SELECT' ? +i.value : +String(i.value).replace(',', '.'); if (i.type === 'checkbox' ? !!v0 !== v && !(v0 == null && v) : v0 != null && +v0 !== v) gen.push((i.closest('label') || i.parentElement).textContent.trim().slice(0, 60)); });
     body.querySelectorAll('[data-pvo]').forEach((c) => { const o = document.querySelector(`[data-pvk="${c.dataset.pvo}"]`); if (o && (c.type === 'checkbox' ? c.checked !== o.checked : c.value !== o.value)) gen.push((c.closest('.field') || c.parentElement).textContent.trim().slice(0, 60)); });
+    { const AP0 = A0.listApp || {}, LB = [...body.querySelectorAll('.pv-wl[data-lid]')];
+      for (const l of P.lists) { const c = LB.find((x) => x.dataset.lid === l.id), lab = (k) => { const i = c && c.querySelector(`[data-apk="${k}"]`); return i ? i.closest('tr').firstElementChild.textContent.trim() : k; };
+        const was = AP0[l.id] || {}, ks = [...new Set(Object.keys(was).concat(Object.keys(l.ap)))], off = ks.filter((k) => l.ap[k] === false && was[k] !== false), on = ks.filter((k) => was[k] === false && l.ap[k] !== false);
+        if (off.length || on.length) gen.push(`📱 ${((lsAll().find((x) => x.id === l.id) || {}).name || l.id)} na app:${off.length ? ' deixa de mostrar ' + off.map(lab).join(', ') : ''}${on.length ? (off.length ? ' ·' : '') + ' volta a mostrar ' + on.map(lab).join(', ') : ''}`); } }
     if (!Array.isArray(settings.iaFvgTfs)) gen.push('Análise IA: passa a usar só os FVG do Mensal, Semanal, Diário, 4H contexto e 1H');
     return `<div class="pv-card" style="border-color:#43a04766"><b>🛡 As tuas linhas, canais e alertas de preço não são mexidos</b> <span class="pv-m">(${nL} linhas em ${nA} ativos)</span></div>
       <div class="pv-card"><div class="pv-ct"><b>O que muda, ativo a ativo</b> <span class="pv-m">${rows.length} de ${P.assets.length} ativos nas listas</span></div>${rows.join('') || '<span class="pv-m">nada muda nos ativos</span>'}</div>
@@ -7556,6 +7562,7 @@ function motor_() {
     A.earnOn = P.lists.some((l) => l.tg.earn);
     for (const a of P.assets) { const p = {}; Object.keys(a.tg).forEach((k) => { if (k !== 'earn') p[k] = !!a.tg[k]; }); A.per[a.s] = p; }
     for (const l of P.lists) { const o = {}; Object.keys(l.tg).forEach((k) => { if (k !== 'earn') o[k] = !!l.tg[k]; }); A.listAl[l.id] = o; }
+    A.listApp = {}; for (const l of P.lists) if (Object.keys(l.ap).length) A.listApp[l.id] = l.ap;   // 📱 o que cada lista mostra na app (guarda só o que está desligado)
     // ICT
     const IA = Object.assign({}, settings.ictA || {}), NO = Object.assign({}, settings.ictNo || {}), IL = Object.assign({}, settings.ictL || {});
     const ictDef = (fl) => ['1d', '4h', '1h'].concat(SY.MON_MS[fl] <= SY.MON_MS['15m'] ? ['15m'] : [], fl === '5m' ? ['5m'] : []);
@@ -8322,6 +8329,14 @@ ${AI_DAY_FORMAT}`;
   const SIG_STATE = new Set(['near', 'sma', 'rz', 'fibz', 'tgt', 'line', 'rev']);   // de estado: valem enquanto o preço ainda lá estiver
   let npSigTab = 'all';
   const pxNow = (s) => (s === symbol && data[selectedTf] ? data[selectedTf].price : favData[s] && favData[s].price) || null;
+  // 📱 o que cada lista mostra na app: um sinal aparece se pelo menos uma das listas do ativo o tem ligado (ativo sem lista: aparece tudo)
+  const SIG_APK = { conf: null, month: 'week', week: 'week', day: 'week', line: 'lnt', palert: 'lnt' };
+  function sigAppOk(x) {
+    const AP = (settings.alerts || {}).listApp; if (!AP || !Object.keys(AP).length || x.kind === 'pos') return true;
+    const k = x.kind === 'setup' || x.kind === 'conf' ? (x.su ? 'su:' + x.su : null) : x.kind in SIG_APK ? SIG_APK[x.kind] : x.kind; if (!k) return true;
+    const Ls = lsAll().filter((L) => (L.syms || []).includes(x.sym)); if (!Ls.length) return true;
+    return Ls.some((L) => !(AP[L.id] && AP[L.id][k] === false));
+  }
   function sigActive() {
     const now = Date.now(), raw = ((npFeed && npFeed.sig) || []).filter((x) => x.sym && (settings.favs || []).includes(x.sym) && SIG_GOF[x.kind]);
     const inv = {}; raw.forEach((x) => { if (x.kind === 'invalid') inv[x.sym] = Math.max(inv[x.sym] || 0, x.at); });
@@ -8331,6 +8346,7 @@ ${AI_DAY_FORMAT}`;
       if (now - x.at > (SIG_EXP[x.tf] || 14 * 864e5)) continue;
       if ((x.kind === 'setup' || x.kind === 'fvg' || x.kind === 'fvgd') && inv[x.sym] > x.at) continue;   // o vigia avisou que o setup foi invalidado
       if (SIG_STATE.has(x.kind) && x.lo != null && x.hi != null) { const p = pxNow(x.sym), b = +x.bd || 0.01; if (p && (p < Math.min(x.lo, x.hi) * (1 - b) || p > Math.max(x.lo, x.hi) * (1 + b))) continue; }   // o preço já saiu: deixa de valer
+      if (!sigAppOk(x)) continue;
       out.push(Object.assign({ g: SIG_GOF[x.kind] }, x));
     }
     return out;
@@ -8345,6 +8361,7 @@ ${AI_DAY_FORMAT}`;
       if (!v) continue;
       const cl = d.closed, ci = Math.min(cl.length - 1, v.b.i + P), ago = cl.length - 1 - ci; if (ago > 10) continue;
       const up = v.dir === 1, w = tf === '1d' ? (ago === 1 ? 'vela' : 'velas') : (ago === 1 ? 'semana' : 'semanas');
+      if (!sigAppOk({ sym: s, kind: 'div' })) continue;
       out.push({ sym: s, kind: 'div', g: 'div', tf, at: cl[ci].t, tg: false, dv: up, pts: [[cl[v.a.i].t, v.a.p], [cl[v.b.i].t, v.b.p]],
         text: `Divergência RSI\n${up ? '🟢 de alta' : '🔴 de baixa'}: ${up ? 'fundo mais baixo' : 'topo mais alto'} no preço (${fmt(v.a.p)} → ${fmt(v.b.p)}) com o RSI ${up ? 'a subir' : 'a descer'} (${v.ra.toFixed(0)} → ${v.rb.toFixed(0)}) · confirmada ${ago ? `há ${ago} ${w}` : 'na última vela'} · ${up ? 'possível subida' : 'possível descida'}; deixa de valer se o preço ${up ? 'fizer fundo abaixo de ' : 'fizer topo acima de '}${fmt(v.b.p)}` });
     }
