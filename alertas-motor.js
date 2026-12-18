@@ -1017,8 +1017,8 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
       const evs = hp.lo.map((x) => ({ tt: HT[x.i + 2] ? HT[x.i + 2].t + hd : Infinity, lv: { p: x.p, side: 'L', ty: ['estrutura TF de cima'], piv: 1 } })).concat(hp.hi.map((x) => ({ tt: HT[x.i + 2] ? HT[x.i + 2].t + hd : Infinity, lv: { p: x.p, side: 'H', ty: ['estrutura TF de cima'], piv: 1 } }))).sort((a, b) => a.tt - b.tt);
       for (const e of evs) { if (!isFinite(e.tt)) continue; add(at(e.tt), e.lv); } }
     // dia / semana / mês anteriores
-    const per = [[dur < D, (t) => Math.floor(t / D), 'dia anterior'], [dur < 7 * D, (t) => Math.floor((t / D + 3) / 7), 'semana anterior'], [dur <= 7 * D, (t) => { const d = new Date(t); return d.getUTCFullYear() * 12 + d.getUTCMonth(); }, 'mês anterior']];
-    for (const [on, key, nm] of per) { if (!on || !AU.per) continue; let k0 = key(T[0].t), hi = -Infinity, lo = Infinity; for (let j = 0; j < n; j++) { const kk = key(T[j].t); if (kk !== k0) { if (isFinite(lo)) { add(j, { p: lo, side: 'L', ty: [nm] }); add(j, { p: hi, side: 'H', ty: [nm] }); } k0 = kk; hi = -Infinity; lo = Infinity; } hi = Math.max(hi, T[j].h); lo = Math.min(lo, T[j].l); } }
+    const per = [[dur <= D, (t) => Math.floor(t / D), 'dia anterior', 'pd'], [dur < 7 * D, (t) => Math.floor((t / D + 3) / 7), 'semana anterior', 'pw'], [dur <= 7 * D, (t) => { const d = new Date(t); return d.getUTCFullYear() * 12 + d.getUTCMonth(); }, 'mês anterior', 'pm']];   // no Diário, o dia anterior é a vela de ontem (sweep do máximo/mínimo de ontem)
+    for (const [on, key, nm, pk] of per) { if (!on || !(AU.per || AU[pk])) continue; let k0 = key(T[0].t), hi = -Infinity, lo = Infinity; for (let j = 0; j < n; j++) { const kk = key(T[j].t); if (kk !== k0) { if (isFinite(lo)) { add(j, { p: lo, side: 'L', ty: [nm] }); add(j, { p: hi, side: 'H', ty: [nm] }); } k0 = kk; hi = -Infinity; lo = Infinity; } hi = Math.max(hi, T[j].h); lo = Math.min(lo, T[j].l); } }
     // killzones (só no 5m, 15m e 1H): máx./mín. da Ásia (20h–24h NY), Londres (2h–5h) e Nova Iorque (7h–10h); valem até às 16h (Ásia, Londres) / 20h (NY) do mesmo dia
     const asia = new Map();
     if (dur <= H && AU.kz) for (const [nm, h0, h1, ex] of [['Ásia', 20, 24, 16], ['Londres', 2, 5, 16], ['Nova Iorque', 7, 10, 20]]) { let cur = null;
@@ -1486,6 +1486,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     const anyP = (k) => Object.values(A.per || {}).some((p) => p && p[k] === true);
     if (A.revOn || anyP('rev')) (A.revTfs || A_DEF.revTfs).forEach((id) => { s.add(id); if (REV_UP[id] && REV_UP[id] !== '3M') s.add(REV_UP[id]); if (FB && FB.NEXT[id]) s.add(FB.NEXT[id]); });
     Object.keys(S.lines || {}).forEach((sy) => ictLineTfs(S, sy).forEach((id) => s.add(id)));
+    (S.favs || []).forEach((sy) => { const p = ictPOf(S, sy); if (p && p.st.length) p.tfs.concat(p.st).forEach((id) => s.add(id)); });
     Object.entries(S.ictA || {}).forEach(([sy, t]) => (t || []).forEach((id) => { s.add(id); { const O5 = ['5m', '15m', '1h', '4h', '1d', '1w', '1M', '3M', '6M', '1Y'], mn = ((S.ictMin || {})[sy]) || 'own'; if (mn !== 'own') O5.slice(Math.max(O5.indexOf(id), O5.indexOf(mn))).forEach((x) => s.add(x)); } if (S.ictAuto && S.ictAuto.htf && root.MSS_AMD && root.MSS_AMD.UP[id]) s.add(root.MSS_AMD.UP[id]); }));
     if (uniOn(S) && S.uniAnchor !== false) { if (s.has('1d')) s.add('1w'); if (s.has('1w')) s.add('1M'); }   // a âncora do Diário/Semanal precisa do Semanal/Mensal
     return [...s];
@@ -2153,20 +2154,32 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
   const ICT_ORD = ['5m', '15m', '1h', '4h', '1d'];
   // linhas com ICT ligado num ativo sem a tabela ICT: vigia o padrão nessas linhas no 15m (se o ativo é vigiado a partir de 15m ou menos), 1H e 4H
   const ictLnOn = (l) => l.ictOff === false && (!l.type || l.type === 'line' || l.type === 'chan');   // ICT ligado de propósito (as linhas novas nascem assim; as antigas ficaram desligadas)
+  // menu novo (S.ictV2): o ICT decide-se por lista — S.ictL[lista] = { m: 'off' | 'lines' | 'full', tfs: velas onde se procura o padrão, st: timeframes da estrutura forte }
+  // um ativo em várias listas soma-as; devolve { tfs, st } (st vazio = só as tuas linhas), null = sem ICT, undefined = menu antigo
+  function ictPOf(S, sym) {
+    if (!S || !S.ictV2) return undefined;
+    const IL = S.ictL || {}, tfs = new Set(), st = new Set(); let any = false;
+    for (const L of S.lists || []) { if (!(L.syms || []).includes(sym)) continue; const c = IL[L.id] || {}, m = c.m || 'lines'; if (m === 'off') continue; any = true;
+      (Array.isArray(c.tfs) ? c.tfs : ['1d']).forEach((x) => tfs.add(x)); if (m === 'full') (Array.isArray(c.st) ? c.st : ['1d', '1w', '1M']).forEach((x) => st.add(x)); }
+    return any && tfs.size ? { tfs: [...tfs], st: [...st] } : null;
+  }
   function ictLineTfs(S, sym) {
-    if ((S.ictNo || {})[sym]) return [];   // ICT desligado na lista do ativo (menu novo)
+    if (!S.ictV2 && (S.ictNo || {})[sym]) return [];
+    { const p = ictPOf(S, sym); if (p !== undefined) { if (!p || !((S.lines || {})[sym] || []).some((l) => ictLnOn(l) && lnLive(l, Date.now()))) return []; return ICT_ORD.filter((id) => (p.tfs || []).indexOf(id) >= 0); } }   // ICT desligado na lista do ativo (menu novo)
     if (!((S.lines || {})[sym] || []).some((l) => ictLnOn(l) && lnLive(l, Date.now()))) return [];
     const t = Array.isArray(S.ictLnTfs) ? S.ictLnTfs : ['4h', '1d'];
     return ICT_ORD.filter((id) => t.indexOf(id) >= 0);
   }
   function ictAlerts(sym, raw, dm, S, A, st, now, out) {
-    const AM = root.MSS_AMD; let cfg = ((S.ictA || {})[sym] || []).filter((id) => ICT_ORD.includes(id) && !(A.tfOff && A.tfOff[id])), lnOnly = false;
-    if (!cfg.length && ictLineTfs(S, sym).length) { cfg = ictLineTfs(S, sym).filter((id) => !(A.tfOff && A.tfOff[id])); lnOnly = true; }   // só as tuas linhas com ICT ligado
+    const AM = root.MSS_AMD, IP = ictPOf(S, sym); let cfg = IP !== undefined ? [] : ((S.ictA || {})[sym] || []).filter((id) => ICT_ORD.includes(id) && !(A.tfOff && A.tfOff[id])), lnOnly = false;
+    const stF = IP && (IP.st || []).length ? IP.st : null;   // linhas + estrutura forte
+    if (stF) cfg = ICT_ORD.filter((id) => (IP.tfs || []).indexOf(id) >= 0);
+    else if (!cfg.length && ictLineTfs(S, sym).length) { cfg = ictLineTfs(S, sym).filter((id) => !(A.tfOff && A.tfOff[id])); lnOnly = true; }   // só as tuas linhas com ICT ligado
     if (!AM || !cfg.length) return;
     const lnOnly0 = lnOnly, AU = lnOnly ? {} : S.ictAuto || {}, rec = Array.isArray(S.ictRecent) ? S.ictRecent : ['4h'], now0 = now;
     st.ict = st.ict || {}; const blocks = []; let itf = null;
     const lines = [];
-    for (const l of ((S.lines || {})[sym] || []).filter((x) => (lnOnly0 ? ictLnOn(x) : !x.ictOff && x.ict !== false))) {
+    for (const l of ((S.lines || {})[sym] || []).filter((x) => (lnOnly0 || IP !== undefined ? ictLnOn(x) : !x.ictOff && x.ict !== false))) {
       const t0 = Math.min(l.t1, l.t2), t1 = Math.max(l.t1, l.t2), ext = l.ext !== false, tl = lnTfs(l).map((id) => LBL[id]).join('/');
       const nm = l.type === 'chan' ? (l.rect ? 'a tua zona' : 'o teu canal') : 'a tua linha';
       for (const off of l.type === 'chan' ? [0, l.off || 0] : [0]) lines.push({ ty: `${nm} ${tl}${l.name ? ' · ' + l.name : ''}`, tg: l.tg, id: l.id, name: l.name || '', v: (t) => (t < t0 || (!ext && t > t1) ? NaN : lnAt(l, t)(off)) });
@@ -2178,39 +2191,34 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     for (const id of ICT_ORD.filter((x) => cfg.includes(x))) {
       const d = dm[id]; if (!d || !d.closed || d.closed.length < 60) continue;
       const T = d.closed, n = T.length, up = AM.UP[id], HT = AU.htf && raw[up] ? raw[up].filter((c) => (c.ct || c.t + TF_MS[up]) < now0) : null;
-      const O = { auto: { fr: !!AU.fr, htf: !!AU.htf, per: !!AU.per, kz: !!AU.kz, eq: !!AU.eq }, levels: lnOnly ? [] : AM.structLevels((k) => dm[k], id, rec, ((S.ictMin || {})[sym]) || 'own'), lines };
+      const O = { auto: IP !== undefined ? { per: false, pd: !!AU.pd || !!AU.per, pw: !!AU.pw || !!AU.per, pm: !!AU.pm || !!AU.per, kz: !!AU.kz } : { fr: !!AU.fr, htf: !!AU.htf, per: !!AU.per, kz: !!AU.kz, eq: !!AU.eq },
+        levels: lnOnly ? [] : stF ? [].concat(...stF.map((sid) => AM.structLevels((k) => dm[k], sid, rec, 'own'))) : AM.structLevels((k) => dm[k], id, rec, ((S.ictMin || {})[sym]) || 'own'), lines };
       if (lnOnly && !lines.length) continue;
       let P; try { P = AM.detect(T, HT, id, FB ? FB.fvgK(id, S) : 0.3, S.amdWin, O); } catch (e) { continue; }
       const recent = (j) => j != null && j >= n - 3;
       for (const p of P) {
         if (p.jc < n - 60) continue;
-        const key = sym + '|' + id + '|' + p.dir + '|' + T[p.js].t + '|' + fmt(p.fvgA), e = st.ict[key];
+        const key = sym + '|' + id + '|' + p.dir + '|' + T[p.js].t + '|' + fmt(p.fvgA); let e = st.ict[key];
         const hi = Math.max(p.fvgA, p.fvgB), lo = Math.min(p.fvgA, p.fvgB), far = p.dir > 0 ? lo : hi, tExt = T[p.extI].t;
         const head = (ic, what) => `${ic} <b>ICT ${what} · ${side(p.dir)} · ${sym} · ${LBL[id]}</b>`;
         const rx = p.tgt != null ? Math.abs(p.tgt - (p.dir > 0 ? hi : lo)) / Math.abs((p.dir > 0 ? hi : lo) - p.ext) : null;
         const alvo = p.tgt != null ? `Alvo: ${fmt(p.tgt)} (próxima liquidez do outro lado${rx != null && isFinite(rx) ? ` · rácio ~${rx.toFixed(1).replace('.', ',')}:1 entrando no FVG com o stop no extremo do sweep` : ''})` : 'Alvo: sem alvo à vista (não há liquidez do outro lado neste timeframe)';
         const inval = `Invalida se fechar ${p.dir > 0 ? 'abaixo' : 'acima'} de ${fmt(far)} (fora do FVG) ou passar o extremo do sweep (${fmt(p.ext)}).`;
+        // um só aviso por padrão: o toque no FVG (a entrada) — o sweep e a formação já se veem pelos teus alertas de preço nesses níveis
         if (!e) {
-          if (!recent(p.jc)) continue;
-          const rf = Object.values(st.ict).filter((x) => x.s === sym && x.dir === p.dir && x.tf !== id && TF_MS[x.tf] < TF_MS[id] && Math.abs(x.tExt - tExt) <= 2 * TF_MS[id] && x.f).map((x) => LBL[x.tf]);
-          st.ict[key] = { s: sym, tf: id, dir: p.dir, tExt, at: now, f: now };
-          if (st.silent) continue;
-          if (lnOnly && lines.some((x) => x.tg === true && String(p.ty).indexOf(x.ty) >= 0)) tgL = true;
-          fireOf(p, id, 'f', T);
-          if (!itf) itf = id; blocks.push([head('🧲', rf.length ? 'padrão formado (reforço)' : 'padrão formado'),
-            `Sweep: ${p.ty} em ${fmt(p.lvl)} · extremo ${fmt(p.ext)}`,
-            `Quebra rápida em ${fmt(p.brk)} → FVG ${fmt(lo)}–${fmt(hi)}`,
-            rf.length ? `O mesmo sweep já tinha dado padrão no ${[...new Set(rf)].join(', ')} — agora confirmou também no ${LBL[id]}.` : null,
-            `Entrada: no regresso ao FVG (recebes um aviso quando tocar).`, inval, alvo].filter(Boolean).join('\n'));
-          continue;
+          if (!(recent(p.jc) || (p.jt != null && recent(p.jt)))) continue;
+          e = st.ict[key] = { s: sym, tf: id, dir: p.dir, tExt, at: now, f: now };
+          if (st.silent) { if (p.jt != null) e.t = now; continue; }
         }
         // toque no FVG
-        if (!e.t && p.jt != null && p.jt < n) { e.t = now; if (recent(p.jt) && !st.silent) fireOf(p, id, 't', T); if (recent(p.jt) && !st.silent) blocks.push([head('🎯', 'toque no FVG'), `O preço voltou ao FVG ${fmt(lo)}–${fmt(hi)} do padrão (${p.ty}).`, inval, alvo].join('\n')); }
+        if (!e.t && p.jt != null && p.jt < n) { e.t = now;
+          if (recent(p.jt) && !st.silent) { fireOf(p, id, 't', T); if (lnOnly && lines.some((x) => x.tg === true && String(p.ty).indexOf(x.ty) >= 0)) tgL = true; if (!itf) itf = id;
+            blocks.push([head('🎯', 'toque no FVG — entrada'), `Sweep: ${p.ty} em ${fmt(p.lvl)} · extremo ${fmt(p.ext)}`, `Quebra rápida em ${fmt(p.brk)} → FVG ${fmt(lo)}–${fmt(hi)}`, `O preço voltou agora ao FVG.`, inval, alvo].join('\n')); } }
         // falhou: depois do toque, fecho além do FVG ou passagem do extremo do sweep
         if (e.t && !e.x && p.jt != null) {
           let jf = null; for (let j = p.jt; j < n; j++) { const c = T[j]; if (p.dir > 0 ? c.c < far || c.l < p.ext : c.c > far || c.h > p.ext) { jf = j; break; } if (p.tgt != null && (p.dir > 0 ? c.h >= p.tgt : c.l <= p.tgt)) { jf = -1; break; } }
           if (jf === -1) e.x = 'alvo';
-          else if (jf != null) { e.x = now; if (recent(jf) && !st.silent) fireOf(p, id, 'x', T); if (recent(jf) && !st.silent) blocks.push([head('❌', 'padrão falhou'), `O preço ${T[jf].c < far === p.dir > 0 ? `fechou ${p.dir > 0 ? 'abaixo' : 'acima'} do FVG (${fmt(far)})` : `passou o extremo do sweep (${fmt(p.ext)})`} — ignora o aviso anterior deste padrão (${p.ty}).`, 'Se o preço voltar a varrer o nível e formar outro padrão, recebes um aviso novo.'].join('\n')); }
+          else if (jf != null) e.x = now;   // falhou: só fica registado (sem aviso)
         }
       }
     }
@@ -2290,6 +2298,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     if (A.revOn) (A.revTfs || []).forEach((id) => { setupTfs.add(id); if (FB && FB.NEXT[id]) setupTfs.add(FB.NEXT[id]); if (REV_UP[id] && REV_UP[id] !== '3M') setupTfs.add(REV_UP[id]); });
     if (FB) [...setupTfs].forEach((id) => { if (FB.NEXT[id] && raw[FB.NEXT[id]]) setupTfs.add(FB.NEXT[id]); });
     ictLineTfs(S, sym).forEach((id) => { if (raw[id]) setupTfs.add(id); });
+    { const p = ictPOf(S, sym); if (p && (p.st || []).length) (p.tfs || []).concat(p.st).forEach((id) => { if (raw[id]) setupTfs.add(id); }); }
     { const ia = (S.ictA || {})[sym] || [], mn = ((S.ictMin || {})[sym]) || 'own', O5 = ['5m', '15m', '1h', '4h', '1d', '1w', '1M', '3M', '6M', '1Y']; ia.forEach((id) => setupTfs.add(id)); if (ia.length && mn !== 'own') { const lo = Math.min(...ia.map((x) => O5.indexOf(x))), a = Math.max(lo, mn === 'own' ? lo : O5.indexOf(mn)); O5.slice(a).forEach((id) => { if (raw[id]) setupTfs.add(id); }); } }
     for (const id of setupTfs) if (raw[id] && raw[id].length > (MAGG[id] ? 5 : 30)) { try { dm[id] = computeTf(raw[id], id, S, edits[sym + '|' + id] || null, now, sym, (pid) => (raw[pid] ? { cs: raw[pid], ed: edits[sym + '|' + pid] || null } : null)); } catch (e) {} }
     // 4H de contexto (igual à app): as velas do 4H com a estrutura de contexto, ancorada ao Diário — zona do Day trade, contexto do Scalp
@@ -2298,9 +2307,9 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     if (A.setupOn) setupAlerts(sym, dm, S, A, st, now, out);
     if (A.setupOn && A.confOn !== false) confAlerts(sym, dm, S, A, st, now, out);
     // #172: com a tabela ICT ligada neste ativo, as Killzones e a liquidez do dia/semana/mês já vêm dentro do ICT (Liquidez extra) — os alertas antigos calam-se para não repetir
-    const ictHere = ((S.ictA || {})[sym] || []).length > 0, AUx = S.ictAuto || {};
+    const ictHere = S.ictV2 ? !!((ictPOf(S, sym) || {}).st || []).length : ((S.ictA || {})[sym] || []).length > 0, AUx = S.ictAuto || {};
     if (!(ictHere && AUx.kz)) kzAlerts(sym, raw['5m'], raw['1h'], S, A, st, now, out);
-    if (!(ictHere && AUx.per)) weekAlerts(sym, raw['1h'], raw['5m'], S, A, st, now, out, raw['1d']);
+    if (!(ictHere && (AUx.per || AUx.pd || AUx.pw || AUx.pm))) weekAlerts(sym, raw['1h'], raw['5m'], S, A, st, now, out, raw['1d']);
     brkAlerts(sym, dm, A, st, now, out);
     emaAlerts(sym, dm, A, st, now, out);
     if (myPos.length) posAlerts(sym, dm, myPos, st, now, out, A0, S);
@@ -2335,7 +2344,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     if (ce > L.t && ce < L.ct) L.ct = ce;
     return cs;
   }
-  root.MSS_ALERT_CORE = { ictLineTfs, ictLnOn, stockCloseFix, hasTouch, lnAtT: (l, t) => lnAt(l, t, null), lnLive, _touch: (sym, raw, S, A, st, now) => { const out = []; curRaw = raw; curS = S; lineAlerts(sym, raw, S, A, st, now, out); priceAlerts(sym, raw, S, A, st, now, out); return out; }, _fl: fvglAlerts, _ict: ictAlerts, earnAlerts, fvgCnt, anyOn, effA, isRatio, ratioRaw, baseTfs, A_DEF, TF_MS, LBL, MAGG, nyParts, nyOffsetH, fmt, deserEd, earliestEdit, computeTf, aggregateMonths, aggregateSession, monthlyFix, deriveWM, dataCheck, validateIv, dailyFix, neededTfs, levels, evaluateAsset, pruneState, ctxOf };
+  root.MSS_ALERT_CORE = { ictLineTfs, ictPOf, ictLnOn, stockCloseFix, hasTouch, lnAtT: (l, t) => lnAt(l, t, null), lnLive, _touch: (sym, raw, S, A, st, now) => { const out = []; curRaw = raw; curS = S; lineAlerts(sym, raw, S, A, st, now, out); priceAlerts(sym, raw, S, A, st, now, out); return out; }, _fl: fvglAlerts, _ict: ictAlerts, earnAlerts, fvgCnt, anyOn, effA, isRatio, ratioRaw, baseTfs, A_DEF, TF_MS, LBL, MAGG, nyParts, nyOffsetH, fmt, deserEd, earliestEdit, computeTf, aggregateMonths, aggregateSession, monthlyFix, deriveWM, dataCheck, validateIv, dailyFix, neededTfs, levels, evaluateAsset, pruneState, ctxOf };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 // Ativos sintéticos (índices que não existem na Binance nem na Yahoo), por agora só o STABLE.D = USDT.D + USDC.D.
@@ -2762,10 +2771,10 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     st.lastAn = st.lastAn || {};
     // o ICT num timeframe mais baixo do que a monitorização do ativo puxa a monitorização para baixo (ex.: ICT no 15m → analisado a cada vela de 15m)
     // ICT só nas tuas linhas: quando o preço está perto (< 1%) de uma linha tua com ICT ligado, o ativo é visto ao ritmo do timeframe ICT mais curto escolhido em "As tuas linhas" (ex.: 5m) — longe das linhas, volta ao ritmo normal
-    const icLn = (s) => { try { if (((S.ictA || {})[s] || []).length) return null; const t = C.ictLineTfs(S, s); if (!t.length) return null; const q = qOf(s); if (!q || !(q.p > 0)) return null;
+    const icLn = (s) => { try { if (!S.ictV2 && ((S.ictA || {})[s] || []).length) return null; const t = C.ictLineTfs(S, s); if (!t.length) return null; const q = qOf(s); if (!q || !(q.p > 0)) return null;
       const near = ((S.lines || {})[s] || []).filter((l) => C.ictLnOn(l) && C.lnLive(l, now)).some((l) => { const v = C.lnAtT(l, now); return [v(0)].concat(l.type === 'chan' ? [v(l.off || 0)] : []).some((x) => x > 0 && Math.abs(x - q.p) / q.p < 0.01); });
       return near ? t[0] : null; } catch (e) { return null; } };
-    const monX = (s) => { const m = SYN.monOf(S, s), t = ((S.ictA || {})[s] || []), lo = ['5m', '15m', '1h', '4h'].find((x) => t.indexOf(x) >= 0); let r = lo && SYN.MON_MS[lo] < (SYN.MON_MS[m] || 36e5) ? lo : m; const il = icLn(s); if (il && SYN.MON_MS[il] && SYN.MON_MS[il] < (SYN.MON_MS[r] || 36e5)) r = il; return r; };
+    const monX = (s) => { const m = SYN.monOf(S, s), ip = S.ictV2 ? C.ictPOf(S, s) : undefined, t = ip !== undefined ? (ip && ip.st.length ? ip.tfs : []) : ((S.ictA || {})[s] || []), lo = ['5m', '15m', '1h', '4h'].find((x) => t.indexOf(x) >= 0); let r = lo && SYN.MON_MS[lo] < (SYN.MON_MS[m] || 36e5) ? lo : m; const il = icLn(s); if (il && SYN.MON_MS[il] && SYN.MON_MS[il] < (SYN.MON_MS[r] || 36e5)) r = il; return r; };
     const due = (s) => { const ev = SYN.monEvery(monX(s)), l = st.lastAn[s]; return !ev || !l || Math.floor(now / ev) > Math.floor(l / ev); };
     // ---- #208 · cotações rápidas: UM pedido para todas as cripto (Binance, preço e máx./mín. de 24 h) e um por cada 50 ações (worker → Yahoo, com o máx./mín. do dia e a hora do último negócio)
     const quick = {};
