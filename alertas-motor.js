@@ -2280,7 +2280,8 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
       case 'fvgl': return !!A.fvglOn; case 'fvgr': return !!A.fvgrOn;
       case 'pos': return A.posTg !== false;   // avisos das posições abertas (📌 Trades)
       case 'line': case 'palert': return m.tgL != null ? !!m.tgL : !!A.lnTgOn;
-      case 'ict': return m.lnIct ? (m.tgL != null ? !!m.tgL : !!A.lnTgOn) : true;   // tabela ICT do ativo: Telegram como antes; só linhas: como as linhas   // linhas/alertas de preço: só na app, salvo 📲 na linha ou a caixa do ativo/lista
+      case 'ict': { const p = A.per && A.per[m.sym]; if (p && p.ict != null) return !!p.ict || m.tgL === true; }   // menu novo: a caixa 📲 ICT da lista (ou 📲 na própria linha)
+        return m.lnIct ? (m.tgL != null ? !!m.tgL : !!A.lnTgOn) : true;   // tabela ICT do ativo: Telegram como antes; só linhas: como as linhas   // linhas/alertas de preço: só na app, salvo 📲 na linha ou a caixa do ativo/lista
       default: return true;   // ICT (tabela própria), resultados
     }
   }
