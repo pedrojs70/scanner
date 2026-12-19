@@ -2160,10 +2160,10 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
   // um ativo em várias listas soma-as; devolve { tfs, st } (st vazio = só as tuas linhas), null = sem ICT, undefined = menu antigo
   function ictPOf(S, sym) {
     if (!S || !S.ictV2) return undefined;
-    const IL = S.ictL || {}, tfs = new Set(), st = new Set(); let any = false;
+    const IL = S.ictL || {}, tfs = new Set(), st = new Set(), au = {}; let any = false;
     for (const L of S.lists || []) { if (!(L.syms || []).includes(sym)) continue; const c = IL[L.id] || {}, m = c.m || 'lines'; if (m === 'off') continue; any = true;
-      (Array.isArray(c.tfs) ? c.tfs : ['1d']).forEach((x) => tfs.add(x)); if (m === 'full') (Array.isArray(c.st) ? c.st : ['1d', '1w', '1M']).forEach((x) => st.add(x)); }
-    return any && tfs.size ? { tfs: [...tfs], st: [...st] } : null;
+      (Array.isArray(c.tfs) ? c.tfs : ['1d']).forEach((x) => tfs.add(x)); if (m === 'full') { (Array.isArray(c.st) ? c.st : ['1d', '1w', '1M']).forEach((x) => st.add(x)); Object.keys(c.au || {}).forEach((k) => { if (c.au[k]) au[k] = true; }); } }
+    return any && tfs.size ? { tfs: [...tfs], st: [...st], au } : null;   // au: liquidez extra (dia/semana/mês anteriores, killzones) das listas em “linhas + estrutura"
   }
   function ictLineTfs(S, sym) {
     if (!S.ictV2 && (S.ictNo || {})[sym]) return [];
@@ -2178,7 +2178,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     if (stF) cfg = ICT_ORD.filter((id) => (IP.tfs || []).indexOf(id) >= 0);
     else if (!cfg.length && ictLineTfs(S, sym).length) { cfg = ictLineTfs(S, sym).filter((id) => !(A.tfOff && A.tfOff[id])); lnOnly = true; }   // só as tuas linhas com ICT ligado
     if (!AM || !cfg.length) return;
-    const lnOnly0 = lnOnly, AU = lnOnly ? {} : S.ictAuto || {}, rec = Array.isArray(S.ictRecent) ? S.ictRecent : ['4h'], now0 = now;
+    const lnOnly0 = lnOnly, AU = lnOnly ? {} : IP ? IP.au || {} : S.ictAuto || {}, rec = Array.isArray(S.ictRecent) ? S.ictRecent : ['4h'], now0 = now;
     st.ict = st.ict || {}; const blocks = []; let itf = null;
     const lines = [];
     for (const l of ((S.lines || {})[sym] || []).filter((x) => (lnOnly0 || IP !== undefined ? ictLnOn(x) : !x.ictOff && x.ict !== false))) {
@@ -2310,7 +2310,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     if (A.setupOn) setupAlerts(sym, dm, S, A, st, now, out);
     if (A.setupOn && A.confOn !== false) confAlerts(sym, dm, S, A, st, now, out);
     // #172: com a tabela ICT ligada neste ativo, as Killzones e a liquidez do dia/semana/mês já vêm dentro do ICT (Liquidez extra) — os alertas antigos calam-se para não repetir
-    const ictHere = S.ictV2 ? !!((ictPOf(S, sym) || {}).st || []).length : ((S.ictA || {})[sym] || []).length > 0, AUx = S.ictAuto || {};
+    const IPh = S.ictV2 ? ictPOf(S, sym) : null, ictHere = S.ictV2 ? !!((IPh || {}).st || []).length : ((S.ictA || {})[sym] || []).length > 0, AUx = S.ictV2 ? (IPh && IPh.au) || {} : S.ictAuto || {};
     if (!(ictHere && AUx.kz)) kzAlerts(sym, raw['5m'], raw['1h'], S, A, st, now, out);
     if (!(ictHere && (AUx.per || AUx.pd || AUx.pw || AUx.pm))) weekAlerts(sym, raw['1h'], raw['5m'], S, A, st, now, out, raw['1d']);
     brkAlerts(sym, dm, A, st, now, out);
