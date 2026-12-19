@@ -294,7 +294,8 @@
   body[data-np="1"][data-npv="bt"] #np { max-width:none; }
   #npEma .bhead, #npVw .bhead, #npBt .bhead { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap; border-bottom:1px solid var(--np-ink); padding-bottom:8px; }
   #npEma .revbar, #npVw .revbar, #npBt .revbar { display:flex; gap:10px; flex-wrap:wrap; }
-  #npVw .revbar { align-items:center; justify-content:flex-start; gap:12px 32px; } #npVw .revbar > * { margin-top:0 !important; margin-bottom:0 !important; }
+  #npVw .revbar, #npEma .revbar { align-items:center; justify-content:flex-start; gap:12px 32px; }
+  .revbar { align-items:center !important; } .revbar > * { margin-top:0 !important; margin-bottom:0 !important; }   /* os grupos de botões na mesma linha, à mesma altura */
   #npEma .revtbl td, #npEma .revtbl th, #npVw .revtbl td, #npVw .revtbl th, #npBt .revtbl td, #npBt .revtbl th, #npBell .revtbl td, #npBell .revtbl th { text-align:left; }
   #npBt .revtbl td.cfbx { display:table-cell; } #npBt .cfbx > span { display:inline-block; margin:2px 3px 2px 0; }
   .cfbx { max-width:560px; }
@@ -1108,7 +1109,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 19dez 21h28</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 19dez 22h03</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="prov">⚙ Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -9565,7 +9566,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     const tbl = (h, L, rf, empty) => `<div class="revwrap"><table class="revtbl ematbl">${h}${L.map(rf).join('') || `<tr><td colspan="13" class="mu">${empty}</td></tr>`}</table></div>`;
     box.innerHTML = `${npOnlyBar()}<div class="bhead"><div><h2>EMA 8/21 · Diário</h2><div class="sub">Distância entre a EMA 8 e a EMA 21${nod && !npOnly ? ` · ${nod} sem dados ainda` : ''}</div></div>
       ${npOnly ? '</div>' : `<div class="revbar">${npKindBtns(npEmaK, 'data-ek')}
-      <div class="np-ff">${[['days', 'Ordenar por dias'], ['gap', 'por distância']].map(([k, t]) => `<button data-es="${k}" class="${so === k ? 'on' : ''}">${t}</button>`).join('')}</div></div></div>`}
+      <div class="np-ff">${[['days', 'Ordenar por dias'], ['gap', 'Ordenar por distância']].map(([k, t]) => `<button data-es="${k}" class="${so === k ? 'on' : ''}">${t}</button>`).join('')}</div></div></div>`}
       ${npOnly ? `<div style="margin-top:14px">${sec3.length ? tbl(head3, sec3, row3, '') : tbl(head, all, row, 'Sem dados da EMA 8/21 para este ativo (só favoritos, sem rácios).')}</div>` : `<div class="np-ff emasub" style="margin-top:14px">${[['up', `<span class="np-dot g">●</span> 8 acima da 21 (${upL.length})`], ['dn', `<span class="np-dot r">●</span> 21 acima da 8 (${dnL.length})`], ['ev', `Toques ou cruzamentos · últimos 3 fechos (${sec3.length})`]].map(([k, t]) => `<button data-esub="${k}" class="${npEmaSub === k ? 'on' : ''}">${t}</button>`).join('')}</div>
       <div style="margin-top:10px">${npEmaSub === 'ev' ? tbl(head3, sec3, row3, 'Nenhum toque nem cruzamento nos últimos 3 fechos.') : npEmaSub === 'dn' ? tbl(head, srtList('ema', dnL, ER), row, 'Nenhum.') : tbl(head, srtList('ema', upL, ER), row, 'Nenhum.')}</div>`}`;
     box.querySelectorAll('[data-esub]').forEach((b) => b.addEventListener('click', () => { npEmaSub = b.dataset.esub; npRenderEma(); }));
