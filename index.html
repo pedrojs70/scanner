@@ -1105,7 +1105,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 18dez 22h40</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 19dez 11h27</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="prov">⚙ Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -7197,7 +7197,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
 
 
   // ---------- alertas no Telegram: página de escolhas (o vigia no Google Apps Script lê-as da conta) ----------
-  const AL_DEF = { on: true, tgToken: '', tgChat: '', relay: '', setupOn: true, confOn: true, setups: {}, minPull: 50, fOnlyFvg: false, fOnlyStrong: false, fOnlyVol: false, fOnlyCtx: false, fOnlySync: false, fvgOn: true, kzOn: true, kzLondon: true, kzNy: true, kzAsia: true, kzDay: true, kzLon: true, weekOn: true, dayOn: false, monthOn: true, weekSweep: true, weekClose: true, brkOn: true, brkTfs: ['1M', '1w', '1d'], brkBos: false, emaOn: true, fvgrOn: true, fvgxMin: 1, posOn: true, posK: { zona: true, quebra: true, lim: true, stop: true, fvgx: true }, posTg: true, fvglOn: true, fvglTfs: ['1M', '1w', '1d', '4hc', '1h'], fvglPct: 0.5, earnOn: true, earnDays: 2, lineAll: false, linePct: 0, nearOn: true, nearTfs: ['1M', '1w', '1d', '4h'], nearTfsR: ['1M', '1w', '1d'], nearPct: { '1Y': 8, '6M': 6, '3M': 5, '1M': 5, '1w': 3, '1d': 2, '4h': 1 }, nearInv: true, nearCont: false, cgKey: '',
+  const AL_DEF = { on: true, tgToken: '', tgChat: '', relay: '', setupOn: true, confOn: true, setups: {}, minPull: 50, fOnlyFvg: false, fOnlyStrong: false, fOnlyVol: false, fOnlyCtx: false, fOnlySync: false, fvgOn: true, kzOn: true, kzLondon: true, kzNy: true, kzAsia: true, kzDay: true, kzLon: true, weekOn: true, dayOn: false, monthOn: true, weekSweep: true, weekClose: true, brkOn: true, brkTfs: ['1M', '1w', '1d'], brkBos: false, emaOn: true, fvgrOn: true, fvgxMin: 1, posOn: true, posK: { zona: true, quebra: true, lim: true, inv: true, stop: true, fvgx: true }, posTg: true, fvglOn: true, fvglTfs: ['1M', '1w', '1d', '4hc', '1h'], fvglPct: 0.5, earnOn: true, earnDays: 2, lineAll: false, linePct: 0, nearOn: true, nearTfs: ['1M', '1w', '1d', '4h'], nearTfsR: ['1M', '1w', '1d'], nearPct: { '1Y': 8, '6M': 6, '3M': 5, '1M': 5, '1w': 3, '1d': 2, '4h': 1 }, nearInv: true, nearCont: false, cgKey: '',
     smaOn: true, smaTfs: ['1w', '1d'], smaPre: 0, smaRearm: 5, tgtOn: true, tgtPct: 1, lineOn: true, lnTgOn: false, revOn: false, revTfs: ['4h', '1d', '1w', '1M'], revMin: 5,
     forA: { setup: true, fvg: true, kz: true, week: true, near: true, sma: true, tgt: true, line: true, brk: true, ema: true, fvgl: true, fvgr: true }, forR: { setup: false, fvg: false, kz: false, week: false, near: true, sma: false, tgt: false, line: true, brk: true, ema: false, fvgl: true, fvgr: false }, };
   const AL_CHK = { alFvgr: 'fvgrOn', alFvgl: 'fvglOn', alEarn: 'earnOn', alLineAll: 'lineAll', alEma: 'emaOn', alBrk: 'brkOn', alBrkBos: 'brkBos', alConf: 'confOn', alTgt: 'tgtOn', alLine: 'lineOn', alSma: 'smaOn', alOn: 'on', alSetup: 'setupOn', alFFvg: 'fOnlyFvg', alFStrong: 'fOnlyStrong', alFVol: 'fOnlyVol', alFCtx: 'fOnlyCtx', alFSync: 'fOnlySync', alFvg: 'fvgOn', alKz: 'kzOn', alKzL: 'kzLondon', alKzN: 'kzNy', alKzA: 'kzAsia', alKzD: 'kzDay', alKzLo: 'kzLon', alWk: 'weekOn', alDy: 'dayOn', alMo: 'monthOn', alNear: 'nearOn', alNearI: 'nearInv', alNearC: 'nearCont', alWkS: 'weekSweep', alWkC: 'weekClose' };
@@ -7273,7 +7273,7 @@ function motor_() {
   let alSel = new Set(), alTab = 'a';
   function alSetTab(t) { if (alTab === 'p' && t !== 'p') alReadP(); alTab = t; document.querySelectorAll('.altabs [data-at]').forEach((b) => b.classList.toggle('on', b.dataset.at === t)); $('#alTabA').hidden = t !== 'a'; $('#alTabG').hidden = t !== 'g'; $('#alTabS').hidden = t !== 's'; $('#alTabP').hidden = t !== 'p'; $('#alTabI').hidden = t !== 'i'; if (t === 'a') alRenderA(); if (t === 'g') alRenderG(); if (t === 'p') alRenderP(); }
   // 📌 Trades: os avisos das posições abertas (iguais para todas; os timeframes vêm do setup de cada posição)
-  const POS_K = [['zona', 'Zona contra — o preço entra numa zona do lado contrário (Mensal, Semanal, Diário e a zona do setup)'], ['quebra', 'Quebra contra no gatilho do setup'], ['lim', 'Topo/fundo da perna e perto do limite da zona'], ['stop', 'O meu stop / o meu alvo (se os puseste)'], ['fvgx', '<b>1.º FVG contrário</b> à posição — na zona do setup (aviso forte) e no gatilho (aviso cedo)']];
+  const POS_K = [['zona', 'Possível zona de reversão (50–100%) no Mensal, Semanal, Diário ou TF do Setup'], ['quebra', 'Quebra de Estrutura no TF de entrada, contra Direção da Posição'], ['lim', 'Perto do Topo/Fundo da perna, no TF do Setup'], ['inv', 'Perto do limite que invalida o setup, no TF do Setup'], ['stop', 'O meu stop / o meu alvo (se os puseste)'], ['fvgx', '<b>1.º FVG contrário</b> à posição — no TF do Setup (aviso forte) ou TF de Entrada (aviso cedo)']];
   function alRenderP() {
     const box = $('#alTabP'), K = Object.assign({}, AL_DEF.posK, alDraft.posK || {}), P = (settings.pos || []);
     box.innerHTML = `<p class="small" style="margin-top:0">Avisos dos teus <b>trades abertos</b> (abres um na página do ativo → <b>📌 Abri posição</b>; vês e fechas na aba <b>📌 Trades</b>). Só avisam no sentido <b>contra</b> o teu trade e nos timeframes do <b>setup</b> que escolheste (Swing → Diário + 1H, Scalp → os do teu Scalp…). Mudas o setup do trade a qualquer momento na aba Trades.</p>
@@ -7435,8 +7435,9 @@ function motor_() {
 
     // ---------- 3 · Trades ----------
     const PK = Object.assign({}, AL_DEF.posK, A.posK || {}), P = settings.pos || [];
-    const secTrades = pvSec('trades', '📌 Trades', 'Avisos dos trades que abriste (📌 Abri posição) — só no sentido <b>contra</b> o teu trade.',
-      pvCard('', '', `<div class="pv-row">${pvChk(A.posOn !== false, '<b>Avisos dos trades abertos ligados</b>', ` data-sv="A.posOn"`)}${pvChk(A.posTg !== false, '📲 também no Telegram', ` data-sv="A.posTg"`)}</div><div class="pv-row" style="flex-direction:column;gap:4px">${POS_K.map(([k, t]) => pvChk(PK[k] !== false, t, ` data-svk="${k}"`)).join('')}</div><div class="pv-m">abertos agora: ${P.length ? P.map((p) => `${pvE(nm(p.sym))} ${p.dir === 1 ? '▲' : '▼'} ${pvE(p.su || '')}`).join(' · ') : 'nenhum'}</div>`),
+    const pApp = settings.posDefV2 ? A.posApp !== false && A.posOn !== false : true, pTg = settings.posDefV2 ? A.posTg !== false && A.posOn !== false : false;   // por defeito: só na app
+    const secTrades = pvSec('trades', '📌 Notificações de Trades Abertas', 'Para os trades que abriste (📌 Abri posição). Os timeframes vêm do setup de cada trade: TF do Setup e TF de Entrada.',
+      pvCard('', '', `<div class="pv-row"><b>Onde:</b>${pvChk(pApp, '📱 App', ` data-sv="A.posApp"`)}${pvChk(pTg, '📲 Telegram', ` data-sv="A.posTg"`)}</div><div class="pv-ct" style="margin-top:6px">Avisar quando:</div><div class="pv-row" style="flex-direction:column;gap:4px">${POS_K.map(([k, t]) => pvChk(PK[k] !== false, t, ` data-svk="${k}"`)).join('')}</div><div class="pv-m">abertos agora: ${P.length ? P.map((p) => `${pvE(nm(p.sym))} ${p.dir === 1 ? '▲' : '▼'} ${pvE(p.su || '')}`).join(' · ') : 'nenhum'}</div>`),
       'Alertas → 📌 Trades');
 
     // ---------- 4 · Gráfico e tabela ----------
@@ -7554,7 +7555,9 @@ function motor_() {
       if (w.length) rows.push(`<div class="pv-pr"><b>${npEsc(a.s)}</b> <span class="pv-m">${npEsc(nm(a.s) !== a.s ? nm(a.s) : '')} · ${a.lists.map((id) => npEsc((lsAll().find((x) => x.id === id) || {}).ch || id)).join(' ')}</span><div>${w.join(' · ')}</div></div>`); }
     const nL = Object.values(settings.lines || {}).reduce((n, v) => n + (v || []).length, 0), nA = Object.keys(settings.lines || {}).filter((s) => (settings.lines[s] || []).length).length;
     const gen = [];
-    body.querySelectorAll('[data-sv]').forEach((i) => { const k = i.dataset.sv.slice(2), v0 = A0[k]; const v = i.type === 'checkbox' ? i.checked : i.tagName === 'SELECT' ? +i.value : +String(i.value).replace(',', '.'); if (i.type === 'checkbox' ? !!v0 !== v && !(v0 == null && v) : v0 != null && +v0 !== v) gen.push((i.closest('label') || i.parentElement).textContent.trim().slice(0, 60)); });
+    { const q = (k) => !!(body.querySelector(`[data-sv="A.${k}"]`) || {}).checked, a0 = A0.posOn !== false && A0.posApp !== false, t0 = A0.posOn !== false && A0.posTg !== false, a1 = q('posApp'), t1 = q('posTg'), on = (x) => (x ? 'sim' : 'não');
+      if (a0 !== a1 || t0 !== t1) gen.push(`📌 Notificações de Trades Abertas — App: ${on(a0)} → ${on(a1)} · Telegram: ${on(t0)} → ${on(t1)}`); }
+    body.querySelectorAll('[data-sv]').forEach((i) => { if (i.dataset.sv === 'A.posApp' || i.dataset.sv === 'A.posTg') return; const k = i.dataset.sv.slice(2), v0 = A0[k]; const v = i.type === 'checkbox' ? i.checked : i.tagName === 'SELECT' ? +i.value : +String(i.value).replace(',', '.'); if (i.type === 'checkbox' ? !!v0 !== v && !(v0 == null && v) : v0 != null && +v0 !== v) gen.push((i.closest('label') || i.parentElement).textContent.trim().slice(0, 60)); });
     body.querySelectorAll('[data-pvo]').forEach((c) => { const o = document.querySelector(`[data-pvk="${c.dataset.pvo}"]`); if (o && (c.type === 'checkbox' ? c.checked !== o.checked : c.value !== o.value)) gen.push((c.closest('.field') || c.parentElement).textContent.trim().slice(0, 60)); });
     { const AP0 = A0.listApp || {}, LB = [...body.querySelectorAll('.pv-wl[data-lid]')];
       for (const l of P.lists) { const c = LB.find((x) => x.dataset.lid === l.id), lab = (k) => { const i = c && c.querySelector(`[data-apk="${k}"]`); return i ? i.closest('tr').firstElementChild.textContent.trim() : k; };
@@ -7586,6 +7589,7 @@ function motor_() {
     // 2 · o que vem das listas e dos números
     const A = JSON.parse(JSON.stringify(settings.alerts || {})); A.per = A.per || {}; A.listAl = A.listAl || {};
     body.querySelectorAll('[data-sv]').forEach((i) => { const k = i.dataset.sv.slice(2); A[k] = i.type === 'checkbox' ? i.checked : i.tagName === 'SELECT' ? +i.value : +String(i.value).replace(',', '.'); });
+    A.posOn = A.posApp !== false || !!A.posTg;   // o vigia só calcula os avisos dos trades se for para a app ou para o Telegram
     const tg = {}; body.querySelectorAll('[data-svt]').forEach((i) => { const k = i.dataset.svt.slice(2); (tg[k] = tg[k] || []); if (i.checked) tg[k].push(i.dataset.tf); }); Object.assign(A, tg);
     A.nearPct = Object.assign({}, A.nearPct || {}); body.querySelectorAll('[data-svp]').forEach((i) => { const v = +String(i.value).replace(',', '.'); if (v > 0) A.nearPct[i.dataset.svp] = Math.min(30, v); });
     A.posK = Object.assign({}, A.posK || {}); body.querySelectorAll('[data-svk]').forEach((i) => { A.posK[i.dataset.svk] = i.checked; });
@@ -7603,7 +7607,7 @@ function motor_() {
     // vigiar a partir de: calculado pelos setups de cada lista; sem exceções por ativo
     const m0 = settings.mon || SY.MON_DEF, lst = {}; P.lists.forEach((l) => { lst[l.id] = P.floorOf(l.su); });
     settings = Object.assign({}, settings, { alerts: A, ictA: {}, ictNo: {}, ictL: IL, ictV2: 1, paIct: !!(body.querySelector('[data-pai]') || {}).checked, ictAuto: Object.keys(AU).length ? AU : settings.ictAuto, ictRecent: ['4h'], iaFvgTfs: iaT, uniStruct: true, monTfs: {},
-      mon: Object.assign({}, m0, { lst, per: {}, v2: 1 }), provOn: 1, sigDefV2: 1 });
+      mon: Object.assign({}, m0, { lst, per: {}, v2: 1 }), provOn: 1, sigDefV2: 1, posDefV2: 1 });
     // 3 · segurança: as linhas e os desenhos têm de ficar exatamente iguais
     const touched = Object.keys(Object.assign({}, before, settings)).filter((k) => JSON.stringify(before[k]) !== JSON.stringify(settings[k]));
     const bad = touched.filter(PV_SAFE);
@@ -8384,7 +8388,7 @@ ${AI_DAY_FORMAT}`;
   const SIG_DEF_APP = ['su:Longo prazo', 'brk', 'ema', 'sma', 'earn', 'ict', 'div'], SIG_DEF_TG = ['su:Longo prazo', 'ict'];
   const SIG_APK = { conf: null, month: 'week', week: 'week', day: 'week', line: 'lnt', palert: 'lnt' };
   function sigAppOk(x) {
-    const AP = (settings.alerts || {}).listApp; if (!settings.sigDefV2 && (!AP || !Object.keys(AP).length)) return true; if (x.kind === 'pos') return true;
+    const AP = (settings.alerts || {}).listApp; if (!settings.sigDefV2 && (!AP || !Object.keys(AP).length)) return true; if (x.kind === 'pos') return !settings.posDefV2 || (settings.alerts || {}).posApp !== false;
     const k = x.kind === 'setup' || x.kind === 'conf' ? (x.su ? 'su:' + x.su : null) : x.kind in SIG_APK ? SIG_APK[x.kind] : x.kind; if (!k) return true;
     const Ls = lsAll().filter((L) => (L.syms || []).includes(x.sym)); if (!Ls.length) return true;
     return Ls.some((L) => { const m = AP[L.id], v = m ? m[k] : undefined; return v === undefined ? (settings.sigDefV2 ? SIG_DEF_APP.includes(k) : true) : !!v; });

@@ -1175,7 +1175,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     emaOn: true,   // cruzamento EMA 8/21 no Diário
     fvgrOn: true,   // FVG por setup: ⚡ pronto pela reação (o 🔥 FVG em sintonia é uma marca no título do PRONTO; filtro fOnlySync)
     fvgxMin: 1,   // 1.º FVG contrário: só nas posições abertas (📌 Trades), nos timeframes do setup da posição
-    posOn: true, posK: { zona: true, quebra: true, lim: true, stop: true, fvgx: true }, posTg: true,   // avisos das posições abertas
+    posOn: true, posK: { zona: true, quebra: true, lim: true, inv: true, stop: true, fvgx: true }, posTg: true,   // avisos das posições abertas
     fvglOn: true, fvglTfs: ['1M', '1w', '1d', '4hc', '1h'], fvglPct: 0.5,   // o preço entra num FVG colado a uma linha tua
     earnOn: true, earnDays: 2,   // resultados das empresas (todos os favoritos): aviso N dias antes
     lineAll: false, linePct: 0,   // linhas: todas as dos favoritos (sem 🔔) · distância por defeito (0 = automática: 1% do Diário para cima, 0,5% abaixo)
@@ -1805,11 +1805,13 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
       if (K.zona) for (const id of ['1M', '1w', '1d', Z(p.zone)]) { const d = dm[id], z = d && d.ext && d.ext.snap; if (!z || z.trend !== -p.dir || !(z.pullback >= 50 && z.pullback <= 100)) continue;
         say(`pz|${p.id}|${id}|${z.extreme}`, `⚠ O preço entrou em zona de ${p.dir === 1 ? 'VENDA' : 'COMPRA'} no ${LBL[id] || id} (correção ${z.pullback.toFixed(1).replace('.', ',')}%) — contra a tua posição.`); }
       const tz = dm[p.trig] && dm[p.trig].ext && dm[p.trig].ext.snap, lb = tz && tz.lastBreak;
-      if (K.quebra && tz && tz.trend === -p.dir && lb) say(`pb|${p.id}|${p.trig}|${lb.level}`, `⚠ Quebra contra no ${LBL[p.trig] || p.trig}: ${lb.type || 'quebra'} ${p.dir === 1 ? 'para baixo' : 'para cima'}${lb.level ? ' em ' + fmt(lb.level) : ''}.`);
+      if (K.quebra && tz && tz.trend === -p.dir && lb) say(`pb|${p.id}|${p.trig}|${lb.level}`, `⚠ Quebra de estrutura contra a posição, no TF de Entrada (${LBL[p.trig] || p.trig}): ${lb.type || 'quebra'} ${p.dir === 1 ? 'para baixo' : 'para cima'}${lb.level ? ' em ' + fmt(lb.level) : ''}.`);
       const zd = dm[Z(p.zone)], zz = zd && zd.ext && zd.ext.snap;
-      if (K.lim && zz && zz.trend === p.dir) {
-        if (zz.extreme && (p.dir === 1 ? px >= zz.extreme * 0.997 : px <= zz.extreme * 1.003)) say(`pe|${p.id}|${zz.extreme}`, `🎯 Chegou ao ${p.dir === 1 ? 'topo' : 'fundo'} da perna do ${LBL[Z(p.zone)] || p.zone} (${fmt(zz.extreme)}).`);
-        if (zz.protected && Math.abs(zz.protected - px) / px < 0.02) say(`pl|${p.id}|${zz.protected}`, `⚠ Perto do limite da zona do ${LBL[Z(p.zone)] || p.zone} (${fmt(zz.protected)}, ${pctS((zz.protected - px) / px * 100)}): um fecho para lá dele invalida a zona.`);
+      const KI = A && A.posK && A.posK.inv != null ? !!A.posK.inv : !!K.lim;   // o limite tem agora caixa própria (antes ia com o topo)
+      if (zz && zz.trend === p.dir) {
+        // topo/fundo da perna: um só aviso, na aproximação (a menos de 2%)
+        if (K.lim && zz.extreme && (p.dir === 1 ? px >= zz.extreme * 0.98 : px <= zz.extreme * 1.02)) say(`pe|${p.id}|${zz.extreme}`, `🎯 A aproximar-se do ${p.dir === 1 ? 'topo' : 'fundo'} da perna do ${LBL[Z(p.zone)] || p.zone} (${fmt(zz.extreme)}, ${pctS((zz.extreme - px) / px * 100)}) — zona para realizar lucro ou ${p.dir === 1 ? 'subir' : 'baixar'} o stop.`);
+        if (KI && zz.protected && Math.abs(zz.protected - px) / px < 0.02) say(`pl|${p.id}|${zz.protected}`, `⚠ Perto do limite que invalida o setup, no ${LBL[Z(p.zone)] || p.zone} (${fmt(zz.protected)}, ${pctS((zz.protected - px) / px * 100)}): um fecho para lá dele invalida o setup.`);
       }
       if (K.stop && p.stop && Math.abs(p.stop - px) / px < 0.01) say(`ps|${p.id}`, `⚠ Perto do teu stop (${fmt(p.stop)}, ${pctS((p.stop - px) / px * 100)}).`);
       if (K.stop && p.tgt && Math.abs(p.tgt - px) / px < 0.01) say(`pt|${p.id}`, `🎯 Perto do teu alvo (${fmt(p.tgt)}, ${pctS((p.tgt - px) / px * 100)}).`);
@@ -1820,7 +1822,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
         const fc = c.firstCon, n = d.closed.length; if (fc.created < n - 2 || c.legF < N || !d.closed[fc.created]) continue;   // só logo a seguir ao fecho da vela que criou o FVG
         const up = p.dir === 1, inLeg = fc.mid <= c.b;
         say(`pfx|${p.id}|${id}|${d.closed[fc.created].t}`, [
-          `${forte ? '⚠️ <b>Aviso forte</b>' : '⚠️ Aviso cedo'} · <b>1.º FVG contrário no ${LBL[id] || id}</b> (${forte ? 'zona' : 'gatilho'} do ${esc(p.su || 'setup')})`,
+          `${forte ? '⚠️ <b>Aviso forte</b>' : '⚠️ Aviso cedo'} · <b>1.º FVG contrário no ${LBL[id] || id}</b> (${forte ? 'TF do Setup' : 'TF de Entrada'} · ${esc(p.su || 'setup')})`,
           `Depois de ${c.legF} FVG de ${up ? 'subida' : 'descida'} e nenhum contra, nasceu o primeiro de ${up ? 'descida' : 'subida'} (${fmt(fc.bot0 != null ? fc.bot0 : fc.bot)}–${fmt(fc.top0 != null ? fc.top0 : fc.top)}) ${inLeg ? 'ainda dentro da perna' : 'na correção'}.`,
           `A ${up ? 'subida' : 'descida'} do ${LBL[id] || id} pode estar a esgotar-se — pondera proteger a posição. Limite da estrutura: ${fmt(sn.protected)}.`,
         ].join('\n'), id);
@@ -2345,7 +2347,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     if (ce > L.t && ce < L.ct) L.ct = ce;
     return cs;
   }
-  root.MSS_ALERT_CORE = { ictLineTfs, ictPOf, ictLnOn, stockCloseFix, hasTouch, lnAtT: (l, t) => lnAt(l, t, null), lnLive, _touch: (sym, raw, S, A, st, now) => { const out = []; curRaw = raw; curS = S; lineAlerts(sym, raw, S, A, st, now, out); priceAlerts(sym, raw, S, A, st, now, out); return out; }, _fl: fvglAlerts, _ict: ictAlerts, earnAlerts, fvgCnt, anyOn, effA, isRatio, ratioRaw, baseTfs, A_DEF, TF_MS, LBL, MAGG, nyParts, nyOffsetH, fmt, deserEd, earliestEdit, computeTf, aggregateMonths, aggregateSession, monthlyFix, deriveWM, dataCheck, validateIv, dailyFix, neededTfs, levels, evaluateAsset, pruneState, ctxOf };
+  root.MSS_ALERT_CORE = { _posA: posAlerts, ictLineTfs, ictPOf, ictLnOn, stockCloseFix, hasTouch, lnAtT: (l, t) => lnAt(l, t, null), lnLive, _touch: (sym, raw, S, A, st, now) => { const out = []; curRaw = raw; curS = S; lineAlerts(sym, raw, S, A, st, now, out); priceAlerts(sym, raw, S, A, st, now, out); return out; }, _fl: fvglAlerts, _ict: ictAlerts, earnAlerts, fvgCnt, anyOn, effA, isRatio, ratioRaw, baseTfs, A_DEF, TF_MS, LBL, MAGG, nyParts, nyOffsetH, fmt, deserEd, earliestEdit, computeTf, aggregateMonths, aggregateSession, monthlyFix, deriveWM, dataCheck, validateIv, dailyFix, neededTfs, levels, evaluateAsset, pruneState, ctxOf };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 // Ativos sintéticos (índices que não existem na Binance nem na Yahoo), por agora só o STABLE.D = USDT.D + USDC.D.
