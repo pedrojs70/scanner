@@ -1582,7 +1582,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
       const vela = lb.candle === 'forte' ? 'vela forte' : lb.candle === 'fraca' ? 'vela fraca' : 'vela normal';
       const vol = lb.volRatio ? `vol ${lb.volRatio.toFixed(1).replace('.', ',')}×${lb.volume === 'sim' ? ' (alto)' : ''}` : '';
       const fecho = lb.closeAtr == null ? '' : lb.closeTight ? 'fecho colado ⚠' : `fecho ${lb.closeAtr.toFixed(1).replace('.', ',')} ATR além`;
-      const ctxTxt = !(cx && cx.trend) ? 'sem dados' : ctxFav ? (cx.pullback > 78.6 ? `✔ a favor · ${LBL[cid]} ${cx.trend === 1 ? '▲' : '▼'} ${pct(cx.pullback)} — fundo, perto de virar` : `✔ a favor · ${LBL[cid]} ${cx.trend === 1 ? '▲' : '▼'} ${pct(cx.pullback)}`) : `⚠ contra, com margem · ${LBL[cid]} ${cx.trend === 1 ? '▲' : '▼'} ${pct(cx.pullback)}${rsv.room ? ' — alvo na zona dele (' + fmt(rsv.room) + ')' : ''}`;
+      const ctxTxt = !(cx && cx.trend) ? 'sem dados' : ctxFav ? (cx.pullback > 78.6 ? `✔ em sintonia · ${LBL[cid]} ${cx.trend === 1 ? '▲' : '▼'} ${pct(cx.pullback)} — fundo, perto de virar` : `✔ em sintonia · ${LBL[cid]} ${cx.trend === 1 ? '▲' : '▼'} ${pct(cx.pullback)}`) : `⚠ contra, com margem · ${LBL[cid]} ${cx.trend === 1 ? '▲' : '▼'} ${pct(cx.pullback)}${rsv.room ? ' — alvo na zona dele (' + fmt(rsv.room) + ')' : ''}`;
       // 💧 a quebra veio depois de um sweep do lado oposto (até 20 velas antes), como na app
       const swept = (dt.int.res.sweeps || []).some((sw) => !sw.invalid && sw.dir === -lb.dir && sw.i <= lb.i && lb.i - sw.i <= 20);
       const conf = confluence(dm, [...new Set([su.zone, cid].filter(Boolean))], dt.price).concat(lineConf(S, sym, dt.price, now));
@@ -1594,10 +1594,10 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
       const strong = !!(xb && xb.dir === dir && xs.trend === dir && scl[xb.i] && (!zx || !dz.closed[zx.i] || scl[xb.i].t >= dz.closed[zx.i].t));
       const lines = [
         `${up ? '🟢' : '🔴'} <b>PRONTO · ${side} · ${esc(su.name)} · ${esc(sym)}${sync ? ' · 🔥 FVG em sintonia' : ''}</b>${rsv.mode === 'counter' && cx ? ' ⚠ contra o ' + LBL[cid] : ''}`,
-        `Zona ${LBL[su.zone]}: ${up ? 'Zona de Long' : 'Zona de Short'} · correção ${pct(z.pullback)}${z.pullback > 78.6 ? (() => { const ob = FB && FB.nextOB ? FB.nextOB(dz.obs, dir, dz.price, z.protected) : null; return ` · ${up ? 'desconto' : 'prémio'} profundo${ob ? (ob.inside ? ` · dentro do order block ${fmt(ob.bot)}–${fmt(ob.top)}` : ` · possível ida ao order block em ${fmt(ob.bot)}–${fmt(ob.top)}`) : ''}`; })() : ''}`,
-        lb.box ? `Gatilho ${LBL[su.trig]}: quebrou a lateralização ${up ? 'para cima' : 'para baixo'} — caixa ${fmt(lb.box.lo)} – ${fmt(lb.box.hi)} (${lb.box.bars} velas), fecho ${fmt(bc.c)}` : `Gatilho ${LBL[su.trig]}: ${lb.type} ${up ? 'para cima' : 'para baixo'} em ${fmt(lb.level)} (fecho ${fmt(bc.c)})`,
+        `TF do Setup (${LBL[su.zone]}): ${up ? 'zona de desconto (Long)' : 'zona de prémio (Short)'} · correção ${pct(z.pullback)}${z.pullback > 78.6 ? (() => { const ob = FB && FB.nextOB ? FB.nextOB(dz.obs, dir, dz.price, z.protected) : null; return ` · ${up ? 'desconto' : 'prémio'} profundo${ob ? (ob.inside ? ` · dentro do order block ${fmt(ob.bot)}–${fmt(ob.top)}` : ` · possível ida ao order block em ${fmt(ob.bot)}–${fmt(ob.top)}`) : ''}`; })() : ''}`,
+        lb.box ? `Quebra no TF de Entrada (${LBL[su.trig]}): quebrou a lateralização ${up ? 'para cima' : 'para baixo'} — caixa ${fmt(lb.box.lo)} – ${fmt(lb.box.hi)} (${lb.box.bars} velas), fecho ${fmt(bc.c)}` : `Quebra no TF de Entrada (${LBL[su.trig]}): ${lb.type} ${up ? 'para cima' : 'para baixo'} em ${fmt(lb.level)} (fecho ${fmt(bc.c)})`,
         `Extra: ${[swept ? '💧 depois de sweep' : '', fvgTxt, vela, vol, fecho].filter(Boolean).join(' · ')}`,
-        `Contexto: ${ctxTxt}`,
+        `TF de Contexto: ${ctxTxt}`,
       ].filter((x) => x !== '');
       if (strong) lines.splice(3, 0, dt.uni ? `💪 Quebra forte: a estrutura do ${LBL[sTf]} também quebrou a favor (${xb.type} em ${fmt(xb.level)})` : `💪 Quebra forte: a tendência principal do ${LBL[su.trig]} também quebrou a favor (${xb.type} em ${fmt(xb.level)})`);
       if (conf.length) lines.push(`Confluência: ${conf.join(' · ')}`);
@@ -1651,9 +1651,9 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
       const up = dir === 1;
       out.push({ kind: 'conf', sym, tf: su.zone, text: [
         `✅ <b>Confirmação · ${esc(su.name)} ${up ? 'Long' : 'Short'} · ${esc(sym)}</b>`,
-        `Zona ${LBL[su.zone]} (${dz.uni ? 'estrutura de contexto' : 'tendência principal'} ${up ? 'em subida' : 'em descida'}): correção ${pct(z.pullback)}`,
+        `TF do Setup (${LBL[su.zone]}, tendência principal ${up ? 'em subida' : 'em descida'}): correção ${pct(z.pullback)}`,
         `${dz.uni ? `A estrutura do ${LBL[cTf]}` : `O movimento recente do ${LBL[su.zone]}`} virou ${up ? 'para cima' : 'para baixo'} (CHoCH em ${fmt(lb.level)}, fecho ${fmt(bc.c)}): o movimento ganhou força.`,
-        `É uma entrada mais tardia do que a do gatilho (${LBL[su.trig]}): stop mais longe, risco/retorno pior.`,
+        `É uma entrada mais tardia do que a do TF de Entrada (${LBL[su.trig]}): stop mais longe, risco/retorno pior.`,
         z.protected != null ? `Invalida ${up ? 'abaixo' : 'acima'} de ${fmt(z.protected)}` : '',
       ].filter(Boolean).join('\n') });
     }
@@ -1694,7 +1694,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
         const touch = edge;
         const corr = Math.abs(ext - touch) / size * 100;
         out.push({ kind: 'fvg', sym, tf: tr.tf, text: [
-          `🎯 <b>FVG no pullback · ${title}</b>`,
+          `🎯 <b>FVG de Entrada · ${title}</b>`,
           `O preço tocou o FVG ${LBL[tr.tf]} ${fmt(f.bot)} – ${fmt(f.top)}`,
           `Correção da pernada: ${pct(corr)} (origem ${fmt(tr.origin)} → ${up ? 'topo' : 'fundo'} ${fmt(ext)})`,
           `Invalida ${up ? 'abaixo' : 'acima'} de ${fmt(tr.origin)}`,
@@ -2090,8 +2090,8 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
         const key = `fr|${sym}|${su.name}|${fs.react.at}`;
         if (!st.seen[key]) { st.seen[key] = now; if (!st.silent) out.push({ kind: 'fvgr', sym, tf: su.trig, su: su.name, text: [
           `⚡ <b>Pronto pela reação · ${side} · ${esc(su.name)} · ${esc(sym)}</b>`,
-          `Zona: ${Z} em zona de ${up ? 'compra' : 'venda'} (${pct(sz.pullback)}) · o preço tocou o FVG de ${up ? 'desconto' : 'prémio'} ${fz(fs.disc.f)}.`,
-          `Gatilho: o ${G} criou o 1.º FVG ${up ? 'verde' : 'vermelho'} (${fz(fs.react.f)}) depois de uma série de FVG contra.`,
+          `TF do Setup: ${Z} em zona de ${up ? 'compra' : 'venda'} (${pct(sz.pullback)}) · o preço tocou o FVG de Entrada ${fz(fs.disc.f)}.`,
+          `TF de Entrada: o ${G} criou o 1.º FVG ${up ? 'verde' : 'vermelho'} (${fz(fs.react.f)}) depois de uma série de FVG contra.`,
           `Falta para o PRONTO normal: a quebra de estrutura ${up ? 'para cima' : 'para baixo'} no ${G}. É um sinal antecipado.`,
         ].join('\n') }); }
       }
