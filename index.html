@@ -11,6 +11,8 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Scanner de Estrutura</title>
 <style>
+  /* textos com explicação (ⓘ, cabeçalhos, etiquetas): seta normal do rato, não o cursor de texto; os botões e links continuam com a mãozinha (regras mais abaixo) */
+  :where(span, th, td, div, b, i, small, em, p)[title] { cursor:default; }
   :root { --bg:#0b0e12; --panel:#12161c; --line:#222a33; --text:#e3e7ec; --muted:#7d8794; --up:#26a69a; --dn:#ef5350; --lat:#ffb74d; --acc:#4fc3f7; }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font:14px/1.45 Inter, system-ui, -apple-system, Segoe UI, sans-serif; }
@@ -413,7 +415,7 @@
   #npRev .bhead button { height:36px; padding:0 14px; border:1px solid var(--np-ink); background:var(--np-ink); color:var(--np-bg); border-radius:0; font:inherit; font-size:13.5px; cursor:pointer; }
   .revwrap { overflow-x:auto; }
   .revtbl { width:100%; border-collapse:collapse; font-size:13px; }
-  .revtbl th { text-align:center; font-size:10.5px; letter-spacing:.03em; text-transform:uppercase; color:var(--np-mu); padding:8px 6px; border-bottom:1px solid var(--np-ink); cursor:help; white-space:nowrap; }
+  .revtbl th { text-align:center; font-size:10.5px; letter-spacing:.03em; text-transform:uppercase; color:var(--np-mu); padding:8px 6px; border-bottom:1px solid var(--np-ink); cursor:default; white-space:nowrap; }
   .revtbl th:first-child, .revtbl td:first-child { text-align:left; }
   .revtbl td { text-align:center; padding:7px 4px; border-bottom:1px solid var(--np-ln, #ddd); }
   .revtbl td.ck { color:var(--np-green, #2e7d32); font-weight:700; }
@@ -535,7 +537,7 @@
   .np-rail .ln { font-size:11.5px; color:var(--np-mu); margin-top:2px; line-height:1.3; }
   .np-x { border:0; background:none; color:var(--np-mu); padding:2px 3px; font-size:13px; }
   .np-x:hover { color:var(--np-ink); }
-  .sig { position:relative; display:inline-flex; align-items:center; justify-content:center; width:19px; height:19px; font-size:10px; line-height:1; border:1px solid transparent; box-sizing:border-box; cursor:help; }
+  .sig { position:relative; display:inline-flex; align-items:center; justify-content:center; width:19px; height:19px; font-size:10px; line-height:1; border:1px solid transparent; box-sizing:border-box; cursor:default; }
   .sig.off { background:var(--sg-off); color:var(--sg-offfg); }
   .sig.zone { background:transparent; border-color:var(--sg-zone); color:var(--sg-zonefg); }
   .sig.broke { background:var(--sg-broke); color:var(--sg-brokefg); }
@@ -925,7 +927,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
    /* as linhas desenham-se fora da edição da estrutura */
   .chartbox.editing #rngBtn, .chartbox.editing #emaBtn, .chartbox.editing #smaBtn, .chartbox.editing #kcBtn, .chartbox.editing #vwBtn, .chartbox.editing #pocDBtn, .chartbox.editing #pocWBtn, .chartbox.editing #obBtn, .chartbox.editing #kzBtn, .chartbox.editing #fibBtn, .chartbox.editing #vrvpBtn, .chartbox.editing #oscBtn, .chartbox.editing #lineBtn { display:none !important; }
   #lineTools [data-und] { display:none !important; }   /* o Desfazer da barra de cima já desfaz também as linhas */
-  .dq { font-size:12px; margin-left:4px; cursor:help; } .dq.ok { color:var(--np-green, #2e7d32); } .dq.warn { color:#c58a00; } .dq.bad { color:var(--np-red); font-weight:700; }
+  .dq { font-size:12px; margin-left:4px; cursor:default; } .dq.ok { color:var(--np-green, #2e7d32); } .dq.warn { color:#c58a00; } .dq.bad { color:var(--np-red); font-weight:700; }
   body.uni #tgExt, body.uni #tgInt, body.uni #importBtn { display:none !important; }
   .sensbox { display:inline-flex; align-items:center; gap:4px; padding:0 6px; } .sensbox select { font:inherit; font-size:12px; border:1px solid var(--np-ln, #ccc); background:transparent; padding:2px; }
   #sensBox { display:none; }
@@ -1060,7 +1062,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   #provDlg .pv-hoje { font-size:11.5px; opacity:.5; margin:6px 0 14px; font-style:italic; }
   #provDlg .pv-foot { border-top:1px solid rgba(255,255,255,.08); padding-top:8px; margin-top:8px; display:flex; align-items:center; gap:10px; }
   #provDlg .pv-ct { margin-bottom:4px; } #provDlg .pv-ck { white-space:nowrap; margin-right:6px; } #provDlg .pv-in { padding:2px 4px; }
-  #provDlg .pv-i { display:inline-block; margin-left:5px; opacity:.55; cursor:help; font-size:12px; }
+  #provDlg .pv-i { display:inline-block; margin-left:5px; opacity:.55; cursor:default; font-size:12px; }
   #provDlg details.pv-fold > summary { cursor:pointer; font-weight:600; } #provDlg details.pv-fold[open] > summary { margin-bottom:8px; } #provDlg .pv-fb .field { margin:6px 0; }
   #provDlg .pv-f { margin:6px 0; } #provDlg .field.pv-f { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 14px; grid-template-columns:none; } #provDlg .field.pv-f > div:first-child { flex:1 1 240px; font-weight:500; } #provDlg .field.pv-f > :not(:first-child) { max-width:100%; } #provDlg .field.pv-f select { max-width:280px; } #provDlg .pv-f input[type=text] { max-width:320px; } #provDlg .pv-f label.chk { margin-right:10px; white-space:nowrap; } #provDlg .pv-card { overflow:hidden; }
   #provDlg .pv-mc { display:inline-block; padding:2px 8px; border-radius:6px; font-size:12px; opacity:.45; } #provDlg .pv-mc.on { background:#2e7d32; color:#fff; opacity:1; font-weight:700; } #provDlg .pv-mc.fix { opacity:.7; border:1px solid rgba(128,128,128,.4); }
@@ -1145,7 +1147,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 21dez 21h03</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 21dez 21h56</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="prov">⚙ Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -7557,7 +7559,7 @@ function motor_() {
       <div class="pv-wlh"><b class="pv-wlc">${pvE(L.ch)}</b> <b>${pvE(L.name)}</b> <span class="pv-m">${m.length} ativo${m.length === 1 ? '' : 's'}</span></div>
       <div class="pv-wlr"><span class="pv-wll">🎯 Setups</span><div class="pv-seg">${SU.map((x, i) => pvChk(su[i], pvE(x.name), ` data-wsu="${i}" title="${pvE(tfLabel(x.ctx))} · ${pvE(tfLabel(x.zone))} → ${pvE(tfLabel(x.trig))}"`)).join('')}</div><span class="pv-m pv-wlf">${floorOf(su) ? `vigia a partir do ${pvE(tfLabel(floorOf(su)))}` : 'só as tuas linhas'}</span></div>
       <div class="pv-wlr" style="align-items:flex-start"><span class="pv-wll">🧲 ICT <span class="pv-i" title="Procura o padrão sweep → quebra rápida → FVG e avisa uma vez, quando o preço volta ao FVG (a entrada). “Só as minhas linhas”: linhas, diagonais, canais e alertas de preço com ☑ ICT. “Linhas + estrutura (escolhe TF)”: também os topos e fundos da estrutura dos timeframes que escolheres. “Padrão nas velas de”: as velas onde a app vê o sweep, a quebra e o FVG nesses níveis.">ⓘ</span></span><div class="pv-ictw">${rad('pvi' + L.id, [['off', 'Desligado'], ['lines', 'Só as minhas linhas'], ['full', 'Linhas + estrutura (escolhe TF)']], ict)}
-        <div class="pv-ictx pv-ictt"><span class="pv-m" title="quanto mais baixo o timeframe, mais pesa no vigia (só desce aos 15m/5m quando o preço está a menos de 1% de um nível)">padrão nas velas de ⓘ</span>${ICT_PT.map(([k, t]) => pvChk(ictT.includes(k), t, ` data-ipt="${k}"`)).join('')}</div>
+        <div class="pv-ictx pv-ictt"><span class="pv-m" title="Os timeframes onde o vigia procura o padrão (sweep → quebra → FVG). Só usa os que marcares. Quanto mais baixo o timeframe, mais alertas e mais peso no vigia. Os 15m e 5m, se marcados, só são vigiados quando o preço está a menos de 1% de um nível (uma linha tua, um topo/fundo da estrutura ou os extra).">padrão nas velas de ⓘ</span>${ICT_PT.map(([k, t]) => pvChk(ictT.includes(k), t, ` data-ipt="${k}"`)).join('')}</div>
         <div class="pv-ictx pv-icts"><span class="pv-m">níveis: topos/fundos da estrutura de</span>${ICT_ST.map(([k, t]) => pvChk(ictS.includes(k), t, ` data-ist="${k}"`)).join('')}</div>
         <div class="pv-ictx pv-icts"><span class="pv-m" title="o dia e a semana anteriores contam do Diário para baixo; o mês do Semanal para baixo; as killzones só com velas de 1H, 15m ou 5m">e também ⓘ</span>${[['pd', 'máx./mín. do dia anterior'], ['pw', 'da semana anterior'], ['pm', 'do mês anterior'], ['kz', 'killzones']].map(([k, t]) => pvChk(!!ictAu[k], t, ` data-iau="${k}"`)).join('')}</div></div></div>
       <div class="pv-wlr"><span class="pv-wll">📲 Telegram</span><div class="pv-seg pv-tgp">${[['none', 'Nada'], ['setups', 'Setups e linhas'], ['all', 'Tudo']].map(([p, t]) => `<button type="button" class="pv-pre" data-pre="${p}" title="${p === 'none' ? 'Nada vai para o Telegram (na app vês tudo na aba Sinais)' : pvE(tgTip(p))}">${t}</button>`).join('')}<span class="pv-tgnow" title="o que vai agora para o Telegram nesta lista (mudas sinal a sinal em 🔔 Sinais)"></span></div></div>
