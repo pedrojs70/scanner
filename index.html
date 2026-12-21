@@ -1130,7 +1130,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 20dez 22h28</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 21dez 15h56</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="prov">⚙ Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -4797,7 +4797,8 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       if (type === 2) return String(d.getDate());
       return d.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
     } } });
-    candleSeries = chart.addSeries(LWC.CandlestickSeries, { upColor: '#26a69a', downColor: '#ef5350', borderVisible: false, wickUpColor: '#26a69a', wickDownColor: '#ef5350' });
+    candleSeries = chart.addSeries(LWC.CandlestickSeries, { upColor: '#26a69a', downColor: '#ef5350', borderVisible: false, wickUpColor: '#26a69a', wickDownColor: '#ef5350',
+      autoscaleInfoProvider: (orig) => { const r = orig(); try { if (lnFit && r && r.priceRange && lnFit.sym === symbol && lnFit.tf === selectedTf) { r.priceRange.minValue = Math.min(r.priceRange.minValue, lnFit.lo); r.priceRange.maxValue = Math.max(r.priceRange.maxValue, lnFit.hi); } } catch (e) {} return r; } });
     // painel de baixo: RSI(14) com divergências (no lugar do volume)
     ensureRsi(true);
     markersApi = LWC.createSeriesMarkers(candleSeries, []);
@@ -5109,6 +5110,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   function cmpSub() { if (cmpSubd || !chart) return; cmpSubd = true; chart.timeScale().subscribeVisibleLogicalRangeChange(() => { if (!cmpSym() || cmpRaf) return; cmpRaf = requestAnimationFrame(() => { cmpRaf = 0; try { cmpDraw(); } catch (e) {} }); }); }
 
   function renderChart(keepRange) {
+    if (lnFit && (lnFit.sym !== symbol || lnFit.tf !== selectedTf)) lnFit = null;
     if (rp && (symbol !== rp.sym || selectedTf !== rp.tf || editMode)) rpStop();
     try { fix4h(); } catch (e) {}
     const d = data[selectedTf]; chartMsg(d ? '' : null); if (!d) return;
@@ -9459,6 +9461,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
   // abre ativo + timeframe no gráfico sem o fechar; opcional: escolhe a linha e mostra o momento do toque
   // troca instantânea: os favoritos já têm as velas e a estrutura calculadas em fundo — o gráfico mostra-as logo e depois atualiza
   function stashSeed(s) { try { const f = favData[s]; if (!s || s === symbol || !f || !f.tfs || !Object.keys(f.tfs).length) return; const c = symStash.get(s); if (c && Date.now() - c.at < 30 * 60e3) return; const d = {}; for (const id in f.tfs) if (f.tfs[id] && f.tfs[id].candles && f.tfs[id].ext) d[id] = f.tfs[id]; if (Object.keys(d).length) symStash.set(s, { d, at: Date.now() }); } catch (e) {} }
+  let lnFit = null;   // ao abrir uma linha a partir de um alerta: a escala automática inclui essa linha (só neste ativo/timeframe)
   function sideGo(sym, tf, o) {
     o = o || {}; tf = TF_IDS.includes(tf) ? tf : selectedTf;
     if (tf === '4h' || tf === '4hc') { settings.c4On = tf === '4hc'; save('mss_settings4', settings); }
@@ -9474,8 +9477,9 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
             const l = userLines().find((x) => x.id === o.line), cs0 = d.candles, tEnd = Math.max(l.t1 || 0, l.t2 || 0);
             if (!o.t && !l.ext && tEnd && cs0.length && tEnd < cs0[cs0.length - 1].t) o.t = tEnd;
             try { const tN = o.t || cs0[cs0.length - 1].t, v = lnVal(l, tN, 0, cs0), v2 = l.type === 'chan' ? lnVal(l, tN, l.off || 0, cs0) : v, px = cs0[cs0.length - 1].c;
-              if (v > 0 && px > 0) { const lo = Math.min(v, v2, px), hi = Math.max(v, v2, px), vr = candleSeries.priceScale().getVisibleRange ? candleSeries.priceScale().getVisibleRange() : null;
-                if (!vr || lo < vr.from || hi > vr.to) candleSeries.priceScale().setVisibleRange({ from: lo * 0.97, to: hi * 1.03 }); } } catch (e) {} }
+              // em vez de fixar a escala à mão (na escala logarítmica e com preços muito pequenos, como nos rácios, deixava o gráfico vazio),
+              // pede à escala automática para incluir também a linha; vale só para este ativo e timeframe
+              if (v > 0 && px > 0) { lnFit = { sym, tf: selectedTf, lo: Math.min(v, v2), hi: Math.max(v, v2) }; candleSeries.priceScale().applyOptions({ autoScale: true }); } } catch (e) {} }
           if (o.t) { const cs = d.candles; let i = cs.findIndex((c) => c.t + (TF_MS0[selectedTf] || 0) > o.t); if (i < 0) i = cs.length - 1; chart.timeScale().setVisibleRange({ from: cs[Math.max(0, i - 60)].tt, to: cs[Math.min(cs.length - 1, i + 25)].tt }); }
           renderChart(true);
         } catch (e) {} }, 350);
