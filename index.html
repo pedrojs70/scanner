@@ -910,7 +910,11 @@
   body.mob #mobMoreBtn { font-size:20px; font-weight:700; padding:2px 14px; margin-left:6px; }   /* o menu ☰ das páginas não existe no telemóvel */
   body.mob2 #npMob { display:block !important; width:340px; right:auto; border-right:1px solid var(--np-ln, #8884); z-index:95; }
   body.mob2 .chartbox.max { left:340px !important; right:0 !important; width:calc(100vw - 340px) !important; max-width:calc(100vw - 340px) !important; }
-  body.mob, html:has(body.mob) { overflow-x:hidden; } body.mob .chartbox.max { overflow:hidden; } body.mob .chartbox.max .chartbar { min-width:0; max-width:100%; flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; } body.mob .chartbox.max .chartbar > * { flex:0 0 auto; }
+  body.mob, html:has(body.mob) { overflow-x:hidden; } body.mob .chartbox.max, body.mob[data-np="1"] #npSlot .chartbox.max { overflow:hidden; display:flex !important; flex-direction:column; height:100dvh; }
+  body.mob .chartbox.max #chart { flex:1 1 0 !important; min-height:0 !important; height:auto !important; overflow:hidden; touch-action:none; }
+  /* telemóvel: a página por trás do gráfico/lista não se mexe (arrastar a escala de preços já não faz deslizar o resto da app) */
+  html:has(body.mob), body.mob { overflow:hidden !important; overscroll-behavior:none; height:100%; }
+  body.mob .chartbox.max .chartbar { min-width:0; max-width:100%; flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; } body.mob .chartbox.max .chartbar > * { flex:0 0 auto; }
   body.mob2 #npCenter > *:not(#npMob):not(#npAsset) { display:none !important; }
   #npSetups td.su-ema, #npSetups th.su-ema { width:1%; white-space:nowrap; text-align:center; } #npSetups td.su-w { min-width:220px; max-width:320px; width:300px; white-space:normal !important; line-height:1.35; }
   .belltbl tr.bgo { cursor:pointer; } .belltbl tr.bgo:hover td { background:color-mix(in srgb, var(--np-ink, #888) 6%, transparent); }
@@ -1184,7 +1188,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 22dez 23h12</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 22dez 23h38</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="prov">⚙ Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
