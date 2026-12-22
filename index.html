@@ -902,11 +902,17 @@
   body.mob .mb-nav { display:flex; border-top:1px solid var(--np-ln, #8884); background:var(--np-bg, #fff); padding-bottom:env(safe-area-inset-bottom); }
   body.mob .mb-nav button { flex:1; border:0; background:transparent; color:inherit; padding:12px 6px; font-size:16px; font-weight:600; opacity:.6; } body.mob .mb-nav button.on { opacity:1; box-shadow:inset 0 3px 0 var(--np-accent, #2962ff); }
   /* Fold aberto: lista à esquerda (sempre visível) e gráfico à direita */
-  body.mob #pgMenuBtn { display:none !important; }   /* o menu ☰ das páginas não existe no telemóvel */
+  body.mob #pgMenuBtn { display:none !important; }
+  #mobMore { display:none; } body.mob #mobMore { display:block; position:fixed; left:0; right:0; bottom:0; z-index:120; max-height:70vh; overflow-y:auto; background:var(--np-bg, #fff); border-top:1px solid var(--np-ln, #8884); border-radius:14px 14px 0 0; box-shadow:0 -8px 30px rgba(0,0,0,.35); transform:translateY(110%); transition:transform .18s ease; padding:6px 10px calc(14px + env(safe-area-inset-bottom)); }
+  body.mob #mobMore.open { transform:none; } body.mob #mobMore .mm-h { display:flex; align-items:center; justify-content:space-between; padding:6px 2px 10px; font-size:16px; } body.mob #mobMore .mm-x { border:0; background:transparent; color:inherit; font-size:20px; padding:4px 8px; }
+  body.mob #mobMore .mm-g { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:8px; } body.mob #mobMore .mm-g > * { display:flex !important; align-items:center; justify-content:flex-start; width:100%; min-height:42px; font-size:15px; margin:0 !important; order:0 !important; }
+  body.mob #mobMore .mm-g > [style*="display: none"] { display:none !important; }
+  body.mob #mobMoreBtn { font-size:20px; font-weight:700; padding:2px 14px; margin-left:6px; }   /* o menu ☰ das páginas não existe no telemóvel */
   body.mob2 #npMob { display:block !important; width:340px; right:auto; border-right:1px solid var(--np-ln, #8884); z-index:95; }
   body.mob2 .chartbox.max { left:340px !important; right:0 !important; width:calc(100vw - 340px) !important; max-width:calc(100vw - 340px) !important; }
   body.mob, html:has(body.mob) { overflow-x:hidden; } body.mob .chartbox.max { overflow:hidden; } body.mob .chartbox.max .chartbar { min-width:0; max-width:100%; flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; } body.mob .chartbox.max .chartbar > * { flex:0 0 auto; }
   body.mob2 #npCenter > *:not(#npMob):not(#npAsset) { display:none !important; }
+  #npSetups td.su-ema, #npSetups th.su-ema { width:1%; white-space:nowrap; text-align:center; } #npSetups td.su-w { min-width:220px; max-width:320px; width:300px; white-space:normal !important; line-height:1.35; }
   .belltbl tr.bgo { cursor:pointer; } .belltbl tr.bgo:hover td { background:color-mix(in srgb, var(--np-ink, #888) 6%, transparent); }
   .revtbl td.cL { background:rgba(38,166,154,0.22) !important; } .revtbl td.cS { background:rgba(239,83,80,0.22) !important; } .rv-px { font-size:15px; font-weight:600; } .rv-tf { font-size:11px; font-weight:600; opacity:.85; margin-bottom:2px; }
   .revbar { display:flex; align-items:flex-start; gap:12px; flex-wrap:wrap; justify-content:space-between; }
@@ -1178,7 +1184,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 22dez 20h30</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 22dez 23h12</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="prov">⚙ Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -6044,13 +6050,15 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     setLines(userLines().concat(l)); lineSel = l.id; setLineMode(null); lineSel = l.id; lineHintUi();
   }
   // selecionar / arrastar pegas / mover linhas desenhadas
+  // dedo/caneta: a zona que apanha uma linha ou desenho fica 2,5× maior (com o rato fica igual) — o browser diz em cada toque se é rato, dedo ou caneta
+  let HK = 1; document.addEventListener('pointerdown', (e) => { HK = e.pointerType === 'mouse' ? 1 : 2.5; }, true);
   function lineHit(x, y) {
     if (!linesOn()) return null;
     const ls = userLines().filter(lnHere);
     for (const l of ls.slice().reverse()) {
       const G = lineGeom(l);
-      if (lineSel === l.id) { for (const [k, h] of [['p1', G.h1], ['p2', G.h2], ['off', G.h3], ['o1', G.h4], ['o2', G.h5], ['m0', G.h6]]) if (h && h[0] != null && Math.hypot(h[0] - x, h[1] - y) < 11) return { l, part: k }; }
-      for (const s of G.segs) { if (s.some((v) => v == null)) continue; const [x1, y1, x2, y2] = s; if (x < Math.min(x1, x2) - 4 || x > Math.max(x1, x2) + 4) continue; const yy = y1 + (y2 - y1) * (x - x1) / ((x2 - x1) || 1); if (Math.abs(yy - y) < 7) return { l, part: 'move' }; }
+      if (lineSel === l.id) { for (const [k, h] of [['p1', G.h1], ['p2', G.h2], ['off', G.h3], ['o1', G.h4], ['o2', G.h5], ['m0', G.h6]]) if (h && h[0] != null && Math.hypot(h[0] - x, h[1] - y) < 11 * HK) return { l, part: k }; }
+      for (const s of G.segs) { if (s.some((v) => v == null)) continue; const [x1, y1, x2, y2] = s; if (x < Math.min(x1, x2) - 4 * HK || x > Math.max(x1, x2) + 4 * HK) continue; const yy = y1 + (y2 - y1) * (x - x1) / ((x2 - x1) || 1); if (Math.abs(yy - y) < 7 * HK) return { l, part: 'move' }; }
     }
     return null;
   }
@@ -6215,15 +6223,15 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     for (const d of userDraws().filter(dHere).filter(drawOn).slice().reverse()) {
       if (d.hid && dvAll() !== 2) { const a = hidAnchor(d, (t) => xOfLg(idxOfT(t)), (p) => candleSeries.priceToCoordinate(p)); if (a && x >= a[0] - 4 && x <= a[0] + 18 && Math.abs(y - a[1]) <= 11) return { d, part: 'show' }; continue; }
       if (d.type === 'arrow') { const xx = X(d.t1), yy = Y(d.p1); if (xx == null || yy == null) continue; const [tx, ty] = arwTail(d.dir, xx, yy); if (x >= Math.min(xx, tx) - 8 && x <= Math.max(xx, tx) + 8 && y >= Math.min(yy, ty) - 8 && y <= Math.max(yy, ty) + 8) return { d, part: 'move' }; }
-      else if (d.type === 'vline') { const xx = X(d.t1); if (xx != null && Math.abs(xx - x) < 6) return { d, part: 'move' }; }
+      else if (d.type === 'vline') { const xx = X(d.t1); if (xx != null && Math.abs(xx - x) < 6 * HK) return { d, part: 'move' }; }
       else if (d.type === 'text') { const xx = X(d.t1), yy = Y(d.p1); if (xx != null && yy != null && x >= xx - 4 && x <= xx + 8 * (d.txt || '').length + 8 && y >= yy - 16 && y <= yy + 5) return { d, part: 'move' }; }
-      else if (d.type === 'pen') { const P = (d.pts || []).map((q) => [X(q[0]), Y(q[1])]); for (let k = 1; k < P.length; k++) { const [a, b] = [P[k - 1], P[k]]; if (a.concat(b).some((v) => v == null)) continue; const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, u = Math.max(0, Math.min(1, ((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / (L * L))); if (Math.hypot(a[0] + u * (b[0] - a[0]) - x, a[1] + u * (b[1] - a[1]) - y) < 6) return { d, part: 'move' }; } }
+      else if (d.type === 'pen') { const P = (d.pts || []).map((q) => [X(q[0]), Y(q[1])]); for (let k = 1; k < P.length; k++) { const [a, b] = [P[k - 1], P[k]]; if (a.concat(b).some((v) => v == null)) continue; const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, u = Math.max(0, Math.min(1, ((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / (L * L))); if (Math.hypot(a[0] + u * (b[0] - a[0]) - x, a[1] + u * (b[1] - a[1]) - y) < 6 * HK) return { d, part: 'move' }; } }
       else if (d.type === 'box') { const x1 = X(d.t1), x2 = X(d.t2), y1 = Y(d.p1), y2 = Y(d.p2); if ([x1, x2, y1, y2].some((v) => v == null)) continue;
-        if (drawSel === d.id) { if (Math.hypot(x1 - x, y1 - y) < 10) return { d, part: 'p1' }; if (Math.hypot(x2 - x, y2 - y) < 10) return { d, part: 'p2' }; }
+        if (drawSel === d.id) { if (Math.hypot(x1 - x, y1 - y) < 10 * HK) return { d, part: 'p1' }; if (Math.hypot(x2 - x, y2 - y) < 10 * HK) return { d, part: 'p2' }; }
         const xa = Math.min(x1, x2) - 3, xb = Math.max(x1, x2) + 3, ya = Math.min(y1, y2) - 3, yb = Math.max(y1, y2) + 3; if (x >= xa && x <= xb && y >= ya && y <= yb) return { d, part: 'move' }; }
       else if (d.type === 'fib') { const x1 = X(d.t1), x2 = X(d.t2), y1 = Y(d.p1), y2 = Y(d.p2); if ([x1, x2, y1, y2].some((v) => v == null)) continue;
-        if (drawSel === d.id) { if (Math.hypot(x1 - x, y1 - y) < 10) return { d, part: 'p1' }; if (Math.hypot(x2 - x, y2 - y) < 10) return { d, part: 'p2' }; }
-        if (x >= Math.min(x1, x2) - 4 && x <= Math.max(x1, x2) + 4) { for (const [lv] of fibTpl(d.tpl).lv.concat([[0], [1]])) { const yy = Y(fibAt(d, lv)); if (yy != null && Math.abs(yy - y) < 5) return { d, part: 'move' }; } } }
+        if (drawSel === d.id) { if (Math.hypot(x1 - x, y1 - y) < 10 * HK) return { d, part: 'p1' }; if (Math.hypot(x2 - x, y2 - y) < 10 * HK) return { d, part: 'p2' }; }
+        if (x >= Math.min(x1, x2) - 4 && x <= Math.max(x1, x2) + 4) { for (const [lv] of fibTpl(d.tpl).lv.concat([[0], [1]])) { const yy = Y(fibAt(d, lv)); if (yy != null && Math.abs(yy - y) < 5 * HK) return { d, part: 'move' }; } } }
     }
     return null;
   }
@@ -8746,7 +8754,7 @@ ${AI_DAY_FORMAT}`;
   const emaDot = (dm) => { const e = emaD(dm); return e ? `<span class="np-dot ${e.up ? 'g' : 'r'}" title="Diário: EMA 8 ${e.up ? 'acima' : 'abaixo'} da EMA 21 (${fmt(e.e8)} / ${fmt(e.e21)}) — cruzou há ${e.ago} vela${e.ago === 1 ? '' : 's'}">●</span>` : '<span class="mu">—</span>'; };
   const REV_TFS = ['1h', '4h', '1d', '1w', '1M'], REV_UP = { '1h': '4h', '4h': '1d', '1d': '1w', '1w': '1M', '1M': '3M' };
   const REV_COLS = [['fib', 'Fib', 'Fibonacci da perna atual deste timeframe. Em cima: a entrada ótima [61,8–65%]; em baixo: o preço dos 78,6%. Fundo verde/vermelho quando a correção está entre 61,8% e 78,6%'], ['star', '⭐', 'Um alvo Fibonacci do timeframe de baixo cai na zona'], ['fvg', 'FVG', 'FVG por preencher dentro da zona (entre os 50% e a origem da perna) — só a parte que falta preencher; um FVG preenchido a 75% ou mais já não conta. Em baixo: o timeframe, a data e a distância'],
-    ['sma', 'SMA 200', 'Preço a menos de 2% da SMA 200 deste timeframe'], ['sw', '💧 Sweep', 'Liquidez varrida (sombra além de um topo/fundo e fecho de volta) nas últimas 6 velas, aqui ou no timeframe de baixo'], ['div', 'Diverg.', 'Divergência RSI ativa neste timeframe: 🟢 de alta (positiva) · 🔴 de baixa (negativa). Conta para o score só quando é a favor da reversão'], ['ln', 'Linha', 'A tua linha ou canal mais perto (de qualquer timeframe). Aparece até 15/10/5/3/2% do preço (Mensal/Semanal/Diário/4H/1H) e conta como confluência — fundo verde/vermelho — até 5/4/3/2/1%'],
+    ['sma', 'SMA 200', 'Preço a menos de 2% da SMA 200 deste timeframe — só do Diário para cima (D = Diário · S = Semanal · M = Mensal); no 1H e no 4H não conta'], ['sw', '💧 Sweep', 'Liquidez varrida (sombra além de um topo/fundo e fecho de volta) nas últimas 6 velas, aqui ou no timeframe de baixo'], ['div', 'Diverg.', 'Divergência RSI ativa neste timeframe: 🟢 de alta (positiva) · 🔴 de baixa (negativa). Conta para o score só quando é a favor da reversão'], ['ln', 'Linha', 'A tua linha ou canal mais perto (de qualquer timeframe). Aparece até 15/10/5/3/2% do preço (Mensal/Semanal/Diário/4H/1H) e conta como confluência — fundo verde/vermelho — até 5/4/3/2/1%'],
     ['ctx', 'Contexto', 'O timeframe acima: em sintonia, ambos em desconto/prémio (vai no mesmo sentido e também está em zona — reforça; fundo verde/vermelho) · em sintonia, fora do desconto/prémio (vai no mesmo sentido) · ⚠ contra, com margem (vai ao contrário mas ainda longe da zona dele) · ⛔ bloqueado (está em zona do lado oposto)']];
   let npRevTf = 'all';
   // força relativa pela regra das zonas: rácios onde o ativo entra, em zona do lado que ajuda (ou já quebrado a favor) = a favor; em zona do lado oposto = contra
@@ -8779,7 +8787,8 @@ ${AI_DAY_FORMAT}`;
           V('inv', F(f.A), D(f.A, price));
         }
         const c = starOf(dm, id); ok.star = !!c; if (c) V('star', `${F(c.lo)}–${F(c.hi)}`, '', `${c.tgt} do ${tfLabel(c.tf)}`);
-        const sm = smaOfTf(d, 200); ok.sma = !!(sm && Math.abs(price - sm) / sm <= 0.02); if (sm) V('sma', F(sm), D(sm, price));
+        // SMA 200: só conta do Diário para cima (no 1H e no 4H é ruído); escreve sempre de que timeframe é
+        const smL = { '1d': 'D', '1w': 'S', '1M': 'M' }[id], sm = smL ? smaOfTf(d, 200) : null; ok.sma = !!(sm && Math.abs(price - sm) / sm <= 0.02); if (sm) V('sma', F(sm), `SMA 200 ${smL} · ${D(sm, price)}`, `SMA 200 do ${tfLabel(id)}`);
         try { const cl = d.closed.map((x) => x.c), m = emaOf(cl, 20).pop(), a = atrOf(d.closed, 10).pop(), last3 = d.closed.slice(-3);
           if (m && a) { const band = dir === 1 ? m - 3 * a : m + 3 * a; ok.kc = dir === 1 ? Math.min(...last3.map((x) => x.l)) <= band : Math.max(...last3.map((x) => x.h)) >= band; V('kc', `${dir === 1 ? '−' : '+'}3ATR ${F(band)}`, D(band, price)); } } catch (e) {}
         try { const v = divergences(d).filter((x) => x.live).pop(); ok.div = !!(v && v.dir === dir); if (v) { V('div', '●', '', `Divergência RSI ${v.dir === 1 ? 'de alta (positiva)' : 'de baixa (negativa)'}: ${v.ra.toFixed(0)} → ${v.rb.toFixed(0)}, há ${d.closed.length - 1 - v.b.i} velas${v.dir === dir ? ' — a favor' : ' — contra este trade'}`); val.div.dot = v.dir === 1 ? 'g' : 'r'; } } catch (e) {}
@@ -9611,7 +9620,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
         return `<div class="sp-it${sideCur === k ? ' cur' : ''}" data-sk="${npEsc(k)}" data-wsym="${npEsc(x.sym)}"><button class="x sp-xr" data-sgd="${npEsc(k)}" title="Apagar este sinal (Delete)">🗑</button><div class="t"><b>${npEsc(nm(x.sym))}</b> ${chgTag(x.sym)} · ${npEsc(lab(x.g))} · ${sigTfL(x.tf, x.sym)}${gOfSym[x.sym].size > 1 ? ` <span class="cnt" title="alertas diferentes válidos neste ativo">${gOfSym[x.sym].size}</span>` : ''}<div class="d">${npEsc(ln[1] || ln[0] || '')}</div><div class="m">${agoTxt(x.at)}${x.tg ? ' · 📲' : ''}</div></div></div>`; }).join('') || '<div class="sp-empty">Nenhum sinal válido agora.</div>';
     }
     sideItems = items;
-    box.innerHTML = `<div class="sp-h"><div class="sp-tabs"><button data-stab="fired" class="${sideTab === 'fired' ? 'on' : ''}">Disparados${nNew ? ` <span class="bellN">${nNew}</span>` : ''}</button><button data-stab="act" class="${sideTab === 'act' ? 'on' : ''}">Ativos <span class="n">${armed0.length}</span></button><button data-stab="sig" class="${sideTab === 'sig' ? 'on' : ''}">Sinais <span class="n">${new Set(sig.map((x) => x.sym)).size}</span></button><button data-stab="lst" class="${sideTab === 'lst' ? 'on' : ''}">Lista</button></div>${sideMob() ? '<button class="sp-x" data-sclose="1" title="Fechar o painel">✕</button>' : ''}</div>
+    box.innerHTML = `<div class="sp-h"><div class="sp-tabs"><button data-stab="fired" class="${sideTab === 'fired' ? 'on' : ''}">Disparados${nNew ? ` <span class="bellN">${nNew}</span>` : ''}</button><button data-stab="act" class="${sideTab === 'act' ? 'on' : ''}" title="Os alertas ligados que ainda não dispararam">Em vigia <span class="n">${armed0.length}</span></button><button data-stab="sig" class="${sideTab === 'sig' ? 'on' : ''}">Sinais <span class="n">${new Set(sig.map((x) => x.sym)).size}</span></button><button data-stab="lst" class="${sideTab === 'lst' ? 'on' : ''}">Lista</button></div>${sideMob() ? '<button class="sp-x" data-sclose="1" title="Fechar o painel">✕</button>' : ''}</div>
       ${tools ? `<div class="sp-tools">${tools}</div>` : ''}${sideSel.size > 1 ? `<div class="sp-tools sp-selbar"><b>${sideSel.size} escolhidos</b><span style="flex:1"></span><button data-sdsel="1">🗑 apagar (Delete)</button></div>` : ''}${spHead}<div class="sp-list">${rows}</div><div class="sp-foot">↑ ↓ passa ao anterior / seguinte · Cmd/Ctrl ou Shift + clique escolhe vários · Delete apaga</div>`;
     box.querySelectorAll('[data-sflag]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); flagFlt = flagFlt === b.dataset.sflag ? '' : b.dataset.sflag; sideRender(); try { npRender(); } catch (er) {} }));
     box.querySelectorAll('[data-stab]').forEach((b) => b.addEventListener('click', () => { sideTab = b.dataset.stab; settings.sideTab = sideTab; save('mss_settings4', settings); sideRender(); }));
@@ -10253,6 +10262,18 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
       const mv = (ev) => { const over = document.elementFromPoint(ev.clientX, ev.clientY); const t = over && over.closest('.mb-r'); if (t && t !== row && t.parentElement === list) { const r = t.getBoundingClientRect(); list.insertBefore(row, ev.clientY < r.top + r.height / 2 ? t : t.nextSibling); } };
       const up = () => { h.removeEventListener('pointermove', mv); row.classList.remove('drag'); const L = curLObj(); if (L) { lsSetOrder(L, [...list.querySelectorAll('.mb-r')].map((x) => x.dataset.mbs)); save('mss_settings4', settings); } };
       h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up, { once: true }); h.addEventListener('pointercancel', up, { once: true }); }));
+  }
+  // telemóvel: os botões do gráfico vão para uma folha que abre com "⋯" (os mesmos botões, com o mesmo estado ligado/desligado)
+  const MOB_MORE = ['emaBtn', 'smaBtn', 'kcBtn', 'vwBtn', 'pocDBtn', 'pocWBtn', 'obBtn', 'gapBtn', 'rngBtn', 'fibBtn', 'oscBtn', 'vrvpBtn', 'ictBtn', 'kzBtn', 'lineBtn', 'stBtn', 'rpBtn', 'cmpBtn', 'posChart', 'editBtn', 'undoBtn', 'redoBtn', 'mcBtn'];
+  function mobMoreInit() {
+    if (!MOB || $('#mobMoreBtn')) return; const box = $('.chartbox'), tf = $('#tfbar'); if (!box || !tf) return;
+    const sh = document.createElement('div'); sh.id = 'mobMore'; sh.innerHTML = '<div class="mm-h"><b>Gráfico</b><button type="button" class="mm-x">✕</button></div><div class="mm-g"></div>'; box.appendChild(sh);
+    const g = sh.querySelector('.mm-g'); MOB_MORE.forEach((id) => { const el = document.getElementById(id); if (el) { el.style.marginLeft = '0'; g.appendChild(el); } });
+    const b = document.createElement('button'); b.type = 'button'; b.id = 'mobMoreBtn'; b.className = 'lyr'; b.textContent = '⋯'; b.title = 'Todos os botões do gráfico'; tf.after(b);
+    b.addEventListener('click', (e) => { e.stopPropagation(); sh.classList.toggle('open'); });
+    sh.querySelector('.mm-x').addEventListener('click', () => sh.classList.remove('open'));
+    // fecha ao tocar no gráfico; os botões que abrem menus (RSI ▾, VRVP…) deixam a folha aberta
+    document.addEventListener('pointerdown', (e) => { if (sh.classList.contains('open') && !sh.contains(e.target) && e.target !== b && !(e.target.closest && e.target.closest('#oscMenu, .np-wmenu, #rpBar'))) sh.classList.remove('open'); }, true);
   }
   window.addEventListener('resize', () => { if (!MOB) return; const was = document.body.classList.contains('mob2'); mobClasses(); if (was !== mob2()) { if (npView === 'mob' || npView === 'asset') mobRender(); try { renderChart(true); } catch (e) {} } });
   // ---------- ₿ ON-CHAIN: o ciclo do BTC, quem vende, quem compra e a alavancagem — cada gráfico com a sua leitura e, no fim, a leitura de conjunto ----------
@@ -11736,8 +11757,8 @@ REGRAS: diz sempre de que timeframe falas e se é a tendência principal ou o mo
         <td title="FVG na perna do ${L(st.zone)} que fez estrutura">${fvgSeqCell(dm[st.zone], st.zone)}${(() => { const fs = FB.fvgSetup(dm, st, settings); return fs && fs.disc ? `<div class="small">FVG de ${x.dir === 1 ? 'desconto' : 'prémio'} ${fmt(fs.disc.f.bot)}–${fmt(fs.disc.f.top)} ${fs.disc.touched ? '· tocado' : ''}</div>` : ''; })()}</td>
         <td style="text-align:left"><span class="cz nt hit">${L(st.trig)} ${arC(x.dir)} ${npEsc(brk)}</span><div class="mu" style="font-size:11px">${suAgoTxt(r.ago, st.trig)}</div></td>
         <td style="text-align:left">${PRONTO}${x.rsv.mode === 'counter' ? ` <span class="ev wn">⚠ contra o ${L(x.rsv.ctx)}</span>` : ''}<div style="margin-top:4px">${`<span class="ev ${fvg ? 'ok' : 'miss'}">${fvg ? '✔' : '✘'} FVG na quebra</span>`}${x.sweep ? ' <span class="ev ok">💧 sweep antes</span>' : ''}${x.star ? ` <span class="ev ok wrap">${npEsc(/⭐/.test(x.star.txt || '') ? x.star.txt : '⭐ ' + (x.star.txt || 'zona de reversão'))}</span>` : ''}</div></td>
-        <td>${emaDot(dm)}</td>
-        <td style="text-align:left;font-size:12.5px">${earnB(r.s, 30) ? earnB(r.s, 30) + '<br>' : ''}${suWords({ rsv: x.rsv, st, dir: x.dir, z: x.z, zoneOk: true, trigOk: true, ready: true }, dm)}</td>
+        <td class="su-ema">${emaDot(dm)}</td>
+        <td class="su-w" style="text-align:left;font-size:12.5px">${earnB(r.s, 30) ? earnB(r.s, 30) + '<br>' : ''}${suWords({ rsv: x.rsv, st, dir: x.dir, z: x.z, zoneOk: true, trigOk: true, ready: true }, dm)}</td>
         <td class="ctxcol${ctxBg(x.rsv, dm, x.dir)}" style="text-align:left">${ctxCellC(x.rsv, dm, x.dir)}</td>
         </tr>`; };
     const CK = { 'k-ok': 1, '': 2, 'k-warn': 3, 'k-stop': 4 }, SUO = (settings.setups || []).map((x) => x.name);
@@ -11748,7 +11769,7 @@ REGRAS: diz sempre de que timeframe falas e se é a tendência principal ou o mo
       ctx: (r) => { const c = ctxInfo(r.x.rsv, (favData[r.s] || {}).tfs || {}, r.x.dir); return c.k === 'k-ok' && c.both ? 0 : CK[c.k] != null ? CK[c.k] : 2; } };
     SRT_R.su = npRenderSetups0;
     const H_ = (c, t, tip, st) => thS('su', c, `<th${st ? ' style="text-align:left"' : ''} title="${tip}${SRT_TIP}">${t}</th>`);
-    const head = `<tr>${H_('nm', 'Ativo', 'Ordem alfabética')}${H_('su', 'Setup', 'Pela ordem dos setups (Longo prazo, Swing…)', 1)}${H_('dir', 'Sentido', 'Long primeiro')}${H_('rs', 'Força rel.', 'Força relativa (1–99) contra o mercado do ativo: 99 = o mais forte dos teus ativos. Fundo verde num Long com nota ≥ 70, vermelho num Short com nota ≤ 30. Ordenar: os mais a favor do trade primeiro')}${H_('zona', 'TF do Setup', 'A tendência principal do TF do Setup e a correção. Os mais perto da zona ótima (61,8–65%) primeiro')}${H_('fvg', 'FVG perna', 'FVG na perna do timeframe da zona que fez estrutura: verde (subida) · vermelho (descida). Ordenar: FVG de desconto/prémio tocado primeiro, depois aberto')}${H_('brk', 'Quebra TF de Entrada', 'A quebra (movimento recente) no TF de Entrada. A mais recente primeiro', 1)}${H_('est', 'Estado · extras', 'Mais extras a favor primeiro (FVG na quebra, sweep, ⭐)', 1)}${H_('ema', 'EMA D 8/21', 'EMA 8/21 do Diário (só informativo): 🟢 EMA 8 acima da 21 · 🔴 abaixo. Ordenar: a favor do sentido primeiro')}<th style="text-align:left">Em palavras</th>${H_('ctx', 'TF de Contexto', 'Em sintonia (e também em desconto/prémio) primeiro, depois neutro, contra, bloqueado', 1)}</tr>`;
+    const head = `<tr>${H_('nm', 'Ativo', 'Ordem alfabética')}${H_('su', 'Setup', 'Pela ordem dos setups (Longo prazo, Swing…)', 1)}${H_('dir', 'Sentido', 'Long primeiro')}${H_('rs', 'Força rel.', 'Força relativa (1–99) contra o mercado do ativo: 99 = o mais forte dos teus ativos. Fundo verde num Long com nota ≥ 70, vermelho num Short com nota ≤ 30. Ordenar: os mais a favor do trade primeiro')}${H_('zona', 'TF do Setup', 'A tendência principal do TF do Setup e a correção. Os mais perto da zona ótima (61,8–65%) primeiro')}${H_('fvg', 'FVG perna', 'FVG na perna do timeframe da zona que fez estrutura: verde (subida) · vermelho (descida). Ordenar: FVG de desconto/prémio tocado primeiro, depois aberto')}${H_('brk', 'Quebra TF de Entrada', 'A quebra (movimento recente) no TF de Entrada. A mais recente primeiro', 1)}${H_('est', 'Estado · extras', 'Mais extras a favor primeiro (FVG na quebra, sweep, ⭐)', 1)}${H_('ema', 'EMA D', 'EMA 8/21 do Diário (só informativo): 🟢 EMA 8 acima da 21 · 🔴 abaixo. Ordenar: a favor do sentido primeiro')}<th class="su-w" style="text-align:left">Em palavras</th>${H_('ctx', 'TF de Contexto', 'Em sintonia (e também em desconto/prémio) primeiro, depois neutro, contra, bloqueado', 1)}</tr>`;
     const wl = wait.slice(0, 12).map((r) => { const dm = (favData[r.s] || {}).tfs || {}, fz = fsOf(r); return `<li><a href="#" data-open="${r.s}"><b>${npEsc(nm(r.s))}</b></a> · ${npEsc(r.st0.name)} ${sideC(r.x.dir)}${fz && fz.react && fz.react.valid ? ' <span class="ev">⚡ Pronto pela reação</span>' : ''} — ${zoneC(r.x.st.zone, r.x.z, true)}${zoneHistNote(dm, r.x.st.zone === '4h' && dm['4hc'] ? '4hc' : r.x.st.zone)} ${npEsc(r.b.txt)} <span class="ctxn small ${ctxInfo(r.x.rsv, dm, r.x.dir).k}">· ${ctxInfo(r.x.rsv, dm, r.x.dir).txt}</span></li>`; }).join('');
     box.innerHTML = `<div class="bhead"><div><h2>Setups prontos · ${ready0.length}${dbl.length ? ` <span class="mu" style="font-size:.6em">(🔥 ${dbl.length} com FVG em sintonia)</span>` : ''}</h2>${staleNote()}</div></div>
       ${npOnlyBar() || npFQBox('npSuQ', 'Procurar (ex.: ouro, GC=F)…')}
@@ -12529,7 +12550,7 @@ Usa só os números destes dados.`;
     document.body.dataset.npdark = settings.npTheme === 'dark' ? '1' : '';
     npView = 'feed'; document.body.dataset.npv = 'feed';
     $('#npDate').textContent = new Date().toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).replace(/^./, (c) => c.toUpperCase());
-    if (MOB) { applyTheme(); if (+settings.dvAll === 1) settings.dvAll = 0; settings.linesOn = true; npShowMob('list'); try { history.replaceState({ v: 'mob' }, ''); } catch (e) {} clearInterval(npEnter.st); npEnter.st = setInterval(npSyncStatus, 2000); if (mob2()) setTimeout(() => { const s0 = mobSyms()[0]; if (s0 && !($('.chartbox') || { classList: { contains: () => 0 } }).classList.contains('max')) mobGo(s0); }, 900); return; }
+    if (MOB) { applyTheme(); if (+settings.dvAll === 1) settings.dvAll = 0; settings.linesOn = true; mobMoreInit(); npShowMob('list'); try { history.replaceState({ v: 'mob' }, ''); } catch (e) {} clearInterval(npEnter.st); npEnter.st = setInterval(npSyncStatus, 2000); if (mob2()) setTimeout(() => { const s0 = mobSyms()[0]; if (s0 && !($('.chartbox') || { classList: { contains: () => 0 } }).classList.contains('max')) mobGo(s0); }, 900); return; }
     applyTheme(); npRender(); npLoadFeed(); scanFavs(false);
     clearInterval(npTimer); npTimer = setInterval(() => { npLoadFeed(); npRender(); }, 60e3);
     clearInterval(npEnter.st); npEnter.st = setInterval(npSyncStatus, 2000);
