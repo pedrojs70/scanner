@@ -876,6 +876,36 @@
   .rsb.big { font-size:15px; min-width:34px; padding:3px 8px; } .rsb.rs-hi { background:#2e7d32; color:#fff; } .rsb.rs-up { background:#2e7d3233; color:#2e7d32; } .rsb.rs-lo { background:#c62828; color:#fff; } .rsb.rs-dn { background:#c6282833; color:#c62828; }
   body[data-npdark="1"] .rsb.rs-up { color:#66bb6a; } body[data-npdark="1"] .rsb.rs-dn { color:#ef5350; }
   #npVw .rs-test { margin-top:8px; padding:8px 10px; border:1px solid var(--np-line, #8884); border-radius:8px; } #npVw [data-rstest] { background:none; border:none; padding:4px 0; cursor:pointer; color:inherit; font-weight:600; text-decoration:underline; }
+
+  /* ---------- 📱 modo telemóvel ---------- */
+  body:not([data-npv="mob"]) #npMob { display:none; }
+  body.mob .np-top, body.mob #npHome, body.mob .np-bar, body.mob #npTabs, body.mob #npStrip, body.mob #npRail, body.mob #npFocus, body.mob #npAssetHead, body.mob #npOnlySlot { display:none !important; }
+  body.mob #np { max-width:none !important; padding:0 !important; margin:0 !important; } body.mob .np-cols { display:block !important; margin:0 !important; } body.mob #npCenter { padding:0 !important; margin:0 !important; max-width:none !important; }
+  body.mob #npMob { position:fixed; inset:0; z-index:30; background:var(--np-bg, #fff); }
+  body.mob #npMob .mb-wrap { display:flex; flex-direction:column; height:100%; }
+  body.mob #npMob .mb-scroll { flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding-bottom:8px; }
+  body.mob .mb-chips { display:flex; gap:6px; overflow-x:auto; padding:10px 10px 6px; position:sticky; top:0; background:var(--np-bg, #fff); z-index:2; scrollbar-width:none; }
+  body.mob .mb-chips button { flex:0 0 auto; border:1px solid var(--np-ln, #8884); background:transparent; color:inherit; border-radius:18px; padding:7px 14px; font-size:15px; font-weight:600; }
+  body.mob .mb-chips button.on { background:var(--np-ink, #111); color:var(--np-bg, #fff); border-color:transparent; }
+  body.mob .mb-tools { display:flex; flex-wrap:wrap; gap:6px; padding:0 10px 6px; justify-content:flex-end; }
+  body.mob .mb-tools .mb-ed { border:1px solid var(--np-ln, #8884); background:transparent; color:inherit; border-radius:8px; padding:5px 10px; font-size:13px; } body.mob .mb-tools .mb-ed.on { background:#2e7d32; color:#fff; }
+  body.mob .mb-add { flex:1 1 100%; display:flex; gap:6px; } body.mob .mb-add input { flex:1; font-size:16px; padding:9px 10px; border-radius:8px; border:1px solid var(--np-ln, #8884); background:transparent; color:inherit; } body.mob .mb-add button { font-size:18px; padding:0 14px; border-radius:8px; border:1px solid var(--np-ln, #8884); background:transparent; color:inherit; }
+  body.mob .mb-sug { flex:1 1 100%; display:flex; flex-direction:column; } body.mob .mb-sug button { text-align:left; padding:10px; border:0; border-bottom:1px solid var(--np-ln, #8883); background:transparent; color:inherit; font-size:14px; }
+  body.mob .mb-r { display:flex; align-items:center; gap:10px; padding:11px 12px; border-bottom:1px solid var(--np-ln, #8883); cursor:pointer; user-select:none; }
+  body.mob .mb-r.cur { background:#2962ff22; } body.mob .mb-r.drag { opacity:.6; background:#2962ff22; }
+  body.mob .mb-n { flex:1; min-width:0; } body.mob .mb-n b { display:block; font-size:17px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } body.mob .mb-n span { font-size:12.5px; opacity:.6; }
+  body.mob .mb-p { text-align:right; white-space:nowrap; } body.mob .mb-p b { display:block; font-size:17px; font-variant-numeric:tabular-nums; } body.mob .mb-p span { font-size:13.5px; font-variant-numeric:tabular-nums; } body.mob .mb-p em { display:block; font-style:normal; font-size:12px; opacity:.75; }
+  body.mob .mb-p .up, body.mob .mb-al .up { color:#26a69a; } body.mob .mb-p .dn, body.mob .mb-al .dn { color:#ef5350; }
+  body.mob .mb-h { font-size:22px; opacity:.6; padding:0 4px; touch-action:none; cursor:grab; } body.mob .mb-del { border:0; background:transparent; font-size:18px; padding:4px 6px; }
+  body.mob .mb-al { padding:11px 12px; border-bottom:1px solid var(--np-ln, #8883); font-size:14.5px; line-height:1.35; cursor:pointer; } body.mob .mb-al.new { background:#f5c51822; } body.mob .mb-al .mu, body.mob .mb-al .mu { opacity:.6; }
+  body.mob .mb-empty { padding:24px 14px; opacity:.6; text-align:center; }
+  body.mob .mb-nav { display:flex; border-top:1px solid var(--np-ln, #8884); background:var(--np-bg, #fff); padding-bottom:env(safe-area-inset-bottom); }
+  body.mob .mb-nav button { flex:1; border:0; background:transparent; color:inherit; padding:12px 6px; font-size:16px; font-weight:600; opacity:.6; } body.mob .mb-nav button.on { opacity:1; box-shadow:inset 0 3px 0 var(--np-accent, #2962ff); }
+  /* Fold aberto: lista à esquerda (sempre visível) e gráfico à direita */
+  body.mob2 #npMob { display:block !important; width:340px; right:auto; border-right:1px solid var(--np-ln, #8884); z-index:95; }
+  body.mob2 .chartbox.max { left:340px !important; right:0 !important; width:calc(100vw - 340px) !important; max-width:calc(100vw - 340px) !important; }
+  body.mob, html:has(body.mob) { overflow-x:hidden; } body.mob .chartbox.max { overflow:hidden; } body.mob .chartbox.max .chartbar { min-width:0; max-width:100%; flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; } body.mob .chartbox.max .chartbar > * { flex:0 0 auto; }
+  body.mob2 #npCenter > *:not(#npMob):not(#npAsset) { display:none !important; }
   .belltbl tr.bgo { cursor:pointer; } .belltbl tr.bgo:hover td { background:color-mix(in srgb, var(--np-ink, #888) 6%, transparent); }
   .revtbl td.cL { background:rgba(38,166,154,0.22) !important; } .revtbl td.cS { background:rgba(239,83,80,0.22) !important; } .rv-px { font-size:15px; font-weight:600; } .rv-tf { font-size:11px; font-weight:600; opacity:.85; margin-bottom:2px; }
   .revbar { display:flex; align-items:flex-start; gap:12px; flex-wrap:wrap; justify-content:space-between; }
@@ -1147,7 +1177,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 22dez 16h55</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 22dez 17h08</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="prov">⚙ Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -1177,6 +1207,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       <div id="npBt"></div>
       <div id="npAiTab"></div>
       <div id="npWatch"></div>
+      <div id="npMob"></div>
     </section>
     <aside id="npFocus"></aside>
   </div>
@@ -4969,7 +5000,9 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     mcBuild();
   }
   // painel do RSI: existe fora do modo edição; no modo edição sai para as velas ocuparem tudo
-  let rsiOn = true, oscMode = 'rsi', macdS = null;   // painel de baixo: 'rsi' · 'macd' · 'none' — abre sempre no RSI
+  // 📱 modo telemóvel: automático nos telemóveis (ecrã tátil com o lado menor abaixo de 900 px — o Fold aberto conta como telemóvel, o tablet não); pode forçar-se (mss_mob = '1' / '0')
+  const MOB = (() => { try { const o = localStorage.getItem('mss_mob'); if (o === '1') return true; if (o === '0') return false; } catch (e) {} try { return matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900; } catch (e) { return false; } })();
+  let rsiOn = true, oscMode = MOB ? 'none' : 'rsi', macdS = null;   // no telemóvel o painel de baixo começa em "Nada"   // painel de baixo: 'rsi' · 'macd' · 'none' — abre sempre no RSI
   function macdOf(cl) { const e12 = emaOf(cl, 12), e26 = emaOf(cl, 26), m = cl.map((_, i) => (e12[i] == null || e26[i] == null ? null : e12[i] - e26[i]));
     const i0 = m.findIndex((x) => x != null), sg = new Array(cl.length).fill(null); if (i0 >= 0) { const s9 = emaOf(m.slice(i0), 9); s9.forEach((v, k) => { sg[i0 + k] = v; }); }
     return { m, sg, h: m.map((x, i) => (x == null || sg[i] == null ? null : x - sg[i])) }; }
@@ -7163,6 +7196,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     save('mss_settings4', settings); renderFavs(); updateStar(); if (n) scanFavs(false);
   }
   async function scanFavs(force) {
+    if (MOB) return;   // telemóvel: sem as análises de todos os ativos (só a lista e o gráfico aberto)
     setTimeout(() => loadEarn(false), 4000);
     if (favBusy) { favAgain = true; return; } favBusy = true; favAgain = false;
     const list = (settings.favs || []).filter((s) => force || !favData[s] || Date.now() - favData[s].at > 4.5 * 60e3);
@@ -8041,6 +8075,7 @@ function motor_() {
   }
   // variação do dia (contra o fecho da sessão anterior), para o título do gráfico e para Disparados/Ativos/Sinais
   function dayChg(s) {
+    if (MOB && mobQ[s] && mobQ[s].cp != null) return mobQ[s].cp;   // telemóvel: a variação vem das cotações da lista
     let c = s === symbol && dataSym === symbol && data['1d'] && data['1d'].candles; if (!c) { const fd = favData[s]; c = fd && fd.tfs && fd.tfs['1d'] && fd.tfs['1d'].candles; }
     if (!c || c.length < 2) return null; const b = c[c.length - 1]; let i = c.length - 2;
     if (/=F$|=X$|^\^|\.NYB$/.test(s) || (isRatio(s) && /=F|=X|\^|\.NYB/.test(s))) { const wd = (t) => new Date(t + 12 * 36e5).getUTCDay(); while (i > 0 && (wd(c[i].t) === 0 || wd(c[i].t) === 6)) i--; }
@@ -10134,6 +10169,91 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     box.querySelectorAll('[data-gpch]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); selectedTf = K.tf; save('mss_tf', selectedTf); npKeepTf = true; if (!settings.gapOn) { settings.gapOn = true; save('mss_settings4', settings); } npOpenChart(a.dataset.gpch); }));
     box.querySelectorAll('[data-open]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); npOpenAsset(a.dataset.open); }));
   }
+  // ---------- 📱 MODO TELEMÓVEL: lista (preço e variação) · gráfico · alertas — sem as análises de todos os ativos (leve) ----------
+  // Fold: ecrã de fora = uma coisa de cada vez; ecrã de dentro (largo) = lista à esquerda e gráfico à direita
+  const mob2 = () => MOB && window.innerWidth >= 700;
+  let mobTab = 'list', mobAlT = 'f', mobEdit = false, mobQ = {}, mobQAt = 0, mobQBusy = false, mobTimer = null, mobSearchT = null;
+  const mobSyms = () => { const L = curLObj(); return L ? lOrder(L) : (settings.favs || []).slice(); };
+  function mobClasses() { document.body.classList.toggle('mob', MOB); document.body.classList.toggle('mob2', mob2()); }
+  // cotações: ações (Yahoo, com pré e pós-mercado) · cripto (Binance, 24 h) · rácios (as duas pernas) · TOTAL e afins (velas diárias)
+  async function mobQuotes(force) {
+    if (mobQBusy || (!force && Date.now() - mobQAt < 25e3)) return; mobQBusy = true;
+    try {
+      const syms = mobSyms(), legs = new Set();
+      for (const s of syms) { if (isRatio(s)) ratioLegs(s).forEach((x) => legs.add(normSym(x) || x)); else legs.add(s); }
+      const all = [...legs], cr = all.filter((s) => isCrypto(s)), sy = all.filter((s) => isSynth(s)), st = all.filter((s) => !isCrypto(s) && !isSynth(s) && !isRatio(s)), Q = {};
+      if (cr.length) { for (let i = 0; i < cr.length; i += 90) { try { const r = await stockJSON('/ticker?symbols=' + encodeURIComponent(JSON.stringify(cr.slice(i, i + 90))));
+        for (const x of r || []) { const p = +x.lastPrice, o = +x.openPrice; if (p > 0) Q[x.symbol] = { p, pc: o > 0 ? o : null, cp: o > 0 ? (p / o - 1) * 100 : null, cr: 1 }; } } catch (e) {} } }
+      if (st.length) { const ym = {}; for (const s of st) { try { ym[await yahooSym(s)] = s; } catch (e) { ym[s] = s; } }
+        const ys = Object.keys(ym); for (let i = 0; i < ys.length; i += 50) { try { const r = await stockJSON('/quotes?s=' + ys.slice(i, i + 50).map(encodeURIComponent).join(','));
+          for (const y in r || {}) { const x = r[y], s = ym[y]; if (s && x && x.p > 0) Q[s] = { p: x.p, pc: x.pc || null, cp: x.cp != null ? x.cp : x.pc ? (x.p / x.pc - 1) * 100 : null, st: x.st || '', pre: x.pre, preC: x.preC, post: x.post, postC: x.postC }; } } catch (e) {} } }
+      for (const s of sy) { try { const g = await synthCandles(s, ['1d']), cs = (g && g['1d']) || []; if (cs.length > 1) { const p = cs[cs.length - 1].c, pc = cs[cs.length - 2].c; Q[s] = { p, pc, cp: (p / pc - 1) * 100 }; } } catch (e) {} }
+      for (const s of syms) if (isRatio(s)) { const [a, b] = ratioLegs(s).map((x) => normSym(x) || x), A = Q[a], B = Q[b]; if (A && B && B.p > 0) { const p = A.p / B.p, pc = A.pc && B.pc ? A.pc / B.pc : null; Q[s] = { p, pc, cp: pc ? (p / pc - 1) * 100 : null }; } }
+      Object.assign(mobQ, Q); mobQAt = Date.now();
+    } finally { mobQBusy = false; }
+    if (npView === 'mob' || mob2()) mobRender();
+  }
+  function npShowMob(tab) {
+    if (tab) mobTab = tab;
+    const box = $('.chartbox'); if (box && box.classList.contains('max') && !mob2()) { chartFromFav = false; chartOrigin = null; const g = navPop; navPop = true; toggleMax(false); navPop = g; }
+    npView = 'mob'; document.body.dataset.npv = 'mob'; mobClasses(); mobRender(); mobQuotes(); navPush({ v: 'mob' });
+    clearInterval(mobTimer); mobTimer = setInterval(() => { if (!document.hidden) mobQuotes(); }, 30e3);
+  }
+  // abrir o gráfico de um ativo (no Fold aberto, ao lado da lista)
+  function mobGo(s, tf, opt) {
+    mobCur = s; const box = $('.chartbox');
+    if (tf && TF_IDS.includes(tf)) { selectedTf = tf; save('mss_tf', tf); npKeepTf = true; }
+    if (mob2() && box && box.classList.contains('max')) { sideGo(s, selectedTf, opt || {}); mobRender(); return; }
+    npOpenChart(s); if (opt && (opt.line || opt.t)) setTimeout(() => { try { sideGo(s, selectedTf, opt); } catch (e) {} }, 900);
+    mobRender();
+  }
+  let mobCur = null;
+  const mobPx = (v) => (v == null || !isFinite(v) ? '—' : aiF(v));
+  const mobPc = (v, cls) => (v == null || !isFinite(v) ? '' : `<span class="${cls || ''} ${v >= 0 ? 'up' : 'dn'}">${v >= 0 ? '+' : ''}${v.toFixed(2).replace('.', ',')}%</span>`);
+  function mobRender() {
+    const box = $('#npMob'); if (!box) return;
+    const Ls = lsAll(), cur = curL(), nNew = (() => { try { return bellUnread(); } catch (e) { return 0; } })();
+    const nav = `<nav class="mb-nav"><button data-mbt="list" class="${mobTab === 'list' ? 'on' : ''}">☰ Lista</button><button data-mbt="al" class="${mobTab === 'al' ? 'on' : ''}">🔔 Alertas${nNew ? ` <span class="bellN">${nNew}</span>` : ''}</button></nav>`;
+    let body = '';
+    if (mobTab === 'list') {
+      const syms = mobSyms();
+      const chips = `<div class="mb-chips">${Ls.map((L) => `<button data-mbl="${npEsc(L.id)}" class="${L.id === cur ? 'on' : ''}">${npEsc(L.name)}</button>`).join('')}</div>`;
+      const tools = `<div class="mb-tools">${mobEdit ? `<form class="mb-add" autocomplete="off"><input placeholder="Juntar ativo (ex.: AAPL, IWM, BTC)"><button>＋</button></form><div class="mb-sug"></div>` : ''}<button class="mb-ed${mobEdit ? ' on' : ''}" data-mbe="1">${mobEdit ? '✓ Feito' : '✎ Editar'}</button></div>`;
+      const row = (s) => { const q = mobQ[s] || {}, ext = q.st && q.st !== 'REGULAR' && (q.pre || q.post) ? (q.st.startsWith('PRE') && q.pre ? `pré-mercado ${mobPx(q.pre)} ${mobPc(q.preC)}` : q.post ? `pós-mercado ${mobPx(q.post)} ${mobPc(q.postC)}` : '') : '';
+        const ch = q.p != null && q.pc ? q.p - q.pc : null, dec = q.p >= 100 ? 2 : q.p >= 1 ? 3 : q.p >= 0.01 ? 5 : 7;
+        return `<div class="mb-r${s === mobCur && mob2() ? ' cur' : ''}" data-mbs="${npEsc(s)}">${mobEdit ? '<span class="mb-h" aria-hidden="true">⠿</span>' : ''}<div class="mb-n"><b>${npEsc(nm(s))}</b><span>${npEsc(s)}</span></div>
+          <div class="mb-p"><b>${mobPx(q.p)}</b><span class="${ch == null ? '' : ch >= 0 ? 'up' : 'dn'}">${ch == null ? '' : (ch >= 0 ? '+' : '−') + Math.abs(ch).toFixed(dec).replace('.', ',')} ${mobPc(q.cp)}</span>${ext ? `<em>${ext}</em>` : ''}</div>${mobEdit ? `<button class="mb-del" data-mbd="${npEsc(s)}" title="Tirar desta lista">🗑</button>` : ''}</div>`; };
+      body = chips + tools + `<div class="mb-list">${syms.map(row).join('') || '<div class="mb-empty">Lista vazia. Carrega em ✎ Editar para juntar ativos.</div>'}</div>`;
+    } else {
+      const rd = firedRead(), F = bellFired(), A = bellArmed();
+      const tfOfF = (f) => ((f.kind === 'line' || f.kind === 'ict') && TF_IDS.includes(f.tf) ? f.tf : TF_IDS.includes(f.ctf) ? f.ctf : '1h');
+      const seg = `<div class="mb-chips"><button data-mba="f" class="${mobAlT === 'f' ? 'on' : ''}">Disparados ${F.length}</button><button data-mba="a" class="${mobAlT === 'a' ? 'on' : ''}">Em vigia ${A.length}</button></div>`;
+      if (mobAlT === 'f') body = seg + `<div class="mb-list">${F.map((f, i) => `<div class="mb-al${firedCls(f)}${firedIsNew(f, rd) ? ' new' : ''}" data-mbf="${i}"><div><b>${firedIc(f)}${npEsc(nm(f.sym))}</b> <span class="mu">· ${tfLabel(tfOfF(f))}</span></div><div>${npEsc(firedTxt(f))}</div><div class="mu">${firedWhen(f.at)}</div></div>`).join('') || '<div class="mb-empty">Sem alertas disparados.</div>'}</div>`;
+      else { const L = A.slice().sort((p, q) => tkCmp(p.s, q.s)); body = seg + `<div class="mb-list">${L.map((it, i) => `<div class="mb-al" data-mbv="${i}"><div><b>${it.kind === 'price' || it.a.hz ? '🔔' : '📐'} ${npEsc(nm(it.s))}</b> <span class="mu">· ${it.kind === 'price' ? 'alerta de preço' : it.a.type === 'chan' ? (it.a.rect ? 'zona' : 'canal') : it.a.hz ? 'alerta de preço' : 'diagonal'}${it.kind === 'line' && it.a.tf ? ' · ' + tfLabel(it.a.tf) : ''}</span></div>${it.kind === 'price' || it.a.hz ? `<div>${mobPx(it.kind === 'price' ? it.a.p : it.a.p1)}</div>` : ''}</div>`).join('') || '<div class="mb-empty">Sem alertas em vigia.</div>'}</div>`; mobRender.A = L; }
+      mobRender.F = F; mobRender.tfOfF = tfOfF;
+    }
+    box.innerHTML = `<div class="mb-wrap"><div class="mb-scroll">${body}</div>${nav}</div>`;
+    box.querySelectorAll('[data-mbt]').forEach((b) => b.addEventListener('click', () => { mobTab = b.dataset.mbt; mobRender(); }));
+    box.querySelectorAll('[data-mba]').forEach((b) => b.addEventListener('click', () => { mobAlT = b.dataset.mba; mobRender(); }));
+    box.querySelectorAll('[data-mbl]').forEach((b) => b.addEventListener('click', () => { lsSelect(b.dataset.mbl); settings.curList = settings.sideLst = b.dataset.mbl; mobRender(); mobQuotes(true); }));
+    box.querySelectorAll('[data-mbe]').forEach((b) => b.addEventListener('click', () => { mobEdit = !mobEdit; mobRender(); }));
+    box.querySelectorAll('[data-mbd]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); const s = b.dataset.mbd; if (!confirm(`Tirar ${nm(s)} da lista ${curLName()}?`)) return; lsRemove(s, curL()); mobRender(); }));
+    box.querySelectorAll('[data-mbs]').forEach((r) => r.addEventListener('click', (e) => { if (mobEdit || e.target.closest('.mb-del,.mb-h')) return; mobGo(r.dataset.mbs); }));
+    box.querySelectorAll('[data-mbf]').forEach((r) => r.addEventListener('click', () => { const f = mobRender.F[+r.dataset.mbf]; if (!f) return; try { sideMarkRead(f.k); } catch (e) {} mobGo(f.sym, mobRender.tfOfF(f), { t: f.t, line: f.kind === 'line' ? f.id : null }); }));
+    box.querySelectorAll('[data-mbv]').forEach((r) => r.addEventListener('click', () => { const it = mobRender.A[+r.dataset.mbv]; if (!it) return; mobGo(it.s, it.kind === 'line' ? it.a.tf : null, { line: it.kind === 'line' ? it.a.id : null }); }));
+    // juntar um ativo: pesquisa (o Enter com o ticker completo junta-o logo)
+    const fm = box.querySelector('.mb-add'); if (fm) { const inp = fm.querySelector('input'), sg = box.querySelector('.mb-sug');
+      const add = (s) => { addFavs([s]); inp.value = ''; sg.innerHTML = ''; mobRender(); mobQuotes(true); };
+      const show = (opts) => { sg.innerHTML = opts.filter((o) => !o.err).slice(0, 8).map((o) => `<button type="button" data-mbadd="${npEsc(o.symbol)}"><b>${npEsc(o.symbol)}</b> <span class="mu">${npEsc(o.name || '')} · ${npEsc(o.exch || '')}</span></button>`).join('') || '<div class="mu">sem resultados</div>'; sg.querySelectorAll('[data-mbadd]').forEach((b) => b.addEventListener('click', () => add(b.dataset.mbadd))); };
+      inp.addEventListener('input', () => { clearTimeout(mobSearchT); const v = inp.value.trim(); if (v.length < 2) { sg.innerHTML = ''; return; } mobSearchT = setTimeout(async () => { show(await searchAssets(v)); }, 350); });
+      fm.addEventListener('submit', async (e) => { e.preventDefault(); const v = inp.value.trim(); if (!v) return; if (v.includes('/') || isCrypto(normSym(v))) return add(v); const o = await searchAssets(v), ex = o.find((x) => !x.err && String(x.symbol).toUpperCase() === v.toUpperCase()); if (ex) add(ex.symbol); else show(o); }); }
+    // mudar a ordem: arrastar pela pega ⠿ (dedo ou caneta)
+    if (mobEdit) box.querySelectorAll('.mb-h').forEach((h) => h.addEventListener('pointerdown', (e) => { e.preventDefault(); const row = h.closest('.mb-r'), list = row.parentElement; row.classList.add('drag'); h.setPointerCapture(e.pointerId);
+      const mv = (ev) => { const over = document.elementFromPoint(ev.clientX, ev.clientY); const t = over && over.closest('.mb-r'); if (t && t !== row && t.parentElement === list) { const r = t.getBoundingClientRect(); list.insertBefore(row, ev.clientY < r.top + r.height / 2 ? t : t.nextSibling); } };
+      const up = () => { h.removeEventListener('pointermove', mv); row.classList.remove('drag'); const L = curLObj(); if (L) { lsSetOrder(L, [...list.querySelectorAll('.mb-r')].map((x) => x.dataset.mbs)); save('mss_settings4', settings); } };
+      h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up, { once: true }); h.addEventListener('pointercancel', up, { once: true }); }));
+  }
+  window.addEventListener('resize', () => { if (!MOB) return; const was = document.body.classList.contains('mob2'); mobClasses(); if (was !== mob2()) { if (npView === 'mob' || npView === 'asset') mobRender(); try { renderChart(true); } catch (e) {} } });
   // ---------- ₿ ON-CHAIN: o ciclo do BTC, quem vende, quem compra e a alavancagem — cada gráfico com a sua leitura e, no fim, a leitura de conjunto ----------
   // fontes grátis: Coin Metrics comunitária (pelo worker, histórico completo) · BGeometrics (do teu navegador: 15 pedidos/dia, guardado 20 h) ·
   // alternative.me (Fear & Greed) · DefiLlama (stablecoins) · Binance Futures (funding, open interest, long/short)
@@ -11685,8 +11805,9 @@ REGRAS: diz sempre de que timeframe falas e se é a tendência principal ou o mo
     box.querySelectorAll('[data-open]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); npOpenAsset(a.dataset.open); }));
     box.querySelectorAll('[data-chart]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); selectedTf = a.dataset.tf; save('mss_tf', selectedTf); npKeepTf = true; npOpenChart(a.dataset.chart); }));
   }
-  function npRender() { if (document.body.dataset.np !== '1') return; lsMigrate(); try { pAlMigrate(); lnIctMigrate(); lnPaMigrate(); } catch (e) {} if (npView === 'feed') { npRenderRail(); npRenderFocus(); npRenderFeed(); } else if (npView === 'board') npRenderBoard(); else if (npView === 'focus') npRenderFocusAll(); else if (npView === 'rev') npRenderRev(); else if (npView === 'setups') npRenderSetups(); else if (npView === 'fvg') npRenderFvg(); else if (npView === 'bell') npRenderBell(); else if (npView === 'ema') npRenderEma(); else if (npView === 'vw') npRenderVw(); else if (npView === 'div') npRenderDiv(); else if (npView === 'rsi') npRenderRsi(); else if (npView === 'gap') npRenderGap(); else if (npView === 'chain') npRenderChain(); else if (npView === 'res') npRenderRes(); else if (npView === 'bt') npRenderBt(); else if (npView === 'ai') npRenderAiTab(); else if (npView === 'watch') npRenderWatch(); else npRenderAssetHead(); npOnlyHead(); npSyncStatus(); }
+  function npRender() { if (document.body.dataset.np !== '1') return; lsMigrate(); try { pAlMigrate(); lnIctMigrate(); lnPaMigrate(); } catch (e) {} if (npView === 'feed') { npRenderRail(); npRenderFocus(); npRenderFeed(); } else if (npView === 'board') npRenderBoard(); else if (npView === 'focus') npRenderFocusAll(); else if (npView === 'rev') npRenderRev(); else if (npView === 'setups') npRenderSetups(); else if (npView === 'fvg') npRenderFvg(); else if (npView === 'bell') npRenderBell(); else if (npView === 'ema') npRenderEma(); else if (npView === 'vw') npRenderVw(); else if (npView === 'div') npRenderDiv(); else if (npView === 'rsi') npRenderRsi(); else if (npView === 'gap') npRenderGap(); else if (npView === 'chain') npRenderChain(); else if (npView === 'res') npRenderRes(); else if (npView === 'bt') npRenderBt(); else if (npView === 'ai') npRenderAiTab(); else if (npView === 'watch') npRenderWatch(); else if (npView === 'mob') mobRender(); else npRenderAssetHead(); npOnlyHead(); npSyncStatus(); }
   function npBack() {
+    if (npFrom === 'mob' || (MOB && !npFrom)) { npShowMob(); return; }
     if (npFrom === 'board') { npShowBoard(); setTimeout(() => window.scrollTo(0, npBoardY), 30); }
     else if (npFrom === 'focus') { npShowFocusAll(); setTimeout(() => window.scrollTo(0, npBoardY), 30); }
     else if (npFrom === 'rev') { npShowRev(); setTimeout(() => window.scrollTo(0, npBoardY), 30); }
@@ -12104,7 +12225,7 @@ Usa só os números destes dados.`;
       if (editMode) { requestExitEdit(); if (editMode) return; }
       const box = $('.chartbox');
       if (box && box.classList.contains('max') && st.v !== 'max' && st.v !== 'chart') { npChartDirect = false; chartFromFav = false; chartOrigin = null; toggleMax(false); }
-      if (st.v === 'feed') { if (npView !== 'feed') npShowFeed(); }
+      if (st.v === 'feed') { if (MOB) { if (npView !== 'mob') npShowMob(); } else if (npView !== 'feed') npShowFeed(); }
       else if (st.v === 'board') { if (npView !== 'board') npShowBoard(); }
       else if (st.v === 'focus') { if (npView !== 'focus') npShowFocusAll(); }
       else if (st.v === 'setups') { if (npView !== 'setups') npShowSetups(); }
@@ -12115,6 +12236,7 @@ Usa só os números destes dados.`;
       else if (st.v === 'div') { if (npView !== 'div') npShowDiv(); }
       else if (st.v === 'rsi') { if (npView !== 'rsi') npShowRsi(); }
       else if (st.v === 'gap') { if (npView !== 'gap') npShowGap(); }
+      else if (st.v === 'mob') { if (npView !== 'mob') npShowMob(); }
       else if (st.v === 'chain') { if (npView !== 'chain') npShowChain(); }
       else if (st.v === 'res') { if (npView !== 'res') npShowRes(); }
       else if (st.v === 'bt') { /* Backtest retirado */ }
@@ -12292,7 +12414,7 @@ Usa só os números destes dados.`;
     const sameSym = symbol === s, wantTf = npKeepTf ? selectedTf : '1d'; npKeepTf = false;
     if (tabT) { tabT.tf = wantTf === '4hc' ? '4h' : wantTf; tabSave(); }
     if (selectedTf !== wantTf) { selectedTf = wantTf; save('mss_tf', wantTf); if (sameSym) setTimeout(() => { try { if (!data[wantTf]) loadAll(); else { renderTable(); renderPrev(); renderChart(false); updateEditUi(); } } catch (e) {} }, 0); }
-    if (npView !== 'asset') { npFrom = npView; if (npView === 'board' || npView === 'focus' || npView === 'rev' || npView === 'setups' || npView === 'fvg' || npView === 'ai' || npView === 'watch' || npView === 'ema' || npView === 'vw' || npView === 'div' || npView === 'rsi' || npView === 'gap' || npView === 'res') npBoardY = window.scrollY; }
+    if (npView !== 'asset') { npFrom = npView; if (npView === 'board' || npView === 'focus' || npView === 'rev' || npView === 'setups' || npView === 'fvg' || npView === 'ai' || npView === 'watch' || npView === 'ema' || npView === 'vw' || npView === 'div' || npView === 'rsi' || npView === 'gap' || npView === 'mob' || npView === 'res') npBoardY = window.scrollY; }
     if (symbol !== s) swapSym(s);
     npView = 'asset'; document.body.dataset.npv = 'asset'; renderTabs();
     npMountDetail(); npRender(); window.scrollTo(0, 0);
@@ -12327,6 +12449,7 @@ Usa só os números destes dados.`;
   function npOpenChart(s) { renderChart._key = null;   // abrir um gráfico começa sempre nas últimas velas
     chartOrigin = npView !== 'asset' ? npView : null; const f = navPop; navPop = true; npOpenAsset(s); navPop = f; npChartDirect = true; navPush({ v: 'chart', s }); setTimeout(() => { const g = navPop; navPop = true; toggleMax(true); navPop = g; renderChart(true); }, 120); }
   function npShowFeed() {
+    if (MOB) return npShowMob();   // telemóvel: o início é a lista
     if (editMode) { requestExitEdit(); if (editMode) return; }
     const mx = $('.chartbox'); if (mx && mx.classList.contains('max')) { chartFromFav = false; toggleMax(false); }
     npView = 'feed'; document.body.dataset.npv = 'feed'; clearInterval(npPxTimer);
@@ -12405,6 +12528,7 @@ Usa só os números destes dados.`;
     document.body.dataset.npdark = settings.npTheme === 'dark' ? '1' : '';
     npView = 'feed'; document.body.dataset.npv = 'feed';
     $('#npDate').textContent = new Date().toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).replace(/^./, (c) => c.toUpperCase());
+    if (MOB) { applyTheme(); if (+settings.dvAll === 1) settings.dvAll = 0; settings.linesOn = true; npShowMob('list'); try { history.replaceState({ v: 'mob' }, ''); } catch (e) {} clearInterval(npEnter.st); npEnter.st = setInterval(npSyncStatus, 2000); if (mob2()) setTimeout(() => { const s0 = mobSyms()[0]; if (s0 && !($('.chartbox') || { classList: { contains: () => 0 } }).classList.contains('max')) mobGo(s0); }, 900); return; }
     applyTheme(); npRender(); npLoadFeed(); scanFavs(false);
     clearInterval(npTimer); npTimer = setInterval(() => { npLoadFeed(); npRender(); }, 60e3);
     clearInterval(npEnter.st); npEnter.st = setInterval(npSyncStatus, 2000);
@@ -12448,7 +12572,7 @@ Usa só os números destes dados.`;
         if (tf && TF_IDS.includes(tf)) { selectedTf = tf; save('mss_tf', tf); npKeepTf = true; }
         if (v === 'ai') aiAlert = { sym: a, at: +u.get('al') || 0, kind: u.get('k') || '', h: u.get('h') || '' };
         setTimeout(() => { if (v === 'chart') npOpenChart(a); else npOpenAsset(a); if (aiAlert) setTimeout(aiBannerUi, 500); }, 300);
-      } else setTimeout(() => { try { chartHomeBoot(); } catch (e) { console.error(e); } }, 400);
+      } else setTimeout(() => { if (MOB && !mob2()) return; try { chartHomeBoot(); } catch (e) { console.error(e); } }, 400);   // telemóvel: abre na lista
     } catch (e) {}
   }
 
