@@ -1147,7 +1147,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 22dez 16h35</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 22dez 16h55</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="prov">⚙ Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -7107,11 +7107,14 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   function lseFirst(q, opts) {
     const t = String(q || '').trim().toUpperCase();
     if (!/^[A-Z0-9]{2,6}$/.test(t) || /USDT$/.test(t)) return opts;
-    const sym = t + '.L', i = opts.findIndex((o) => o.symbol === sym);
-    if (i < 0 && opts.some((o) => o.symbol === t || o.symbol === t + 'USDT')) return opts;   // ex.: AAPL, BTC — sem palpite de Londres
-    const o = i >= 0 ? opts.splice(i, 1)[0] : { symbol: sym, name: '', exch: '' };
-    o.exch = 'Londres (LSE / Hargreaves)' + (i >= 0 ? '' : ' — se existir');
-    opts.unshift(o); return opts;
+    const sym = t + '.L', i = opts.findIndex((o) => o.symbol === sym), us = opts.findIndex((o) => o.symbol === t);
+    if (opts.some((o) => o.symbol === t + 'USDT')) return opts;   // ex.: BTC — cripto, sem palpite de Londres
+    // o ticker dos EUA existe (ex.: IWM, SPY, AAPL): fica em primeiro; a versão de Londres, se a Yahoo a deu, fica logo a seguir
+    if (us >= 0) { const u = opts.splice(us, 1)[0]; const j = opts.findIndex((o) => o.symbol === sym); const l = j >= 0 ? opts.splice(j, 1)[0] : null; if (l) { l.exch = 'Londres (LSE / Hargreaves)'; opts.unshift(l); } opts.unshift(u); return opts; }
+    // só há a versão de Londres (ex.: os ETF da Hargreaves): fica em primeiro
+    if (i >= 0) { const o = opts.splice(i, 1)[0]; o.exch = 'Londres (LSE / Hargreaves)'; opts.unshift(o); return opts; }
+    // a Yahoo não deu nenhum dos dois: mostra as duas hipóteses, para escolheres
+    opts.unshift({ symbol: t, name: '', exch: 'EUA — se existir' }, { symbol: sym, name: '', exch: 'Londres (LSE / Hargreaves) — se existir' }); return opts;
   }
   async function searchAssets(q) {
     const up = normSym(q), opts = synthHits(q).concat(metalHits(q).map((m) => ({ symbol: m.symbol, name: m.name, exch: m.exch })), ratioHits(q));
@@ -7144,6 +7147,9 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       }
     } catch (e) { opts.push({ err: 'pesquisa indisponível (' + (e.message || e) + ')' }); }
     lseFirst(q, opts);
+    // Enter com o ticker escrito por inteiro (ex.: IWM, INRG.L): junta exatamente esse; senão, só se houver uma opção
+    const exact = pickFirst && opts.find((o) => !o.err && String(o.symbol).toUpperCase() === String(q).trim().toUpperCase());
+    if (exact) { addFavs([exact.symbol]); $('#favIn').value = ''; box.innerHTML = ''; return; }
     if (pickFirst && opts.length === 1 && !opts[0].err) { addFavs([opts[0].symbol]); box.innerHTML = ''; return; }
     box.innerHTML = opts.map((o) => o.err ? `<div class="muted small">${o.err}</div>` : `<button class="sugi" data-s="${o.symbol}"><b>${o.symbol}</b> <span class="muted">${o.name || ''} · ${o.exch || ''}</span></button>`).join('') || '<div class="muted small">sem resultados</div>';
     box.querySelectorAll('.sugi').forEach((b) => b.addEventListener('click', () => { addFavs([b.dataset.s]); $('#favIn').value = ''; box.innerHTML = ''; }));
