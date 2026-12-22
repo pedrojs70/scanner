@@ -902,6 +902,7 @@
   body.mob .mb-nav { display:flex; border-top:1px solid var(--np-ln, #8884); background:var(--np-bg, #fff); padding-bottom:env(safe-area-inset-bottom); }
   body.mob .mb-nav button { flex:1; border:0; background:transparent; color:inherit; padding:12px 6px; font-size:16px; font-weight:600; opacity:.6; } body.mob .mb-nav button.on { opacity:1; box-shadow:inset 0 3px 0 var(--np-accent, #2962ff); }
   /* Fold aberto: lista à esquerda (sempre visível) e gráfico à direita */
+  body.mob #pgMenuBtn { display:none !important; }   /* o menu ☰ das páginas não existe no telemóvel */
   body.mob2 #npMob { display:block !important; width:340px; right:auto; border-right:1px solid var(--np-ln, #8884); z-index:95; }
   body.mob2 .chartbox.max { left:340px !important; right:0 !important; width:calc(100vw - 340px) !important; max-width:calc(100vw - 340px) !important; }
   body.mob, html:has(body.mob) { overflow-x:hidden; } body.mob .chartbox.max { overflow:hidden; } body.mob .chartbox.max .chartbar { min-width:0; max-width:100%; flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; } body.mob .chartbox.max .chartbar > * { flex:0 0 auto; }
@@ -1177,7 +1178,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 22dez 17h08</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 22dez 20h30</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="prov">⚙ Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -10171,7 +10172,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
   }
   // ---------- 📱 MODO TELEMÓVEL: lista (preço e variação) · gráfico · alertas — sem as análises de todos os ativos (leve) ----------
   // Fold: ecrã de fora = uma coisa de cada vez; ecrã de dentro (largo) = lista à esquerda e gráfico à direita
-  const mob2 = () => MOB && window.innerWidth >= 700;
+  const mob2 = () => false;   // o Fold aberto funciona como o ecrã de fora: lista → gráfico em ecrã inteiro (decisão do Richy)
   let mobTab = 'list', mobAlT = 'f', mobEdit = false, mobQ = {}, mobQAt = 0, mobQBusy = false, mobTimer = null, mobSearchT = null;
   const mobSyms = () => { const L = curLObj(); return L ? lOrder(L) : (settings.favs || []).slice(); };
   function mobClasses() { document.body.classList.toggle('mob', MOB); document.body.classList.toggle('mob2', mob2()); }
