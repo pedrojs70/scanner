@@ -1158,6 +1158,8 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   .np-sigtabs { display:flex; flex-wrap:wrap; gap:4px; margin:0 0 10px } .np-sigtabs button { font-size:12.5px; padding:4px 9px; border:1px solid var(--np-line,#ccc); background:transparent; color:var(--np-ink); border-radius:14px; cursor:pointer } .np-sigtabs button.on { background:var(--np-ink); color:var(--np-bg); border-color:var(--np-ink) } .np-sigtabs button .n { opacity:.65; margin-left:3px } .np-sigtabs button.z { opacity:.45 }
   .np-sig.th { grid-template-columns:184px 1fr auto } .np-sig.th .also { grid-column:2/-1 } .np-sig canvas.sgth { width:184px; height:62px; grid-row:span 2; cursor:pointer; border:1px solid var(--np-line,#ddd); border-radius:4px; background:var(--np-bg) }
   @media (max-width:560px) { .np-sig.th { grid-template-columns:128px 1fr } .np-sig.th .meta { grid-column:2; text-align:left } .np-sig canvas.sgth { width:128px; grid-row:span 3 } }
+  .sp-ext { font-size:11px; color:var(--np-mu); white-space:nowrap; } .sp-ext .up { color:var(--np-green, #26a69a) } .sp-ext .dn { color:var(--np-red, #ef5350) }
+  .sg-a { font-size:.9em; font-weight:700 } .sg-a.up { color:#26a69a } .sg-a.dn { color:#ef5350 } .np-sig .also a.sg-up { background:rgba(38,166,154,.18) !important } .np-sig .also a.sg-dn { background:rgba(239,83,80,.18) !important }
   .np-sig { display:grid; grid-template-columns:1fr auto; gap:4px 12px; padding:9px 2px; border-bottom:1px solid var(--np-line,#ddd) } .np-sig .h { font-weight:600 } .np-sig .h a { color:inherit } .np-sig .tx { font-size:13px; color:var(--np-mu) } .np-sig .meta { font-size:12px; color:var(--np-mu); text-align:right; white-space:nowrap } .np-sig .also { grid-column:1/-1; font-size:12px } .np-sig .also a { display:inline-block; margin:2px 4px 0 0; padding:1px 7px; border-radius:10px; background:rgba(128,128,128,.14); color:var(--np-ink); text-decoration:none } .np-sig .cnt { display:inline-block; min-width:22px; text-align:center; font-weight:700; padding:1px 6px; border-radius:10px; background:var(--np-ink); color:var(--np-bg); margin-right:6px }
 </style>
 </head>
@@ -1194,7 +1196,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 23dez 00h05</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 23dez 13h09</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="prov">⚙ Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -1486,21 +1488,21 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <div id="alSt" class="alst"></div>
   <label class="chk albig alline"><input id="alOn" type="checkbox"> Alertas ligados <span class="muted small">(desliga tudo de uma vez, sem perder as escolhas)</span></label>
   <p class="muted small" style="margin:6px 0 0">Só para os ativos dos ★ favoritos. O vigia verifica de 5 em 5 minutos e avisa no fecho das velas.</p>
-  <p class="muted small" style="margin:4px 0 0">⏱ Os timeframes de 15m e 5m — e com eles o Day trade, o Scalp e as killzones — só existem nos <b>ativos com intraday</b> (por defeito só o BTC; muda-se em Definições → Monitorização). Nos outros o gatilho mais curto é o 1H.</p>
+  <p class="muted small" style="margin:4px 0 0">⏱ Os timeframes de 15m e 5m — e com eles o Day trade, o Scalp e as killzones — só existem nos <b>ativos com intraday</b> (por defeito só o BTC; muda-se em Definições → Monitorização). Nos outros o TF de Entrada mais curto é o 1H.</p>
 
   <h3 class="sethead">1 · Setup <span class="muted small">(a base)</span></h3>
   <div class="algrp" data-g="setup"></div>
-  <label class="chk alline"><input id="alSetup" type="checkbox"> Avisar quando o TF da zona está em Zona de Long/Short e o TF de gatilho fecha uma quebra (CHoCH ou BOS) nesse sentido</label>
+  <label class="chk alline"><input id="alSetup" type="checkbox"> Avisar quando o TF do Setup está em zona de Long/Short e o TF de Entrada fecha uma quebra (CHoCH ou BOS) nesse sentido</label>
   <div id="alSetups" class="alrow"></div>
   <div class="field"><div>Correção mínima da zona<small>a zona só conta a partir desta correção (%)</small></div><input id="alMin" type="number" min="0" max="100" step="1"></div>
   <div class="alrow"><span class="muted small">Filtros extra (desligados = só informação na mensagem):</span><br>
     <label class="chk"><input id="alFSync" type="checkbox"> só com 🔥 FVG em sintonia</label> <label class="chk"><input id="alFFvg" type="checkbox"> só com FVG</label> <label class="chk"><input id="alFStrong" type="checkbox"> só vela forte</label> <label class="chk"><input id="alFVol" type="checkbox"> só volume alto</label> <label class="chk"><input id="alFCtx" type="checkbox"> só contexto a favor</label></div>
-  <label class="chk alline"><input id="alConf" type="checkbox"> <b>✅ Confirmação</b>: avisar quando, com o preço na zona de um setup (Swing, Longo prazo), a estrutura do timeframe logo abaixo da zona vira a favor — ex.: zona do Diário e o 4H fez CHoCH <span class="muted small">— não é o gatilho (esse é o 1H/4H, mais cedo): é o sinal de que o movimento ganhou força, uma segunda oportunidade com stop mais longe. (No modo antigo: o movimento recente do próprio timeframe da zona.)</span></label>
+  <label class="chk alline"><input id="alConf" type="checkbox"> <b>✅ Confirmação</b>: avisar quando, com o preço na zona de um setup (Swing, Longo prazo), a estrutura do timeframe logo abaixo da zona vira a favor — ex.: zona do Diário e o 4H fez CHoCH <span class="muted small">— não é a quebra do TF de Entrada (essa é o 1H/4H, mais cedo): é o sinal de que o movimento ganhou força, uma segunda oportunidade com stop mais longe. (No modo antigo: o movimento recente do próprio timeframe da zona.)</span></label>
 
   <div hidden>
   <h3 class="sethead">2 · FVG de Entrada <span class="muted small">(depois do alerta de setup)</span></h3>
   <div class="algrp" data-g="fvg"></div>
-  <label class="chk alline"><input id="alFvg" type="checkbox"> Avisar logo que o preço toca num FVG do TF de gatilho para lá dos 50% da pernada da quebra; e quando o setup fica invalidado</label>
+  <label class="chk alline"><input id="alFvg" type="checkbox"> Avisar logo que o preço toca num FVG do TF de Entrada para lá dos 50% da pernada da quebra; e quando o setup fica invalidado</label>
   </div>
 
   <h3 class="sethead">2 · Killzones <span class="muted small">(só dentro das horas · só nos ativos com intraday, por defeito o BTC · nos ativos com a tabela ICT ligada e “Killzones” marcado na Liquidez extra não saem: já vêm dentro do ICT)</span></h3>
@@ -1536,7 +1538,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
 
   <h3 class="sethead">4d+ · Setups pelos FVG <span class="muted small">(a mesma leitura da aba FVG; nos rácios desligados por defeito)</span></h3>
   <div class="algrp" data-g="fvgr"></div>
-  <label class="chk alline"><input id="alFvgr" type="checkbox"> <b>⚡ Pronto pela reação</b> — o timeframe da zona está em zona, o preço tocou o FVG de desconto/prémio e o gatilho criou o 1.º FVG a favor depois de ≥ 2 contra. Sinal antecipado: ainda falta a quebra de estrutura.</label>
+  <label class="chk alline"><input id="alFvgr" type="checkbox"> <b>⚡ Pronto pela reação</b> — o timeframe da zona está em zona, o preço tocou o FVG de desconto/prémio e o TF de Entrada criou o 1.º FVG a favor depois de ≥ 2 contra. Sinal antecipado: ainda falta a quebra de estrutura.</label>
   <p class="small muted">Por ativo e por classe: separador “📲 Telegram por ativo”. Cada sinal avisa uma vez. O 🔥 <b>FVG em sintonia</b> (PRONTO que antes já tinha sido pronto pela reação) vem marcado no título do próprio PRONTO — e há o filtro “só com FVG em sintonia” no ponto 1.</p>
 
   <h3 class="sethead">4f · FVG colado a uma linha tua</h3>
@@ -1645,9 +1647,9 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <div>Coluna “Liquidez próxima” nos timeframes <span class="muted small">(o aviso no cartão funciona sempre, em todos)</span></div>
   <div id="setLiq" class="settfs"></div>
   <div class="field"><div>Mostrar liquidez do dia e semana anteriores<small>máximos e mínimos, na barra por baixo dos setups (só informação)</small></div><input id="setPrev" type="checkbox"></div>
-  <div class="field"><div>Quebra “recente”<small>até quantas velas atrás uma quebra do movimento recente ainda acende o gatilho ⚡ (caixa “Quebra” do checklist)</small></div><input id="setRecent" type="number" min="1" max="50"></div>
+  <div class="field"><div>Quebra “recente”<small>até quantas velas atrás uma quebra do movimento recente ainda acende o ⚡ (caixa “Quebra” do checklist)</small></div><input id="setRecent" type="number" min="1" max="50"></div>
   <h3 class="sethead">Monitorização e ativos com intraday <span class="muted small">(a partir de que timeframe cada ativo é seguido)</span></h3>
-  <div class="small muted"><b>15m e 5m só existem nos ativos com intraday</b> — por defeito só o BTC (exceção em “Por ativo”). Nos outros, os timeframes de 15m e 5m desaparecem da app (gráfico, tabela, IA), tal como o Day trade, o Scalp e as killzones; o gatilho mais curto passa a ser o 1H (Swing) e o 4H (Longo prazo). Para dar intraday a outro ativo, põe-no em “Por ativo” a partir de 15m ou 5m. Abaixo do timeframe escolhido nada é vigiado, e o vigia vê o ativo menos vezes — 5m a cada volta (5 min), 15m depois de cada fecho de 15m, 1H e 4H de hora a hora.</div>
+  <div class="small muted"><b>15m e 5m só existem nos ativos com intraday</b> — por defeito só o BTC (exceção em “Por ativo”). Nos outros, os timeframes de 15m e 5m desaparecem da app (gráfico, tabela, IA), tal como o Day trade, o Scalp e as killzones; o TF de Entrada mais curto passa a ser o 1H (Swing) e o 4H (Longo prazo). Para dar intraday a outro ativo, põe-no em “Por ativo” a partir de 15m ou 5m. Abaixo do timeframe escolhido nada é vigiado, e o vigia vê o ativo menos vezes — 5m a cada volta (5 min), 15m depois de cada fecho de 15m, 1H e 4H de hora a hora.</div>
   <div class="altabs" id="monTabs"><button type="button" data-mt="g" class="on">Por lista</button><button type="button" data-mt="a">Por ativo (exceções)</button><button type="button" data-mt="t">Por timeframe (por ativo)</button></div>
   <div id="monG"></div>
   <div id="monA" hidden><input id="monQ" type="search" placeholder="Procurar (nome ou ticker)…" style="width:100%;margin:6px 0"><div id="monAList"></div></div>
@@ -1675,12 +1677,12 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <div class="field"><div>Quebra falhada por timeframe<small>quantas velas uma quebra que volta para trás ainda pode ser sweep, em cada timeframe. Um fecho semanal ou mensal pesa mais do que um de 15 minutos. Formato: 4h:5, 1d:2, 1w:1</small></div><input id="setFailTf" type="text" style="width:260px"></div>
   <div class="field"><div>Sweep de range por timeframe<small>quantos fechos seguidos fora de um range (Ásia, Londres, dia/semana anteriores, range manual) ainda contam como sweep se o preço voltar para dentro; um a mais é quebra e as gotas desse lado desaparecem. Formato: 5m:3, 15m:2, 1h:1, 4h:1</small></div><input id="setRangeTol" type="text" style="width:260px"></div>
   <h3 class="sethead sub">Estrutura</h3>
-  <div class="field"><div>Uma estrutura por gráfico<small>ligado (recomendado): cada gráfico tem <b>uma só estrutura</b>. Do Anual ao Diário é a <b>estrutura de contexto</b> — só as pernas que contam, de onde saem a direção, a zona e a Fibonacci dos setups. Do 4H para baixo é a <b>estrutura de gatilho</b> — todos os topos e fundos, de onde sai o CHoCH/BOS de entrada. Desligado: o modo antigo, com tendência principal e movimento recente em cada gráfico (as marcas dos dois modos ficam guardadas)</small></div><input id="setUni" type="checkbox"></div>
+  <div class="field"><div>Uma estrutura por gráfico<small>ligado (recomendado): cada gráfico tem <b>uma só estrutura</b>. Do Anual ao Diário é a <b>estrutura de contexto</b> — só as pernas que contam, de onde saem a direção, a zona e a Fibonacci dos setups. Do 4H para baixo é a <b>estrutura de entrada</b> — todos os topos e fundos, de onde sai o CHoCH/BOS de entrada. Desligado: o modo antigo, com tendência principal e movimento recente em cada gráfico (as marcas dos dois modos ficam guardadas)</small></div><input id="setUni" type="checkbox"></div>
   <div class="field uniopt"><div>Pontos — <b>contexto</b> (Anual, 6M, 3M, Mensal, Semanal, Diário)<small>padrão para todos os ativos: <b>1</b> = todos os topos e fundos de cada perna · <b>2</b> = o mesmo, pernas maiores · <b>3</b> = só os pontos que levaram a uma quebra de estrutura (recomendado aqui) · <b>4</b> = cálculo clássico · <b>5</b> = menos pontos. Exceções por ativo: no gráfico, em ✎ Editar estrutura, botão “Pontos”</small></div><select id="setSensCtx"></select></div>
-  <div class="field uniopt"><div>Pontos — <b>gatilho</b> (4H, 1H, 15m, 5m)<small>recomendado: 1 (todos os topos e fundos). No 5m e 15m vale também o filtro “Swings mínimos” abaixo</small></div><select id="setSensTrig"></select></div>
+  <div class="field uniopt"><div>Pontos — <b>entrada</b> (4H, 1H, 15m, 5m)<small>recomendado: 1 (todos os topos e fundos). No 5m e 15m vale também o filtro “Swings mínimos” abaixo</small></div><select id="setSensTrig"></select></div>
   <div class="field prionly"><div>Modo antigo — pontos da tendência principal: <b>contexto</b> (Anual, 6M, 3M, Mensal, Semanal)<small>1 = todos os topos e fundos · 2 = o mesmo, pernas maiores · 3 = só quebras · 4 = clássico · 5 = menos</small></div><select id="setPriCtx"></select></div>
   <div class="field prionly"><div>Modo antigo — tendência principal: <b>meio</b> (Diário, 4H)</div><select id="setPriMid"></select></div>
-  <div class="field prionly"><div>Modo antigo — tendência principal: <b>gatilho</b> (1H, 15m, 5m)</div><select id="setPriTrig"></select></div>
+  <div class="field prionly"><div>Modo antigo — tendência principal: <b>entrada</b> (1H, 15m, 5m)</div><select id="setPriTrig"></select></div>
   <h3 class="sethead sub">Tamanho dos swings</h3>
   <div class="field"><div>Tamanho mínimo de um swing da <b>tendência principal</b><small>recuo mínimo, em múltiplos do ATR (volatilidade média)</small></div><input id="setExt" type="number" min="0" max="10" step="0.5"></div>
   <div class="field"><div>Tamanho mínimo de um swing do <b>movimento recente</b><small>menor = mais sensível, mais swings</small></div><input id="setInt" type="number" min="0" max="10" step="0.5"></div>
@@ -3000,7 +3002,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   const fsz = (f) => (f.top0 != null ? f.top0 - f.bot0 : f.top - f.bot);
   const fvgsK = (d, k) => ((d && d.ext && d.ext.res && d.ext.res.fvgs) || []).filter((f) => !(k && f.atr && fsz(f) < k * f.atr)).slice().sort((a, b) => a.mid - b.mid || a.created - b.created);
   const fCount = (d, k) => { const E = root.StructureEngine; return d && d.ext && d.ext.res && E && E.fvgCount ? E.fvgCount(d.ext.res, k) : null; };
-  const SERIES = 2, VALID = 10;   // série contra mínima antes do 1.º FVG a favor · validade em velas do gatilho
+  const SERIES = 2, VALID = 10;   // série contra mínima antes do 1.º FVG a favor · validade em velas do TF de Entrada
   // st = setup já resolvido (zone/trig com ids reais, '4hc' incluído). Devolve:
   //  disc  = FVG de desconto/prémio (último FVG a favor aberto dentro da zona) e se o preço já lhe tocou nesta correção
   //  react = ⚡ pronto pela reação: depois do toque, o gatilho criou o 1.º FVG a favor depois de ≥ 2 contra (valid: ≤ 10 velas, sem FVG contra depois)
@@ -4724,7 +4726,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
       const chk = items.map(([nm, ok, tip]) => `<span class="ev ${ok ? 'ok' : 'miss'}" title="${tip}">${ok ? '✔' : '✘'} ${nm}</span>`).join(' ')
         + (sweep ? ' <span class="ev ok" title="Sweep do lado oposto antes da quebra">💧 sweep antes</span>' : '') + zoneChip(r.z.pullback)
         + (() => { const sb = r.zoneOk ? strongBrk(data, st, r.dir) : null; return sb ? ` <span class="chip rf-pos2" title="Quebra forte: ${sb.txt}, depois de começar a correção do ${tfLabel(st.zone)}. Mais do que um recuo — é uma quebra a sério no ${tfLabel(st.trig)}">${sb.lbl}</span>` : ''; })()
-        + (() => { const cf = r.zoneOk ? zoneConf(data[st.zone], r.dir, st.zone) : null; return cf ? ` <span class="chip rf-pos2" title="${cf === st.zone ? `O movimento recente do ${tfLabel(st.zone)}` : `A estrutura do ${tfLabel(cf)}`} virou a favor (CHoCH) dentro da correção do ${tfLabel(st.zone)}: o movimento ganhou força. Não é o gatilho — esse é o ${tfLabel(st.trig)}, mais cedo e com stop mais curto">✔ Confirmação ${tfLabel(cf)}</span>` : ''; })()
+        + (() => { const cf = r.zoneOk ? zoneConf(data[st.zone], r.dir, st.zone) : null; return cf ? ` <span class="chip rf-pos2" title="${cf === st.zone ? `O movimento recente do ${tfLabel(st.zone)}` : `A estrutura do ${tfLabel(cf)}`} virou a favor (CHoCH) dentro da correção do ${tfLabel(st.zone)}: o movimento ganhou força. Não é a quebra do TF de Entrada — essa é a do ${tfLabel(st.trig)}, mais cedo e com stop mais curto">✔ Confirmação ${tfLabel(cf)}</span>` : ''; })()
         + (r.star ? ` <span class="chip rf-pos2" title="${r.star.txt}">⭐ ${FB.starName(r.star, data[r.star.tf], tfLabel(r.star.tf))} em ${fmt(r.star.p)}</span>` : '')
         + (emaD(data) ? ` <span class="chip rf-neu" title="Só informativo — não conta para o Pronto">EMA D 8/21 ${emaDot(data)}</span>` : '');
       const missing = items.filter((it) => !it[1]).map(([nm]) => nm.toLowerCase());
@@ -5644,7 +5646,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   let editLayer = !uniOn(settings) && (settings.layer === 'ext' || (settings.layer == null && settings.showExt && !settings.showInt)) ? 'ext' : 'int';   // na estrutura única a camada vem do timeframe (uniL)
   const vE = () => uniOn(settings) || editLayer === 'ext';   // estrutura única: desenhada como a principal (setas, zonas, limite)
   const vI = () => !uniOn(settings) && editLayer === 'int';
-  const layerName = (L) => (uniOn(settings) ? (uniG(selectedTf) === 'ctx' ? 'estrutura de contexto' : 'estrutura de gatilho') : L === 'ext' ? 'tendência principal' : 'movimento recente');
+  const layerName = (L) => (uniOn(settings) ? (uniG(selectedTf) === 'ctx' ? 'estrutura de contexto' : 'estrutura de entrada') : L === 'ext' ? 'tendência principal' : 'movimento recente');
   // ---------- pontos da tendência principal passam para os timeframes de baixo (até ao 1H) ----------
   // cada marca tua (HH/HL/LH/LL) num timeframe vai para a vela mais alta/baixa desse período nos de baixo, marcada como herdada (inh)
   const INH_CHAIN = ['1Y', '6M', '3M', '1M', '1w', '1d', '4h', '1h'];   // até ao 1H
@@ -6765,7 +6767,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
           <input id="rcSearch" type="search" placeholder="Procurar…"></div>
         <div id="rcList" class="rclist"></div>
         <div class="rcfoot"><label><span id="rcLvlLbl">Pontos</span> <select id="rcLvl"><option value="">manter o que cada um tem</option><option value="1">1 — todos os topos e fundos (mais pontos)</option><option value="2">2 — todos, pernas maiores</option><option value="3">3 — só pernas que quebram estrutura</option><option value="4">4 — cálculo clássico</option><option value="5">5 — menos pontos</option></select></label>
-          <label id="rcLvl2Box">Pontos do gatilho (4H→5m) <select id="rcLvl2"><option value="">manter o que cada um tem</option><option value="1">1 — todos os topos e fundos (mais pontos)</option><option value="2">2 — todos, pernas maiores</option><option value="3">3 — só pernas que quebram estrutura</option><option value="4">4 — cálculo clássico</option><option value="5">5 — menos pontos</option></select></label>
+          <label id="rcLvl2Box">Pontos da estrutura de entrada (4H→5m) <select id="rcLvl2"><option value="">manter o que cada um tem</option><option value="1">1 — todos os topos e fundos (mais pontos)</option><option value="2">2 — todos, pernas maiores</option><option value="3">3 — só pernas que quebram estrutura</option><option value="4">4 — cálculo clássico</option><option value="5">5 — menos pontos</option></select></label>
           <span class="muted small" id="rcLvlNote"></span><button type="button" class="primary" id="rcGo">Recriar</button></div></div>`;
       document.body.appendChild(m);
       $('#rcX').addEventListener('click', () => m.classList.remove('open'));
@@ -6788,7 +6790,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
     const list = favs.filter((s) => !rcQ || s.toLowerCase().includes(rcQ) || nm(s).toLowerCase().includes(rcQ)).sort((a, b) => 'csr'.indexOf(npGroup(a)) - 'csr'.indexOf(npGroup(b)));
     for (const s of list) { const g = npGroup(s); if (g !== lg) { html += `<div class="gh">${gn[g] || g}</div>`; lg = g; }
       const n = rcMarks(s), pt = rcPts(s), lk = rcLocked(s);
-      html += `<label class="rcrow${lk ? ' locked' : ''}"><input type="checkbox" data-rs="${npEsc(s)}" ${rcSel.has(s) && !lk ? 'checked' : ''} ${lk ? 'disabled' : ''}> <b>${npEsc(nm(s))}</b>${nm(s) !== s ? ` <span class="muted small">${npEsc(s)}</span>` : ''}<span class="rcinfo">${n ? `✎ ${n} timeframe${n === 1 ? '' : 's'} com marcas` : 'automático'}</span><span class="rcpts" title="${pt.own ? 'Pontos próprios deste ativo' : 'Pontos do padrão das Definições'} (contexto/meio/gatilho quando diferem)">${pt.txt}${pt.own ? '' : ' <small>padrão</small>'}</span><button type="button" class="rclk" data-lk="${npEsc(s)}" title="${lk ? 'Trancado: não pode ser recriado nem mudar de Pontos — carrega para destrancar' : 'Trancar: impede recriar este gráfico e mudar os Pontos'}">${lk ? '🔒 Trancado' : '🔓 Livre'}</button></label>`; }
+      html += `<label class="rcrow${lk ? ' locked' : ''}"><input type="checkbox" data-rs="${npEsc(s)}" ${rcSel.has(s) && !lk ? 'checked' : ''} ${lk ? 'disabled' : ''}> <b>${npEsc(nm(s))}</b>${nm(s) !== s ? ` <span class="muted small">${npEsc(s)}</span>` : ''}<span class="rcinfo">${n ? `✎ ${n} timeframe${n === 1 ? '' : 's'} com marcas` : 'automático'}</span><span class="rcpts" title="${pt.own ? 'Pontos próprios deste ativo' : 'Pontos do padrão das Definições'} (contexto/meio/entrada quando diferem)">${pt.txt}${pt.own ? '' : ' <small>padrão</small>'}</span><button type="button" class="rclk" data-lk="${npEsc(s)}" title="${lk ? 'Trancado: não pode ser recriado nem mudar de Pontos — carrega para destrancar' : 'Trancar: impede recriar este gráfico e mudar os Pontos'}">${lk ? '🔒 Trancado' : '🔓 Livre'}</button></label>`; }
     $('#rcList').innerHTML = (html ? '<div class="rchead"><span>Ativo</span><span class="rcinfo">Marcas</span><span class="rcpts">Pontos</span><span class="rclkh">Cadeado</span></div>' : '') + (html || '<span class="muted small">sem favoritos</span>');
     $('#rcList').querySelectorAll('[data-lk]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); const s = b.dataset.lk; settings.rcLock = Object.assign({}, settings.rcLock || {}); if (settings.rcLock[s]) delete settings.rcLock[s]; else { settings.rcLock[s] = Date.now(); rcSel.delete(s); } save('mss_settings4', settings); try { sensUi(); } catch (er) {} rcRender(); }));
     $('#rcList').querySelectorAll('[data-rs]').forEach((i) => i.addEventListener('change', () => { if (i.checked) rcSel.add(i.dataset.rs); else rcSel.delete(i.dataset.rs); rcCount(); }));
@@ -7232,7 +7234,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   }
   async function scanFavs(force) {
     if (MOB) return;   // telemóvel: sem as análises de todos os ativos (só a lista e o gráfico aberto)
-    setTimeout(() => loadEarn(false), 4000);
+    setTimeout(() => loadEarn(false), 4000); setTimeout(() => deskPrevClose(false), 1500);
     if (favBusy) { favAgain = true; return; } favBusy = true; favAgain = false;
     const list = (settings.favs || []).filter((s) => force || !favData[s] || Date.now() - favData[s].at > 4.5 * 60e3);
     let done = 0;
@@ -8109,22 +8111,45 @@ function motor_() {
     return [...out];
   }
   // variação do dia (contra o fecho da sessão anterior), para o título do gráfico e para Disparados/Ativos/Sinais
+  // computador: o FECHO OFICIAL de ontem de cada ação/futuro/índice (o mesmo das corretoras e do TradingView), pedido ao worker de 10 em 10 min.
+  // Não depende das velas: se o Yahoo meter um fecho errado numa vela diária (ex.: Gás natural, 22/12/26, 3,58 em vez de ~3,2), a variação do dia não sai errada.
+  const pcQ = {}, extQ = {}; let pcQAt = 0, pcQBusy = false;   // extQ: pré/pós-mercado das ações dos EUA (para a Lista do painel)
+  async function deskPrevClose(force) {
+    const extOn = Object.values(extQ).some((q) => /^(PRE|POST)/.test(q.st || ''));   // com pré/pós-mercado a decorrer, atualiza a cada minuto
+    if (MOB || pcQBusy || (!force && Date.now() - pcQAt < (extOn ? 55e3 : 10 * 60e3))) return; pcQBusy = true;
+    try {
+      const legs = new Set(); for (const s of settings.favs || []) { if (isRatio(s)) ratioLegs(s).forEach((x) => legs.add(normSym(x) || x)); else legs.add(s); }
+      const st = [...legs].filter((s) => !isCrypto(s) && !isSynth(s) && !isRatio(s)); if (!st.length) return;
+      const ym = {}; for (const s of st) { try { ym[await yahooSym(s)] = s; } catch (e) { ym[s] = s; } }
+      const ys = Object.keys(ym); let got = 0;
+      for (let i = 0; i < ys.length; i += 50) { try { const r = await stockJSON('/quotes?s=' + ys.slice(i, i + 50).map(encodeURIComponent).join(','));
+        for (const y in r || {}) { const x = r[y], s = ym[y]; if (s && x && x.pc > 0) { pcQ[s] = x.pc; got++; } if (s && x) extQ[s] = { st: x.st || '', pre: x.pre, preC: x.preC, post: x.post, postC: x.postC }; } } catch (e) {} }
+      if (got) pcQAt = Date.now();
+    } finally { pcQBusy = false; }
+    try { if (sideTab === 'lst' && !(document.activeElement && document.activeElement.closest && document.activeElement.closest('#sideP input, .sp-addw'))) sideRender(); } catch (e) {}
+  }
+  if (!MOB) setInterval(() => { if (!document.hidden) deskPrevClose(false); }, 60e3);
+  // texto do pré/pós-mercado de uma ação (o mesmo do telemóvel)
+  const extTxt = (s) => { const q = extQ[s]; if (!q || !q.st || q.st === 'REGULAR' || !(q.pre || q.post)) return ''; const pc = (v) => (v == null || !isFinite(v) ? '' : ` <span class="${v >= 0 ? 'up' : 'dn'}">${v >= 0 ? '+' : ''}${v.toFixed(2).replace('.', ',')}%</span>`);
+    return q.st.startsWith('PRE') && q.pre ? `pré ${fmt(q.pre)}${pc(q.preC)}` : q.post ? `pós ${fmt(q.post)}${pc(q.postC)}` : ''; };
+  const prevClose = (s) => { if (isRatio(s)) { const [a, b] = ratioLegs(s).map((x) => normSym(x) || x); return pcQ[a] > 0 && pcQ[b] > 0 ? pcQ[a] / pcQ[b] : null; } return pcQ[s] > 0 ? pcQ[s] : null; };
   function dayChg(s) {
     if (MOB && mobQ[s] && mobQ[s].cp != null) return mobQ[s].cp;   // telemóvel: a variação vem das cotações da lista
     let c = s === symbol && dataSym === symbol && data['1d'] && data['1d'].candles; if (!c) { const fd = favData[s]; c = fd && fd.tfs && fd.tfs['1d'] && fd.tfs['1d'].candles; }
-    if (!c || c.length < 2) return null; const b = c[c.length - 1]; let i = c.length - 2;
+    if (!c || c.length < 2) return null; const b = c[c.length - 1];
+    const pc = isCrypto(s) ? null : prevClose(s); if (pc) return (b.c / pc - 1) * 100;   // fecho oficial de ontem
+    let i = c.length - 2;
     if (/=F$|=X$|^\^|\.NYB$/.test(s) || (isRatio(s) && /=F|=X|\^|\.NYB/.test(s))) { const wd = (t) => new Date(t + 12 * 36e5).getUTCDay(); while (i > 0 && (wd(c[i].t) === 0 || wd(c[i].t) === 6)) i--; }
-    const a = c[i]; return a && a.c ? (b.c / a.c - 1) * 100 : null;
+    const a = c[i]; if (!a || !a.c) return null;
+    if (b.t - a.t > 4.5 * 864e5) return null;   // a vela "de ontem" tem mais de 4 dias: faltam dados — melhor não mostrar nada do que uma % errada
+    return (b.c / a.c - 1) * 100;
   }
   const chgTag = (s, big) => { const v = dayChg(s); return v == null || !isFinite(v) ? '' : `<span class="dchg ${v >= 0 ? 'up' : 'dn'}${big ? ' big' : ''}" title="variação de hoje">${v >= 0 ? '+' : ''}${v.toFixed(2).replace('.', ',')}%</span>`; };
   function npInfo(s) {
     const setups = (settings.setups || []).filter((x) => x.on), f = favData[s], ev = f ? favEvals(s) : [];
     const near = f ? npNear(s) : null, fz = f ? npFrozen(s) : [], disp = ev.some((x) => x && x.disp);
     const best = ev.filter(Boolean).sort((a, b) => b.rank - a.rank || b.z.pullback - a.z.pullback)[0];
-    const chg = f && f.tfs && f.tfs['1d'] && f.tfs['1d'].candles ? (() => { const c = f.tfs['1d'].candles, b = c[c.length - 1]; let i = c.length - 2;
-      // variação do dia contra o FECHO DA SESSÃO ANTERIOR (como o TradingView e as corretoras): nos futuros/índices/moedas, a vela de domingo à noite (abertura da semana) não conta como "ontem" — compara com o fecho de sexta, e o movimento de domingo entra na variação de segunda
-      if (/=F$|=X$|^\^|\.NYB$/.test(s) || (isRatio(s) && /=F|=X|\^|\.NYB/.test(s))) { const wd = (t) => new Date(t + 12 * 36e5).getUTCDay(); while (i > 0 && (wd(c[i].t) === 0 || wd(c[i].t) === 6)) i--; }
-      const a = c[i]; return a ? (b.c / a.c - 1) * 100 : null; })() : null;
+    const chg = f ? dayChg(s) : null;   // a mesma conta do resto da app (fecho oficial de ontem)
     const marks = `${near ? `<span class="np-dot" data-tip="${npEsc(near)}"></span>` : ''}${disp ? '<span data-tip="disputa por decidir" style="font-size:11px">⚖</span>' : ''}${fz.length ? `<span data-tip="${npEsc('✋ em modo manual — não atualiza: ' + fz.join(', '))}" style="font-size:11px">✋</span>` : ''}`;
     return { f, ev, setups, best, chg, marks, sigs: setups.map((st, k) => npSig(f ? ev[k] : null, st, s)).join('') };
   }
@@ -8706,6 +8731,20 @@ ${AI_DAY_FORMAT}`;
     g.restore();
     g.fillStyle = mu; g.font = '10px system-ui'; g.fillText(sigTfL(x.tf, x.sym), 4, 11);
   }
+  // sentido de cada sinal, para leitura rápida (lido do próprio texto do vigia — funciona também com os sinais já guardados)
+  function sigDir(x) {
+    if (x.kind === 'div') return x.dv ? 1 : -1;
+    const t = String(x.text || ''), h = t.split('\n')[0];
+    if (x.kind === 'brk') return /▲/.test(t) ? 1 : /▼/.test(t) ? -1 : 0;
+    if (x.kind === 'ema') return /🟢/.test(h) ? 1 : /🔴/.test(h) ? -1 : 0;
+    if (x.kind === 'sma') return /💰/.test(h) ? 1 : /🧱/.test(h) ? -1 : 0;
+    if (x.kind === 'near') { const up = /em subida/.test(t) ? 1 : /em descida/.test(t) ? -1 : 0; return /inversão/.test(h) ? -up : up; }
+    if (['setup', 'conf', 'fvg', 'fvgr', 'rev', 'ict', 'pos'].includes(x.kind)) { const L = /\b(Long|LONG)\b/.test(t), S = /\b(Short|SHORT)\b/.test(t); return L && !S ? 1 : S && !L ? -1 : (L && S ? (t.search(/\b(Long|LONG)\b/) < t.search(/\b(Short|SHORT)\b/) ? 1 : -1) : 0); }
+    return 0;
+  }
+  const SIG_DW = { setup: ['Setup Long', 'Setup Short'], brk: ['Quebra para cima', 'Quebra para baixo'], sma: ['SMA 200 a suportar', 'SMA 200 a travar'], ict: ['ICT para cima', 'ICT para baixo'], div: ['Divergência RSI positiva', 'Divergência RSI negativa'], ema: ['EMA 8 cruzou para cima', 'EMA 8 cruzou para baixo'], rev: ['Reversão provável Long', 'Reversão provável Short'], fvgr: ['⚡ Pronto pela reação Long', '⚡ Pronto pela reação Short'], fvg: ['FVG de Entrada Long', 'FVG de Entrada Short'], near: ['Perto da inversão para cima', 'Perto da inversão para baixo'], pos: ['📌 Trade Long', '📌 Trade Short'] };
+  const sigDirW = (g, d) => (d && SIG_DW[g] ? SIG_DW[g][d > 0 ? 0 : 1] : null);
+  const sigArr = (d) => (d > 0 ? '<span class="sg-a up">▲</span> ' : d < 0 ? '<span class="sg-a dn">▼</span> ' : '');
   function npRenderFeed() {
     const tabs = $('#npSigTabs'), box = $('#npFeed'); if (!box) return;
     { const kw = $('#npJKind'); if (kw) { kw.innerHTML = npKindBtns(npJKind, 'data-jkind').replace(/^<div[^>]*>|<\/div>$/g, ''); kw.querySelectorAll('[data-jkind]').forEach((b) => b.addEventListener('click', () => { npJKind = b.dataset.jkind; npRenderFeed(); })); kw.querySelectorAll('.np-lsman').forEach((b) => b.addEventListener('click', () => lsManage())); } }
@@ -8728,11 +8767,11 @@ ${AI_DAY_FORMAT}`;
     else if (!((npFeed && npFeed.sig) || []).length && !divs.length) html = '<div class="np-empty">Ainda não há sinais: aparecem aqui depois de o vigia correr com a versão nova (todos os alertas de todos os favoritos; o Telegram só recebe os que escolheste em Alertas).</div>';
     else if (npSigTab === 'all') {
       html = ranked.map((s) => { const L = act.filter((x) => x.sym === s), last = Math.max(...L.map((x) => x.at)), lx = L.find((x) => x.at === last);
-        return `<div class="np-sig th">${th(lx)}<div><div class="h">${symH(s, lx.tf)}</div></div><div class="meta">último ${ago(last)}</div><div class="also">${[...gOfSym[s]].map((g) => `<a href="#" data-sgo="${g}">${npEsc(lab(g))} · ${[...new Set(L.filter((x) => x.g === g).map((x) => tfLabel(x.tf)))].join('/')}</a>`).join('')}</div></div>`; }).join('') || '<div class="np-empty">Nenhum sinal válido agora.</div>';
+        return `<div class="np-sig th">${th(lx)}<div><div class="h">${symH(s, lx.tf)}</div></div><div class="meta">último ${ago(last)}</div><div class="also">${[...gOfSym[s]].map((g) => { const Lg = L.filter((x) => x.g === g), ds = [...new Set(Lg.map((x) => sigDir(x)))]; return ds.map((d) => { const w = sigDirW(g, d); return `<a href="#" data-sgo="${g}" class="${d > 0 ? 'sg-up' : d < 0 ? 'sg-dn' : ''}">${sigArr(d)}${npEsc(w || lab(g))} · ${[...new Set(Lg.filter((x) => sigDir(x) === d).map((x) => tfLabel(x.tf)))].join('/')}</a>`; }).join(''); }).join('')}</div></div>`; }).join('') || '<div class="np-empty">Nenhum sinal válido agora.</div>';
     } else {
       const L = act.filter((x) => x.g === npSigTab).sort((p, q) => (gOfSym[q.sym].size - gOfSym[p.sym].size) || q.at - p.at);
       html = L.map((x) => { const ln = String(x.text || '').split('\n').map(npStrip).filter((l) => l && !/^Preço agora/.test(l)), st = SIG_STATE.has(x.kind) ? 'ainda lá' : x.kind === 'div' ? 'só na app' : 'válido';
-        return `<div class="np-sig th">${th(x)}<div><div class="h">${x.sync ? '🔥 ' : ''}${symH(x.sym, x.tf)} · ${sigTfL(x.tf, x.sym)}${x.su ? ' · ' + npEsc(x.su) : ''}</div><div class="tx">${npEsc(ln[1] || ln[0] || '')}</div></div><div class="meta">${ago(x.at)}<br>${st}${x.tg ? ' · 📲' : ''}</div>${also(x.sym, x.g)}</div>`; }).join('') || `<div class="np-empty">Nenhum ativo com “${npEsc(lab(npSigTab))}” válido agora.</div>`;
+        return `<div class="np-sig th">${th(x)}<div><div class="h">${x.sync ? '🔥 ' : ''}${symH(x.sym, x.tf)} · ${(() => { const d = sigDir(x), w = sigDirW(x.g, d); return w ? `<span class="${d > 0 ? 'sg-up' : 'sg-dn'}">${sigArr(d)}${npEsc(w)}</span> · ` : ''; })()}${sigTfL(x.tf, x.sym)}${x.su ? ' · ' + npEsc(x.su) : ''}</div><div class="tx">${npEsc(ln[1] || ln[0] || '')}</div></div><div class="meta">${ago(x.at)}<br>${st}${x.tg ? ' · 📲' : ''}</div>${also(x.sym, x.g)}</div>`; }).join('') || `<div class="np-empty">Nenhum ativo com “${npEsc(lab(npSigTab))}” válido agora.</div>`;
     }
     box.innerHTML = html;
     box.querySelectorAll('canvas.sgth').forEach((cv) => { try { sigThumb(cv, thumbs[+cv.dataset.th]); } catch (e) {} });
@@ -8964,7 +9003,7 @@ ${AI_DAY_FORMAT}`;
       <div class="rw"><span>Setup</span><select class="ps">${sus.map((x) => `<option${x.name === su0 ? ' selected' : ''}>${npEsc(x.name)}</option>`).join('')}</select></div>
       <div class="rw"><span>O meu stop <i>(opcional)</i></span><input class="pst" inputmode="decimal" placeholder="—"></div>
       <div class="rw"><span>O meu alvo <i>(opcional)</i></span><input class="ptg" inputmode="decimal" placeholder="—"></div>
-      <p class="mu" style="font-size:12px;margin:6px 0 0">O trade fica na aba 📌 Trades. O vigia avisa (só contra o trade, nos timeframes do setup) quando o preço entra numa zona do lado contrário, quando há uma quebra contra no timeframe de quebra do setup, quando chega ao topo/fundo da perna, quando se aproxima do limite da zona e do teu stop/alvo, e no 1.º FVG contrário ao trade (na zona e no gatilho do setup).</p>`,
+      <p class="mu" style="font-size:12px;margin:6px 0 0">O trade fica na aba 📌 Trades. O vigia avisa (só contra o trade, nos timeframes do setup) quando o preço entra numa zona do lado contrário, quando há uma quebra contra no timeframe de quebra do setup, quando chega ao topo/fundo da perna, quando se aproxima do limite da zona e do teu stop/alvo, e no 1.º FVG contrário ao trade (no TF do Setup e no TF de Entrada).</p>`,
     (w) => { const p = numIn(w.querySelector('.pp').value); if (!p) { alert('Falta o preço de entrada.'); return false; }
       const dir = +w.querySelector('[name=pd]:checked').value, su = w.querySelector('.ps').value, st0 = (settings.setups || []).find((x) => x.name === su) || {};
       const x = favData[s] ? favSetup(s, st0) : null, st = x ? x.st : st0;
@@ -9638,7 +9677,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
       items = syms.map((s) => ({ k: 'l|' + s, go: () => sideGo(s, selectedTf === '4hc' ? '4h' : selectedTf) }));
       if (lst) spHead = `<div class="sp-hd"><a href="#" data-saz="1" title="Ordenar esta lista de A a Z, pelo ticker (muda também no Quadro dos favoritos) · para mudar à mão, arrasta os ativos">Ativos <span>A–Z ⇅</span></a>${settings.favPrev && settings.favPrev.lst === lst.id ? '<a href="#" data-sazu="1" title="Voltar à ordem anterior">↶ ordem anterior</a>' : ''}<span class="sp-hdr">Preço</span></div>`;
       rows = syms.map((s) => { let ch = null; try { ch = npInfo(s).chg; } catch (e) {} const px = favData[s] && favData[s].price, k = 'l|' + s, cur = s === symbol;
-        return `<div class="sp-it sp-row${cur ? ' cur' : ''}" data-sk="${npEsc(k)}" data-wsym="${npEsc(s)}"${lst ? ' draggable="true"' : ''}><button class="sp-del" data-sdel="${npEsc(s)}" title="Tirar desta lista (Delete)">🗑</button><div class="t">${flagDot(s, 1)}<b>${npEsc(nm(s))}</b>${lsTags(s).replace(/^<span class="np-flag[^>]*><\/span>/, '')}<div class="m">${npEsc(s)}</div></div><div class="pr"><div>${px != null ? fmt(px) : '…'}</div><div style="color:${ch == null ? 'inherit' : ch >= 0 ? 'var(--np-green, #26a69a)' : 'var(--np-red, #ef5350)'}">${ch == null ? '' : (ch >= 0 ? '+' : '') + ch.toFixed(2).replace('.', ',') + '%'}</div></div></div>`; }).join('') || '<div class="sp-empty">Sem favoritos nesta lista.</div>';
+        return `<div class="sp-it sp-row${cur ? ' cur' : ''}" data-sk="${npEsc(k)}" data-wsym="${npEsc(s)}"${lst ? ' draggable="true"' : ''}><button class="sp-del" data-sdel="${npEsc(s)}" title="Tirar desta lista (Delete)">🗑</button><div class="t">${flagDot(s, 1)}<b>${npEsc(nm(s))}</b>${lsTags(s).replace(/^<span class="np-flag[^>]*><\/span>/, '')}<div class="m">${npEsc(s)}</div></div><div class="pr"><div>${px != null ? fmt(px) : '…'}</div><div style="color:${ch == null ? 'inherit' : ch >= 0 ? 'var(--np-green, #26a69a)' : 'var(--np-red, #ef5350)'}">${ch == null ? '' : (ch >= 0 ? '+' : '') + ch.toFixed(2).replace('.', ',') + '%'}</div>${(() => { const e = extTxt(s); return e ? `<div class="sp-ext" title="Preço fora do horário normal (pré-mercado antes das 14h30, pós-mercado depois das 21h, hora de Londres)">${e}</div>` : ''; })()}</div></div>`; }).join('') || '<div class="sp-empty">Sem favoritos nesta lista.</div>';
     } else {
       const lab = (g) => (SIG_G.find((x) => x[0] === g) || [g, g])[1];
       items = sig.map((x) => ({ k: 's|' + sigKey(x), go: () => sideGo(x.sym, x.tf) }));
@@ -11120,7 +11159,7 @@ REGRAS: diz sempre de que timeframe falas e se é a tendência principal ou o mo
   // ---------- 📊 TESTE NO PASSADO: os setups PRONTOS reconstruídos vela a vela (sem ver o futuro) e cada input medido com e sem ----------
   // ganhou = chegou ao topo/fundo da perna da zona · perdeu = fechou para lá do limite da zona antes disso (as tuas linhas e edições ficam de fora)
   const BT_API = (id) => (id === '4hc' ? '4h' : id), BT_UP = { '5m': '15m', '15m': '1h', '1h': '4h', '4h': '1d', '4hc': '1d', '1d': '1w', '1w': '1M' };
-  const BT_CAP = 1500;   // velas do gatilho para chegar a um resultado (depois disso fica "em aberto" e não conta)
+  const BT_CAP = 1500;   // velas do TF de Entrada para chegar a um resultado (depois disso fica "em aberto" e não conta)
   let btState = null;
   function btRes(closed, id, sym) {
     const base = { confirm: +settings.confirm, lockBars: +settings.lockBars, volMult: +settings.volMult, dispAtr: +settings.dispAtr, contBars: +settings.contBars, fvgMinAtr: +settings.fvgMinAtr, contAtr: +settings.contAtr, closeMarginAtr: +settings.closeMarginAtr, acceptBars: +settings.acceptBars, failBars: failFor(id), legRatio: +settings.legRatio, floorAtr: +settings.floorAtr, trace: true };
@@ -11179,7 +11218,7 @@ REGRAS: diz sempre de que timeframe falas e se é a tendência principal ou o mo
         if (dir === 1 ? c.l <= edge : c.h >= edge) {
           const stop = mode === 'B' ? (dir === 1 ? Math.min(...cand.map((x) => x.bot)) : Math.max(...cand.map((x) => x.top))) : dir === 1 ? first.bot : first.top;
           const e = edge, risk = Math.abs(e - stop); if (!(risk > 0)) return { r: 'N', why: 'risco zero' };
-          const R = Math.abs(target - e) / risk, legR = Math.abs(ext - e) / risk;   // legR: o topo/fundo da perna do gatilho, em R
+          const R = Math.abs(target - e) / risk, legR = Math.abs(ext - e) / risk;   // legR: o topo/fundo da perna do TF de Entrada, em R
           let mfe = 0;   // até onde chegou a favor (em R) antes do stop — a vela da entrada não conta (não se sabe a ordem dentro dela)
           for (let k = i; k < T.length && k <= i + BT_CAP; k++) {
             const d = T[k];
@@ -11407,13 +11446,13 @@ REGRAS: diz sempre de que timeframe falas e se é a tendência principal ou o mo
   }
   // ---------- leitura dos resultados ----------
   const BT_FEATS = [
-    ['fvgBrk', 'Quebra com FVG'], ['sync', '🔥 FVG em sintonia (tocou o FVG de desconto/prémio + 1.º FVG a favor no gatilho antes da quebra)'], ['disc', 'Tocou o FVG de desconto/prémio da perna'],
+    ['fvgBrk', 'Quebra com FVG'], ['sync', '🔥 FVG em sintonia (tocou o FVG de desconto/prémio + 1.º FVG a favor no TF de Entrada antes da quebra)'], ['disc', 'Tocou o FVG de desconto/prémio da perna'],
     ['legClean', 'Perna limpa (só FVG a favor na perna da zona)'], ['corStrong', 'Correção forte (3+ FVG contra na correção)'],
     ['ctx', 'Contexto a favor', 'favor'], ['ctxC', 'Contexto contra', 'contra', 'ctx'], ['blocked', 'Bloqueado (um dos 2 timeframes acima em zona do lado oposto)'],
     ['sweep', '💧 Sweep antes da quebra'], ['fib', '⭐ Zona 61,8–78,6% (Fibonacci)'], ['vol', 'Volume forte na quebra'],
     ['emaD', 'EMA 8/21 Diário a favor'], ['emaW', 'EMA 8/21 Semanal a favor'], ['sma', 'SMA 200 Diário no caminho (a menos de 2%)'],
     ['mkt', 'Mercado a favor (TOTAL/BTC · S&P)', 'favor'], ['mktC', 'Mercado contra', 'contra', 'mkt'],
-    ['trv', '🧱 Travado: FVG contrário por preencher à frente do preço na zona ou no contexto (teste 147 — ver a linha "sem")'], ['oco', '🕳 Quebra sem suporte: FVG a favor da quebra já preenchidos e um FVG contrário aberto no gatilho (teste 148b — ver a linha "sem")'],
+    ['trv', '🧱 Travado: FVG contrário por preencher à frente do preço na zona ou no contexto (teste 147 — ver a linha "sem")'], ['oco', '🕳 Quebra sem suporte: FVG a favor da quebra já preenchidos e um FVG contrário aberto no TF de Entrada (teste 148b — ver a linha "sem")'],
   ];
   const btRate = (L) => { const c = L.filter((x) => x.r === 'W' || x.r === 'L'), w = c.filter((x) => x.r === 'W').length; return { n: c.length, w, p: c.length ? w / c.length * 100 : null }; };
   const btMv = (L) => { const w = L.filter((x) => x.r === 'W' && x.mv != null).map((x) => x.mv), l = L.filter((x) => x.r === 'L' && x.mv != null).map((x) => x.mv), r = btRate(L), avg = (a) => (a.length ? a.reduce((p, q) => p + q, 0) / a.length : null), aw = avg(w), al = avg(l);
@@ -11439,7 +11478,7 @@ REGRAS: diz sempre de que timeframe falas e se é a tendência principal ou o mo
     const dep = ['50–62%', '62–79%', '79–100%'].map((b) => `<tr><td>Profundidade da zona ${b}</td><td colspan="5">${cell(btRate(L.filter((x) => x.depth === b)), L.filter((x) => x.depth === b))}</td></tr>`).join('');
     const mvB = btMv(L);
     const rB = btR(L);
-    return `<p>Base: ${cell(base)} ganharam${rB != null ? ` · média por caso <b class="${rB >= 0 ? 'up' : 'dn'}">${rB >= 0 ? '+' : ''}${rB.toFixed(2).replace('.', ',')} R</b>` : ''}${mvB.aw != null ? ` · quando ganhou andou em média <b class="up">+${pct(mvB.aw)}</b>, quando perdeu <b class="dn">−${pct(mvB.al || 0)}</b> · média por caso <b class="${(mvB.ex || 0) >= 0 ? 'up' : 'dn'}">${(mvB.ex || 0) >= 0 ? '+' : '−'}${pct(Math.abs(mvB.ex || 0))}</b>` : ''} · mediana de ${btMed(L.filter((x) => x.r !== 'O').map((x) => x.bars)) || '—'} velas do gatilho até ao resultado · recuo máximo mediano contra ${btMed(L.filter((x) => x.r !== 'O').map((x) => x.mae)) != null ? pct(btMed(L.filter((x) => x.r !== 'O').map((x) => x.mae))) : '—'} · ${L.filter((x) => x.r === 'O').length} ainda em aberto (não contam)</p>
+    return `<p>Base: ${cell(base)} ganharam${rB != null ? ` · média por caso <b class="${rB >= 0 ? 'up' : 'dn'}">${rB >= 0 ? '+' : ''}${rB.toFixed(2).replace('.', ',')} R</b>` : ''}${mvB.aw != null ? ` · quando ganhou andou em média <b class="up">+${pct(mvB.aw)}</b>, quando perdeu <b class="dn">−${pct(mvB.al || 0)}</b> · média por caso <b class="${(mvB.ex || 0) >= 0 ? 'up' : 'dn'}">${(mvB.ex || 0) >= 0 ? '+' : '−'}${pct(Math.abs(mvB.ex || 0))}</b>` : ''} · mediana de ${btMed(L.filter((x) => x.r !== 'O').map((x) => x.bars)) || '—'} velas do TF de Entrada até ao resultado · recuo máximo mediano contra ${btMed(L.filter((x) => x.r !== 'O').map((x) => x.mae)) != null ? pct(btMed(L.filter((x) => x.r !== 'O').map((x) => x.mae))) : '—'} · ${L.filter((x) => x.r === 'O').length} ainda em aberto (não contam)</p>
       <div class="revwrap"><table class="revtbl bttbl"><tr><th>Input</th><th title="Taxa de acerto quando o input está presente (casos) · média por caso">Com</th><th title="Taxa de acerto sem o input (casos) · média por caso">Sem</th><th title="Diferença em pontos percentuais">Diferença</th><th title="A diferença na 1.ª metade do histórico · na 2.ª metade — só conta se for do mesmo lado nas duas">1.ª · 2.ª metade</th><th>Leitura</th></tr>${dep}${rows}</table></div>`;
   }
   // ---------- estudo: o 1.º FVG contrário de uma tendência (segura? a tendência reverte?) ----------
@@ -11649,7 +11688,7 @@ REGRAS: diz sempre de que timeframe falas e se é a tendência principal ou o mo
     const symOk = (x) => npBtSym === 'all' || (npBtSym === 'oth' ? x.sym !== 'BTCUSDT' : x.sym === npBtSym);
     const T = (S ? S.trades : []).filter((x) => symOk(x) && (npBtKind === 'all' || cls(x.sym) === npBtKind)), tfSel = settings.fsTfs || ['1d', '4h', '1w'], entSel = settings.fsEnts || ['n', 'f'];
     const entsIn = ['n', 'f'].filter((k) => T.some((x) => x.kind === 'fs' && (x.ent || 'n') === k)), entV = fsEntView(T);
-    box.innerHTML = `<div class="bhead"><div><h2>📊 Backtest</h2><div class="sub"><b>Só FVG + estrutura</b>, cada timeframe sozinho, sem zonas, gatilhos nem linhas. <b>Viés</b>: a última quebra deixou um FVG a favor que continua aberto e não há FVG contrário aberto a travar (senão, fica de fora). <b>Entrada</b> (escolhe uma ou as duas): <b>FVG mais próximo</b> — o preço toca o FVG a favor aberto mais perto; ou <b>1.º FVG da perna</b> — só entra no primeiro FVG da perna da quebra (se tocar outro antes, espera); cada nova quebra no mesmo sentido abre uma perna nova, e a entrada no 1.º FVG dela com a anterior ainda aberta conta como <b>reforço</b> (trade à parte, com o seu stop); depois de um stop pode voltar a entrar se o FVG continuar aberto. <b>Stop</b> do outro lado do FVG da entrada — por fecho (principal) ou ao toque. <b>Saídas</b> (cada uma à parte): FVG contrário logo que nasce · FVG contrário confirmado (a vela seguinte não fecha de volta) · liquidez (o extremo da perna ou o FVG contrário aberto mais perto). <b>Gestão</b>: sem limite ou fecha a +3, +5 ou +10 R. O stop vale sempre.</div></div></div>
+    box.innerHTML = `<div class="bhead"><div><h2>📊 Backtest</h2><div class="sub"><b>Só FVG + estrutura</b>, cada timeframe sozinho, sem zonas, TF de Entrada nem linhas. <b>Viés</b>: a última quebra deixou um FVG a favor que continua aberto e não há FVG contrário aberto a travar (senão, fica de fora). <b>Entrada</b> (escolhe uma ou as duas): <b>FVG mais próximo</b> — o preço toca o FVG a favor aberto mais perto; ou <b>1.º FVG da perna</b> — só entra no primeiro FVG da perna da quebra (se tocar outro antes, espera); cada nova quebra no mesmo sentido abre uma perna nova, e a entrada no 1.º FVG dela com a anterior ainda aberta conta como <b>reforço</b> (trade à parte, com o seu stop); depois de um stop pode voltar a entrar se o FVG continuar aberto. <b>Stop</b> do outro lado do FVG da entrada — por fecho (principal) ou ao toque. <b>Saídas</b> (cada uma à parte): FVG contrário logo que nasce · FVG contrário confirmado (a vela seguinte não fecha de volta) · liquidez (o extremo da perna ou o FVG contrário aberto mais perto). <b>Gestão</b>: sem limite ou fecha a +3, +5 ou +10 R. O stop vale sempre.</div></div></div>
       ${modeBar}
       <div class="btctl"><div><b>Ativos</b> <div class="np-ff">${[['btc', '₿ BTC · histórico todo'], ['btc3', 'BTC + ETH + SOL · histórico todo'], ['all', 'Todos os favoritos'], ['c', 'Cripto'], ['s', 'Ações/futuros'], ['r', 'Rácios']].map(([k, t]) => `<button data-btsy="${k}" class="${(settings.btSy || 'all') === k ? 'on' : ''}">${t}</button>`).join('')}</div></div>
         <div><b>Timeframes</b> ${[['1w', 'Semanal'], ['1d', 'Diário'], ['4h', '4H']].map(([k, t]) => `<label class="btck"><input type="checkbox" data-fstf="${k}"${tfSel.includes(k) ? ' checked' : ''}> ${t}</label>`).join('')}</div>
@@ -11696,10 +11735,10 @@ REGRAS: diz sempre de que timeframe falas e se é a tendência principal ou o mo
     const symOk = (x) => npBtSym === 'all' || (npBtSym === 'oth' ? x.sym !== 'BTCUSDT' : x.sym === npBtSym);
     const T = (S ? S.trades : []).filter(symOk), Lp = T.filter((x) => x.kind === npBtEnt && (npBtSet === 'all' || x.setup === npBtSet) && (npBtKind === 'all' || cls(x.sym) === npBtKind)), syms0 = [...new Set((S ? S.trades : []).map((x) => x.sym))];
     const by = (k) => { const m = {}; T.filter((x) => x.kind === k && (npBtKind === 'all' || cls(x.sym) === npBtKind)).forEach((x) => { (m[x.setup] = m[x.setup] || []).push(x); }); return m; };
-    const baseRows = ['pronto', 'fvgA', 'fvgB', 'fvgC', 'react', 'top'].map((k) => { const m = by(k), nmK = { pronto: 'PRONTO · entra na quebra, invalida no limite da zona', fvgC: 'C · Entra no order block do gatilho · stop abaixo dele', fvgA: 'Entra no 1.º FVG da perna do gatilho · stop abaixo dele', fvgB: 'Entra no 1.º FVG em desconto/prémio · stop abaixo do último', react: '⚡ antes da quebra (pela reação)', top: '⚠ topo/fundo (contra a perna, alvo 50%)' }[k];
+    const baseRows = ['pronto', 'fvgA', 'fvgB', 'fvgC', 'react', 'top'].map((k) => { const m = by(k), nmK = { pronto: 'PRONTO · entra na quebra, invalida no limite da zona', fvgC: 'C · Entra no order block do TF de Entrada · stop abaixo dele', fvgA: 'Entra no 1.º FVG da perna do TF de Entrada · stop abaixo dele', fvgB: 'Entra no 1.º FVG em desconto/prémio · stop abaixo do último', react: '⚡ antes da quebra (pela reação)', top: '⚠ topo/fundo (contra a perna, alvo 50%)' }[k];
       return Object.keys(m).map((s) => { const r = btRate(m[s]); const ent = k.startsWith('fvg') ? (() => { const a = m[s].filter((x) => x.r !== 'N').length; return ` <span class="mu small" title="Entraram (o preço voltou ao FVG antes de qualquer quebra nova)">· entrou ${Math.round(a / m[s].length * 100)}% de ${m[s].length}</span>`; })() : '', rv = btR(m[s]);
         return `<tr><td>${nmK}${ent}</td><td>${s}</td><td>${r.n ? `<b>${Math.round(r.p)}%</b> <span class="mu small">(${r.n})</span>${r.n < 30 ? ' <span class="wn small">poucos</span>' : ''}` : '—'}</td><td>${btMed(m[s].filter((x) => x.r !== 'O').map((x) => x.bars)) || '—'}</td><td>${(() => { const v = btMed(m[s].filter((x) => x.r !== 'O').map((x) => x.mae)); return v == null ? '—' : pct(v); })()}</td>${btMvTd(m[s])}<td>${rv == null ? '<span class="mu">—</span>' : `<b class="${rv >= 0 ? 'up' : 'dn'}">${rv >= 0 ? '+' : ''}${rv.toFixed(2).replace('.', ',')} R</b>`}</td></tr>`; }).join(''); }).join('');
-    box.innerHTML = `<div class="bhead"><div><h2>📊 Backtest</h2><div class="sub">Cada setup PRONTO do passado, reconstruído vela a vela sem ver o futuro. <b>Ganhou</b> = chegou ao topo/fundo da perna da zona; <b>perdeu</b> = fechou para lá do limite da zona antes disso. Nas <b>entradas no FVG</b>: depois da quebra espera-se a correção até ao FVG da perna do gatilho (uma quebra nova antes disso anula); perdeu = tocou o stop abaixo do FVG; o resultado vem também em R (múltiplos do risco). As tuas linhas e as edições à mão ficam de fora (foram feitas a olhar para o passado).</div></div></div>
+    box.innerHTML = `<div class="bhead"><div><h2>📊 Backtest</h2><div class="sub">Cada setup PRONTO do passado, reconstruído vela a vela sem ver o futuro. <b>Ganhou</b> = chegou ao topo/fundo da perna da zona; <b>perdeu</b> = fechou para lá do limite da zona antes disso. Nas <b>entradas no FVG</b>: depois da quebra espera-se a correção até ao FVG da perna do TF de Entrada (uma quebra nova antes disso anula); perdeu = tocou o stop abaixo do FVG; o resultado vem também em R (múltiplos do risco). As tuas linhas e as edições à mão ficam de fora (foram feitas a olhar para o passado).</div></div></div>
       ${modeBar}
       <div class="btctl"><div><b>Ativos</b> <div class="np-ff">${[['btc', '₿ BTC · histórico todo'], ['btc3', 'BTC + ETH + SOL · histórico todo'], ['all', 'Todos os favoritos'], ['c', 'Cripto'], ['s', 'Ações/futuros'], ['r', 'Rácios']].map(([k, t]) => `<button data-btsy="${k}" class="${(settings.btSy || 'all') === k ? 'on' : ''}">${t}</button>`).join('')}</div></div>
         <div><b>Setups</b> ${sets.map((x) => `<label class="btck"><input type="checkbox" data-btst="${npEsc(x.name)}"${(settings.btSets || sets.map((y) => y.name)).includes(x.name) ? ' checked' : ''}> ${npEsc(x.name)}</label>`).join('')}</div>
@@ -11708,7 +11747,7 @@ REGRAS: diz sempre de que timeframe falas e se é a tendência principal ou o mo
       ${syms0.length > 1 && syms0.includes('BTCUSDT') ? `<div class="np-ff" style="margin-top:14px">${[['all', 'Todos os ativos juntos'], ['BTCUSDT', 'Só BTC'], ['oth', 'Só os outros']].map(([k, t]) => `<button data-btsym="${k}" class="${npBtSym === k ? 'on' : ''}">${t}</button>`).join('')}</div>` : ''}
       ${T.length ? `<h3 class="np-h2" style="font-size:20px;margin-top:16px">Taxa base por setup${S && S.deep ? ' <span class="mu" style="font-size:14px">histórico todo</span>' : ''}</h3>
       <div class="np-ff" style="margin:6px 0">${[['all', 'Todos'], ['c', 'Cripto'], ['s', 'Ações/futuros'], ['r', 'Rácios']].map(([k, t]) => `<button data-btk="${k}" class="${npBtKind === k ? 'on' : ''}">${t}</button>`).join('')}</div>
-      <div class="revwrap"><table class="revtbl bttbl"><tr><th>Entrada</th><th>Setup</th><th>Ganhou</th><th title="Mediana de velas do timeframe de gatilho até ao resultado">Velas</th><th title="Mediana do máximo que andou contra antes do resultado">Recuo contra</th><th title="Média do movimento da entrada até ao alvo, nos que ganharam (% do preço)">Quando ganhou</th><th title="Média do movimento da entrada até ao fecho que invalidou, nos que perderam (% do preço)">Quando perdeu</th><th title="Média por caso: (ganhos × quanto ganhou − perdas × quanto perdeu) ÷ casos, em % do preço. Positivo = no total, o setup andou a favor">Média por caso</th><th title="Só nas entradas no FVG: média por caso em múltiplos do risco (perda = −1 R; ganho = distância ao alvo ÷ distância ao stop)">Em R</th></tr>${baseRows || '<tr><td colspan="9" class="mu">Nenhum caso.</td></tr>'}</table></div>
+      <div class="revwrap"><table class="revtbl bttbl"><tr><th>Entrada</th><th>Setup</th><th>Ganhou</th><th title="Mediana de velas do TF de Entrada até ao resultado">Velas</th><th title="Mediana do máximo que andou contra antes do resultado">Recuo contra</th><th title="Média do movimento da entrada até ao alvo, nos que ganharam (% do preço)">Quando ganhou</th><th title="Média do movimento da entrada até ao fecho que invalidou, nos que perderam (% do preço)">Quando perdeu</th><th title="Média por caso: (ganhos × quanto ganhou − perdas × quanto perdeu) ÷ casos, em % do preço. Positivo = no total, o setup andou a favor">Média por caso</th><th title="Só nas entradas no FVG: média por caso em múltiplos do risco (perda = −1 R; ganho = distância ao alvo ÷ distância ao stop)">Em R</th></tr>${baseRows || '<tr><td colspan="9" class="mu">Nenhum caso.</td></tr>'}</table></div>
       ${(() => { const rows = ['fvgA', 'fvgB', 'fvgC'].flatMap((k) => [...new Set(T.filter((x) => x.kind === k).map((x) => x.setup))].map((s0) => { const E = T.filter((x) => x.kind === k && x.setup === s0 && (npBtKind === 'all' || cls(x.sym) === npBtKind) && (x.r === 'W' || x.r === 'L') && x.mfe != null); if (!E.length) return '';
           const n = E.length, at = (X) => E.filter((x) => x.mfe >= X).length / n, inst = E.filter((x) => x.inst).length / n, leg = E.filter((x) => x.legR != null && x.mfe >= x.legR).length / n;
           const exp = (X) => at(X) * X - (1 - at(X)), Xs = [1, 2, 3, 5, 10], best = Xs.reduce((m, X) => (exp(X) > exp(m) ? X : m), 1);
@@ -11720,8 +11759,8 @@ REGRAS: diz sempre de que timeframe falas e se é a tendência principal ou o mo
           const c = (v, X) => `<td>${Math.round(v * 100)}%<div class="small ${exp(X) >= 0 ? 'up' : 'dn'}">${exp(X) >= 0 ? '+' : ''}${exp(X).toFixed(2).replace('.', ',')} R</div></td>`;
           return `<tr><td>${k === 'fvgA' ? 'A · 1.º FVG' : 'B · FVG em desconto'}</td><td>${npEsc(s0)}</td><td>${n}${n < 30 ? ' <span class="wn small">poucos</span>' : ''}</td><td>${Math.round(inst * 100)}%</td>${Xs.map((X) => c(at(X), X)).join('')}<td>${Math.round(leg * 100)}%<div class="small ${legExp >= 0 ? 'up' : 'dn'}">${legExp >= 0 ? '+' : ''}${legExp.toFixed(2).replace('.', ',')} R</div></td><td><b>${best} R</b></td><td>${verdict}</td></tr>`; })).join('');
         return rows ? `<h3 class="np-h2" style="font-size:20px;margin-top:20px">Entradas no FVG e no order block: até onde chegou antes do stop</h3>
-        <p class="mu small" style="margin:4px 0 8px">Em cada coluna: a percentagem das entradas que chegou a esse múltiplo do risco antes de tocar o stop; por baixo, a média por caso se o alvo fosse esse (ganha X R quando chega, perde 1 R quando não). “Topo do gatilho” = o extremo da perna que quebrou no gatilho. A vela da entrada não conta para o “a favor”.</p>
-        <div class="revwrap"><table class="revtbl bttbl"><tr><th>Entrada</th><th>Setup</th><th>Entraram</th><th title="Tocou o stop na própria vela em que entrou (atravessou o FVG todo)">Stop na vela da entrada</th><th>≥ 1 R</th><th>≥ 2 R</th><th>≥ 3 R</th><th>≥ 5 R</th><th>≥ 10 R</th><th>Topo do gatilho</th><th title="O alvo fixo com melhor média por caso">Melhor alvo</th><th title="Regra combinada antes do teste: média de +0,2 R ou mais a 2 R ou 3 R, com 30+ casos e positiva nas duas metades do histórico (e tem de passar na cripto e nas ações)">Aprovação</th></tr>${rows}</table></div>` : ''; })()}
+        <p class="mu small" style="margin:4px 0 8px">Em cada coluna: a percentagem das entradas que chegou a esse múltiplo do risco antes de tocar o stop; por baixo, a média por caso se o alvo fosse esse (ganha X R quando chega, perde 1 R quando não). “Topo da quebra” = o extremo da perna que quebrou no TF de Entrada. A vela da entrada não conta para o “a favor”.</p>
+        <div class="revwrap"><table class="revtbl bttbl"><tr><th>Entrada</th><th>Setup</th><th>Entraram</th><th title="Tocou o stop na própria vela em que entrou (atravessou o FVG todo)">Stop na vela da entrada</th><th>≥ 1 R</th><th>≥ 2 R</th><th>≥ 3 R</th><th>≥ 5 R</th><th>≥ 10 R</th><th>Topo da quebra</th><th title="O alvo fixo com melhor média por caso">Melhor alvo</th><th title="Regra combinada antes do teste: média de +0,2 R ou mais a 2 R ou 3 R, com 30+ casos e positiva nas duas metades do histórico (e tem de passar na cripto e nas ações)">Aprovação</th></tr>${rows}</table></div>` : ''; })()}
       <h3 class="np-h2" style="font-size:20px;margin-top:20px">Cada input: com e sem</h3>
       <div class="np-ff" style="margin:6px 0">${[['pronto', 'Entrada na quebra'], ['fvgA', 'Entrada no 1.º FVG (A)'], ['fvgB', 'Entrada no FVG em desconto (B)'], ['fvgC', 'Entrada no order block (C)']].map(([k, t]) => `<button data-btent="${k}" class="${npBtEnt === k ? 'on' : ''}">${t}</button>`).join('')}</div>
       <div class="np-ff" style="margin:6px 0">${[['all', 'Todos os setups']].concat([...new Set(T.map((x) => x.setup))].map((x) => [x, x])).map(([k, t]) => `<button data-btset="${npEsc(k)}" class="${npBtSet === k ? 'on' : ''}">${npEsc(t)}</button>`).join('')}</div>
@@ -12745,7 +12784,7 @@ Usa só os números destes dados.`;
   function sensUi() {
     const sel = $('#sensSel'); if (!sel) return; const u = uniOn(settings), K = u ? 'uniSensPer' : 'priSensPer', g = u ? uniG(selectedTf) : (UNI_GRP[selectedTf] || 'mid'), per = (settings[K] || {})[symbol] || {};
     const def = u ? +((settings.uniSens || {})[g] || UNI2_DEF[g]) : +((settings.priSens || {})[g] || 1);
-    const gn = u ? { ctx: 'contexto (Anual→Diário)', trig: 'gatilho (4H→5m)' }[g] : { ctx: 'contexto', mid: 'meio', trig: 'gatilho' }[g];
+    const gn = u ? { ctx: 'contexto (Anual→Diário)', trig: 'entrada (4H→5m)' }[g] : { ctx: 'contexto', mid: 'meio', trig: 'entrada' }[g];
     sel.innerHTML = `<option value="">padrão (${def})</option>` + [1, 2, 3, 4, 5].map((v) => `<option value="${v}"${+per[g] === v ? ' selected' : ''}>${v}${PTS_LBL[v]}</option>`).join('');
     sel.title = rcLocked(symbol) ? rcLockMsg(symbol) : `Pontos da ${u ? 'estrutura' : 'tendência principal'} de ${nm(symbol)} nos timeframes de ${gn} (só este ativo): 1 = todos os topos/fundos … 3 = só quebras … 5 = menos`; sel.disabled = rcLocked(symbol);
     $('#sensBox').title = sel.title;
