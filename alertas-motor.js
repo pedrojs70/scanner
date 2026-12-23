@@ -1996,6 +1996,23 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
   // velas a ver: as que acabam depois da última volta (na primeira volta, só a vela atual)
   const sinceCs = (cs, since, from) => { const lo = Math.max(since || 0, from || 0); const r = since ? cs.filter((c) => (c.ct || c.t) > lo) : cs.slice(-1).filter((c) => (c.ct || c.t) > (from || 0)); return r.filter((c) => c.t >= (from || 0)); };   // só velas abertas depois de o alerta ser criado/movido: a vela em curso já trazia máximos/mínimos de antes (o alerta disparava logo ao ser criado)
   const firedRec = (o) => Object.assign({ at: Date.now() }, o);
+  // ---------- salto por cima/por baixo (gap): o preço passa para o outro lado do nível sem nenhuma vela lhe tocar (como o "Crossing" do TradingView) ----------
+  // st.sd[chave] = [lado, quando]: de que lado do nível estava o preço na última volta. Na 1.ª vez, os alertas "uma vez" olham para o preço quando foram criados
+  // (assim um alerta antigo que o preço já ultrapassou por salto também dispara); os "sempre" começam no lado de agora.
+  const tMid = (c) => c.t + ((c.ct || c.t) - c.t) / 2;
+  const sdOf = (p, v) => (v > 0 && p > 0 ? (p > v ? 1 : p < v ? -1 : 0) : 0);
+  function sideAt(raw, t, vAt) {   // o lado do preço no momento t: o fecho da última vela que acabou antes de t, no timeframe mais fino que lá chegue
+    if (!(t > 0)) return 0;
+    for (const id of TOUCH_TFS) { const cs = raw[id]; if (!cs || cs.length < 2 || cs[0].t > t) continue;
+      let c = null; for (let i = cs.length - 1; i >= 0; i--) if ((cs[i].ct || cs[i].t) <= t) { c = cs[i]; break; }
+      if (c) return sdOf(c.c, vAt(tMid(c))); }
+    return 0;
+  }
+  function jumpCheck(st, key, nowSd, initSd) {   // devolve o lado novo se o preço mudou de lado desde a última volta
+    st.sd = st.sd || {}; const r = st.sd[key], prev = r ? r[0] : (initSd || nowSd);
+    if (nowSd) st.sd[key] = [nowSd, Date.now()]; else if (!r && prev) st.sd[key] = [prev, Date.now()];
+    return prev && nowSd && prev !== nowSd ? nowSd : 0;
+  }
   // linhas "sempre": depois de avisar, só voltam a avisar quando o preço se afastar a sério (conforme o timeframe da linha) e já passou um mínimo de tempo
   const lnRearm = (tf) => (/^(1w|1M|3M|6M|1Y)$/.test(tf) ? { pct: 0.015, gap: 864e5 } : tf === '1d' ? { pct: 0.01, gap: 12 * 36e5 } : /^4h/.test(tf) ? { pct: 0.005, gap: 4 * 36e5 } : { pct: 0.005, gap: 36e5 });
   function touchLine(sym, raw, l, A, st, now, out, ak, once) {
@@ -2007,17 +2024,24 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
       for (const off of sides) { const v = lnAt(l, c.t + ((c.ct || c.t) - c.t) / 2)(off); if (v > 0 && c.l <= v && c.h >= v) { hit = { c, v, off }; break; } }
       if (hit) break;
     }
+    // salto: de que lado está o preço agora (última vela) e de que lado estava na volta anterior (ou quando o alerta foi criado)
+    const lastC = lc.cs[lc.cs.length - 1]; let jump = null;
+    sides.forEach((off) => { const vA = (t) => lnAt(l, t)(off), ns = sdOf(lastC.c, vA(tMid(lastC))), j = jumpCheck(st, ak + '|s' + off, ns, once ? sideAt(raw, l.alAt || l.at || 0, vA) : 0);
+      if (j && !hit && !jump) jump = { c: lastC, v: vA(tMid(lastC)), off, dir: j }; });
+    if (!hit && jump) {   // se alguma vela desde o alerta tocou mesmo no nível (o vigia só não a viu a tempo), é um toque e não um salto
+      const late = lc.cs.filter((c) => c.t >= (l.alAt || l.at || 0)).reverse().find((c) => { const v = lnAt(l, tMid(c))(jump.off); return v > 0 && c.l <= v && c.h >= v; });
+      hit = late ? (since && (late.ct || late.t) <= since ? null : { c: late, v: lnAt(l, tMid(late))(jump.off), off: jump.off, late: 1 }) : jump; }   // toque já visto numa volta anterior: nada de novo
     const RA = lnRearm(l.home || l.tf);
     if (!hit) { if (!once && st.ta && st.ta[ak + '|w']) { const p = lc.cs[lc.cs.length - 1].c, d = Math.min(...sides.map((off) => { const v = lnAt(l, now)(off); return v > 0 ? Math.abs(p - v) / v : 1; })); if (d > RA.pct) st.ta[ak + '|a'] = 1; } return; }
-    if (!once && st.ta && st.ta[ak + '|w'] && !(st.ta[ak + '|a'] && now - st.ta[ak + '|w'] >= RA.gap)) return;   // "sempre": volta a avisar depois de o preço se afastar a sério e de passar o tempo mínimo
+    if (!hit.dir && !hit.late && !once && st.ta && st.ta[ak + '|w'] && !(st.ta[ak + '|a'] && now - st.ta[ak + '|w'] >= RA.gap)) return;   // "sempre": volta a avisar depois de o preço se afastar a sério e de passar o tempo mínimo
     st.ta = st.ta || {}; st.ta[once ? ak : ak + '|w'] = now; delete st.ta[ak + '|a'];
     if (once) st.ta[ak + '|w'] = now;   // a vigilância geral ("todas as linhas") só volta a avisar depois de o preço se afastar e voltar
     if (st.silent) return;
     const tq = hit.c.t + ((hit.c.ct || hit.c.t) - hit.c.t) / 2, chHi = l.type === 'chan' ? Math.max(lnAt(l, tq)(0), lnAt(l, tq)(l.off || 0)) : null, vNow = lnAt(l, tq)(hit.off);   // teto/chão no momento do toque
     const what = l.hz ? 'o teu alerta de preço' : l.type === 'chan' ? (l.rect ? (vNow === chHi ? 'o topo da tua zona' : 'o fundo da tua zona') : (vNow === chHi ? 'o teto do teu canal' : 'o chão do teu canal')) : 'a tua diagonal';
     const mode = l.tg === true ? 'both' : l.tg === false ? 'app' : 'auto';
-    out.push({ kind: 'line', sym, tf: l.home || l.tf, lo: hit.v, hi: hit.v, bd: 0.01, tgL: l.tg, text: `🔔 <b>${esc(sym)} · ${LBL[l.home || l.tf] || l.home || l.tf}</b>\nO preço tocou ${what} em ${fmt(hit.v)}${l.name ? ' · ' + esc(l.name) : ''}.${once ? '\n<i>Alerta de preço: avisa uma vez e sai do gráfico (com o ICT ligado fica roxo a tracejado, só com o ICT). Para voltar a vigiar: ↺ reativar em Disparados.</i>' : ''}`,
-      fire: firedRec({ k: once ? ak : ak + '|' + hit.c.t, sym, kind: 'line', id: l.id, alAt: l.alAt || l.at || 0, v: hit.v, t: hit.c.t, tf: l.home || l.tf, ctf: lc.id, name: l.name || '', what, mode, once }) });
+    out.push({ kind: 'line', sym, tf: l.home || l.tf, lo: hit.v, hi: hit.v, bd: 0.01, tgL: l.tg, text: `🔔 <b>${esc(sym)} · ${LBL[l.home || l.tf] || l.home || l.tf}</b>\n${hit.dir ? `O preço passou ${hit.dir === 1 ? 'para cima' : 'para baixo'} d${what} em ${fmt(hit.v)} sem lhe tocar (salto — agora a ${fmt(hit.c.c)})` : `O preço tocou ${what} em ${fmt(hit.v)}`}${l.name ? ' · ' + esc(l.name) : ''}.${once ? '\n<i>Alerta de preço: avisa uma vez e sai do gráfico (com o ICT ligado fica roxo a tracejado, só com o ICT). Para voltar a vigiar: ↺ reativar em Disparados.</i>' : ''}`,
+      fire: firedRec({ k: once ? ak : ak + '|' + hit.c.t, sym, kind: 'line', id: l.id, alAt: l.alAt || l.at || 0, v: hit.v, t: hit.c.t, tf: l.home || l.tf, ctf: lc.id, name: l.name || '', what, mode, once, jump: hit.dir || 0 }) });
   }
   // alertas de preço (linha horizontal criada com o botão direito no gráfico)
   function priceAlerts(sym, raw, S, A, st, now, out) {
@@ -2028,14 +2052,17 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
       const once = p.rep !== 'always', ak = sym + '|' + p.id + '|' + (p.at || 0);
       if (once && st.ta[ak]) continue;
       const since = st.tt[ak]; st.tt[ak] = now;
-      const hit = sinceCs(lc.cs, since, p.at || 0).find((c) => c.l <= p.p && c.h >= p.p);
+      let hit = sinceCs(lc.cs, since, p.at || 0).find((c) => c.l <= p.p && c.h >= p.p), jump = 0;
+      { const lastC = lc.cs[lc.cs.length - 1], j = jumpCheck(st, ak + '|s', sdOf(lastC.c, p.p), once ? sideAt(raw, p.at || 0, () => p.p) : 0);
+        if (j && !hit) { const late = lc.cs.filter((c) => c.t >= (p.at || 0)).reverse().find((c) => c.l <= p.p && c.h >= p.p); if (late) { if (!(since && (late.ct || late.t) <= since)) { hit = late; jump = -9; } } else { hit = lastC; jump = j; } } }   // -9: toque que o vigia não viu a tempo
       if (!hit) { if (!once && st.ta[ak + '|w'] && Math.abs(lc.cs[lc.cs.length - 1].c - p.p) / p.p > 0.003) delete st.ta[ak + '|w']; continue; }
-      if (!once && st.ta[ak + '|w']) continue;
+      if (!jump && !once && st.ta[ak + '|w']) continue;
+      if (jump === -9) jump = 0;
       st.ta[once ? ak : ak + '|w'] = now;
       if (st.silent) continue;
       const mode = p.mode || 'both';
-      out.push({ kind: 'palert', sym, text: `🔔 <b>${esc(sym)}</b>\nO preço tocou ${fmt(p.p)}${p.name ? ' · ' + esc(p.name) : ''}.${once ? '\n<i>Alerta apagado (era só uma vez).</i>' : ''}`,
-        fire: firedRec({ k: once ? ak : ak + '|' + hit.t, sym, kind: 'price', id: p.id, alAt: p.at || 0, v: p.p, t: hit.t, ctf: lc.id, name: p.name || '', mode, once }) });
+      out.push({ kind: 'palert', sym, text: `🔔 <b>${esc(sym)}</b>\n${jump ? `O preço passou ${jump === 1 ? 'para cima' : 'para baixo'} de ${fmt(p.p)} sem lhe tocar (salto — agora a ${fmt(hit.c)})` : `O preço tocou ${fmt(p.p)}`}${p.name ? ' · ' + esc(p.name) : ''}.${once ? '\n<i>Alerta apagado (era só uma vez).</i>' : ''}`,
+        fire: firedRec({ k: once ? ak : ak + '|' + hit.t, sym, kind: 'price', id: p.id, alAt: p.at || 0, v: p.p, t: hit.t, ctf: lc.id, name: p.name || '', mode, once, jump }) });
     }
   }
   const hasTouch = (S, sym) => (((S.pAlerts || {})[sym] || []).length > 0) || (((S.lines || {})[sym] || []).some((l) => l.alert));
@@ -2051,14 +2078,16 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
       // alertas de preço (linha horizontal): avisam UMA vez e ficam em espera ("✓ disparou") até apagares o aviso em Disparados (sai a linha) ou a arrastares (alerta novo)
       // diagonais, canais e zonas: ficam no gráfico e voltam a avisar depois de o preço se afastar
       const once = !!l.hz, ak = sym + '|' + l.id + '|' + (l.alAt || l.at || 0);
-      if (!(once && st.ta && st.ta[ak])) touchLine(sym, raw, l, A, st, now, out, ak, once);
+      const n0 = out.length; if (!(once && st.ta && st.ta[ak])) touchLine(sym, raw, l, A, st, now, out, ak, once);
+      // salto + fecho do outro lado na mesma volta: uma só mensagem (a do salto, com a quebra acrescentada)
+      const merge = () => { const j = out.findIndex((o, i) => i >= n0 && i < out.length - 1 && o.fire && o.fire.jump); if (j >= 0) { out[j].text += '\n' + out[out.length - 1].text.split('\n').slice(1).join('\n'); out.pop(); } };
       // o fecho do outro lado só conta nas velas do timeframe da própria linha (com velas mais pequenas, um preço a oscilar em cima da linha dava um aviso por vela)
       if (l.type !== 'chan' && !l.hz && l.own) {   // quebra da diagonal: uma vela fecha do outro lado da linha
         const cl = cs.filter((c) => c.ct < now), lc = cl[cl.length - 1]; if (lc) {
           const v = lnAt(l, lc.t + (lc.ct - lc.t) / 2, cs)(0), side = lc.c > v ? 1 : lc.c < v ? -1 : 0, key = sym + '|' + l.id + '|x', rec = st.ln[key];
           if (!rec) st.ln[key] = { side, t: lc.t };
           else if (side && rec.side && side !== rec.side && rec.t !== lc.t) {
-            if (!st.silent) out.push({ kind: 'line', sym, text: `📐 <b>${esc(sym)} · ${LBL[l.tf]}</b>\nFechou ${side === 1 ? 'acima' : 'abaixo'} da tua diagonal (${fmt(lc.c)} ${side === 1 ? '>' : '<'} ${fmt(v)}): quebra para ${side === 1 ? 'cima' : 'baixo'}.${l.name ? ' · ' + esc(l.name) : ''}` });
+            if (!st.silent) out.push({ kind: 'line', sym, text: `📐 <b>${esc(sym)} · ${LBL[l.tf]}</b>\nFechou ${side === 1 ? 'acima' : 'abaixo'} da tua diagonal (${fmt(lc.c)} ${side === 1 ? '>' : '<'} ${fmt(v)}): quebra para ${side === 1 ? 'cima' : 'baixo'}.${l.name ? ' · ' + esc(l.name) : ''}` }); merge();
             rec.side = side; rec.t = lc.t;
           } else if (side) { rec.side = side; rec.t = lc.t; }
         }
@@ -2067,7 +2096,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
         const cl = cs.filter((c) => c.ct < now), lc = cl[cl.length - 1]; if (!lc) continue;
         const g = lnAt(l, lc.t + (lc.ct - lc.t) / 2, cs), a = g(0), b = g(l.off || 0), hi = Math.max(a, b), lo = Math.min(a, b);
         const key = sym + '|' + l.id + '|out', side = lc.c > hi ? 1 : lc.c < lo ? -1 : 0, rec = st.ln[key] || (st.ln[key] = { side });
-        if (side && side !== rec.side && !st.silent) out.push({ kind: 'line', sym, text: `📐 <b>${esc(sym)} · ${LBL[l.tf]}</b>\nFechou ${side === 1 ? 'acima' : 'abaixo'} do canal (${fmt(lc.c)}): quebra ${side === 1 ? 'para cima' : 'para baixo'}.${l.name ? ' · ' + esc(l.name) : ''}` });
+        if (side && side !== rec.side && !st.silent) out.push({ kind: 'line', sym, text: `📐 <b>${esc(sym)} · ${LBL[l.tf]}</b>\nFechou ${side === 1 ? 'acima' : 'abaixo'} do canal (${fmt(lc.c)}): quebra ${side === 1 ? 'para cima' : 'para baixo'}.${l.name ? ' · ' + esc(l.name) : ''}` }); merge();
         rec.side = side;
       }
     }
@@ -2333,6 +2362,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
   }
   function pruneState(st, now) {
     for (const o of [st.ta, st.tt]) if (o) for (const k of Object.keys(o)) if (now - (o[k] || 0) > 90 * 864e5) delete o[k];
+    if (st.sd) for (const k of Object.keys(st.sd)) if (now - ((st.sd[k] || [])[1] || 0) > 90 * 864e5) delete st.sd[k];
     if (st.fl) for (const k of Object.keys(st.fl)) if (now - (st.fl[k].at || 0) > 30 * 864e5) delete st.fl[k];
     if (st.ict) for (const k of Object.keys(st.ict)) if (now - (st.ict[k].at || 0) > 30 * 864e5) delete st.ict[k];
     for (const k of Object.keys(st.seen)) if (now - st.seen[k] > 12 * 864e5) delete st.seen[k];
