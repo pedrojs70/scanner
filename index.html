@@ -1026,6 +1026,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   #chartMsg { position:absolute; inset:0; z-index:20; display:none; align-items:center; justify-content:center; text-align:center; background:rgba(16,18,22,.94); color:#ddd; font-size:15px; line-height:1.6; padding:20px; }
   #sideP .sp-hd { display:flex; align-items:center; gap:12px; padding:5px 12px; font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; opacity:.75; border-bottom:1px solid var(--line,#2a2e35); } #sideP .sp-hd a { color:inherit; text-decoration:none; } #sideP .sp-hd a:hover { opacity:1; text-decoration:underline; } #sideP .sp-hd span { opacity:.6; text-transform:none; } #sideP .sp-hdr { margin-left:auto; }
   #sideP .sp-it .t .up { color:#26a69a; font-weight:600 } #sideP .sp-it .t .dn { color:#ef5350; font-weight:600 }
+  #sideP .sp-sgsel { position:relative; display:inline-flex; align-items:center; } #sideP .sp-sgsel select { appearance:none; -webkit-appearance:none; font:inherit; font-size:13px; color:inherit; background:var(--np-bg, transparent); border:1px solid var(--np-ln, #8886); border-radius:6px; padding:4px 26px 4px 10px; cursor:pointer; } #sideP .sp-sgsel .sp-sgar { position:absolute; right:9px; pointer-events:none; font-size:12px; opacity:.8; }
   #sideP .sp-allb { margin-left:auto; font-size:12px; align-self:center; white-space:nowrap; }
   #sideP .sp-tools { display:flex; flex-wrap:wrap; gap:6px; padding:6px 8px; } #sideP .sp-addw { flex:0 0 100%; } #sideP .sp-tools button { font:inherit; font-size:12px; padding:2px 8px; cursor:pointer; }
   #sideP .sp-list { flex:1; overflow-y:auto; }
@@ -1206,7 +1207,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 23dez 16h36</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 23dez 16h44</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="prov">⚙ Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -9699,7 +9700,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
       const cntG = {}; sig.forEach((x) => { cntG[x.g] = (cntG[x.g] || 0) + 1; });
       if (sideSigF !== 'all' && !cntG[sideSigF]) sideSigF = 'all';
       const gs = SIG_G.map((x) => x[0]).filter((g) => cntG[g]);
-      if (gs.length > 1) tools = `<button data-ssg="all" class="${sideSigF === 'all' ? 'on' : ''}">Todos ${sig.length}</button>` + gs.map((g) => `<button data-ssg="${g}" class="${sideSigF === g ? 'on' : ''}">${npEsc(lab(g))} ${cntG[g]}</button>`).join('');
+      if (gs.length > 1) tools = `<label class="sp-sgsel" title="Mostrar só um tipo de sinal"><select data-ssgs="1"><option value="all"${sideSigF === 'all' ? ' selected' : ''}>Todos ${sig.length}</option>${gs.map((g) => `<option value="${g}"${sideSigF === g ? ' selected' : ''}>${npEsc(lab(g))} ${cntG[g]}</option>`).join('')}</select><span class="sp-sgar">▾</span></label>`;
       sigN = new Set(sig.map((x) => x.sym)).size; if (sideSigF !== 'all') sig = sig.filter((x) => x.g === sideSigF);
       items = sig.map((x) => ({ k: 's|' + sigKey(x), go: () => sideGo(x.sym, x.tf) }));
       rows = sig.map((x, i) => { const k = items[i].k, ln = String(x.text || '').split('\n').map(npStrip).filter((l) => l && !/^Preço agora/.test(l));
@@ -9725,7 +9726,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
       if (kind === 'price') pAlSet(sy, pAl(sy).filter((p) => p.id !== id));
       else { const L = Object.assign({}, settings.lines || {}); L[sy] = (L[sy] || []).map((l) => (l.id === id ? (l.hz ? null : Object.assign({}, l, { alert: false })) : l)).filter(Boolean); settings.lines = L; save('mss_settings4', settings); if (sy === symbol) { try { renderChart(true); positionLineMenu(); } catch (er) {} } }
       sideRender(); }));
-    box.querySelectorAll('[data-ssg]').forEach((b) => b.addEventListener('click', () => { sideSigF = b.dataset.ssg; sideCur = null; sideRender(); }));
+    box.querySelectorAll('[data-ssgs]').forEach((s) => s.addEventListener('change', () => { sideSigF = s.value; sideCur = null; sideRender(); }));
     box.querySelectorAll('[data-sallb]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); const cb = $('.chartbox'); if (cb && cb.classList.contains('max')) { chartOrigin = null; npChartDirect = false; chartFromFav = false; const g = navPop; navPop = true; toggleMax(false); navPop = g; } npShowBell(); npBellSub = 'act'; npRenderBell(); }));
     box.querySelectorAll('[data-sflt]').forEach((b) => b.addEventListener('click', () => { settings.alFlt = b.dataset.sflt; save('mss_settings4', settings); sideRender(); if (npView === 'bell') npRenderBell(); }));
     box.querySelectorAll('[data-slst]').forEach((b) => b.addEventListener('click', () => lsSelect(b.dataset.slst)));
