@@ -1025,6 +1025,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   #coBox .cbd { margin-bottom:8px; } #coBox .cbf { display:flex; flex-wrap:wrap; gap:6px 16px; font-size:12.5px; opacity:.85; } #coBox .pv-m { opacity:.6; }
   #chartMsg { position:absolute; inset:0; z-index:20; display:none; align-items:center; justify-content:center; text-align:center; background:rgba(16,18,22,.94); color:#ddd; font-size:15px; line-height:1.6; padding:20px; }
   #sideP .sp-hd { display:flex; align-items:center; gap:12px; padding:5px 12px; font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; opacity:.75; border-bottom:1px solid var(--line,#2a2e35); } #sideP .sp-hd a { color:inherit; text-decoration:none; } #sideP .sp-hd a:hover { opacity:1; text-decoration:underline; } #sideP .sp-hd span { opacity:.6; text-transform:none; } #sideP .sp-hdr { margin-left:auto; }
+  #sideP .sp-it .t .up { color:#26a69a; font-weight:600 } #sideP .sp-it .t .dn { color:#ef5350; font-weight:600 }
   #sideP .sp-allb { margin-left:auto; font-size:12px; align-self:center; white-space:nowrap; }
   #sideP .sp-tools { display:flex; flex-wrap:wrap; gap:6px; padding:6px 8px; } #sideP .sp-addw { flex:0 0 100%; } #sideP .sp-tools button { font:inherit; font-size:12px; padding:2px 8px; cursor:pointer; }
   #sideP .sp-list { flex:1; overflow-y:auto; }
@@ -1205,7 +1206,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 23dez 15h36</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 23dez 16h36</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="prov">⚙ Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Voltar ao início"><h1>Scanner de Estrutura</h1></a>
@@ -9470,6 +9471,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
   const alFlt = () => (['p', 'i'].includes(settings.alFlt) ? settings.alFlt : 'all');
   const fltA = (it) => { const k = alFlt(); return k === 'all' || (k === 'p' ? it.kind === 'price' || it.prc : it.ict); };
   const fltF = (f) => { const k = alFlt(); return k === 'all' || (k === 'i' ? f.kind === 'ict' : f.kind !== 'ict'); };
+  let sideSigF = 'all';   // filtro do separador Sinais do painel (não fica gravado: abre sempre em Todos)
   const fltBtns = (attr) => [['all', 'Todos'], ['p', '🔔 Preço'], ['i', '🧲 ICT']].map(([k, t]) => `<button ${attr}="${k}" class="${alFlt() === k ? 'on' : ''}">${t}</button>`).join('');
   const firedWhen = (t) => { const d = new Date(t), n = new Date(), hh = d.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }), y = new Date(n); y.setDate(n.getDate() - 1);
     return d.toDateString() === n.toDateString() ? 'hoje ' + hh : d.toDateString() === y.toDateString() ? 'ontem ' + hh : d.toLocaleDateString('pt-PT', { day: 'numeric', month: 'short' }).replace('.', '') + ' ' + hh; };
@@ -9664,7 +9666,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
   function sideRender() {
     const box = $('#sideP'); if (!box || !$('.chartbox').classList.contains('sidep')) return;
     const now = Date.now(), rd = firedRead(), fired0 = bellFired(), armed0 = bellArmed(), fired = fired0.filter(fltF), armed = armed0.filter(fltA);
-    let sig = []; try { const sd = new Set(settings.sigDel || []); sig = sigActive().concat(divSigs()).filter((x) => !sd.has(sigKey(x))); } catch (e) {}
+    let sigN = null, sig = []; try { const sd = new Set(settings.sigDel || []); sig = sigActive().concat(divSigs()).filter((x) => !sd.has(sigKey(x))); } catch (e) {}
     if (sideSelTab !== sideTab) { sideSel = new Set(); sideAnc = null; sideSelTab = sideTab; }
     const gOfSym = {}; sig.forEach((x) => { (gOfSym[x.sym] = gOfSym[x.sym] || new Set()).add(x.g); });
     sig.sort((p, q) => (gOfSym[q.sym].size - gOfSym[p.sym].size) || q.at - p.at);
@@ -9693,15 +9695,21 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
         return `<div class="sp-it sp-row${cur ? ' cur' : ''}" data-sk="${npEsc(k)}" data-wsym="${npEsc(s)}"${lst ? ' draggable="true"' : ''}><button class="sp-del" data-sdel="${npEsc(s)}" title="Tirar desta lista (Delete)">🗑</button><div class="t">${flagDot(s, 1)}<b>${npEsc(nm(s))}</b>${lsTags(s).replace(/^<span class="np-flag[^>]*><\/span>/, '')}<div class="m">${npEsc(s)}</div></div><div class="pr"><div>${px != null ? fmt(px) : '…'}</div><div style="color:${ch == null ? 'inherit' : ch >= 0 ? 'var(--np-green, #26a69a)' : 'var(--np-red, #ef5350)'}">${ch == null ? '' : (ch >= 0 ? '+' : '') + ch.toFixed(2).replace('.', ',') + '%'}</div>${(() => { const e = extTxt(s); return e ? `<div class="sp-ext" title="Preço fora do horário normal (pré-mercado antes das 14h30, pós-mercado depois das 21h, hora de Londres)">${e}</div>` : ''; })()}</div></div>`; }).join('') || '<div class="sp-empty">Sem favoritos nesta lista.</div>';
     } else {
       const lab = (g) => (SIG_G.find((x) => x[0] === g) || [g, g])[1];
+      // filtro por tipo de sinal (como na Home): só os tipos com sinais agora, com o número; abre em Todos
+      const cntG = {}; sig.forEach((x) => { cntG[x.g] = (cntG[x.g] || 0) + 1; });
+      if (sideSigF !== 'all' && !cntG[sideSigF]) sideSigF = 'all';
+      const gs = SIG_G.map((x) => x[0]).filter((g) => cntG[g]);
+      if (gs.length > 1) tools = `<button data-ssg="all" class="${sideSigF === 'all' ? 'on' : ''}">Todos ${sig.length}</button>` + gs.map((g) => `<button data-ssg="${g}" class="${sideSigF === g ? 'on' : ''}">${npEsc(lab(g))} ${cntG[g]}</button>`).join('');
+      sigN = new Set(sig.map((x) => x.sym)).size; if (sideSigF !== 'all') sig = sig.filter((x) => x.g === sideSigF);
       items = sig.map((x) => ({ k: 's|' + sigKey(x), go: () => sideGo(x.sym, x.tf) }));
       rows = sig.map((x, i) => { const k = items[i].k, ln = String(x.text || '').split('\n').map(npStrip).filter((l) => l && !/^Preço agora/.test(l));
-        return `<div class="sp-it${sideCur === k ? ' cur' : ''}" data-sk="${npEsc(k)}" data-wsym="${npEsc(x.sym)}"><button class="x sp-xr" data-sgd="${npEsc(k)}" title="Apagar este sinal (Delete)">🗑</button><div class="t"><b>${npEsc(nm(x.sym))}</b> ${chgTag(x.sym)} · ${npEsc(lab(x.g))} · ${sigTfL(x.tf, x.sym)}${gOfSym[x.sym].size > 1 ? ` <span class="cnt" title="alertas diferentes válidos neste ativo">${gOfSym[x.sym].size}</span>` : ''}<div class="d">${npEsc(ln[1] || ln[0] || '')}</div><div class="m">${agoTxt(x.at)}${x.tg ? ' · 📲' : ''}</div></div></div>`; }).join('') || '<div class="sp-empty">Nenhum sinal válido agora.</div>';
+        return `<div class="sp-it${sideCur === k ? ' cur' : ''}" data-sk="${npEsc(k)}" data-wsym="${npEsc(x.sym)}"><button class="x sp-xr" data-sgd="${npEsc(k)}" title="Apagar este sinal (Delete)">🗑</button><div class="t"><b>${npEsc(nm(x.sym))}</b> ${chgTag(x.sym)} · ${(() => { const d = sigDir(x), w = sigDirW(x.g, d); return w ? `<span class="${d > 0 ? 'up' : 'dn'}">${d > 0 ? '▲' : '▼'} ${npEsc(w)}</span>` : npEsc(lab(x.g)); })()} · ${sigTfL(x.tf, x.sym)}${gOfSym[x.sym].size > 1 ? ` <span class="cnt" title="alertas diferentes válidos neste ativo">${gOfSym[x.sym].size}</span>` : ''}<div class="d">${npEsc(ln[1] || ln[0] || '')}</div><div class="m">${agoTxt(x.at)}${x.tg ? ' · 📲' : ''}</div></div></div>`; }).join('') || '<div class="sp-empty">Nenhum sinal válido agora.</div>';
     }
     sideItems = items;
-    box.innerHTML = `<div class="sp-h"><div class="sp-tabs"><button data-stab="fired" class="${sideTab === 'fired' ? 'on' : ''}">Disparados${nNew ? ` <span class="bellN">${nNew}</span>` : ''}</button><button data-stab="act" class="${sideTab === 'act' ? 'on' : ''}" title="Os alertas ligados que ainda não dispararam">Em vigia <span class="n">${armed0.length}</span></button><button data-stab="sig" class="${sideTab === 'sig' ? 'on' : ''}">Sinais <span class="n">${new Set(sig.map((x) => x.sym)).size}</span></button><button data-stab="lst" class="${sideTab === 'lst' ? 'on' : ''}">Lista</button></div>${sideMob() ? '<button class="sp-x" data-sclose="1" title="Fechar o painel">✕</button>' : ''}</div>
+    box.innerHTML = `<div class="sp-h"><div class="sp-tabs"><button data-stab="fired" class="${sideTab === 'fired' ? 'on' : ''}">Disparados${nNew ? ` <span class="bellN">${nNew}</span>` : ''}</button><button data-stab="act" class="${sideTab === 'act' ? 'on' : ''}" title="Os alertas ligados que ainda não dispararam">Em vigia <span class="n">${armed0.length}</span></button><button data-stab="sig" class="${sideTab === 'sig' ? 'on' : ''}">Sinais <span class="n">${sigN != null ? sigN : new Set(sig.map((x) => x.sym)).size}</span></button><button data-stab="lst" class="${sideTab === 'lst' ? 'on' : ''}">Lista</button></div>${sideMob() ? '<button class="sp-x" data-sclose="1" title="Fechar o painel">✕</button>' : ''}</div>
       ${tools ? `<div class="sp-tools">${tools}</div>` : ''}${sideSel.size > 1 ? `<div class="sp-tools sp-selbar"><b>${sideSel.size} escolhidos</b><span style="flex:1"></span><button data-sdsel="1">🗑 apagar (Delete)</button></div>` : ''}${spHead}<div class="sp-list">${rows}</div><div class="sp-foot">↑ ↓ passa ao anterior / seguinte · Cmd/Ctrl ou Shift + clique escolhe vários · Delete apaga</div>`;
     box.querySelectorAll('[data-sflag]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); flagFlt = flagFlt === b.dataset.sflag ? '' : b.dataset.sflag; sideRender(); try { npRender(); } catch (er) {} }));
-    box.querySelectorAll('[data-stab]').forEach((b) => b.addEventListener('click', () => { sideTab = b.dataset.stab; settings.sideTab = sideTab; save('mss_settings4', settings); sideRender(); }));
+    box.querySelectorAll('[data-stab]').forEach((b) => b.addEventListener('click', () => { sideTab = b.dataset.stab; if (sideTab === 'sig') sideSigF = 'all'; settings.sideTab = sideTab; save('mss_settings4', settings); sideRender(); }));
     { const sx = box.querySelector('[data-sclose]'); if (sx) sx.addEventListener('click', () => sideShow(false)); }   // ✕ só no telemóvel; no computador fecha-se no 📋 Painel (onde se abre)
     box.querySelectorAll('[data-sk]').forEach((el) => { if (sideSel.size > 1 && sideSel.has(el.dataset.sk)) el.classList.add('msel'); });
     box.querySelectorAll('[data-sk]').forEach((el) => el.addEventListener('mousedown', (e) => { if (e.shiftKey) e.preventDefault(); }));   // Shift sem selecionar texto
@@ -9717,6 +9725,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
       if (kind === 'price') pAlSet(sy, pAl(sy).filter((p) => p.id !== id));
       else { const L = Object.assign({}, settings.lines || {}); L[sy] = (L[sy] || []).map((l) => (l.id === id ? (l.hz ? null : Object.assign({}, l, { alert: false })) : l)).filter(Boolean); settings.lines = L; save('mss_settings4', settings); if (sy === symbol) { try { renderChart(true); positionLineMenu(); } catch (er) {} } }
       sideRender(); }));
+    box.querySelectorAll('[data-ssg]').forEach((b) => b.addEventListener('click', () => { sideSigF = b.dataset.ssg; sideCur = null; sideRender(); }));
     box.querySelectorAll('[data-sallb]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); const cb = $('.chartbox'); if (cb && cb.classList.contains('max')) { chartOrigin = null; npChartDirect = false; chartFromFav = false; const g = navPop; navPop = true; toggleMax(false); navPop = g; } npShowBell(); npBellSub = 'act'; npRenderBell(); }));
     box.querySelectorAll('[data-sflt]').forEach((b) => b.addEventListener('click', () => { settings.alFlt = b.dataset.sflt; save('mss_settings4', settings); sideRender(); if (npView === 'bell') npRenderBell(); }));
     box.querySelectorAll('[data-slst]').forEach((b) => b.addEventListener('click', () => lsSelect(b.dataset.slst)));
