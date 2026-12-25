@@ -1345,14 +1345,34 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
   }
   // velas diárias "lisas" (abertura = máximo = mínimo = fecho) que a Yahoo às vezes dá em ações pouco negociadas, quando nas velas de 1H desse dia há movimento:
   // refaz abertura/máximo/mínimo a partir do 1H (fica o fecho oficial do dia). Devolve quantas corrigiu.
+  // + picos falsos (ex.: WREE.L a 24/12, meia sessão em Londres): um máximo/mínimo (ou abertura) muito fora do que as velas de 1H desse dia mostram passa a ser o do 1H;
+  //   sem 1H nesse dia, um pavio isolado com mais de 5× a amplitude normal e > 6% para lá do corpo e das velas vizinhas é cortado ao corpo. dd.spk = dias corrigidos.
   function dailyFix(got) {
-    const dd = got && got['1d'], d = dd && dd.rows, hr = got && got['1h'] && got['1h'].rows; if (!d || !hr || !hr.length) return 0;
-    const off = dd.off, by = new Map();
-    for (const q of hr) { if (!(q[2] > 0)) continue; const k = dqDay(q[0], off, false); const a = by.get(k); if (!a) by.set(k, [q[1], q[2], q[3], q[4]]); else { a[1] = Math.max(a[1], q[2]); a[2] = Math.min(a[2], q[3]); a[3] = q[4]; } }
-    let n = 0;
+    const dd = got && got['1d'], d = dd && dd.rows; if (!d || !d.length) return 0;
+    const hr = (got && got['1h'] && got['1h'].rows) || [], off = dd.off, by = new Map();
+    for (const q of hr) { if (!(q[2] > 0)) continue; const k = dqDay(q[0], off, false); const a = by.get(k); if (!a) by.set(k, [q[1], q[2], q[3], q[4], 1]); else { a[1] = Math.max(a[1], q[2]); a[2] = Math.min(a[2], q[3]); a[3] = q[4]; a[4]++; } }
+    let n = 0; const spk = [];
     for (const r of d) { if (!(r[2] > 0) || r[2] - r[3] > Math.abs(r[2]) * 1e-6) continue; const a = by.get(dqDay(r[0], off, false)); if (!a || !(a[1] > a[2])) continue;
       r[1] = a[0]; r[2] = Math.max(a[1], r[4]); r[3] = Math.min(a[2], r[4]); n++; }
-    dd.fixed = n; return n;
+    const fmtD = (t) => new Date(dqDay(t, off, false) * 864e5).toISOString().slice(0, 10).split('-').reverse().join('/');
+    for (let i = 0; i < d.length; i++) { const r = d[i]; if (!(r[2] > 0 && r[3] > 0 && r[4] > 0)) continue;
+      const a = by.get(dqDay(r[0], off, false)), was = [r[1], r[2], r[3]];
+      if (a && a[4] >= 3 && a[1] > a[2]) {
+        // com 1H suficiente: o que passar mais de 1,5% para lá do 1H é pico falso
+        if (r[1] > a[1] * 1.015 || r[1] < a[2] / 1.015) r[1] = a[0];
+        if (r[2] > Math.max(a[1], r[1], r[4]) * 1.015) r[2] = Math.max(a[1], r[1], r[4]);
+        if (r[3] < Math.min(a[2], r[1], r[4]) / 1.015) r[3] = Math.min(a[2], r[1], r[4]);
+      } else if (i >= 20 && r[0] > Date.now() - 400 * 864e5) {   // só no último ano: o histórico antigo fica como a Yahoo o dá
+        // sem 1H: pavio isolado muito maior do que o normal, longe do corpo e das velas vizinhas
+        const rg = []; for (let j = i - 20; j < i; j++) if (d[j][2] > 0) rg.push(d[j][2] - d[j][3]); rg.sort((x, y) => x - y); const med = rg[rg.length >> 1]; if (!(med > 0)) continue;
+        const top = Math.max(r[1], r[4]), bot = Math.min(r[1], r[4]), p = d[i - 1], nx = d[i + 1];
+        const nbH = Math.max(p[2], nx ? nx[2] : 0), nbL = Math.min(p[3], nx ? nx[3] : Infinity);
+        if (r[2] - top > 5 * med && r[2] > top * 1.06 && r[2] > nbH * 1.06) r[2] = Math.max(top, nbH > top && nbH < r[2] ? Math.min(nbH, top * 1.02) : top);
+        if (bot - r[3] > 5 * med && r[3] < bot / 1.06 && r[3] < nbL / 1.06) r[3] = Math.min(bot, nbL < bot && nbL > r[3] ? Math.max(nbL, bot / 1.02) : bot);
+      }
+      if (r[1] !== was[0] || r[2] !== was[1] || r[3] !== was[2]) spk.push(`${fmtD(r[0])} (máx. ${+was[1].toPrecision(6)} → ${+r[2].toPrecision(6)}${r[3] !== was[2] ? `, mín. ${+was[2].toPrecision(6)} → ${+r[3].toPrecision(6)}` : ''}${r[1] !== was[0] ? `, abertura ${+was[0].toPrecision(6)} → ${+r[1].toPrecision(6)}` : ''})`);
+    }
+    dd.fixed = n; dd.spk = spk; return n + spk.length;
   }
   function deriveWM(got) {
     const dd = got && got['1d'], d = dd && dd.rows; if (!d || d.length < 30) { if (typeof monthlyFix === 'function') monthlyFix(got); return; }
