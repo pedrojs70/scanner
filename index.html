@@ -1214,7 +1214,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 25dez 22h50</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 25dez 23h01</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="prov">⚙ Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="lang" id="npLangLk" data-noi18n="1" title="Switch the app to English / Mudar a língua da app">🇬🇧 English</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Abrir o gráfico (Home)"><h1>Scanner de Estrutura</h1></a>
@@ -4148,6 +4148,28 @@ FR.push(
       if (r[3] > hi * (1 + far) || r[2] < lo / (1 + far)) { spk.push(`${fmtD(r[0])} (vela${flat ? ' lisa' : ''} a ${+r[4].toPrecision(6)} entre velas a ~${+a1.toPrecision(6)} — tirada)`); d.splice(i, 1); } }
     dd.fixed = n; dd.spk = spk; return n + spk.length;
   }
+  // velas curtas (1H, 15m, 5m) da Yahoo com picos falsos (ex.: Platina/Ouro a 24/12, alerta de toque no teto do canal sem o preço lá ter ido):
+  // vela inteira fora do sítio com as vizinhas de acordo entre si → tirada; pavio isolado muito maior do que o normal, longe do corpo e das vizinhas → cortado ao corpo.
+  // got[iv].spk = quantas corrigiu (e os exemplos). O 4H é feito a partir do 1H, por isso fica corrigido também.
+  function intraFix(got) {
+    let tot = 0;
+    for (const iv of ['1h', '15m', '5m']) {
+      const g = got && got[iv], d = g && g.rows; if (!d || d.length < 40) continue;
+      const P = iv === '1h' ? { far: 0.04, farF: 0.02, wk: 0.03 } : { far: 0.03, farF: 0.015, wk: 0.02 }, ex = []; let n = 0;
+      for (let i = d.length - 2; i >= 1; i--) { const r = d[i], p = d[i - 1], nx = d[i + 1]; if (!(r[2] > 0) || !(p[4] > 0) || !(nx[1] > 0)) continue;
+        const a1 = p[4], a2 = nx[1], lo = Math.min(a1, a2), hi = Math.max(a1, a2); if ((hi - lo) / lo > P.far / 2) continue;
+        const flat = r[2] - r[3] <= Math.abs(r[2]) * 1e-6, far = flat ? P.farF : P.far;
+        if (r[3] > hi * (1 + far) || r[2] < lo / (1 + far)) { d.splice(i, 1); n++; if (ex.length < 3) ex.push(r[0]); } }
+      for (let i = 30; i < d.length; i++) { const r = d[i]; if (!(r[2] > 0 && r[3] > 0)) continue;
+        const rg = []; for (let j = i - 30; j < i; j++) if (d[j][2] > 0) rg.push(d[j][2] - d[j][3]); rg.sort((x, y) => x - y); const med = rg[rg.length >> 1]; if (!(med > 0)) continue;
+        const top = Math.max(r[1], r[4]), bot = Math.min(r[1], r[4]), p = d[i - 1], nx = d[i + 1], nbH = Math.max(p[2], nx ? nx[2] : 0), nbL = Math.min(p[3], nx ? nx[3] : Infinity); let ch = false;
+        if (r[2] - top > 6 * med && r[2] > top * (1 + P.wk) && r[2] > nbH * (1 + P.wk)) { r[2] = Math.max(top, Math.min(nbH, top * (1 + P.wk / 2))); ch = true; }
+        if (bot - r[3] > 6 * med && r[3] < bot / (1 + P.wk) && r[3] < nbL / (1 + P.wk)) { r[3] = Math.min(bot, Math.max(nbL, bot / (1 + P.wk / 2))); ch = true; }
+        if (ch) { n++; if (ex.length < 3) ex.push(r[0]); } }
+      g.spk = n; g.spkEx = ex; tot += n;
+    }
+    return tot;
+  }
   function deriveWM(got) {
     const dd = got && got['1d'], d = dd && dd.rows; if (!d || d.length < 30) { if (typeof monthlyFix === 'function') monthlyFix(got); return; }
     const off = dd.off;
@@ -4250,7 +4272,7 @@ FR.push(
     tfIds.forEach((id) => { if (Y_IV[id]) ivs.add(Y_IV[id]); if (Y_AGG[id]) ivs.add('1h'); if (Y_MAGG[id]) ivs.add('1mo'); });
     if (!ivs.size) return {};
     const r = await stockFetch(y, [...ivs]);
-    const got = r[y] || {}, out = {}; validateIv(got); dailyFix(got); deriveWM(got); if (got['1d'] && got['1d'].rows && got['1d'].rows.length) { stockOff[sym] = got['1d'].off; stockD0[sym] = got['1d'].rows[0][0]; } if (got['1d'] && got['1d'].rows) dqMap[sym] = dataCheck(got['1d'], Date.now()); else if (got['1d'] && got['1d'].bad) dqMap[sym] = { lvl: 'bad', msgs: [{ lvl: 'bad', txt: 'Diário: ' + got['1d'].error + ' — atualiza o worker da Cloudflare' }] };
+    const got = r[y] || {}, out = {}; validateIv(got); dailyFix(got); intraFix(got); deriveWM(got); if (got['1d'] && got['1d'].rows && got['1d'].rows.length) { stockOff[sym] = got['1d'].off; stockD0[sym] = got['1d'].rows[0][0]; } if (got['1d'] && got['1d'].rows) { dqMap[sym] = dataCheck(got['1d'], Date.now()); const ix = ['1h', '15m', '5m'].filter((iv) => got[iv] && got[iv].spk); if (ix.length) { const q = dqMap[sym]; q.msgs.push({ lvl: 'warn', txt: `Velas curtas: picos falsos da Yahoo corrigidos — ${ix.map((iv) => `${iv}: ${got[iv].spk} (${got[iv].spkEx.map((t) => new Date(t).toLocaleString(LOC, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })).join(', ')})`).join(' · ')}` }); if (q.lvl === 'ok') q.lvl = 'warn'; } } else if (got['1d'] && got['1d'].bad) dqMap[sym] = { lvl: 'bad', msgs: [{ lvl: 'bad', txt: 'Diário: ' + got['1d'].error + ' — atualiza o worker da Cloudflare' }] };
     for (const id of tfIds) {
       const iv = Y_IV[id] || (Y_AGG[id] ? '1h' : Y_MAGG[id] ? '1mo' : null); if (!iv || !got[iv] || !got[iv].rows) continue;
       let cs = yRows(got[iv].rows, iv); { const g1 = got['1d'] || got[iv]; stockCloseFix(cs, iv, sym, g1.tz, g1.off); }

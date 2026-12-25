@@ -1379,6 +1379,28 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
       if (r[3] > hi * (1 + far) || r[2] < lo / (1 + far)) { spk.push(`${fmtD(r[0])} (vela${flat ? ' lisa' : ''} a ${+r[4].toPrecision(6)} entre velas a ~${+a1.toPrecision(6)} — tirada)`); d.splice(i, 1); } }
     dd.fixed = n; dd.spk = spk; return n + spk.length;
   }
+  // velas curtas (1H, 15m, 5m) da Yahoo com picos falsos (ex.: Platina/Ouro a 24/12, alerta de toque no teto do canal sem o preço lá ter ido):
+  // vela inteira fora do sítio com as vizinhas de acordo entre si → tirada; pavio isolado muito maior do que o normal, longe do corpo e das vizinhas → cortado ao corpo.
+  // got[iv].spk = quantas corrigiu (e os exemplos). O 4H é feito a partir do 1H, por isso fica corrigido também.
+  function intraFix(got) {
+    let tot = 0;
+    for (const iv of ['1h', '15m', '5m']) {
+      const g = got && got[iv], d = g && g.rows; if (!d || d.length < 40) continue;
+      const P = iv === '1h' ? { far: 0.04, farF: 0.02, wk: 0.03 } : { far: 0.03, farF: 0.015, wk: 0.02 }, ex = []; let n = 0;
+      for (let i = d.length - 2; i >= 1; i--) { const r = d[i], p = d[i - 1], nx = d[i + 1]; if (!(r[2] > 0) || !(p[4] > 0) || !(nx[1] > 0)) continue;
+        const a1 = p[4], a2 = nx[1], lo = Math.min(a1, a2), hi = Math.max(a1, a2); if ((hi - lo) / lo > P.far / 2) continue;
+        const flat = r[2] - r[3] <= Math.abs(r[2]) * 1e-6, far = flat ? P.farF : P.far;
+        if (r[3] > hi * (1 + far) || r[2] < lo / (1 + far)) { d.splice(i, 1); n++; if (ex.length < 3) ex.push(r[0]); } }
+      for (let i = 30; i < d.length; i++) { const r = d[i]; if (!(r[2] > 0 && r[3] > 0)) continue;
+        const rg = []; for (let j = i - 30; j < i; j++) if (d[j][2] > 0) rg.push(d[j][2] - d[j][3]); rg.sort((x, y) => x - y); const med = rg[rg.length >> 1]; if (!(med > 0)) continue;
+        const top = Math.max(r[1], r[4]), bot = Math.min(r[1], r[4]), p = d[i - 1], nx = d[i + 1], nbH = Math.max(p[2], nx ? nx[2] : 0), nbL = Math.min(p[3], nx ? nx[3] : Infinity); let ch = false;
+        if (r[2] - top > 6 * med && r[2] > top * (1 + P.wk) && r[2] > nbH * (1 + P.wk)) { r[2] = Math.max(top, Math.min(nbH, top * (1 + P.wk / 2))); ch = true; }
+        if (bot - r[3] > 6 * med && r[3] < bot / (1 + P.wk) && r[3] < nbL / (1 + P.wk)) { r[3] = Math.min(bot, Math.max(nbL, bot / (1 + P.wk / 2))); ch = true; }
+        if (ch) { n++; if (ex.length < 3) ex.push(r[0]); } }
+      g.spk = n; g.spkEx = ex; tot += n;
+    }
+    return tot;
+  }
   function deriveWM(got) {
     const dd = got && got['1d'], d = dd && dd.rows; if (!d || d.length < 30) { if (typeof monthlyFix === 'function') monthlyFix(got); return; }
     const off = dd.off;
@@ -2668,7 +2690,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     if (ce > L.t && ce < L.ct) L.ct = ce;
     return cs;
   }
-  root.MSS_ALERT_CORE = { _posA: posAlerts, ictLineTfs, ictPOf, ictLnOn, stockCloseFix, hasTouch, lnAtT: (l, t) => lnAt(l, t, null), lnLive, _touch: (sym, raw, S, A, st, now) => { const out = []; curRaw = raw; curS = S; lineAlerts(sym, raw, S, A, st, now, out); priceAlerts(sym, raw, S, A, st, now, out); return out; }, _fl: fvglAlerts, _ict: ictAlerts, earnAlerts, fvgCnt, anyOn, effA, isRatio, ratioRaw, baseTfs, A_DEF, TF_MS, LBL, MAGG, nyParts, nyOffsetH, fmt, deserEd, earliestEdit, computeTf, aggregateMonths, aggregateSession, monthlyFix, deriveWM, dataCheck, validateIv, dailyFix, neededTfs, levels, evaluateAsset, pruneState, ctxOf };
+  root.MSS_ALERT_CORE = { _posA: posAlerts, ictLineTfs, ictPOf, ictLnOn, stockCloseFix, hasTouch, lnAtT: (l, t) => lnAt(l, t, null), lnLive, _touch: (sym, raw, S, A, st, now) => { const out = []; curRaw = raw; curS = S; lineAlerts(sym, raw, S, A, st, now, out); priceAlerts(sym, raw, S, A, st, now, out); return out; }, _fl: fvglAlerts, _ict: ictAlerts, earnAlerts, fvgCnt, anyOn, effA, isRatio, ratioRaw, baseTfs, A_DEF, TF_MS, LBL, MAGG, nyParts, nyOffsetH, fmt, deserEd, earliestEdit, computeTf, aggregateMonths, aggregateSession, monthlyFix, deriveWM, dataCheck, validateIv, dailyFix, intraFix, neededTfs, levels, evaluateAsset, pruneState, ctxOf };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 // Ativos sintéticos (índices que não existem na Binance nem na Yahoo), por agora só o STABLE.D = USDT.D + USDC.D.
@@ -3011,7 +3033,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     if (ivs.has('1mo') || ivs.has('1wk')) ivs.add('1d');   // o Semanal e o Mensal constroem-se a partir do Diário (opção A)
     const r = http(STOCK_API + '/candles?s=' + encodeURIComponent(y) + '&i=' + [...ivs].join(','));
     if (r.code !== 200) return { _err: 'Yahoo ' + r.code };
-    const got = JSON.parse(r.text)[y] || {}, out = {}; C.validateIv(got); C.dailyFix(got); C.deriveWM(got);
+    const got = JSON.parse(r.text)[y] || {}, out = {}; C.validateIv(got); C.dailyFix(got); C.intraFix(got); C.deriveWM(got);
     if (got['1d'] && got['1d'].rows) { const dq = C.dataCheck(got['1d'], Date.now()); if (dq.lvl === 'bad') return { _err: 'alertas suspensos — dados suspeitos: ' + dq.msgs.filter((m) => m.lvl === 'bad').map((m) => m.txt).join(' · ') }; }
     for (const id of tfs) {
       const iv = Y_IV[id] || (id === '4h' ? '1h' : C.MAGG[id] ? '1mo' : null); if (!iv || !got[iv] || !got[iv].rows) continue;
