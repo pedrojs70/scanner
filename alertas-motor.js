@@ -1372,6 +1372,11 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
       }
       if (r[1] !== was[0] || r[2] !== was[1] || r[3] !== was[2]) spk.push(`${fmtD(r[0])} (máx. ${+was[1].toPrecision(6)} → ${+r[2].toPrecision(6)}${r[3] !== was[2] ? `, mín. ${+was[2].toPrecision(6)} → ${+r[3].toPrecision(6)}` : ''}${r[1] !== was[0] ? `, abertura ${+was[0].toPrecision(6)} → ${+r[1].toPrecision(6)}` : ''})`);
     }
+    // vela inteira fora do sítio (ex.: WREE.L, vela "lisa" a 4017 entre velas a ~3100): as vizinhas concordam entre si e a vela fica toda > 6% longe delas → é tirada (só no último ano)
+    for (let i = d.length - 2; i >= 1; i--) { const r = d[i], p = d[i - 1], nx = d[i + 1]; if (!(r[2] > 0) || !(p[4] > 0) || !(nx[1] > 0) || r[0] < Date.now() - 400 * 864e5) continue;
+      const a1 = p[4], a2 = nx[1], lo = Math.min(a1, a2), hi = Math.max(a1, a2); if ((hi - lo) / lo > 0.03) continue;
+      const flat = r[2] - r[3] <= Math.abs(r[2]) * 1e-6, far = flat ? 0.03 : 0.06;
+      if (r[3] > hi * (1 + far) || r[2] < lo / (1 + far)) { spk.push(`${fmtD(r[0])} (vela${flat ? ' lisa' : ''} a ${+r[4].toPrecision(6)} entre velas a ~${+a1.toPrecision(6)} — tirada)`); d.splice(i, 1); } }
     dd.fixed = n; dd.spk = spk; return n + spk.length;
   }
   function deriveWM(got) {
