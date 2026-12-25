@@ -1570,6 +1570,11 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
       const f = dt.int.res.fvgs.find((x) => x.dir === dir && x.mid >= lb.i - 1 && x.mid <= Math.max(lb.i, lb.conf || lb.i) + 1);
       const cid = ctxOf(su), cx = cid && dm[cid] && dm[cid].ext.snap;
       const ctxFav = !!(cx && cx.trend === dir);
+      // 🧪 trades de teste: o Pronto entra aqui, antes dos filtros de aviso (os testes não dependem do que escolheste para o Telegram)
+      try { if (st._pc) { const zc = dz.closed, from = z.extI != null ? z.extI : zc.length - 1; let ext = null; for (let i = Math.max(0, from); i < zc.length; i++) ext = ext == null ? (dir === 1 ? zc[i].l : zc[i].h) : dir === 1 ? Math.min(ext, zc[i].l) : Math.max(ext, zc[i].h);
+        const l618 = z.levels && z.levels[618], deep = !!(l618 && ext != null && (dir === 1 ? ext <= l618 : ext >= l618)), tg0 = z.extreme, e0 = cc.c;
+        const opp = [].concat((dz.ext.res.fvgs || []), (dt.int.res.fvgs || [])).some((g) => g && g.dir === -dir && g.filled == null && (dir === 1 ? g.bot > e0 && g.bot < tg0 : g.top < e0 && g.top > tg0));
+        pcPush(st, { g: 'su', su: su.name, dir, ztf: su.zone, tf: su.trig, et: cc.t, e: e0, lim: z.protected, tg: tg0, f: { fvg: lb.fvg === 'sim', ctx: ctxFav, clear: !opp, deep, line: lineConf(S, sym, dt.price, now).length > 0 } }); } } catch (e) {}
       if (A.fOnlyFvg && lb.fvg !== 'sim') continue;
       if (A.fOnlyStrong && lb.candle !== 'forte') continue;
       if (A.fOnlyVol && lb.volume !== 'sim') continue;
@@ -2117,7 +2122,8 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
       const fz = (f) => `${fmt(f.bot0 != null ? f.bot0 : f.bot)}–${fmt(f.top0 != null ? f.top0 : f.top)}`;
       if (fs.react && fs.react.valid && rsv.mode !== 'blocked' && fs.react.age <= 2 && A.fvgrOn) {
         const key = `fr|${sym}|${su.name}|${fs.react.at}`;
-        if (!st.seen[key]) { st.seen[key] = now; if (!st.silent) out.push({ kind: 'fvgr', sym, tf: su.trig, su: su.name, text: [
+        if (!st.seen[key]) { st.seen[key] = now; try { const tc = dm[su.trig].closed, lc = tc[tc.length - 1]; if (lc) pcPush(st, { g: 'fv', su: su.name, dir: fs.dir, ztf: su.zone, tf: su.trig, et: lc.t, e: lc.c, lim: sz.protected, tg: sz.extreme }); } catch (e) {}
+          if (!st.silent) out.push({ kind: 'fvgr', sym, tf: su.trig, su: su.name, text: [
           `⚡ <b>Pronto pela reação · ${side} · ${esc(su.name)} · ${esc(sym)}</b>`,
           `TF do Setup: ${Z} em zona de ${up ? 'compra' : 'venda'} (${pct(sz.pullback)}) · o preço tocou o FVG de Entrada ${fz(fs.disc.f)}.`,
           `TF de Entrada: o ${G} criou o 1.º FVG ${up ? 'verde' : 'vermelho'} (${fz(fs.react.f)}) depois de uma série de FVG contra.`,
@@ -2243,7 +2249,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
         }
         // toque no FVG
         if (!e.t && p.jt != null && p.jt < n) { e.t = now;
-          if (recent(p.jt) && !st.silent) { fireOf(p, id, 't', T); if (lnOnly && lines.some((x) => x.tg === true && String(p.ty).indexOf(x.ty) >= 0)) tgL = true; if (!itf) itf = id;
+          if (recent(p.jt) && !st.silent) { try { pcPush(st, { g: 'ict', su: 'ICT ' + LBL[id], dir: p.dir, tf: id, et: T[p.jt].t, e: p.dir > 0 ? hi : lo, sl: p.ext, tg: p.tgt, far }); } catch (e) {} fireOf(p, id, 't', T); if (lnOnly && lines.some((x) => x.tg === true && String(p.ty).indexOf(x.ty) >= 0)) tgL = true; if (!itf) itf = id;
             blocks.push([head('🎯', 'toque no FVG — entrada'), `Sweep: ${p.ty} em ${fmt(p.lvl)} · extremo ${fmt(p.ext)}`, `Quebra rápida em ${fmt(p.brk)} → FVG ${fmt(lo)}–${fmt(hi)}`, `O preço voltou agora ao FVG.`, inval, alvo].join('\n')); } }
         // falhou: depois do toque, fecho além do FVG ou passagem do extremo do sweep
         if (e.t && !e.x && p.jt != null) {
@@ -2316,10 +2322,130 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
       default: return true;   // ICT (tabela própria), resultados
     }
   }
+  // ---------- 🧪 TESTES: trades de teste daqui para a frente (só regista; não avisa no Telegram) ----------
+  // cada sinal abre trades virtuais com regras fixas; o vigia fecha-as sozinho e grava tudo na conta (meta/tests) para a aba Testes da app
+  const TX_COST = 0.001;   // custo por trade (comissão + spread, ida e volta): 0,1% do preço
+  const r6 = (x) => (x == null || !isFinite(x) ? null : +(+x).toPrecision(7));
+  const pcPush = (st, o) => { if (st._pc && !st.silent) st._pc.push(o); };
+  function txOpen(TX, sym, o, code, x, now) {
+    const k = sym + '|' + code + '|' + (o.su || '');
+    if (TX.open.some((t) => t.k === k)) return;   // uma trade aberta de cada vez por ativo, estratégia e setup
+    const ref = x === 'A' || x === 'B' || x === 'H' ? (o.sl != null ? o.sl : o.lim) : o.sl;
+    if (!(o.e > 0) || ref == null || !(ref > 0)) return;
+    const risk = Math.abs(o.e - ref); if (!(risk > o.e * 0.0005) || risk > o.e * 0.6) return;   // stop colado ou absurdo: não conta
+    if (o.dir === 1 ? ref >= o.e : ref <= o.e) return;
+    let tg = o.tg; if (tg != null && (o.dir === 1 ? tg <= o.e : tg >= o.e)) tg = null;
+    TX.open.push({ k, g: o.g, s: code, x, sym, su: o.su || '', dir: o.dir, tf: o.tf, z: o.ztf || null, et: o.et, e: r6(o.e), sl: o.sl != null ? r6(o.sl) : null, lim: o.lim != null ? r6(o.lim) : null, tg: (x === 'A' || x === 'H') && tg != null ? r6(tg) : null, rk: r6(risk), far: o.far != null ? r6(o.far) : null, ln: o.ln || null, ma: o.ma || null, at: now, last: o.et });
+    TX.dirty = true;
+  }
+  function txClose(TX, t, xt, xp, why) {
+    const r = (t.dir * (xp - t.e)) / t.rk - (t.e * TX_COST) / t.rk;
+    TX.open = TX.open.filter((o) => o !== t);
+    const d = Object.assign({}, t, { xt, xp: r6(xp), why, r: +r.toFixed(3) }); delete d.k; delete d.last; delete d.at;
+    (TX.newDone = TX.newDone || []).unshift(d); TX.dirty = true;   // as fechadas vão para meta/tests (só se lê/grava esse documento quando fecha uma trade)
+  }
+  // nível de estrutura mais perto no sentido da trade (alvo das linhas e da SMA 200)
+  function txTarget(d, dir, e) { const sn = d && d.ext && d.ext.snap; if (!sn || !sn.trend) return null; const c = [sn.extreme, sn.protected, sn.rangeHi, sn.rangeLo].filter((v) => v > 0 && (dir === 1 ? v > e * 1.001 : v < e * 0.999)); if (!c.length) return null; return dir === 1 ? Math.min(...c) : Math.max(...c); }
+  const smaAt = (cl, i) => { if (i < 199) return null; let s = 0; for (let j = i - 199; j <= i; j++) s += cl[j].c; return s / 200; };
+  function paperAsset(sym, raw, dm, S, A, st, now) {
+    const TX = st.tx; if (!TX) return;
+    const clOf = (id) => (dm[id] && dm[id].closed) || (raw[id] ? raw[id].filter((c) => c.ct < now) : null);
+    // ---- 1) fechar as trades abertas deste ativo ----
+    for (const t of TX.open.filter((o) => o.sym === sym)) {
+      const cl = clOf(t.tf); if (!cl || !cl.length) continue;
+      const ex = [];   // [tempo, preço, motivo, prioridade]
+      for (const c of cl) {
+        if (c.t <= t.last || c.t <= t.et) continue;
+        const L = t.dir === 1;
+        const hitS = t.sl != null && (t.x !== 'B' || t.g === 'ict') && (L ? c.l <= t.sl : c.h >= t.sl);   // na saída B das linhas e da SMA 200 manda o fecho do outro lado (o pavio não conta)
+        const hitT = t.tg != null && (L ? c.h >= t.tg : c.l <= t.tg);
+        if (hitS) { ex.push([c.t, L ? Math.min(t.sl, c.o) : Math.max(t.sl, c.o), hitT ? 'stop (stop e alvo na mesma vela)' : 'stop', 0]); break; }
+        if (hitT) { ex.push([c.t, L ? Math.max(t.tg, c.o) : Math.min(t.tg, c.o), 'alvo', 1]); break; }
+        if (t.x === 'H' && t.lim != null && (L ? c.c < t.lim : c.c > t.lim)) { ex.push([c.t, c.c, 'fecho além do limite (stop duro)', 0]); break; }
+        if (t.x === 'B' && t.g === 'ict' && t.far != null && (L ? c.c < t.far : c.c > t.far)) { ex.push([c.t, c.c, 'fechou fora do FVG', 0]); break; }
+        if (t.x === 'B' && t.ln) { const cs = raw[t.ln.tf] || cl, v = lnAt(t.ln, c.t + (c.ct - c.t) / 2, cs)(t.ln.o || 0); if (v > 0 && (L ? c.c < v : c.c > v)) { ex.push([c.t, c.c, 'fechou do outro lado da linha', 0]); break; } }
+        if (t.x === 'B' && t.ma) { const i = cl.indexOf(c), m = smaAt(cl, i); if (m && (L ? c.c < m : c.c > m)) { ex.push([c.t, c.c, 'fechou do outro lado da SMA 200', 0]); break; } }
+      }
+      // saídas pela estrutura (setups e ⚡ FVG): a quebra confirmada do limite do TF do Setup (A e B) e a quebra contra no TF de Entrada (B)
+      if (t.g === 'su' || t.g === 'fv') {
+        const dz = t.z && dm[t.z], zs = dz && dz.ext && dz.ext.snap;
+        if (t.x !== 'H' && zs && zs.trend && zs.trend !== t.dir && zs.lastBreak && zs.lastBreak.dir === -t.dir) { const c = dz.closed[Math.min(dz.closed.length - 1, zs.lastBreak.conf != null ? zs.lastBreak.conf : zs.lastBreak.i)]; if (c && c.t > t.et) ex.push([c.t, c.c, 'quebra confirmada do limite (TF do Setup)', 0]); }
+        if (t.x === 'B') { const dt = dm[t.tf], ts = dt && dt.int && dt.int.snap, lb = ts && ts.lastBreak; if (lb && lb.dir === -t.dir) { const c = dt.closed[Math.min(dt.closed.length - 1, lb.conf != null ? lb.conf : lb.i)]; if (c && c.t > t.et) ex.push([c.t, c.c, 'quebra contra no TF de Entrada', 1]); } }
+      }
+      if (ex.length) { ex.sort((a, b) => a[0] - b[0] || a[3] - b[3]); txClose(TX, t, ex[0][0], ex[0][1], ex[0][2]); }
+      else { const lc = cl[cl.length - 1]; if (lc && lc.t > t.last) t.last = lc.t; }   // só na memória: não obriga a gravar
+    }
+    if (st.silent) return;
+    const seen = (k) => { if (TX.seen[k]) return true; TX.seen[k] = now; TX.dirty = true; return false; };
+    // ---- 2) sinais apanhados nesta volta (Pronto, ⚡ pela reação, ICT) ----
+    for (const o of st._pc || []) {
+      if (o.g === 'su') {
+        if (seen('su|' + sym + '|' + o.su + '|' + o.et + '|' + o.dir)) continue;
+        const F = o.f || {}, V = [['S1', true], ['S2', F.fvg], ['S3', F.ctx], ['S4', F.ctx && F.clear], ['S5', F.deep], ['S6', F.line]];
+        V.forEach(([c, ok]) => { if (!ok) return; txOpen(TX, sym, o, c + 'A', 'A', now); txOpen(TX, sym, o, c + 'B', 'B', now); });
+        txOpen(TX, sym, o, 'S1H', 'H', now);
+      } else if (o.g === 'fv') {
+        if (seen('fv|' + sym + '|' + o.su + '|' + o.et + '|' + o.dir)) continue;
+        txOpen(TX, sym, o, 'F1A', 'A', now); txOpen(TX, sym, o, 'F1B', 'B', now);
+      } else if (o.g === 'ict') {
+        if (seen('ict|' + sym + '|' + o.su + '|' + o.et + '|' + o.dir + '|' + o.e)) continue;
+        txOpen(TX, sym, o, 'I1A', 'A', now); txOpen(TX, sym, o, 'I1B', 'B', now);
+      }
+    }
+    // ---- 3) S7: entrada direta aos 61,8% da correção do TF do Setup (sem esperar a quebra) ----
+    try {
+      const done7 = new Set();
+      for (const su0 of (S.setups || []).filter((x) => x.on && A.setups[x.name] !== false)) {
+        const rsv = dm[su0.zone] && dm[su0.trig] && FB && FB.resolveSetup ? FB.resolveSetup(su0, dm, ctxOf(su0)) : null;
+        if (!rsv || !['with', 'counter', 'rev'].includes(rsv.mode)) continue;
+        const dz = dm[rsv.zone], dt = dm[rsv.trig], z = dz && dz.ext && dz.ext.snap; if (!z || !z.trend || z.trend !== rsv.dir || !dt || !dt.closed.length) continue;
+        if (!(z.pullback >= 61.8 && z.pullback <= 100) || !z.levels || !(z.levels[618] > 0)) continue;
+        const k7 = rsv.zone + '|' + rsv.trig + '|' + rsv.dir; if (done7.has(k7)) continue; done7.add(k7);
+        const lv = z.levels[618], tc = dt.closed, last3 = tc.slice(-3), hit = last3.find((c) => (rsv.dir === 1 ? c.l <= lv : c.h >= lv));
+        if (!hit || hit.ct < now - (TF_MS[rsv.trig] || 36e5) - 2 * 36e5) continue;
+        const legT = dz.closed[z.extI] ? dz.closed[z.extI].t : 0;
+        if (seen('s7|' + sym + '|' + su0.name + '|' + legT + '|' + rsv.dir)) continue;
+        txOpen(TX, sym, { g: 'su', su: su0.name, dir: rsv.dir, ztf: rsv.zone, tf: rsv.trig, et: hit.t, e: lv, lim: z.protected, tg: z.extreme }, 'S7A', 'A', now);
+      }
+    } catch (e) {}
+    // ---- 4) as tuas linhas: toque com reação (a linha tem de existir antes do sinal; a posição fica fotografada na entrada) ----
+    try {
+      for (const l of ((S.lines || {})[sym] || []).filter((x) => x && x.id && lnLive(x, now) && x.p1 > 0 && x.p2 > 0)) {
+        if (!TX.lnSeen[l.id]) { TX.lnSeen[l.id] = now; TX.dirty = true; continue; }
+        const tf = l.tf && raw[l.tf] ? l.tf : null; if (!tf) continue;
+        const cs = raw[tf], cl = cs.filter((c) => c.ct < now), n = cl.length; if (n < 3) continue;
+        const c = cl[n - 1], p = cl[n - 2]; if (c.t <= TX.lnSeen[l.id] || c.ct < now - (TF_MS[tf] || 864e5) - 2 * 36e5) continue;
+        const offs = l.type === 'chan' ? [0, l.off || 0] : [0], mid = (x) => x.t + (x.ct - x.t) / 2;
+        const nmL = l.type === 'chan' ? (l.rect ? 'zona' : 'canal') : l.hz ? 'linha horizontal' : 'diagonal';
+        for (const off of offs) {
+          const g = (x) => lnAt(l, mid(x), cs)(off), v = g(c), vp = g(p); if (!(v > 0) || !(vp > 0)) continue;
+          const dir = p.c > vp && c.l <= v && c.c > v ? 1 : p.c < vp && c.h >= v && c.c < v ? -1 : 0; if (!dir) continue;
+          if (seen('ln|' + sym + '|' + l.id + '|' + off + '|' + c.t)) continue;
+          let tg = null; if (l.type === 'chan') { const o2 = off ? 0 : l.off || 0, v2 = lnAt(l, mid(c), cs)(o2); if (dir === 1 ? v2 > c.c : v2 < c.c) tg = v2; }
+          if (tg == null) tg = txTarget(dm[tf], dir, c.c);
+          const o = { g: 'ln', su: nmL + ' ' + (LBL[tf] || tf) + (l.name ? ' · ' + l.name : ''), dir, tf, et: c.t, e: c.c, sl: dir === 1 ? c.l : c.h, tg, ln: { tf, type: l.type, t1: l.t1, p1: l.p1, t2: l.t2, p2: l.p2, o: off } };
+          txOpen(TX, sym, Object.assign({}, o, { su: o.su + '|' + l.id + '|' + off }), 'L1A', 'A', now); txOpen(TX, sym, Object.assign({}, o, { su: o.su + '|' + l.id + '|' + off }), 'L1B', 'B', now);
+        }
+      }
+    } catch (e) {}
+    // ---- 5) SMA 200 (Diário, Semanal, Mensal): toque com reação ----
+    try {
+      for (const id of ['1d', '1w', '1M']) {
+        const cl = clOf(id); if (!cl || cl.length < 202) continue;
+        const n = cl.length, c = cl[n - 1], p = cl[n - 2], m = smaAt(cl, n - 1), mp = smaAt(cl, n - 2); if (!m || !mp) continue;
+        if (c.ct < now - (TF_MS[id] || 864e5) - 12 * 36e5) continue;
+        const dir = p.c > mp && c.l <= m && c.c > m ? 1 : p.c < mp && c.h >= m && c.c < m ? -1 : 0; if (!dir) continue;
+        if (seen('sma|' + sym + '|' + id + '|' + c.t)) continue;
+        const o = { g: 'sma', su: 'SMA 200 ' + LBL[id], dir, tf: id, et: c.t, e: c.c, sl: dir === 1 ? c.l : c.h, tg: txTarget(dm[id], dir, c.c), ma: 1 };
+        txOpen(TX, sym, o, 'M1A', 'A', now); txOpen(TX, sym, o, 'M1B', 'B', now);
+      }
+    } catch (e) {}
+  }
   function evaluateAsset(sym, raw, S, A0, edits, st, now) {
     // TODOS os alertas são calculados para todos os favoritos (aparecem sempre na aba Sinais da app); as escolhas de cada ativo/lista decidem só o que vai também para o Telegram
     const Atg = monA(effA(A0, sym, S), S, sym), A = monA(allOn(effA(A0, sym, S), S), S, sym), out = [], dm = {}, myPos = A0.posOn === false ? [] : ((S && S.pos) || []).filter((p) => p.sym === sym);
     curRaw = raw; curS = S;   // linhas medidas nas velas deste ativo
+    st._pc = [];   // 🧪 sinais desta volta para as trades de teste
     const setupTfs = new Set();
     (S.setups || []).filter((x) => x.on && A.setups[x.name] !== false).forEach((x) => { setupTfs.add(x.zone); setupTfs.add(x.trig); const c = ctxOf(x); if (c) { setupTfs.add(c); if (FB && FB.NEXT[c] && FB.NEXT[FB.NEXT[c]]) setupTfs.add(FB.NEXT[FB.NEXT[c]]); if (FB && FB.CTX_UP[c]) setupTfs.add(FB.CTX_UP[c]); } if ((TF_MS[x.zone] || 0) < TF_MS['1M']) setupTfs.add('1M'); });
     if (A.nearOn) (A.nearTfs || []).forEach((id) => setupTfs.add(id));
@@ -2358,6 +2484,8 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     { const pid = ['5m', '15m', '1h', '4h', '1d', '1w', '1M'].find((id) => raw[id] && raw[id].length), px = pid ? raw[pid][raw[pid].length - 1].c : null;
       if (px != null && isFinite(px)) out.forEach((m) => { if (!m.text || /[Pp]reço\s*\(|Preço agora/.test(m.text)) return; const L = m.text.split('\n'); L.splice(1, 0, `Preço agora: <b>${fmt(px)}</b>`); m.text = L.join('\n'); }); }
     out.forEach((m) => { const t = tgOf(Atg, m); m.tg = t; m.noTg = !t; });
+    try { if (st.tx) paperAsset(sym, raw, dm, S, A, st, now); } catch (e) {}   // 🧪 trades de teste
+    delete st._pc;
     return out;
   }
   function pruneState(st, now) {
@@ -2788,6 +2916,10 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     const edits = {};
     try { fsList(a, 'edits').forEach((f) => { const k = f.key && f.key.stringValue, j = f.json && f.json.stringValue; if (k && j) { try { edits[k] = C.deserEd(JSON.parse(j)); } catch (e) {} } }); }
     catch (e) { hb.err.push(String(e.message || e)); }
+    // 🧪 trades de teste: lidas da conta no início da volta e gravadas no fim (se a leitura falhar, esta volta não mexe nos testes)
+    // dois documentos: meta/testsx (trades abertas e o que já foi visto — pequeno, lido em cada volta) e meta/tests (as fechadas — só quando fecha alguma)
+    try { const tj = fsGet(a, 'meta/testsx'); st.tx = tj ? JSON.parse(tj) : { v: 1, since: now, open: [], seen: {}, lnSeen: {} }; if (!Array.isArray(st.tx.open)) st.tx.open = []; st.tx.seen = st.tx.seen || {}; st.tx.lnSeen = st.tx.lnSeen || {}; st.tx.since = st.tx.since || now; st.tx.newDone = []; if (!tj) st.tx.dirty = true; }
+    catch (e) { st.tx = null; hb.err.push('testes: ' + (e.message || e)); }
     const tfs = C.neededTfs(S, A);
     const relay = String(A.relay || '').trim();
     // cada favorito é uma análise; cada ativo diferente (as pernas dos rácios incluídas) é um download, feito uma só vez por volta
@@ -2916,6 +3048,15 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
         const e = fsSet(a, 'meta/fired', JSON.stringify(fl)); if (e) hb.err.push(e); else st.fdsig = dsig;
       }
     } catch (e) { hb.err.push('alertas 🔔: ' + (e.message || e)); }
+    // 🧪 grava as trades de teste (só se algo mudou); as de ativos que saíram dos favoritos deixam de contar
+    try { const TX = st.tx; if (TX) { const n0 = TX.open.length; TX.open = TX.open.filter((t) => favs.indexOf(t.sym) >= 0); if (TX.open.length !== n0) TX.dirty = true;
+      const all = (TX.newDone || []).concat(TX.pend || []);
+      if (all.length) { let ok = false; try { const dj = JSON.parse(fsGet(a, 'meta/tests') || 'null'); const done = all.concat((dj && dj.done) || []).slice(0, 1500); const e = fsSet(a, 'meta/tests', JSON.stringify({ v: 1, done, at: now })); if (e) hb.err.push('testes: ' + e); else ok = true; } catch (e) { hb.err.push('testes: ' + (e.message || e)); }
+        TX.pend = ok ? [] : all.slice(0, 300); TX.dirty = true; }   // se a gravação falhar, as fechadas ficam guardadas para a volta seguinte (nada se perde)
+      if (TX.dirty) { for (const k of Object.keys(TX.seen)) if (now - TX.seen[k] > 120 * 864e5) delete TX.seen[k]; for (const k of Object.keys(TX.lnSeen)) if (now - TX.lnSeen[k] > 400 * 864e5) delete TX.lnSeen[k];
+        const o = { v: 1, since: TX.since, open: TX.open, seen: TX.seen, lnSeen: TX.lnSeen, pend: TX.pend && TX.pend.length ? TX.pend : undefined, at: now }; const e = fsSet(a, 'meta/testsx', JSON.stringify(o)); if (e) hb.err.push('testes: ' + e); }
+      hb.tx = { open: TX.open.length, closed: (TX.newDone || []).length }; } } catch (e) { hb.err.push('testes: ' + (e.message || e)); }
+    delete st.tx;
     C.pruneState(st, now);
     for (const k of Object.keys(st.known)) if (favs.indexOf(k) < 0) delete st.known[k];
     if (st.sma) for (const k of Object.keys(st.sma)) if (favs.indexOf(k.split('|')[0]) < 0) delete st.sma[k];
