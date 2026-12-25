@@ -1574,7 +1574,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
       try { if (st._pc) { const zc = dz.closed, from = z.extI != null ? z.extI : zc.length - 1; let ext = null; for (let i = Math.max(0, from); i < zc.length; i++) ext = ext == null ? (dir === 1 ? zc[i].l : zc[i].h) : dir === 1 ? Math.min(ext, zc[i].l) : Math.max(ext, zc[i].h);
         const l618 = z.levels && z.levels[618], deep = !!(l618 && ext != null && (dir === 1 ? ext <= l618 : ext >= l618)), tg0 = z.extreme, e0 = cc.c;
         const opp = [].concat((dz.ext.res.fvgs || []), (dt.int.res.fvgs || [])).some((g) => g && g.dir === -dir && g.filled == null && (dir === 1 ? g.bot > e0 && g.bot < tg0 : g.top < e0 && g.top > tg0));
-        pcPush(st, { g: 'su', su: su.name, dir, ztf: su.zone, tf: su.trig, et: cc.t, e: e0, lim: z.protected, tg: tg0, f: { fvg: lb.fvg === 'sim', ctx: ctxFav, clear: !opp, deep, line: lineConf(S, sym, dt.price, now).length > 0 } }); } } catch (e) {}
+        pcPush(st, { g: 'su', su: su.name, dir, ztf: su.zone, tf: su.trig, et: cc.t, e: e0, lim: z.protected, tg: tg0, f: { fvg: lb.fvg === 'sim', ctx: ctxFav, clear: !opp, deep, line: lineConf(S, sym, dt.price, now).length > 0, str: (() => { const k = keltOf(dt.closed); return k ? (dir === 1 ? e0 > k.m + 3 * k.a : e0 < k.m - 3 * k.a) : null; })(), dv: [dz, dt].some((q) => divsOf(q, S).some((v) => v.live && v.dir === dir)) } }); } } catch (e) {}
       if (A.fOnlyFvg && lb.fvg !== 'sim') continue;
       if (A.fOnlyStrong && lb.candle !== 'forte') continue;
       if (A.fOnlyVol && lb.volume !== 'sim') continue;
@@ -2335,7 +2335,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     const risk = Math.abs(o.e - ref); if (!(risk > o.e * 0.0005) || risk > o.e * 0.6) return;   // stop colado ou absurdo: não conta
     if (o.dir === 1 ? ref >= o.e : ref <= o.e) return;
     let tg = o.tg; if (tg != null && (o.dir === 1 ? tg <= o.e : tg >= o.e)) tg = null;
-    TX.open.push({ k, g: o.g, s: code, x, sym, su: o.su || '', dir: o.dir, tf: o.tf, z: o.ztf || null, et: o.et, e: r6(o.e), sl: o.sl != null ? r6(o.sl) : null, lim: o.lim != null ? r6(o.lim) : null, tg: (x === 'A' || x === 'H') && tg != null ? r6(tg) : null, rk: r6(risk), far: o.far != null ? r6(o.far) : null, ln: o.ln || null, ma: o.ma || null, at: now, last: o.et });
+    TX.open.push({ k, g: o.g, s: code, x, sym, su: o.su || '', dir: o.dir, tf: o.tf, z: o.ztf || null, et: o.et, e: r6(o.e), sl: o.sl != null ? r6(o.sl) : null, lim: o.lim != null ? r6(o.lim) : null, tg: (x === 'A' || x === 'H' || x === 'M') && tg != null ? r6(tg) : null, rk: r6(risk), far: o.far != null ? r6(o.far) : null, ln: o.ln || null, ma: o.ma || null, at: now, last: o.et });
     TX.dirty = true;
   }
   function txClose(TX, t, xt, xp, why) {
@@ -2346,6 +2346,28 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
   }
   // nível de estrutura mais perto no sentido da trade (alvo das linhas e da SMA 200)
   function txTarget(d, dir, e) { const sn = d && d.ext && d.ext.snap; if (!sn || !sn.trend) return null; const c = [sn.extreme, sn.protected, sn.rangeHi, sn.rangeLo].filter((v) => v > 0 && (dir === 1 ? v > e * 1.001 : v < e * 0.999)); if (!c.length) return null; return dir === 1 ? Math.min(...c) : Math.max(...c); }
+  // RSI 14 e divergências como na app (pontos no próprio RSI, n velas de cada lado, linha limpa, 5 a 60 velas) — só velas fechadas
+  function rsiArr(cs, len) { len = len || 14; const out = new Array(cs.length).fill(null); let g = 0, l = 0; for (let i = 1; i < cs.length; i++) { const ch = cs[i].c - cs[i - 1].c, up = Math.max(ch, 0), dn = Math.max(-ch, 0); if (i <= len) { g += up; l += dn; if (i === len) { g /= len; l /= len; out[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); } } else { g = (g * (len - 1) + up) / len; l = (l * (len - 1) + dn) / len; out[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); } } return out; }
+  function divsOf(d, S) {
+    if (!d || !d.closed || d.closed.length < 40) return [];
+    if (d._dv && d._dvN === d.closed.length) return d._dv;
+    const cl = d.closed, r = rsiArr(cl), n = cl.length, P = Math.max(2, +(S && S.divPivot) || 5), out = [];
+    const isPiv = (i, lo) => { if (r[i] == null || i - P < 0 || i + P >= n) return false; for (let k = 1; k <= P; k++) { const x = r[i - k], y = r[i + k]; if (x == null || y == null) return false; if (lo ? (x < r[i] || y < r[i]) : (x > r[i] || y > r[i])) return false; } return true; };
+    for (const lo of [true, false]) {
+      const piv = []; for (let i = P; i < n - P; i++) if (isPiv(i, lo)) piv.push(i);
+      for (let k = 1; k < piv.length; k++) {
+        const a = piv[k - 1], b = piv[k], dist = b - a; if (dist < 5 || dist > 60) continue;
+        const ra = r[a], rb = r[b], pa = lo ? cl[a].l : cl[a].h, pb = lo ? cl[b].l : cl[b].h;
+        if (!(lo ? rb > ra && pb < pa : rb < ra && pb > pa)) continue;
+        let clean = true; for (let j = a + 1; j < b && clean; j++) { const line = ra + ((rb - ra) * (j - a)) / dist; if (r[j] == null || (lo ? r[j] < line - 0.01 : r[j] > line + 0.01)) clean = false; }
+        if (!clean) continue;
+        let live = k === piv.length - 1; if (live) for (let j = b + 1; j < n; j++) if (lo ? cl[j].l < pb : cl[j].h > pb) { live = false; break; }
+        out.push({ dir: lo ? 1 : -1, b, pb, conf: b + P, live });
+      }
+    }
+    d._dv = out; d._dvN = n; return out;
+  }
+  const keltOf = (cl) => { const m = emaLast(cl.map((c) => c.c), 20), a = atrLast(cl, 10); return m && a ? { m, a } : null; };
   const smaAt = (cl, i) => { if (i < 199) return null; let s = 0; for (let j = i - 199; j <= i; j++) s += cl[j].c; return s / 200; };
   function paperAsset(sym, raw, dm, S, A, st, now) {
     const TX = st.tx; if (!TX) return;
@@ -2364,13 +2386,14 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
         if (t.x === 'H' && t.lim != null && (L ? c.c < t.lim : c.c > t.lim)) { ex.push([c.t, c.c, 'fecho além do limite (stop duro)', 0]); break; }
         if (t.x === 'B' && t.g === 'ict' && t.far != null && (L ? c.c < t.far : c.c > t.far)) { ex.push([c.t, c.c, 'fechou fora do FVG', 0]); break; }
         if (t.x === 'B' && t.ln) { const cs = raw[t.ln.tf] || cl, v = lnAt(t.ln, c.t + (c.ct - c.t) / 2, cs)(t.ln.o || 0); if (v > 0 && (L ? c.c < v : c.c > v)) { ex.push([c.t, c.c, 'fechou do outro lado da linha', 0]); break; } }
+        if (t.x === 'B' && t.g === 'ema') { const i = cl.indexOf(c); if (i > 22) { const v = cl.slice(0, i + 1).map((q) => q.c), e8 = emaArr(v, 8), e21 = emaArr(v, 21); if (Math.sign(e8[i] - e21[i]) === -t.dir) { ex.push([c.t, c.c, 'cruzamento contrário da EMA 8/21', 0]); break; } } }
         if (t.x === 'B' && t.ma) { const i = cl.indexOf(c), m = smaAt(cl, i); if (m && (L ? c.c < m : c.c > m)) { ex.push([c.t, c.c, 'fechou do outro lado da SMA 200', 0]); break; } }
       }
       // saídas pela estrutura (setups e ⚡ FVG): a quebra confirmada do limite do TF do Setup (A e B) e a quebra contra no TF de Entrada (B)
-      if (t.g === 'su' || t.g === 'fv') {
+      if (t.g === 'su' || t.g === 'fv' || t.g === 'div' || t.g === 'ema') {
         const dz = t.z && dm[t.z], zs = dz && dz.ext && dz.ext.snap;
         if (t.x !== 'H' && zs && zs.trend && zs.trend !== t.dir && zs.lastBreak && zs.lastBreak.dir === -t.dir) { const c = dz.closed[Math.min(dz.closed.length - 1, zs.lastBreak.conf != null ? zs.lastBreak.conf : zs.lastBreak.i)]; if (c && c.t > t.et) ex.push([c.t, c.c, 'quebra confirmada do limite (TF do Setup)', 0]); }
-        if (t.x === 'B') { const dt = dm[t.tf], ts = dt && dt.int && dt.int.snap, lb = ts && ts.lastBreak; if (lb && lb.dir === -t.dir) { const c = dt.closed[Math.min(dt.closed.length - 1, lb.conf != null ? lb.conf : lb.i)]; if (c && c.t > t.et) ex.push([c.t, c.c, 'quebra contra no TF de Entrada', 1]); } }
+        if (t.x === 'B' && t.g !== 'ema') { const dt = dm[t.tf], ts = dt && dt.int && dt.int.snap, lb = ts && ts.lastBreak; if (lb && lb.dir === -t.dir) { const c = dt.closed[Math.min(dt.closed.length - 1, lb.conf != null ? lb.conf : lb.i)]; if (c && c.t > t.et) ex.push([c.t, c.c, 'quebra contra no TF de Entrada', 1]); } }
       }
       if (ex.length) { ex.sort((a, b) => a[0] - b[0] || a[3] - b[3]); txClose(TX, t, ex[0][0], ex[0][1], ex[0][2]); }
       else { const lc = cl[cl.length - 1]; if (lc && lc.t > t.last) t.last = lc.t; }   // só na memória: não obriga a gravar
@@ -2381,7 +2404,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     for (const o of st._pc || []) {
       if (o.g === 'su') {
         if (seen('su|' + sym + '|' + o.su + '|' + o.et + '|' + o.dir)) continue;
-        const F = o.f || {}, V = [['S1', true], ['S2', F.fvg], ['S3', F.ctx], ['S4', F.ctx && F.clear], ['S5', F.deep], ['S6', F.line]];
+        const F = o.f || {}, V = [['S1', true], ['S2', F.fvg], ['S3', F.ctx], ['S4', F.ctx && F.clear], ['S5', F.deep], ['S6', F.line], ['S8', F.str === false], ['S9', F.dv]];
         V.forEach(([c, ok]) => { if (!ok) return; txOpen(TX, sym, o, c + 'A', 'A', now); txOpen(TX, sym, o, c + 'B', 'B', now); });
         txOpen(TX, sym, o, 'S1H', 'H', now);
       } else if (o.g === 'fv') {
@@ -2425,6 +2448,42 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
           if (tg == null) tg = txTarget(dm[tf], dir, c.c);
           const o = { g: 'ln', su: nmL + ' ' + (LBL[tf] || tf) + (l.name ? ' · ' + l.name : ''), dir, tf, et: c.t, e: c.c, sl: dir === 1 ? c.l : c.h, tg, ln: { tf, type: l.type, t1: l.t1, p1: l.p1, t2: l.t2, p2: l.p2, o: off } };
           txOpen(TX, sym, Object.assign({}, o, { su: o.su + '|' + l.id + '|' + off }), 'L1A', 'A', now); txOpen(TX, sym, Object.assign({}, o, { su: o.su + '|' + l.id + '|' + off }), 'L1B', 'B', now);
+        }
+      }
+    } catch (e) {}
+    // ---- 6) por setup ligado: divergência ⭐ em zona (D1) e toque no Keltner ±3 ATR em zona com reação (K1), no TF do Setup ----
+    try {
+      const doneZ = new Set();
+      for (const su0 of (S.setups || []).filter((x) => x.on && A.setups[x.name] !== false)) {
+        const rsv = dm[su0.zone] && dm[su0.trig] && FB && FB.resolveSetup ? FB.resolveSetup(su0, dm, ctxOf(su0)) : null;
+        if (!rsv || !['with', 'counter', 'rev'].includes(rsv.mode)) continue;
+        const dz = dm[rsv.zone], z = dz && dz.ext && dz.ext.snap; if (!z || !z.trend || z.trend !== rsv.dir || !(z.pullback >= 50 && z.pullback <= 100)) continue;
+        const kz = rsv.zone + '|' + rsv.trig + '|' + rsv.dir; if (doneZ.has(kz)) continue; doneZ.add(kz);
+        const cl = dz.closed, n = cl.length, last = cl[n - 1]; if (!last || last.ct < now - (TF_MS[rsv.zone] || 864e5) - 2 * 36e5) continue;
+        const v = divsOf(dz, S).filter((x) => x.live && x.dir === rsv.dir && x.conf >= n - 2 && x.conf <= n - 1).pop();
+        if (v && !seen('d1|' + sym + '|' + su0.name + '|' + cl[v.b].t + '|' + v.dir)) {
+          const c = cl[v.conf] || last, o = { g: 'div', su: su0.name, dir: rsv.dir, ztf: rsv.zone, tf: rsv.trig, et: c.t, e: c.c, sl: v.pb, lim: z.protected, tg: z.extreme };
+          txOpen(TX, sym, o, 'D1A', 'A', now); txOpen(TX, sym, o, 'D1B', 'B', now);
+        }
+        const k = keltOf(cl.slice(0, n - 1)), kNow = keltOf(cl);
+        if (k && kNow) { const lo = k.m - 3 * k.a, hi = k.m + 3 * k.a, d0 = rsv.dir;
+          const hit = d0 === 1 ? last.l <= lo && last.c > lo : last.h >= hi && last.c < hi;
+          if (hit && !seen('k1|' + sym + '|' + su0.name + '|' + last.t + '|' + d0)) {
+            const o = { g: 'kc', su: su0.name, dir: d0, ztf: rsv.zone, tf: rsv.zone, et: last.t, e: last.c, sl: d0 === 1 ? last.l : last.h };
+            txOpen(TX, sym, Object.assign({}, o, { tg: d0 === 1 ? kNow.m + 3 * kNow.a : kNow.m - 3 * kNow.a }), 'K1A', 'A', now);
+            txOpen(TX, sym, Object.assign({}, o, { tg: kNow.m }), 'K1M', 'M', now);
+          } }
+      }
+    } catch (e) {}
+    // ---- 7) EMA 8/21 do Diário: cruzamento a favor da tendência principal do Diário (E1) e só com o Diário em zona 50–100% (E2) ----
+    try {
+      const d = dm['1d'], z = d && d.ext && d.ext.snap;
+      if (d && d.closed && d.closed.length >= 30 && z && z.trend) {
+        const cl = d.closed, v = cl.map((c) => c.c), a = emaArr(v, 8), b = emaArr(v, 21), n = v.length, s1 = Math.sign(a[n - 1] - b[n - 1]), s0 = Math.sign(a[n - 2] - b[n - 2]), c = cl[n - 1];
+        if (s1 && s1 !== s0 && s1 === z.trend && c.ct >= now - 864e5 - 12 * 36e5 && !seen('e1|' + sym + '|' + c.t + '|' + s1)) {
+          const o = { g: 'ema', su: 'EMA 8/21 Diário', dir: s1, ztf: '1d', tf: '1d', et: c.t, e: c.c, lim: z.protected, tg: z.extreme };
+          txOpen(TX, sym, o, 'E1A', 'A', now); txOpen(TX, sym, o, 'E1B', 'B', now);
+          if (z.pullback >= 50 && z.pullback <= 100) { txOpen(TX, sym, o, 'E2A', 'A', now); txOpen(TX, sym, o, 'E2B', 'B', now); }
         }
       }
     } catch (e) {}
