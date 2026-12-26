@@ -19,23 +19,32 @@ NV=$(node -p 'process.versions.node.split(".")[0]')
 [ "$NV" -ge 18 ] || { echo "O Node é antigo demais ($NV). Precisa de 18 ou mais."; exit 1; }
 echo "Node $(node -v)"
 
+# memória de reserva (swap) de 2 GB, para servidores pequenos (1 GB de RAM) — só se ainda não existir
+if ! swapon --show | grep -q .; then
+  echo "A criar 2 GB de memória de reserva (swap)…"
+  fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile >/dev/null && swapon /swapfile
+  grep -q '^/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
+  sysctl -q vm.swappiness=20; echo 'vm.swappiness=20' > /etc/sysctl.d/99-vigia.conf
+fi
+free -h | head -2
+
 say "3/6 · Utilizador e pasta do vigia"
 id vigia >/dev/null 2>&1 || useradd --system --home "$DIR" --shell /usr/sbin/nologin vigia
 mkdir -p "$DIR"
-curl -fsSL "$SITE/servidor/vigia.js?t=$(date +%s)" -o "$DIR/vigia.js.novo"
-node --check "$DIR/vigia.js.novo"
-mv "$DIR/vigia.js.novo" "$DIR/vigia.js"
+curl -fsSL "$SITE/servidor/vigia.js?t=$(date +%s)" -o "$DIR/vigia-novo.js"
+node --check "$DIR/vigia-novo.js"
+mv "$DIR/vigia-novo.js" "$DIR/vigia.js"
 
 say "4/6 · Configuração (chave da tua conta)"
 if [ ! -s "$DIR/config.json" ]; then
   echo "Na app: Alertas → “Vigia no servidor” → 📋 Copiar configuração do servidor."
   echo "Cola essa linha aqui e carrega Enter:"
   read -r LINHA < /dev/tty
-  printf '%s\n' "$LINHA" > "$DIR/config.json.novo"
-  if ! node -e 'const c=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")); if(!c.chave||!c.motor) process.exit(1)' "$DIR/config.json.novo"; then
-    rm -f "$DIR/config.json.novo"; echo "Essa linha não parece a configuração da app. Copia de novo e corre o comando outra vez."; exit 1
+  printf '%s\n' "$LINHA" > "$DIR/config-novo.json"
+  if ! node -e 'const c=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")); if(!c.chave||!c.motor) process.exit(1)' "$DIR/config-novo.json"; then
+    rm -f "$DIR/config-novo.json"; echo "Essa linha não parece a configuração da app. Copia de novo e corre o comando outra vez."; exit 1
   fi
-  mv "$DIR/config.json.novo" "$DIR/config.json"
+  mv "$DIR/config-novo.json" "$DIR/config.json"
 else
   echo "Já existe — mantenho a configuração atual (para trocar: rm $DIR/config.json e corre isto outra vez)."
 fi
@@ -54,7 +63,6 @@ WorkingDirectory=/opt/vigia
 ExecStart=/usr/bin/node --no-warnings /opt/vigia/vigia.js
 Restart=always
 RestartSec=30
-MemoryMax=1500M
 NoNewPrivileges=true
 ProtectSystem=strict
 ProtectHome=true
