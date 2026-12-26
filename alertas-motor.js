@@ -1517,10 +1517,14 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
   const baseTfs = (tfs) => [...new Set(tfs.map((id) => R_BASE[id]).filter(Boolean))];
   const ctxOf = (su) => su.ctx || CTX_DEFAULT[su.zone] || null;
   // timeframes de que os alertas precisam
+  // 🧪 setups "só para testes": analisados para a aba Testes, sem alertas, sem aparecer nos Sinais (só no servidor — no Google de reserva ficam de fora, para não pesar)
+  let TONLY = [];
+  const suList = (S, A) => { const on = (S.setups || []).filter((x) => x.on && A.setups[x.name] !== false); if (!TONLY.length) return on;
+    return on.concat((S.setups || []).filter((x) => x && !on.includes(x) && TONLY.includes(x.name)).map((x) => Object.assign({}, x, { _t: 1 }))); };
   function neededTfs(S, A) {
     const s = new Set();
     if ((S.pos || []).length) ['1M', '1w', '1d'].concat((S.pos || []).map((p) => p.zone), (S.pos || []).map((p) => p.trig)).filter(Boolean).forEach((id) => s.add(id === '4hc' ? '4h' : id));
-    if (A.setupOn || A.fvgOn) (S.setups || []).filter((x) => x.on && A.setups[x.name] !== false).forEach((x) => { s.add(x.zone); s.add(x.trig); if (ctxOf(x)) s.add(ctxOf(x)); if (FB && FB.NEXT[x.zone]) { s.add(FB.NEXT[x.zone]); if (FB.NEXT[FB.NEXT[x.zone]]) s.add(FB.NEXT[FB.NEXT[x.zone]]); } });
+    if (A.setupOn || A.fvgOn) suList(S, A).forEach((x) => { s.add(x.zone); s.add(x.trig); if (ctxOf(x)) s.add(ctxOf(x)); if (FB && FB.NEXT[x.zone]) { s.add(FB.NEXT[x.zone]); if (FB.NEXT[FB.NEXT[x.zone]]) s.add(FB.NEXT[FB.NEXT[x.zone]]); } });
     if (A.lineOn) Object.values(S.lines || {}).forEach((ls) => (ls || []).forEach((l) => { if (l.alert || A.lineAll) lnTfs(l).forEach((id) => s.add(id)); }));
     if (A.fvglOn) (A.fvglTfs || A_DEF.fvglTfs).forEach((id) => s.add(id === '4hc' ? '4h' : id));
     if (A.kzOn) { s.add('5m'); s.add('1h'); }
@@ -1583,7 +1587,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
   // ---------- 1) setups: zona com correção ≥ X% e quebra no timeframe de gatilho, no fecho da vela ----------
   function setupAlerts(sym, dm, S, A, st, now, out) {
     const same = new Set();   // dois setups que dão o mesmo trade (mesma zona, gatilho e lado) só avisam uma vez — o maior
-    for (const su0 of (S.setups || []).filter((x) => x.on && A.setups[x.name] !== false)) {
+    for (const su0 of suList(S, A)) {
       // regra dos setups (alerts/fib.js): só há trade com um timeframe em zona; reversão do contexto quando é ele que está em zona
       const rsv = dm[su0.zone] && dm[su0.trig] && FB && FB.resolveSetup ? FB.resolveSetup(su0, dm, ctxOf(su0)) : null;
       if (!rsv || !['rev', 'with', 'counter'].includes(rsv.mode)) continue;
@@ -1645,6 +1649,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
         const oppNear = opp;   // FVG contrário antes do alvo e a menos de 1,5 R (antes era a menos de 8%)
         const alarms = (eq && earn5) || (cx && cx.trend === -dir) || oppNear || dvC || str === true || mk === -dir;
         pcPush(st, { g: 'su', su: su.name, dir, ztf: su.zone, tf: su.trig, et: cc.t, e: e0, lim: z.protected, tg: tg0, f: { fvg: lb.fvg === 'sim', ctx: ctxFav, clear: !opp, deep, line, str, dv, vis, noEarn: eq && !!st.earn && !earn5, mkt: mk === dir, room, rs: rsN != null && (dir === 1 ? rsN >= 70 : rsN <= 30), dec: nConf >= 3 && !alarms } }); } } catch (e) {}
+      if (su0._t) continue;   // 🧪 só para testes: daqui para baixo é o alerta — não sai
       if (A.fOnlyFvg && lb.fvg !== 'sim') continue;
       if (A.fOnlyStrong && lb.candle !== 'forte') continue;
       if (A.fOnlyVol && lb.volume !== 'sim') continue;
@@ -2184,7 +2189,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
   function fvgSuAlerts(sym, dm, S, A, st, now, out) {
     if (!A.fvgrOn || !FB || !FB.fvgSetup) return;
     const seen = new Set();
-    for (const su0 of (S.setups || []).filter((x) => x.on && A.setups[x.name] !== false)) {
+    for (const su0 of suList(S, A)) {
       const rsv = dm[FB.ZID(dm, su0.zone)] && dm[su0.trig] ? FB.resolveSetup(su0, dm, ctxOf(su0)) : null; if (!rsv) continue;
       const su = Object.assign({}, su0, { zone: rsv.zone, trig: rsv.trig }), k0 = su.zone + '|' + su.trig; if (seen.has(k0)) continue; seen.add(k0);
       const fs = FB.fvgSetup(dm, su, S); if (!fs) continue;
@@ -2193,7 +2198,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
       if (fs.react && fs.react.valid && rsv.mode !== 'blocked' && fs.react.age <= 2 && A.fvgrOn) {
         const key = `fr|${sym}|${su.name}|${fs.react.at}`;
         if (!st.seen[key]) { st.seen[key] = now; try { const tc = dm[su.trig].closed, lc = tc[tc.length - 1]; if (lc) pcPush(st, { g: 'fv', su: su.name, dir: fs.dir, ztf: su.zone, tf: su.trig, et: lc.t, e: lc.c, lim: sz.protected, tg: sz.extreme }); } catch (e) {}
-          if (!st.silent) out.push({ kind: 'fvgr', sym, tf: su.trig, su: su.name, text: [
+          if (!st.silent && !su0._t) out.push({ kind: 'fvgr', sym, tf: su.trig, su: su.name, text: [
           `⚡ <b>Pronto pela reação · ${side} · ${esc(su.name)} · ${esc(sym)}</b>`,
           `TF do Setup: ${Z} em zona de ${up ? 'compra' : 'venda'} (${pct(sz.pullback)}) · o preço tocou o FVG de Entrada ${fz(fs.disc.f)}.`,
           `TF de Entrada: o ${G} criou o 1.º FVG ${up ? 'verde' : 'vermelho'} (${fz(fs.react.f)}) depois de uma série de FVG contra.`,
@@ -2509,7 +2514,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     // ---- 3) S7: entrada direta aos 61,8% da correção do TF do Setup (sem esperar a quebra) ----
     try {
       const done7 = new Set();
-      for (const su0 of (S.setups || []).filter((x) => x.on && A.setups[x.name] !== false)) {
+      for (const su0 of suList(S, A)) {
         const rsv = dm[su0.zone] && dm[su0.trig] && FB && FB.resolveSetup ? FB.resolveSetup(su0, dm, ctxOf(su0)) : null;
         if (!rsv || !['with', 'counter', 'rev'].includes(rsv.mode)) continue;
         const dz = dm[rsv.zone], dt = dm[rsv.trig], z = dz && dz.ext && dz.ext.snap; if (!z || !z.trend || z.trend !== rsv.dir || !dt || !dt.closed.length) continue;
@@ -2548,7 +2553,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     // ---- 6) por setup ligado: divergência ⭐ em zona (D1) e toque no Keltner ±3 ATR em zona com reação (K1), no TF do Setup ----
     try {
       const doneZ = new Set();
-      for (const su0 of (S.setups || []).filter((x) => x.on && A.setups[x.name] !== false)) {
+      for (const su0 of suList(S, A)) {
         const rsv = dm[su0.zone] && dm[su0.trig] && FB && FB.resolveSetup ? FB.resolveSetup(su0, dm, ctxOf(su0)) : null;
         if (!rsv || !['with', 'counter', 'rev'].includes(rsv.mode)) continue;
         const dz = dm[rsv.zone], z = dz && dz.ext && dz.ext.snap; if (!z || !z.trend || z.trend !== rsv.dir || !(z.pullback >= 50 && z.pullback <= 100)) continue;
@@ -2657,7 +2662,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     curRaw = raw; curS = S;   // linhas medidas nas velas deste ativo
     st._pc = [];   // 🧪 sinais desta volta para as trades de teste
     const setupTfs = new Set();
-    (S.setups || []).filter((x) => x.on && A.setups[x.name] !== false).forEach((x) => { setupTfs.add(x.zone); setupTfs.add(x.trig); const c = ctxOf(x); if (c) { setupTfs.add(c); if (FB && FB.NEXT[c] && FB.NEXT[FB.NEXT[c]]) setupTfs.add(FB.NEXT[FB.NEXT[c]]); if (FB && FB.CTX_UP[c]) setupTfs.add(FB.CTX_UP[c]); } if ((TF_MS[x.zone] || 0) < TF_MS['1M']) setupTfs.add('1M'); });
+    suList(S, A).forEach((x) => { setupTfs.add(x.zone); setupTfs.add(x.trig); const c = ctxOf(x); if (c) { setupTfs.add(c); if (FB && FB.NEXT[c] && FB.NEXT[FB.NEXT[c]]) setupTfs.add(FB.NEXT[FB.NEXT[c]]); if (FB && FB.CTX_UP[c]) setupTfs.add(FB.CTX_UP[c]); } if ((TF_MS[x.zone] || 0) < TF_MS['1M']) setupTfs.add('1M'); });
     if (A.nearOn) (A.nearTfs || []).forEach((id) => setupTfs.add(id));
     if (A.brkOn) (A.brkTfs || A_DEF.brkTfs).forEach((id) => setupTfs.add(id));
     if (A.emaOn) setupTfs.add('1d');
@@ -2715,7 +2720,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     if (ce > L.t && ce < L.ct) L.ct = ce;
     return cs;
   }
-  root.MSS_ALERT_CORE = { _posA: posAlerts, ictLineTfs, ictPOf, ictLnOn, stockCloseFix, hasTouch, lnAtT: (l, t) => lnAt(l, t, null), lnLive, _touch: (sym, raw, S, A, st, now) => { const out = []; curRaw = raw; curS = S; lineAlerts(sym, raw, S, A, st, now, out); priceAlerts(sym, raw, S, A, st, now, out); return out; }, _fl: fvglAlerts, _ict: ictAlerts, earnAlerts, fvgCnt, anyOn, effA, isRatio, ratioRaw, baseTfs, A_DEF, TF_MS, LBL, MAGG, nyParts, nyOffsetH, fmt, deserEd, earliestEdit, computeTf, aggregateMonths, aggregateSession, monthlyFix, deriveWM, dataCheck, validateIv, dailyFix, intraFix, neededTfs, levels, evaluateAsset, pruneState, ctxOf };
+  root.MSS_ALERT_CORE = { setTestOnly: (l) => { TONLY = Array.isArray(l) ? l.filter((x) => typeof x === 'string') : []; }, _posA: posAlerts, ictLineTfs, ictPOf, ictLnOn, stockCloseFix, hasTouch, lnAtT: (l, t) => lnAt(l, t, null), lnLive, _touch: (sym, raw, S, A, st, now) => { const out = []; curRaw = raw; curS = S; lineAlerts(sym, raw, S, A, st, now, out); priceAlerts(sym, raw, S, A, st, now, out); return out; }, _fl: fvglAlerts, _ict: ictAlerts, earnAlerts, fvgCnt, anyOn, effA, isRatio, ratioRaw, baseTfs, A_DEF, TF_MS, LBL, MAGG, nyParts, nyOffsetH, fmt, deserEd, earliestEdit, computeTf, aggregateMonths, aggregateSession, monthlyFix, deriveWM, dataCheck, validateIv, dailyFix, intraFix, neededTfs, levels, evaluateAsset, pruneState, ctxOf };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 // Ativos sintéticos (índices que não existem na Binance nem na Yahoo), por agora só o STABLE.D = USDT.D + USDC.D.
@@ -3119,6 +3124,8 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     try { SYN.monMigrate(S); } catch (e) {}
     if (!S.uniV2) { S.uniStruct = true; S.uniSens = { ctx: 3, trig: 1 }; S.uniSensPer = {}; }   // uma estrutura por gráfico (igual à app nova), mesmo antes de a abrires   // 15m/5m só nos ativos com intraday (BTC), mesmo antes de abrires a app nova
     const A = Object.assign({}, C.A_DEF, S.alerts || {}); A.setups = A.setups || {};
+    // 🧪 setups só para testes (por defeito o Swing): só no servidor — no Google (reserva) não, para não gastar a quota
+    try { C.setTestOnly(host === 'server' ? (Array.isArray(S.tstOnly) ? S.tstOnly : ['Swing']) : []); } catch (e) {}
     // memória do vigia (o que já foi avisado): fica neste vigia e também na conta; quando o outro vigia estava ativo, começa pela memória da conta (sem avisos repetidos)
     let st = takeover ? null : loadState();
     if (!st) { try { st = JSON.parse(fsGet(a, 'meta/vstate') || 'null'); } catch (e) { st = null; } }
