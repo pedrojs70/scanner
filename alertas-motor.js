@@ -2310,7 +2310,8 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
         }
         // toque no FVG
         if (!e.t && p.jt != null && p.jt < n) { e.t = now;
-          if (recent(p.jt) && !st.silent) { try { pcPush(st, { g: 'ict', su: 'ICT ' + LBL[id], dir: p.dir, tf: id, et: T[p.jt].t, e: p.dir > 0 ? hi : lo, sl: p.ext, tg: p.tgt, far }); } catch (e) {} fireOf(p, id, 't', T); if (lnOnly && lines.some((x) => x.tg === true && String(p.ty).indexOf(x.ty) >= 0)) tgL = true; if (!itf) itf = id;
+          if (recent(p.jt) && !st.silent) { try { const ty = String(p.ty || ''), lv = /a tua linha|o teu canal|a tua zona/.test(ty) ? 4 : /\b(Semanal|Mensal|3M|6M|Anual) \((estrutura|movimento recente)\)/.test(ty) ? 2 : /\bD \((estrutura|movimento recente)\)/.test(ty) ? 3 : 5;   // nível varrido: 4 = tua linha, 2 = Semanal+, 3 = Diário, 5 = outros (cada padrão só num grupo)
+            pcPush(st, { g: 'ict', su: 'ICT ' + LBL[id], dir: p.dir, tf: id, et: T[p.jt].t, e: p.dir > 0 ? hi : lo, sl: p.ext, tg: p.tgt, far, lv, lvT: ty.slice(0, 60) }); } catch (e) {} fireOf(p, id, 't', T); if (lnOnly && lines.some((x) => x.tg === true && String(p.ty).indexOf(x.ty) >= 0)) tgL = true; if (!itf) itf = id;
             blocks.push([head('🎯', 'toque no FVG — entrada'), `Sweep: ${p.ty} em ${fmt(p.lvl)} · extremo ${fmt(p.ext)}`, `Quebra rápida em ${fmt(p.brk)} → FVG ${fmt(lo)}–${fmt(hi)}`, `O preço voltou agora ao FVG.`, inval, alvo].join('\n')); } }
         // falhou: depois do toque, fecho além do FVG ou passagem do extremo do sweep
         if (e.t && !e.x && p.jt != null) {
@@ -2396,7 +2397,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     const risk = Math.abs(o.e - ref); if (!(risk > o.e * 0.0005) || risk > o.e * 0.6) return;   // stop colado ou absurdo: não conta
     if (o.dir === 1 ? ref >= o.e : ref <= o.e) return;
     let tg = o.tg; if (tg != null && (o.dir === 1 ? tg <= o.e : tg >= o.e)) tg = null;
-    TX.open.push({ k, g: o.g, s: code, x, sym, su: o.su || '', dir: o.dir, tf: o.tf, z: o.ztf || null, et: o.et, e: r6(o.e), sl: o.sl != null ? r6(o.sl) : null, lim: o.lim != null ? r6(o.lim) : null, tg: 'AHMCDE'.includes(x) && tg != null ? r6(tg) : null, rk: r6(risk), far: o.far != null ? r6(o.far) : null, ln: o.ln || null, ma: o.ma || null, at: now, last: o.et });
+    TX.open.push({ k, g: o.g, s: code, x, sym, su: o.su || '', dir: o.dir, tf: o.tf, z: o.ztf || null, et: o.et, e: r6(o.e), sl: o.sl != null ? r6(o.sl) : null, lim: o.lim != null ? r6(o.lim) : null, tg: 'AHMCDE'.includes(x) && tg != null ? r6(tg) : null, rk: r6(risk), far: o.far != null ? r6(o.far) : null, ln: o.ln || null, ma: o.ma || null, lvT: o.lvT || undefined, at: now, last: o.et });
     TX.dirty = true;
   }
   function txClose(TX, t, xt, xp, why) {
@@ -2491,6 +2492,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
       } else if (o.g === 'ict') {
         if (seen('ict|' + sym + '|' + o.su + '|' + o.et + '|' + o.dir + '|' + o.e)) continue;
         txOpen(TX, sym, o, 'I1A', 'A', now); txOpen(TX, sym, o, 'I1B', 'B', now);
+        if (o.lv) { txOpen(TX, sym, o, 'I' + o.lv + 'A', 'A', now); txOpen(TX, sym, o, 'I' + o.lv + 'B', 'B', now); }
       }
     }
     // ---- 3) S7: entrada direta aos 61,8% da correção do TF do Setup (sem esperar a quebra) ----
