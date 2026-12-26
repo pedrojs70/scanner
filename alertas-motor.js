@@ -3106,22 +3106,36 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
   // ---------- uma volta ----------
   function vigiar(cfg) {
     const t0 = Date.now(), now = t0;
+    // onde corre: 'gas' (Google Apps Script, por defeito) ou 'server' (servidor próprio, sem os limites do Google)
+    const host = cfg && cfg.host === 'server' ? 'server' : 'gas';
+    const LIM = Object.assign({ maxDl: MAX_ASSETS, maxAn: MAX_AN, budget: BUDGET, timeMax: TIME_MAX, dayMs: 80 * 6e4, capMin: 6, capMax: 24 }, host === 'server' ? { maxDl: 400, maxAn: 400, budget: 3000, timeMax: 270e3, dayMs: 1e12, capMin: 400, capMax: 400 } : {}, (cfg && cfg.lim) || {});
     const a = auth(cfg.chave);
+    // quem está a vigiar: se o servidor correu há menos de 15 min, o vigia do Google não faz nada (fica de reserva — assume sozinho se o servidor parar)
+    let vh = null; try { vh = JSON.parse(fsGet(a, 'meta/vhost') || 'null'); } catch (e) {}
+    if (host === 'gas' && vh && vh.host === 'server' && now - (vh.at || 0) < 15 * 6e4) return { skip: 'o servidor está a vigiar' };
+    const takeover = !!(vh && vh.host && vh.host !== host);
     const sj = fsGet(a, 'meta/settings');
     const S = Object.assign({}, DEF, sj ? JSON.parse(sj) : {});
     try { SYN.monMigrate(S); } catch (e) {}
     if (!S.uniV2) { S.uniStruct = true; S.uniSens = { ctx: 3, trig: 1 }; S.uniSensPer = {}; }   // uma estrutura por gráfico (igual à app nova), mesmo antes de a abrires   // 15m/5m só nos ativos com intraday (BTC), mesmo antes de abrires a app nova
     const A = Object.assign({}, C.A_DEF, S.alerts || {}); A.setups = A.setups || {};
-    let st = loadState();
+    // memória do vigia (o que já foi avisado): fica neste vigia e também na conta; quando o outro vigia estava ativo, começa pela memória da conta (sem avisos repetidos)
+    let st = takeover ? null : loadState();
+    if (!st) { try { st = JSON.parse(fsGet(a, 'meta/vstate') || 'null'); } catch (e) { st = null; } }
     const first = !st;
     st = st || { seen: {}, trk: [], cur: 0, known: {}, log: [] };
     st.known = st.known || {}; st.log = st.log || []; st.sig = st.sig || [];
     const favs = (S.favs || []).slice();
-    const hb = { lastRun: now, favs: favs.length, done: [], err: [] };
+    const hb = { lastRun: now, favs: favs.length, done: [], err: [], host };
+    const keep = () => { saveState(st); try { const e1 = fsSet(a, 'meta/vstate', JSON.stringify(st)); if (e1) hb.err.push('memória: ' + e1); fsSet(a, 'meta/vhost', JSON.stringify({ host, at: now })); } catch (e) { hb.err.push('memória: ' + (e.message || e)); } };
     if (!A.on || !A.tgToken || !A.tgChat) {
       hb.off = !A.on ? 'alertas desligados na app' : 'falta ligar o Telegram na app';
-      fsSet(a, 'meta/alertlog', JSON.stringify(Object.assign(hb, { log: st.log, sig: st.sig }))); saveState(st); return hb;
+      fsSet(a, 'meta/alertlog', JSON.stringify(Object.assign(hb, { log: st.log, sig: st.sig }))); keep(); return hb;
     }
+    if (takeover) { try {
+      if (host === 'gas' && vh.host === 'server') tg(A, '⚠️ <b>O servidor do vigia parou</b> (última volta há ' + Math.round((now - (vh.at || 0)) / 6e4) + ' min).\nO vigia do Google assumiu, por agora — com os limites do Google (menos ativos por volta). Vê se o servidor está ligado.');
+      else if (host === 'server') tg(A, '🖥️ <b>O vigia está a correr no servidor.</b>\nO vigia do Google fica de reserva: só assume se o servidor parar mais de 15 min.');
+    } catch (e) {} }
     st.trk = st.trk.filter((x) => favs.indexOf(x.sym) >= 0);
     const edits = {};
     try { fsList(a, 'edits').forEach((f) => { const k = f.key && f.key.stringValue, j = f.json && f.json.stringValue; if (k && j) { try { edits[k] = C.deserEd(JSON.parse(j)); } catch (e) {} } }); }
@@ -3183,12 +3197,12 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     // quantos ativos cabem nesta volta: o Google dá ~90 min de execução por dia; a app reparte o que falta pelas voltas que faltam até à meia-noite (UTC),
     // pelo tempo médio que cada análise tem levado — com a bolsa fechada as voltas são leves e sobra para as horas de bolsa (entre 6 e 24 ativos por volta)
     const dKey = Math.floor(now / 864e5); if (!st.rt || st.rt.d !== dKey) st.rt = { d: dKey, ms: 0 };
-    const perAn = Math.max(300, st.avgAn || 1200), leftMs = Math.max(0, 80 * 6e4 - st.rt.ms), leftRounds = Math.max(1, Math.ceil(((dKey + 1) * 864e5 - now) / 3e5));
-    const cap = Math.max(6, Math.min(24, Math.floor(leftMs / leftRounds / perAn))); hb.cap = cap;
+    const perAn = Math.max(300, st.avgAn || 1200), leftMs = Math.max(0, LIM.dayMs - st.rt.ms), leftRounds = Math.max(1, Math.ceil(((dKey + 1) * 864e5 - now) / 3e5));
+    const cap = Math.max(LIM.capMin, Math.min(LIM.capMax, Math.floor(leftMs / leftRounds / perAn))); hb.cap = cap;
     const batch = [], dl = new Set(); let used = 0;
     for (const s of order) {
       const nw = legsOf(s).filter((x) => !dl.has(x)), c = nw.reduce((n, x) => n + costOf(x), 0);
-      if (batch.length && (used + c > BUDGET || dl.size + nw.length > Math.max(MAX_ASSETS, cap) || batch.length >= Math.max(MAX_AN, cap + 6))) break;
+      if (batch.length && (used + c > LIM.budget || dl.size + nw.length > Math.max(LIM.maxDl, cap) || batch.length >= Math.max(LIM.maxAn, cap + 6))) break;
       batch.push(s); nw.forEach((x) => dl.add(x)); used += c;
     }
     batch.forEach((s) => { st.lastAn[s] = now; });
@@ -3196,7 +3210,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     // a rotação avança só até ao último ativo que entrou POR ELA (antes avançava também pelos 🔔 e saltava ativos)
     const rk = batch.filter((s) => rotK[s] != null).map((s) => rotK[s]);
     st.cur = act.length ? (st.cur + (rk.length ? Math.max(...rk) + 1 : 0)) % act.length : 0;
-    hb.dl = dl.size; hb.an = batch.length; hb.maxDl = MAX_ASSETS; hb.maxAn = MAX_AN;
+    hb.dl = dl.size; hb.an = batch.length; hb.maxDl = LIM.maxDl; hb.maxAn = LIM.maxAn;
     hb.needDl = new Set([].concat(...act.map(legsOf))).size;
     const legs = [...dl], crypto = legs.filter(isCrypto);
     const synH = {}; if (syn) for (const k in syn) if (syn[k].hist) synH[k] = syn[k].hist;
@@ -3209,7 +3223,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     const legData = (x) => { if (SYN.isSynth(x)) { const sy = syn && syn[x]; if (!sy) return { _err: 'sem dados' }; if (!synH[x]) synH[x] = synthHist(a, x); if (!Object.keys(synH[x]).length && !sy.live.length) return { _err: 'importa o histórico (CSV do TradingView) na app' }; return SYN.build(synH[x], sy.live, tfsFor(x)); } if (isCrypto(x)) return cdata[x] || { _err: 'sem dados' }; if (!sdata[x]) { try { sdata[x] = stockCandles(x, tfsFor(x)); } catch (e) { sdata[x] = { _err: String(e.message || e) }; } } return sdata[x]; };
     const msgs = [], fires = [];
     for (const s of batch) {
-      if (Date.now() - t0 > TIME_MAX) { hb.err.push('sem tempo para ' + s); break; }
+      if (Date.now() - t0 > LIM.timeMax) { hb.err.push('sem tempo para ' + s); break; }
       try {
         let raw;
         if (C.isRatio(s)) { const [A1, B1] = s.split('/'); raw = C.ratioRaw(legData(A1), legData(B1), tfs, isCrypto(A1) || !isCrypto(B1)); }
@@ -3274,7 +3288,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     if (st.tgw) st.tgw = st.tgw.filter((x) => favs.indexOf(x.sym) >= 0);
     for (const o of [st.fibz, st.kc, st.rev, st.ta, st.tt]) if (o) for (const k of Object.keys(o)) if (favs.indexOf(k.split('|')[0]) < 0) delete o[k];
     { const ms = Date.now() - t0; try { st.rt.ms += ms; if (hb.done && hb.done.length) st.avgAn = Math.round(0.8 * (st.avgAn || ms / hb.done.length) + 0.2 * (ms / hb.done.length)); } catch (e) {} }   // tempo gasto hoje (quota diária do Google)
-    saveState(st);
+    keep();
     hb.ms = Date.now() - t0;
     const e = fsSet(a, 'meta/alertlog', JSON.stringify(Object.assign(hb, { log: st.log, sig: st.sig })));
     if (e) console.log(e);
@@ -3284,7 +3298,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     const a = auth(cfg.chave), sj = fsGet(a, 'meta/settings'), S = Object.assign({}, DEF, sj ? JSON.parse(sj) : {});
     const A = Object.assign({}, C.A_DEF, S.alerts || {});
     if (!A.tgToken || !A.tgChat) throw new Error('falta ligar o Telegram na página Alertas da app');
-    const e = tg(A, '🔔 <b>Teste do vigia</b>\nO Apps Script consegue ler a tua conta e falar com o Telegram. Favoritos: ' + (S.favs || []).length + '.');
+    const e = tg(A, '🔔 <b>Teste do vigia</b>\n' + (cfg && cfg.host === 'server' ? 'O servidor' : 'O Apps Script') + ' consegue ler a tua conta e falar com o Telegram. Favoritos: ' + (S.favs || []).length + '.');
     if (e) throw new Error(e);
     return 'ok';
   }
