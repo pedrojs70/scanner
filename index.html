@@ -1214,7 +1214,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 27dez 15h51</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 27dez 16h04</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="prov">⚙ Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="lang" id="npLangLk" data-noi18n="1" title="Switch the app to English / Mudar a língua da app">🇬🇧 English</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Abrir o gráfico (Home)"><h1>Scanner de Estrutura</h1></a>
@@ -3308,9 +3308,9 @@ FR.push(
     return Math.round(v * 1e5) / 1e5;
   }
   // nomes legíveis dos ativos mais comuns (a app e o vigia usam os mesmos)
-  const NAMES = { 'NG1!': 'Gás natural (ajustado)', 'GC=F': 'Ouro', 'SI=F': 'Prata', 'PL=F': 'Platina', 'PA=F': 'Paládio', 'HG=F': 'Cobre', 'NG=F': 'Gás natural', 'BZ=F': 'Brent', 'CL=F': 'Petróleo WTI', 'CC=F': 'Cacau', 'ES=F': 'S&P 500', 'NQ=F': 'Nasdaq 100', 'BTCUSDT': 'Bitcoin', 'ETHUSDT': 'Ethereum', 'SOLUSDT': 'Solana', 'XRPUSDT': 'XRP', 'NICK.L': 'Níquel', 'STABLE.D': 'Domínio stablecoins', 'TOTAL': 'Mercado cripto total', 'COCO.L': 'Cacau (ETC)' };
+  const NAMES = { 'NG1!': 'Gás Natural', 'GC=F': 'Ouro', 'SI=F': 'Prata', 'PL=F': 'Platina', 'PA=F': 'Paládio', 'HG=F': 'Cobre', 'NG=F': 'Gás natural', 'BZ=F': 'Brent', 'CL=F': 'Petróleo WTI', 'CC=F': 'Cacau', 'ES=F': 'S&P 500', 'NQ=F': 'Nasdaq 100', 'BTCUSDT': 'Bitcoin', 'ETHUSDT': 'Ethereum', 'SOLUSDT': 'Solana', 'XRPUSDT': 'XRP', 'NICK.L': 'Níquel', 'STABLE.D': 'Domínio stablecoins', 'TOTAL': 'Mercado cripto total', 'COCO.L': 'Cacau (ETC)' };
   // nomes curtos para os rácios (cabem numa linha: Ouro/Bitcoin, AGAP/BTC…)
-  const SHORT = { 'NG1!': 'Gás aj.', 'GC=F': 'Ouro', 'SI=F': 'Prata', 'PL=F': 'Platina', 'PA=F': 'Paládio', 'HG=F': 'Cobre', 'NG=F': 'Gás', 'BZ=F': 'Brent', 'CL=F': 'WTI', 'CC=F': 'Cacau', 'ES=F': 'S&P', 'NQ=F': 'Nasdaq', 'BTCUSDT': 'BTC', 'ETHUSDT': 'ETH', 'SOLUSDT': 'SOL', 'XRPUSDT': 'XRP', 'NICK.L': 'Níquel', 'STABLE.D': 'Stable.D', 'TOTAL': 'Cripto total', 'COCO.L': 'Cacau ETC' };
+  const SHORT = { 'NG1!': 'Gás', 'GC=F': 'Ouro', 'SI=F': 'Prata', 'PL=F': 'Platina', 'PA=F': 'Paládio', 'HG=F': 'Cobre', 'NG=F': 'Gás', 'BZ=F': 'Brent', 'CL=F': 'WTI', 'CC=F': 'Cacau', 'ES=F': 'S&P', 'NQ=F': 'Nasdaq', 'BTCUSDT': 'BTC', 'ETHUSDT': 'ETH', 'SOLUSDT': 'SOL', 'XRPUSDT': 'XRP', 'NICK.L': 'Níquel', 'STABLE.D': 'Stable.D', 'TOTAL': 'Cripto total', 'COCO.L': 'Cacau ETC' };
   function nameOf(sym, own) {
     const one = (x) => (own && own[x]) || NAMES[x] || x;
     const sh = (x) => (own && own[x] && own[x].length <= 12 ? own[x] : SHORT[x] || String(x).replace(/\.L$/, '').replace(/USDT$/, ''));
@@ -4293,23 +4293,45 @@ FR.push(
   }
   const dqMap = {};   // símbolo → resultado da verificação das velas
   const stockMem = new Map();
+  const stockLong = new Map();   // ações: Diário/Semanal/Mensal da última vez completa (de hora a hora)
+  // junta o Diário guardado com as velas de 1H acabadas de chegar: a vela de hoje (e um dia novo, se começou) vem das de 1H
+  function stockCompose(y, L, R) {
+    const out = Object.assign({}, L, (R && R[y]) || {}), d = L['1d'], h = out['1h'];
+    if (d && d.rows && d.rows.length && h && h.rows && h.rows.length && d.off != null) {
+      const off = d.off * 1000, day = (t) => Math.floor((t + off) / 864e5), rows = d.rows.slice(), last = day(rows[rows.length - 1][0]), agg = new Map();
+      for (const q of h.rows) { if (!(q[4] > 0)) continue; const k = day(q[0]); if (k < last) continue; const a = agg.get(k); if (!a) agg.set(k, [q[0], q[1], q[2], q[3], q[4], q[5] || 0]); else { a[2] = Math.max(a[2], q[2]); a[3] = Math.min(a[3], q[3]); a[4] = q[4]; a[5] += q[5] || 0; } }
+      for (const [k, a] of [...agg].sort((x, z) => x[0] - z[0])) { if (k === last) { const o = rows[rows.length - 1]; rows[rows.length - 1] = [o[0], o[1], Math.max(o[2], a[2]), Math.min(o[3], a[3]), a[4], Math.max(o[5] || 0, a[5])]; } else rows.push(a); }
+      out['1d'] = Object.assign({}, d, { rows });
+    }
+    return { [y]: out };
+  }
   async function stockFetch(y, ivs) {
     const now = Date.now(); for (const [k, v] of stockMem) if (now - v.at >= 240e3) stockMem.delete(k);   // memória: respostas velhas fora
     const c = stockMem.get(y);
     if (c && now - c.at < 240e3 && ivs.every((iv) => c.ivs.has(iv))) return c.p;
-    const all = new Set([...(c && now - c.at < 240e3 ? c.ivs : []), ...ivs, ...Object.values(Y_IV)]);   // pede logo todos os intervalos: serve o ativo e todos os rácios onde ele entra
+    const all = new Set([...(c && now - c.at < 240e3 ? c.ivs : []), ...ivs]);   // só os intervalos pedidos (antes pedia sempre os seis, 15m e 5m incluídos)
+    // ações: o Diário, o Semanal e o Mensal só se pedem de hora a hora; entretanto a vela de hoje faz-se com as de 1H
+    const LONG = ['1d', '1wk', '1mo'], Lc = stockLong.get(y), stk = !/=F$|=X$|^\^|-USD$/.test(y);
+    if (stk && Lc && now - Lc.at < 36e5 && all.has('1h') && [...all].every((iv) => iv === '1h' || iv === '15m' || iv === '5m' || Lc.parts[iv])) {
+      const live = [...all].filter((iv) => !LONG.includes(iv));
+      const p = stockJSON(`/candles?s=${encodeURIComponent(y)}&i=${live.join(',')}`).then((R) => stockCompose(y, Lc.parts, R));
+      stockMem.set(y, { at: now, ivs: all, p }); p.catch(() => { if (stockMem.get(y) && stockMem.get(y).p === p) stockMem.delete(y); });
+      return p;
+    }
+    if (stk && all.has('1h')) LONG.forEach((iv) => all.add(iv));   // da vez completa traz logo os três, para a hora seguinte   // pede logo todos os intervalos: serve o ativo e todos os rácios onde ele entra
     // se o pedido com todos os intervalos falhar (às vezes a Yahoo falha só nas velas curtas de ações pequenas, ex. Helium One), pede um a um e junta o que vier
     const p = stockJSON(`/candles?s=${encodeURIComponent(y)}&i=${[...all].join(',')}`).catch(async (e) => {
-      const rs = await Promise.allSettled([...new Set(Object.values(Y_IV))].map((iv) => stockJSON(`/candles?s=${encodeURIComponent(y)}&i=${iv}`)));
+      const rs = await Promise.allSettled([...all].map((iv) => stockJSON(`/candles?s=${encodeURIComponent(y)}&i=${iv}`)));
       const out = {}; rs.forEach((r) => { if (r.status === 'fulfilled' && r.value) Object.entries(r.value).forEach(([k, v]) => { out[k] = Object.assign(out[k] || {}, v); }); });
       if (!Object.keys(out).length) throw e; return out; });
     stockMem.set(y, { at: now, ivs: all, p });
+    if (stk) p.then((R) => { const g = R && R[y]; if (g && LONG.every((iv) => g[iv] && Array.isArray(g[iv].rows) && g[iv].rows.length)) stockLong.set(y, { at: now, parts: { '1d': g['1d'], '1wk': g['1wk'], '1mo': g['1mo'] } }); }).catch(() => {});
     p.catch(() => { if (stockMem.get(y) && stockMem.get(y).p === p) stockMem.delete(y); });
     return p;
   }
   // ---------- correção da hora de verão (Semanal/Mensal das ações): antes, com a hora de verão, cada vela semanal/mensal aparecia uma vela mais à frente ----------
   // as marcas que fizeste nesses gráficos ficaram presas à vela errada: passam uma vez para a vela anterior (a que tem os dados em que marcaste)
-  const stockOff = {}, stockD0 = {};
+  const stockOff = {}, stockD0 = {}, stockTz = {};
   function wmMigrate(id, sym, closed) {
     if (id !== '1w' && id !== '1M') return; if (editMode) return;
     const k = sym + '|' + id, e = edits[k]; if (!e || e.wm2) return;
@@ -4335,7 +4357,8 @@ FR.push(
     tfIds.forEach((id) => { if (Y_IV[id]) ivs.add(Y_IV[id]); if (Y_AGG[id]) ivs.add('1h'); if (Y_MAGG[id]) ivs.add('1mo'); });
     if (!ivs.size) return {};
     const r = await stockFetch(y, [...ivs]);
-    const got = r[y] || {}, out = {}; validateIv(got); dailyFix(got); intraFix(got); if (ADJF[sym]) futAdjust(got); deriveWM(got); if (got['1d'] && got['1d'].rows && got['1d'].rows.length) { stockOff[sym] = got['1d'].off; stockD0[sym] = got['1d'].rows[0][0]; } if (got['1d'] && got['1d'].rows) { dqMap[sym] = dataCheck(got['1d'], Date.now()); const ix = ['1h', '15m', '5m'].filter((iv) => got[iv] && got[iv].spk); if (ix.length) { const q = dqMap[sym]; q.msgs.push({ lvl: 'warn', txt: `Velas curtas: picos falsos da Yahoo corrigidos — ${ix.map((iv) => `${iv}: ${got[iv].spk} (${got[iv].spkEx.map((t) => new Date(t).toLocaleString(LOC, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })).join(', ')})`).join(' · ')}` }); if (q.lvl === 'ok') q.lvl = 'warn'; } } else if (got['1d'] && got['1d'].bad) dqMap[sym] = { lvl: 'bad', msgs: [{ lvl: 'bad', txt: 'Diário: ' + got['1d'].error + ' — atualiza o worker da Cloudflare' }] };
+    const got = {}, out = {}; for (const iv in (r[y] || {})) { const g0 = r[y][iv]; got[iv] = g0 && Array.isArray(g0.rows) ? Object.assign({}, g0, { rows: g0.rows.map((q) => q.slice()) }) : g0; }   // cópia: a resposta guardada serve vários ativos (ex.: NG=F e NG1!) e não pode ser mexida
+    validateIv(got); dailyFix(got); intraFix(got); if (ADJF[sym]) futAdjust(got); deriveWM(got); if (got['1d'] && got['1d'].rows && got['1d'].rows.length) { stockOff[sym] = got['1d'].off; stockD0[sym] = got['1d'].rows[0][0]; stockTz[sym] = got['1d'].tz || ''; } if (got['1d'] && got['1d'].rows) { dqMap[sym] = dataCheck(got['1d'], Date.now()); const ix = ['1h', '15m', '5m'].filter((iv) => got[iv] && got[iv].spk); if (ix.length) { const q = dqMap[sym]; q.msgs.push({ lvl: 'warn', txt: `Velas curtas: picos falsos da Yahoo corrigidos — ${ix.map((iv) => `${iv}: ${got[iv].spk} (${got[iv].spkEx.map((t) => new Date(t).toLocaleString(LOC, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })).join(', ')})`).join(' · ')}` }); if (q.lvl === 'ok') q.lvl = 'warn'; } } else if (got['1d'] && got['1d'].bad) dqMap[sym] = { lvl: 'bad', msgs: [{ lvl: 'bad', txt: 'Diário: ' + got['1d'].error + ' — atualiza o worker da Cloudflare' }] };
     for (const id of tfIds) {
       const iv = Y_IV[id] || (Y_AGG[id] ? '1h' : Y_MAGG[id] ? '1mo' : null); if (!iv || !got[iv] || !got[iv].rows) continue;
       let cs = yRows(got[iv].rows, iv); { const g1 = got['1d'] || got[iv]; stockCloseFix(cs, iv, sym, g1.tz, g1.off); }
@@ -7754,7 +7777,7 @@ FR.push(
     { symbol: 'HG=F', name: 'Cobre (copper) · futuro', exch: 'COMEX', keys: ['cobre', 'copper', 'hg=f'] },
     { symbol: 'CC=F', name: 'Cacau (cocoa) · futuro', exch: 'ICE US', keys: ['cacau', 'cocoa', 'cc=f'] },
     { symbol: 'NG=F', name: 'Gás natural (natural gas) · futuro', exch: 'NYMEX', keys: ['gas', 'gás', 'natgas', 'natural gas', 'ng=f'] },
-    { symbol: 'NG1!', name: 'Gás natural ajustado · contínuo sem os saltos das mudanças de contrato', exch: 'NYMEX', keys: ['gas', 'gás', 'natgas', 'natural gas', 'ng1', 'ng1!'] },
+    { symbol: 'NG1!', name: 'Gás Natural · contínuo, sem os saltos das mudanças de contrato', exch: 'NYMEX', keys: ['gas', 'gás', 'natgas', 'natural gas', 'ng1', 'ng1!'] },
     { symbol: 'ES=F', name: 'S&P 500 · futuro (quase 24h)', exch: 'CME', keys: ['s&p', 'sp500', 'spx', 'sp 500', 'es=f'] },
   ];
   function metalHits(q) {
@@ -7821,11 +7844,27 @@ FR.push(
     { const L = lsAll().find((x) => x.id === curL()); if (L) for (const x of list) { const s = normSym(x); if (s && !(L.syms || []).includes(s)) { (L.syms = L.syms || []).push(s); lsInherit(s, L.id); } } }   // juntado com uma lista aberta: entra nessa lista
     save('mss_settings4', settings); renderFavs(); updateStar(); if (n) scanFavs(false);
   }
+  // bolsa fechada e os dados já são de depois do fecho: não vale a pena pedir outra vez (ações; futuros e câmbios só ao fim de semana)
+  function mktIdle(s, at) {
+    if (!at) return false;
+    const legs = isRatio(s) ? ratioLegs(s) : [s], now = Date.now();
+    return legs.every((x) => {
+      if (isCrypto(x) || isSynth(x)) return false;
+      if (/=F$|1!$|=X$|^\^/.test(x)) { const d = new Date(now), wd = d.getUTCDay(), h = d.getUTCHours(); const wkend = wd === 6 || (wd === 0 && h < 22) || (wd === 5 && h >= 22);
+        if (!wkend) return false; const fri = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - ((wd + 2) % 7), 22)); return at >= fri.getTime(); }
+      const off = stockOff[x], cm = CLOSE_MIN[stockTz[x]]; if (off == null || cm == null) return false;
+      const L = new Date(now + off * 1000), wd = L.getUTCDay(), mn = L.getUTCHours() * 60 + L.getUTCMinutes();
+      const open = wd >= 1 && wd <= 5 && mn >= cm - 9 * 60 && mn <= cm + 20; if (open) return false;   // margem larga: das ~7h até 20 min depois do fecho, hora da bolsa
+      let back = 0; if (wd === 0) back = 2; else if (wd === 6) back = 1; else if (mn < cm) back = wd === 1 ? 3 : 1;
+      const lastClose = Date.UTC(L.getUTCFullYear(), L.getUTCMonth(), L.getUTCDate() - back) + (cm + 15) * 6e4 - off * 1000;
+      return at >= lastClose;
+    });
+  }
   async function scanFavs(force) {
     if (MOB) return;   // telemóvel: sem as análises de todos os ativos (só a lista e o gráfico aberto)
     setTimeout(() => loadEarn(false), 4000); setTimeout(() => deskPrevClose(false), 1500);
     if (favBusy) { favAgain = true; return; } favBusy = true; favAgain = false;
-    const list = (settings.favs || []).filter((s) => force || !favData[s] || Date.now() - favData[s].at > 4.5 * 60e3);
+    const list = (settings.favs || []).filter((s) => force || !favData[s] || (Date.now() - favData[s].at > 4.5 * 60e3 && !mktIdle(s, favData[s].at)));
     let done = 0;
     const work = list.slice();
     const worker = async () => { while (work.length) { for (let w = 0; userLoading > 0 && w < 120; w++) await new Promise((r) => setTimeout(r, 250)); const s = work.shift(); if (!s) break; try { await loadFav(s); } catch (e) { if (favData[s] && Object.keys(favData[s].tfs || {}).length) favData[s].errAt = Date.now(); else favData[s] = { tfs: {}, price: null, at: Date.now(), err: true }; } done++; favProg = `a atualizar ${done}/${list.length}`; renderFavList(); npRender(); } };
