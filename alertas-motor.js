@@ -1347,6 +1347,36 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
   // refaz abertura/máximo/mínimo a partir do 1H (fica o fecho oficial do dia). Devolve quantas corrigiu.
   // + picos falsos (ex.: WREE.L a 24/12, meia sessão em Londres): um máximo/mínimo (ou abertura) muito fora do que as velas de 1H desse dia mostram passa a ser o do 1H;
   //   sem 1H nesse dia, um pavio isolado com mais de 5× a amplitude normal e > 6% para lá do corpo e das velas vizinhas é cortado ao corpo. dd.spk = dias corrigidos.
+  // ---------- futuros ajustados (ex.: NG1! = NG=F sem os saltos das mudanças de contrato) ----------
+  // A Yahoo junta os contratos sem ajuste: no dia em que passa ao contrato seguinte o preço salta (no gás 5–10%).
+  // Deteta cada mudança (o maior gap de abertura perto do vencimento, bem acima dos gaps normais) e multiplica tudo o que veio antes
+  // por novo ÷ velho, como o "back-adjust" do TradingView: o preço de hoje fica o verdadeiro, os antigos ficam deslocados.
+  const ADJF = { 'NG1!': 'NG=F' };
+  function futAdjust(got) {
+    const dd = got && got['1d'], D = dd && dd.rows; if (!D || D.length < 40) return [];
+    const bd = (x) => { const w = x.getUTCDay(); return w !== 0 && w !== 6; };
+    const expOf = (y, m) => { const x = new Date(Date.UTC(y, m + 1, 1)); let n = 0; while (n < 3) { x.setUTCDate(x.getUTCDate() - 1); if (bd(x)) n++; } return x.getTime(); };   // gás: vence 3 dias úteis antes do dia 1 do mês de entrega
+    const g = D.map((r, i) => (i && r[1] > 0 && D[i - 1][4] > 0 ? Math.log(r[1] / D[i - 1][4]) : 0)), best = {};
+    for (let i = 6; i < D.length; i++) {
+      const a = Math.abs(g[i]); if (a < 0.01) continue;
+      const dt = new Date(D[i][0] + 12 * 36e5), y = dt.getUTCFullYear(), m = dt.getUTCMonth(), day = Date.UTC(y, m, dt.getUTCDate());
+      const E = expOf(y, m); if (day < E - 6 * 864e5 || day > E + 4 * 864e5) continue;
+      const w = g.slice(Math.max(1, i - 20), i).map(Math.abs).sort((p, q) => p - q), med = w[w.length >> 1] || 0; if (a < Math.max(0.01, 2.5 * med)) continue;
+      const k = y * 12 + m; if (!best[k] || a > best[k].a) best[k] = { i, a };
+    }
+    const rolls = Object.values(best).map((b) => ({ t: D[b.i][0], f: D[b.i][1] / D[b.i - 1][4] })).filter((r) => r.f > 0.5 && r.f < 2).sort((p, q) => p.t - q.t);
+    if (!rolls.length) return rolls;
+    for (const iv of Object.keys(got)) {
+      const R = got[iv] && got[iv].rows; if (!R || !R.length) continue;
+      const intra = iv !== '1d' && iv !== '1wk' && iv !== '1mo';
+      const cuts = rolls.map((r) => { if (!intra) return { t: r.t, f: r.f };
+        let bi = -1, bg = 0; for (let j = 1; j < R.length; j++) { const t = R[j][0]; if (t < r.t - 12 * 36e5 || t > r.t + 30 * 36e5) continue; const q = R[j - 1][4] > 0 && R[j][1] > 0 ? Math.abs(Math.log(R[j][1] / R[j - 1][4])) : 0; if (q > bg) { bg = q; bi = j; } }
+        return { t: bi > 0 ? R[bi][0] : r.t - 6 * 36e5, f: r.f }; });
+      let F = 1, c = cuts.length - 1;
+      for (let j = R.length - 1; j >= 0; j--) { while (c >= 0 && R[j][0] < cuts[c].t) { F *= cuts[c].f; c--; } if (F !== 1) for (let x = 1; x <= 4; x++) if (R[j][x] > 0) R[j][x] *= F; }
+    }
+    dd.adj = rolls.length; return rolls;
+  }
   function dailyFix(got) {
     const dd = got && got['1d'], d = dd && dd.rows; if (!d || !d.length) return 0;
     const hr = (got && got['1h'] && got['1h'].rows) || [], off = dd.off, by = new Map();
@@ -2456,7 +2486,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
       const p = cl[i - 1]; if (lo(c) > hi(p) * (1 + K.min)) open.push({ dir: 1, near: lo(c), far: hi(p), i, t: c.t }); else if (hi(c) < lo(p) * (1 - K.min)) open.push({ dir: -1, near: hi(c), far: lo(p), i, t: c.t }); }
     return open; }
   const isCr = (s) => !String(s).includes('/') && /(USDT|USDC|BUSD|FDUSD)$/.test(s);
-  const isEqS = (s) => !!s && !String(s).includes('/') && !isCr(s) && !/=F$|=X$|^\^|\.D$/.test(s) && !/^(TOTAL|TOTAL\d|BTC\.D|STABLE\.D)$/i.test(s);
+  const isEqS = (s) => !!s && !String(s).includes('/') && !isCr(s) && !/=F$|1!$|=X$|^\^|\.D$/.test(s) && !/^(TOTAL|TOTAL\d|BTC\.D|STABLE\.D)$/i.test(s);
   const MKT_EQ = ['ES=F', '^GSPC', 'SPY'];
   function mktDir(TX, sym) { const M = TX.mkt || {}; if (isCr(sym) && sym !== 'BTCUSDT') return M.BTCUSDT || 0; if (isEqS(sym)) { for (const x of MKT_EQ) if (M[x]) return M[x]; } return 0; }
   const keltOf = (cl) => { const m = emaLast(cl.map((c) => c.c), 20), a = atrLast(cl, 10); return m && a ? { m, a } : null; };
@@ -2777,12 +2807,12 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
   // a vela diária (e semanal) das ações fecha à hora de fecho da bolsa, e não quando abre a vela seguinte (antes: a de segunda só contava como fechada na terça à abertura)
   const CLOSE_MIN = { 'America/New_York': 960, 'America/Toronto': 960, 'Europe/London': 990, 'Europe/Lisbon': 990, 'Europe/Dublin': 990, 'Europe/Amsterdam': 1050, 'Europe/Paris': 1050, 'Europe/Berlin': 1050, 'Europe/Brussels': 1050, 'Europe/Madrid': 1050, 'Europe/Rome': 1050, 'Europe/Zurich': 1050, 'Europe/Stockholm': 1050, 'Europe/Vienna': 1050, 'Europe/Copenhagen': 1020, 'Europe/Oslo': 980, 'Europe/Helsinki': 1110, 'Australia/Sydney': 960, 'Asia/Tokyo': 930, 'Asia/Hong_Kong': 960, 'Asia/Singapore': 1020 };
   function stockCloseFix(cs, iv, sym, tz, off) {
-    if (!cs || !cs.length || (iv !== '1d' && iv !== '1wk') || !tz || off == null || CLOSE_MIN[tz] == null || /=F$|=X$|^\^|\.NYB$|-USD/.test(sym)) return cs;
+    if (!cs || !cs.length || (iv !== '1d' && iv !== '1wk') || !tz || off == null || CLOSE_MIN[tz] == null || /=F$|1!$|=X$|^\^|\.NYB$|-USD/.test(sym)) return cs;
     const L = cs[cs.length - 1], o = off * 1000, day0 = Math.floor((L.t + o) / 864e5) * 864e5, ce = day0 + (iv === '1wk' ? 4 * 864e5 : 0) + CLOSE_MIN[tz] * 6e4 - o + 20 * 6e4 - 1;   // +20 min para a Yahoo fixar o fecho
     if (ce > L.t && ce < L.ct) L.ct = ce;
     return cs;
   }
-  root.MSS_ALERT_CORE = { setTestOnly: (l) => { TONLY = Array.isArray(l) ? l.filter((x) => typeof x === 'string') : []; }, _posA: posAlerts, ictLineTfs, ictPOf, ictLnOn, stockCloseFix, hasTouch, lnAtT: (l, t) => lnAt(l, t, null), lnLive, _touch: (sym, raw, S, A, st, now) => { const out = []; curRaw = raw; curS = S; lineAlerts(sym, raw, S, A, st, now, out); priceAlerts(sym, raw, S, A, st, now, out); return out; }, _fl: fvglAlerts, _ict: ictAlerts, earnAlerts, fvgCnt, anyOn, effA, isRatio, ratioRaw, baseTfs, A_DEF, TF_MS, LBL, MAGG, nyParts, nyOffsetH, fmt, deserEd, earliestEdit, computeTf, aggregateMonths, aggregateSession, monthlyFix, deriveWM, dataCheck, validateIv, dailyFix, intraFix, neededTfs, levels, evaluateAsset, pruneState, ctxOf };
+  root.MSS_ALERT_CORE = { setTestOnly: (l) => { TONLY = Array.isArray(l) ? l.filter((x) => typeof x === 'string') : []; }, _posA: posAlerts, ictLineTfs, ictPOf, ictLnOn, stockCloseFix, hasTouch, lnAtT: (l, t) => lnAt(l, t, null), lnLive, _touch: (sym, raw, S, A, st, now) => { const out = []; curRaw = raw; curS = S; lineAlerts(sym, raw, S, A, st, now, out); priceAlerts(sym, raw, S, A, st, now, out); return out; }, _fl: fvglAlerts, _ict: ictAlerts, earnAlerts, fvgCnt, anyOn, effA, isRatio, ratioRaw, baseTfs, A_DEF, TF_MS, LBL, MAGG, nyParts, nyOffsetH, fmt, deserEd, earliestEdit, computeTf, aggregateMonths, aggregateSession, monthlyFix, deriveWM, dataCheck, validateIv, dailyFix, futAdjust, ADJF, intraFix, neededTfs, levels, evaluateAsset, pruneState, ctxOf };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 // Ativos sintéticos (índices que não existem na Binance nem na Yahoo), por agora só o STABLE.D = USDT.D + USDC.D.
@@ -2905,9 +2935,9 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     return Math.round(v * 1e5) / 1e5;
   }
   // nomes legíveis dos ativos mais comuns (a app e o vigia usam os mesmos)
-  const NAMES = { 'GC=F': 'Ouro', 'SI=F': 'Prata', 'PL=F': 'Platina', 'PA=F': 'Paládio', 'HG=F': 'Cobre', 'NG=F': 'Gás natural', 'BZ=F': 'Brent', 'CL=F': 'Petróleo WTI', 'CC=F': 'Cacau', 'ES=F': 'S&P 500', 'NQ=F': 'Nasdaq 100', 'BTCUSDT': 'Bitcoin', 'ETHUSDT': 'Ethereum', 'SOLUSDT': 'Solana', 'XRPUSDT': 'XRP', 'NICK.L': 'Níquel', 'STABLE.D': 'Domínio stablecoins', 'TOTAL': 'Mercado cripto total', 'COCO.L': 'Cacau (ETC)' };
+  const NAMES = { 'NG1!': 'Gás natural (ajustado)', 'GC=F': 'Ouro', 'SI=F': 'Prata', 'PL=F': 'Platina', 'PA=F': 'Paládio', 'HG=F': 'Cobre', 'NG=F': 'Gás natural', 'BZ=F': 'Brent', 'CL=F': 'Petróleo WTI', 'CC=F': 'Cacau', 'ES=F': 'S&P 500', 'NQ=F': 'Nasdaq 100', 'BTCUSDT': 'Bitcoin', 'ETHUSDT': 'Ethereum', 'SOLUSDT': 'Solana', 'XRPUSDT': 'XRP', 'NICK.L': 'Níquel', 'STABLE.D': 'Domínio stablecoins', 'TOTAL': 'Mercado cripto total', 'COCO.L': 'Cacau (ETC)' };
   // nomes curtos para os rácios (cabem numa linha: Ouro/Bitcoin, AGAP/BTC…)
-  const SHORT = { 'GC=F': 'Ouro', 'SI=F': 'Prata', 'PL=F': 'Platina', 'PA=F': 'Paládio', 'HG=F': 'Cobre', 'NG=F': 'Gás', 'BZ=F': 'Brent', 'CL=F': 'WTI', 'CC=F': 'Cacau', 'ES=F': 'S&P', 'NQ=F': 'Nasdaq', 'BTCUSDT': 'BTC', 'ETHUSDT': 'ETH', 'SOLUSDT': 'SOL', 'XRPUSDT': 'XRP', 'NICK.L': 'Níquel', 'STABLE.D': 'Stable.D', 'TOTAL': 'Cripto total', 'COCO.L': 'Cacau ETC' };
+  const SHORT = { 'NG1!': 'Gás aj.', 'GC=F': 'Ouro', 'SI=F': 'Prata', 'PL=F': 'Platina', 'PA=F': 'Paládio', 'HG=F': 'Cobre', 'NG=F': 'Gás', 'BZ=F': 'Brent', 'CL=F': 'WTI', 'CC=F': 'Cacau', 'ES=F': 'S&P', 'NQ=F': 'Nasdaq', 'BTCUSDT': 'BTC', 'ETHUSDT': 'ETH', 'SOLUSDT': 'SOL', 'XRPUSDT': 'XRP', 'NICK.L': 'Níquel', 'STABLE.D': 'Stable.D', 'TOTAL': 'Cripto total', 'COCO.L': 'Cacau ETC' };
   function nameOf(sym, own) {
     const one = (x) => (own && own[x]) || NAMES[x] || x;
     const sh = (x) => (own && own[x] && own[x].length <= 12 ? own[x] : SHORT[x] || String(x).replace(/\.L$/, '').replace(/USDT$/, ''));
@@ -2929,7 +2959,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     S.mon = { grp, per, v2: 1 }; return true;
   }
   const isCryptoSym = (s) => /^[A-Z0-9]{2,20}(USDT|USDC|FDUSD|BTC|ETH|BNB|EUR)$/.test(s) && !s.includes(':');
-  const monGroup = (s) => (s.includes('/') ? 'r' : isCryptoSym(s) || isSynth(s) ? 'c' : /=F$/.test(s) ? 'f' : 's');
+  const monGroup = (s) => (s.includes('/') ? 'r' : isCryptoSym(s) || isSynth(s) ? 'c' : /=F$|1!$/.test(s) ? 'f' : 's');
   function monOf(S, s) {
     const m = (S && S.mon) || MON_DEF, per = m.per || {};   // sem configuração ainda: os valores recomendados (ES=F em 5m)
     if (per[s] && MON_MS[per[s]]) return per[s];
@@ -3105,6 +3135,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
   const Y_MS = { '1mo': 31 * 864e5, '1wk': 7 * 864e5, '1d': 864e5, '1h': 36e5, '15m': 9e5, '5m': 3e5 };
   const PREFIX = { NASDAQ: '', NYSE: '', AMEX: '', NYSEARCA: '', NYSEAMERICAN: '', CBOE: '', BATS: '', OTC: '', XETR: '.DE', FWB: '.F', GETTEX: '.DE', LSE: '.L', LSIN: '.L', MIL: '.MI', BME: '.MC', SIX: '.SW', OMXSTO: '.ST', OMXHEX: '.HE', OMXCOP: '.CO', OSL: '.OL', TSX: '.TO', ASX: '.AX', VIE: '.VI', WSE: '.WA', ATHEX: '.AT', ISE: '.IR', EURONEXTLISBON: '.LS' };
   function yahooSym(s) {
+    if (C.ADJF && C.ADJF[s]) return C.ADJF[s];
     const p = PropertiesService.getScriptProperties(), map = JSON.parse(p.getProperty('ymap') || '{}');
     if (map[s]) return map[s];
     let y = s; const m = /^([A-Z]+):(.+)$/.exec(s);
@@ -3125,7 +3156,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     if (ivs.has('1mo') || ivs.has('1wk')) ivs.add('1d');   // o Semanal e o Mensal constroem-se a partir do Diário (opção A)
     const r = http(STOCK_API + '/candles?s=' + encodeURIComponent(y) + '&i=' + [...ivs].join(','));
     if (r.code !== 200) return { _err: 'Yahoo ' + r.code };
-    const got = JSON.parse(r.text)[y] || {}, out = {}; C.validateIv(got); C.dailyFix(got); C.intraFix(got); C.deriveWM(got);
+    const got = JSON.parse(r.text)[y] || {}, out = {}; C.validateIv(got); C.dailyFix(got); C.intraFix(got); if (C.ADJF && C.ADJF[sym]) C.futAdjust(got); C.deriveWM(got);
     if (got['1d'] && got['1d'].rows) { const dq = C.dataCheck(got['1d'], Date.now()); if (dq.lvl === 'bad') return { _err: 'alertas suspensos — dados suspeitos: ' + dq.msgs.filter((m) => m.lvl === 'bad').map((m) => m.txt).join(' · ') }; }
     for (const id of tfs) {
       const iv = Y_IV[id] || (id === '4h' ? '1h' : C.MAGG[id] ? '1mo' : null); if (!iv || !got[iv] || !got[iv].rows) continue;
