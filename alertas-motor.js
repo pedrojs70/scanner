@@ -1377,7 +1377,10 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
       const a1 = p[4], a2 = nx[1], lo = Math.min(a1, a2), hi = Math.max(a1, a2); if ((hi - lo) / lo > 0.03) continue;
       const flat = r[2] - r[3] <= Math.abs(r[2]) * 1e-6, far = flat ? 0.03 : 0.06;
       if (r[3] > hi * (1 + far) || r[2] < lo / (1 + far)) { spk.push(`${fmtD(r[0])} (vela${flat ? ' lisa' : ''} a ${+r[4].toPrecision(6)} entre velas a ~${+a1.toPrecision(6)} — tirada)`); d.splice(i, 1); } }
-    dd.fixed = n; dd.spk = spk; return n + spk.length;
+    // fecho fora do máximo/mínimo (futuros: a Yahoo dá o preço de liquidação como fecho, sem acertar o máximo/mínimo) → o máximo/mínimo é esticado até à abertura/fecho; velas a zero ficam como estão (são erro a sério)
+    let ohf = 0; for (const r of d) { const o = r[1], h = r[2], l = r[3], c = r[4]; if (!(o > 0 && h > 0 && l > 0 && c > 0)) continue; const H2 = Math.max(o, h, l, c), L2 = Math.min(o, h, l, c); if (H2 !== h || L2 !== l) { r[2] = H2; r[3] = L2; ohf++; } }
+    dd.ohf = ohf;
+    dd.fixed = n; dd.spk = spk; return n + spk.length + ohf;
   }
   // velas curtas (1H, 15m, 5m) da Yahoo com picos falsos (ex.: Platina/Ouro a 24/12, alerta de toque no teto do canal sem o preço lá ter ido):
   // vela inteira fora do sítio com as vizinhas de acordo entre si → tirada; pavio isolado muito maior do que o normal, longe do corpo e das vizinhas → cortado ao corpo.
@@ -1440,6 +1443,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     if (today - day[n - 1] > 4) add('bad', `Diário parado: última vela de ${fmtD(day[n - 1])}`);
     let same = 1; for (let i = n - 1; i > 0 && rows[i][1] === rows[i - 1][1] && rows[i][2] === rows[i - 1][2] && rows[i][3] === rows[i - 1][3] && rows[i][4] === rows[i - 1][4]; i--) same++;
     if (same >= 5) add('bad', `Diário encravado: ${same} velas seguidas exatamente iguais`);
+    if (dd.ohf) add('ok', `Diário: ${dd.ohf} vela${dd.ohf > 1 ? 's' : ''} com o fecho fora do máximo/mínimo acertada${dd.ohf > 1 ? 's' : ''} (normal nos futuros: o fecho é o preço de liquidação)`);
     // 3) velas impossíveis
     const imp = []; for (let i = 0; i < n; i++) { const [, o, h, l, c] = rows[i]; if (!(o > 0 && h > 0 && l > 0 && c > 0) || h < l || h < Math.max(o, c) * 0.9999 || l > Math.min(o, c) * 1.0001) imp.push(i); }
     if (imp.length) add(imp.some((i) => i >= recentFrom) ? 'bad' : 'warn', `Diário: ${imp.length} vela${imp.length > 1 ? 's' : ''} impossíve${imp.length > 1 ? 'is' : 'l'} (máximo/mínimo/fecho incoerentes ou a zero) — ${imp.slice(-3).map((i) => fmtD(day[i])).join(', ')}`);
@@ -2404,6 +2408,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
   const r6 = (x) => (x == null || !isFinite(x) ? null : +(+x).toPrecision(7));
   const pcPush = (st, o) => { if (st._pc && !st.silent) st._pc.push(o); };
   function txOpen(TX, sym, o, code, x, now) {
+    if (String(sym).includes('/') && !/^(L1|C1)/.test(code)) return;   // rácios: só as tuas linhas e canais (as outras estratégias não fazem sentido num rácio)
     const k = sym + '|' + code + '|' + (o.su || '');
     if (TX.open.some((t) => t.k === k)) return;   // uma trade aberta de cada vez por ativo, estratégia e setup
     const ref = o.sl != null ? o.sl : o.lim;
@@ -2411,7 +2416,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     const risk = Math.abs(o.e - ref); if (!(risk > o.e * 0.0005) || risk > o.e * 0.6) return;   // stop colado ou absurdo: não conta
     if (o.dir === 1 ? ref >= o.e : ref <= o.e) return;
     let tg = o.tg; if (tg != null && (o.dir === 1 ? tg <= o.e : tg >= o.e)) tg = null;
-    TX.open.push({ k, g: o.g, s: code, x, sym, su: o.su || '', dir: o.dir, tf: o.tf, z: o.ztf || null, et: o.et, e: r6(o.e), sl: o.sl != null ? r6(o.sl) : null, lim: o.lim != null ? r6(o.lim) : null, tg: 'AHMCDE'.includes(x) && tg != null ? r6(tg) : null, rk: r6(risk), far: o.far != null ? r6(o.far) : null, km: o.km || undefined, ln: o.ln || null, ma: o.ma || null, lvT: o.lvT || undefined, at: now, last: o.et });
+    TX.open.push({ k, g: o.g, s: code, x, sym, su: o.su || '', dir: o.dir, tf: o.tf, z: o.ztf || null, et: o.et, e: r6(o.e), sl: o.sl != null ? r6(o.sl) : null, lim: o.lim != null ? r6(o.lim) : null, tg: 'AHMCDEX'.includes(x) && tg != null ? r6(tg) : null, rk: r6(risk), far: o.far != null ? r6(o.far) : null, km: o.km || undefined, ln: o.ln || null, ma: o.ma || null, lvT: o.lvT || undefined, at: now, last: o.et });
     TX.dirty = true;
   }
   function txClose(TX, t, xt, xp, why) {
@@ -2470,13 +2475,15 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
         const L = t.dir === 1;
         if (t.x === 'E' && t.z && c.t >= t.et + 10 * (TF_MS[t.z] || 864e5)) { ex.push([c.t, c.c, 'tempo máximo (10 velas do TF do Setup)', 2]); break; }
         if (t.x === 'C' && t.half == null && t.tg != null && !(L ? c.l <= (t.sl != null ? t.sl : -Infinity) : c.h >= (t.sl != null ? t.sl : Infinity)) && (L ? c.h >= t.tg : c.l <= t.tg)) { t.half = r6(L ? Math.max(t.tg, c.o) : Math.min(t.tg, c.o)); t.halfT = c.t; TX.dirty = true; continue; }
-        const hitS = t.sl != null && (t.x !== 'B' || t.g === 'ict') && (L ? c.l <= t.sl : c.h >= t.sl);   // na saída B das linhas e da SMA 200 manda o fecho do outro lado (o pavio não conta)
+        const hitS = t.sl != null && (t.x !== 'B' || t.g === 'ict' || t.g === 'eq' || t.g === 'fvf') && (L ? c.l <= t.sl : c.h >= t.sl);   // na saída B das linhas e da SMA 200 manda o fecho do outro lado (o pavio não conta)
         const hitT = t.tg != null && t.x !== 'C' && (L ? c.h >= t.tg : c.l <= t.tg);
         if (hitS) { ex.push([c.t, L ? Math.min(t.sl, c.o) : Math.max(t.sl, c.o), hitT ? 'stop (stop e alvo na mesma vela)' : t.be ? 'stop na entrada (depois de +1 R)' : 'stop', 0]); break; }
         if (hitT) { ex.push([c.t, L ? Math.max(t.tg, c.o) : Math.min(t.tg, c.o), 'alvo', 1]); break; }
         if (t.x === 'H' && t.lim != null && (L ? c.c < t.lim : c.c > t.lim)) { ex.push([c.t, c.c, 'fecho além do limite (stop duro)', 0]); break; }
         if (t.x === 'D' && !t.be && (L ? c.h >= t.e + t.rk : c.l <= t.e - t.rk)) { t.be = 1; t.sl = t.e; TX.dirty = true; }   // +1 R a favor: o stop passa para a entrada (vale a partir da vela seguinte)
         if (t.x === 'B' && t.g === 'gap' && t.far != null && (L ? c.c < t.far : c.c > t.far)) { ex.push([c.t, c.c, 'fechou além do gap', 0]); break; }
+        if (t.x === 'B' && t.g === 'fvf' && t.far != null && (L ? c.c < t.far : c.c > t.far)) { ex.push([c.t, c.c, 'fechou além do FVG do TF do Setup', 0]); break; }
+        if (t.x === 'B' && t.g === 'eq' && t.far != null && (L ? c.c < t.far : c.c > t.far)) { ex.push([c.t, c.c, 'fechou de volta para lá do nível varrido', 0]); break; }
         if (t.x === 'B' && t.g === 'ob' && t.far != null && (L ? c.c < t.far : c.c > t.far)) { ex.push([c.t, c.c, 'fechou além do order block', 0]); break; }
         if (t.x === 'B' && t.km) { const i = cl.indexOf(c), k = i > 25 ? keltOf(cl.slice(0, i + 1)) : null; if (k && (L ? c.c < k.m : c.c > k.m)) { ex.push([c.t, c.c, 'fechou do outro lado do meio do Keltner', 0]); break; } }
         if (t.x === 'B' && t.g === 'ict' && t.far != null && (L ? c.c < t.far : c.c > t.far)) { ex.push([c.t, c.c, 'fechou fora do FVG', 0]); break; }
@@ -2485,10 +2492,10 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
         if (t.x === 'B' && t.ma) { const i = cl.indexOf(c), m = smaAt(cl, i); if (m && (L ? c.c < m : c.c > m)) { ex.push([c.t, c.c, 'fechou do outro lado da SMA 200', 0]); break; } }
       }
       // saídas pela estrutura (setups e ⚡ FVG): a quebra confirmada do limite do TF do Setup (A e B) e a quebra contra no TF de Entrada (B)
-      if (t.g === 'su' || t.g === 'fv' || t.g === 'div' || t.g === 'ema' || t.g === 'rev' || t.g === 'rsi' || t.g === 'ob') {
+      if (t.g === 'su' || t.g === 'fv' || t.g === 'div' || t.g === 'ema' || t.g === 'rev' || t.g === 'rsi' || t.g === 'ob' || t.g === 'fib' || t.g === 'fvf' || t.g === 'eq') {
         const dz = t.z && dm[t.z], zs = dz && dz.ext && dz.ext.snap;
         if (t.x !== 'H' && zs && zs.trend && zs.trend !== t.dir && zs.lastBreak && zs.lastBreak.dir === -t.dir) { const c = dz.closed[Math.min(dz.closed.length - 1, zs.lastBreak.conf != null ? zs.lastBreak.conf : zs.lastBreak.i)]; if (c && c.t > t.et) ex.push([c.t, c.c, 'quebra confirmada do limite (TF do Setup)', 0]); }
-        if ((t.x === 'B' || (t.x === 'C' && t.half != null)) && t.g !== 'ema' && t.g !== 'ob') { const dt = dm[t.tf], ts = dt && dt.int && dt.int.snap, lb = ts && ts.lastBreak; if (lb && lb.dir === -t.dir) { const c = dt.closed[Math.min(dt.closed.length - 1, lb.conf != null ? lb.conf : lb.i)]; if (c && c.t > t.et && c.t > (t.halfT || 0)) ex.push([c.t, c.c, t.x === 'C' ? 'resto: quebra contra no TF de Entrada' : 'quebra contra no TF de Entrada', 1]); } }
+        if ((t.x === 'B' || (t.x === 'C' && t.half != null)) && t.g !== 'ema' && t.g !== 'ob' && t.g !== 'fvf' && t.g !== 'eq') { const dt = dm[t.tf], ts = dt && dt.int && dt.int.snap, lb = ts && ts.lastBreak; if (lb && lb.dir === -t.dir) { const c = dt.closed[Math.min(dt.closed.length - 1, lb.conf != null ? lb.conf : lb.i)]; if (c && c.t > t.et && c.t > (t.halfT || 0)) ex.push([c.t, c.c, t.x === 'C' ? 'resto: quebra contra no TF de Entrada' : 'quebra contra no TF de Entrada', 1]); } }
       }
       if (ex.length) { ex.sort((a, b) => a[0] - b[0] || a[3] - b[3]); txClose(TX, t, ex[0][0], ex[0][1], ex[0][2]); }
       else { const lc = cl[cl.length - 1]; if (lc && lc.t > t.last) t.last = lc.t; }   // só na memória: não obriga a gravar
@@ -2501,6 +2508,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
         if (seen('su|' + sym + '|' + o.su + '|' + o.et + '|' + o.dir)) continue;
         const F = o.f || {}, V = [['S1', true], ['S2', F.fvg], ['S3', F.ctx], ['S4', F.ctx && F.clear], ['S5', F.deep], ['S6', F.line], ['S8', F.str === false], ['S9', F.dv], ['S10', F.vis === 1], ['S11', F.vis >= 2], ['S12', F.noEarn], ['S13', F.mkt], ['S14', F.rs], ['S15', F.room], ['X1', F.dec]];
         V.forEach(([c, ok]) => { if (!ok) return; txOpen(TX, sym, o, c + 'A', 'A', now); txOpen(TX, sym, o, c + 'B', 'B', now); });
+        if (isCr(sym) && o.et) { try { const sc = sessionsCfg(S), h = nyParts(o.et).h, kz = [sc.londres, sc.ny].some((w) => w && inSess(h, w)), zc = kz ? 'Z1' : 'Z2'; txOpen(TX, sym, o, zc + 'A', 'A', now); txOpen(TX, sym, o, zc + 'B', 'B', now); } catch (e) {} }
         txOpen(TX, sym, o, 'S1H', 'H', now); txOpen(TX, sym, o, 'S1C', 'C', now); txOpen(TX, sym, o, 'S1D', 'D', now); txOpen(TX, sym, o, 'S1E', 'E', now);
       } else if (o.g === 'fv') {
         if (seen('fv|' + sym + '|' + o.su + '|' + o.et + '|' + o.dir)) continue;
@@ -2584,6 +2592,60 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
           if (ob && lt.ct >= now - (TF_MS[rsv.trig] || 36e5) - 2 * 36e5 && !seen('o1|' + sym + '|' + su0.name + '|' + ob.t + '|' + d3)) {
             const o = { g: 'ob', su: su0.name, dir: d3, ztf: rsv.zone, tf: rsv.trig, et: lt.t, e: lt.c, sl: d3 === 1 ? ob.bot : ob.top, far: d3 === 1 ? ob.bot : ob.top, lim: z.protected, tg: z.extreme };
             txOpen(TX, sym, o, 'O1A', 'A', now); txOpen(TX, sym, o, 'O1B', 'B', now); } }
+        // ---- estratégias novas (dez/26): Fibonacci (Fb1–Fb3), FVG dentro de FVG (F2), topos/fundos iguais varridos (T1), breaker (O2) ----
+        try { if (m2 > 30 && z.levels && z.levels[618] > 0 && z.levels[786] > 0 && z.levels[50] > 0) {
+          const lt = ct2[m2 - 1], d4 = rsv.dir, fresh = lt.ct >= now - (TF_MS[rsv.trig] || 36e5) - 2 * 36e5, L4 = d4 === 1;
+          const l50 = z.levels[50], l618 = z.levels[618], l786 = z.levels[786], zLo = Math.min(l618, l786), zHi = Math.max(l618, l786);
+          const lg = !!z.logScale && l50 > 0 && l618 > 0, Fz = lg ? Math.log : (x) => x, FI = lg ? Math.exp : (x) => x, D = (Fz(l50) - Fz(l618)) / 0.118, Fe = Fz(l50) + 0.5 * D, lvF = (f) => FI(Fe - f * D);
+          const legT = dz.closed[z.extI] ? dz.closed[z.extI].t : 0, base = { su: su0.name, dir: d4, ztf: rsv.zone, tf: rsv.trig, et: lt.t, e: lt.c, lim: z.protected };
+          const inB = (top, bot) => top >= zLo && bot <= zHi;   // toca a banda 61,8–78,6%
+          // Fb1: o preço chega à zona ótima (61,8–78,6%) do TF do Setup e uma vela do TF de Entrada fecha a favor (vela a favor, acima/abaixo dos 78,6%)
+          if (fresh && (L4 ? lt.l <= l618 && lt.l > z.protected && lt.c > lt.o && lt.c > l786 : lt.h >= l618 && lt.h < z.protected && lt.c < lt.o && lt.c < l786) && !seen('fb|' + sym + '|' + su0.name + '|' + legT + '|' + d4)) {
+            const ext127 = lvF(-0.272), oA = Object.assign({ g: 'fib', sl: z.protected, tg: z.extreme }, base), oX = Object.assign({}, oA, { tg: ext127 });
+            const op = (c) => { txOpen(TX, sym, oA, c + 'A', 'A', now); txOpen(TX, sym, oX, c + 'X', 'X', now); };
+            op('Fb1');
+            // Fb2: um alvo de extensão (−0,236 / −0,618 / −1) da perna contrária do timeframe de baixo cai na zona ótima
+            const dl = FB.NEXT && dm[FB.NEXT[rsv.zone]], zf = dz.fibs && dz.fibs[0];
+            if (dl && zf && zf.dir === d4 && FB.confluence(zf, [...(dl.fibs || []), ...(dl.fibsI || [])])) op('Fb2');
+            // Fb3: Fibonacci + outro sinal na zona ótima (cada um à parte)
+            const fv = [...((dz.ext && dz.ext.res.fvgs) || []), ...((dz.int && dz.int.res.fvgs) || []), ...((dt2.ext && dt2.ext.res.fvgs) || [])].some((x) => x.dir === d4 && x.filled == null && inB(x.top, x.bot)) || (dz.obs || []).some((b) => b.dir === d4 && inB(b.top, b.bot));
+            if (fv) op('Fb3F');
+            if (lineConf(S, sym, L4 ? lt.l : lt.h, now).length || lineConf(S, sym, (zLo + zHi) / 2, now).length) op('Fb3L');
+            const dD = dm['1d'], swD = dD && dD.ext && dD.ext.res && (dD.ext.res.swings || []).some((w) => !w.provisional && w.p >= zLo && w.p <= zHi);
+            const smaIn = ['1d', '1w', '1M'].some((id) => { const c = clOf(id); if (!c || c.length < 200) return false; const m = smaAt(c, c.length - 1); return m >= zLo && m <= zHi; });
+            if (swD || smaIn) op('Fb3S');
+          }
+          // F2: FVG de Entrada dentro de um FVG do TF do Setup (ambos por preencher, na zona); toque no de baixo e fecho a favor
+          if (fresh) { const zF = [...((dz.ext && dz.ext.res.fvgs) || []), ...((dz.int && dz.int.res.fvgs) || [])].filter((x) => x.dir === d4 && x.filled == null && (L4 ? x.top <= l50 : x.bot >= l50));
+            const tF = [...((dt2.ext && dt2.ext.res.fvgs) || []), ...((dt2.int && dt2.int.res.fvgs) || [])].filter((x) => x.dir === d4 && x.created < m2 - 1 && (x.filled == null || x.filled >= m2 - 1));
+            let pick = null;
+            for (const a of tF) { const at = a.top0 != null ? a.top0 : a.top, ab = a.bot0 != null ? a.bot0 : a.bot;
+              const zz = zF.find((b) => at <= b.top * 1.0005 && ab >= b.bot * 0.9995); if (!zz) continue;
+              if (L4 ? lt.l <= at && lt.l >= zz.bot && lt.c > at : lt.h >= ab && lt.h <= zz.top && lt.c < ab) { pick = [a, zz]; break; } }
+            if (pick && !seen('f2|' + sym + '|' + su0.name + '|' + lt.t + '|' + d4)) { const zz = pick[1], far = L4 ? zz.bot : zz.top;
+              const o = Object.assign({ g: 'fvf', sl: far, far, tg: z.extreme }, base); txOpen(TX, sym, o, 'F2A', 'A', now); txOpen(TX, sym, o, 'F2B', 'B', now); } }
+          // T1: dois ou mais fundos (topos, num Short) quase iguais no TF de Entrada, por varrer; a vela passa-os com o pavio e fecha de volta para dentro
+          if (fresh) { const lo = (j) => (L4 ? ct2[j].l : -ct2[j].h), P = [];
+            for (let j = Math.max(1, m2 - 60); j < m2 - 2; j++) if (lo(j) < lo(j - 1) && lo(j) <= lo(j + 1)) P.push(j);
+            let lvl = null;
+            for (let a = P.length - 1; a >= 1 && lvl == null; a--) for (let b = a - 1; b >= 0; b--) { const pa = lo(P[a]), pb = lo(P[b]), ref = Math.abs(L4 ? pa : -pa);
+              if (Math.abs(pa - pb) / ref > 0.0015 || P[a] - P[b] < 3) continue; const m = Math.min(pa, pb); let ok = true;
+              for (let j = P[b] + 1; j < m2 - 1; j++) if (lo(j) < m) { ok = false; break; }
+              if (ok) { lvl = L4 ? m : -m; break; } }
+            if (lvl != null && (L4 ? lt.l < lvl && lt.c > lvl : lt.h > lvl && lt.c < lvl) && !seen('t1|' + sym + '|' + su0.name + '|' + lt.t + '|' + d4)) {
+              const aT = atrLast(ct2, 14) || 0, o = Object.assign({ g: 'eq', sl: L4 ? lt.l - 0.25 * aT : lt.h + 0.25 * aT, far: lvl, tg: z.extreme }, base); txOpen(TX, sym, o, 'T1A', 'A', now); txOpen(TX, sym, o, 'T1B', 'B', now); } }
+          // O2: breaker — um order block do lado contrário que foi partido (fecho através dele) e é re-testado do outro lado, na zona
+          if (fresh && dz.ext && dz.ext.res) { const cs = dz.closed, nn = cs.length, br = [];
+            for (const b of dz.ext.res.breaks || []) { if (b.i == null || b.from == null || b.dir !== -d4 || !(b.i > b.from) || b.i >= nn) continue;
+              let o = b.from; for (let j = b.from; j <= b.i; j++) if (b.dir === 1 ? cs[j].l < cs[o].l : cs[j].h > cs[o].h) o = j;
+              let k = -1; for (let j = o; j >= Math.max(0, o - 6); j--) if (Math.sign(cs[j].c - cs[j].o) === -b.dir) { k = j; break; } if (k < 0) continue;
+              const top = cs[k].h, bot = cs[k].l; let mi = -1; for (let j = k + 1; j < nn; j++) if (b.dir === 1 ? cs[j].c < bot : cs[j].c > top) { mi = j; break; }
+              if (mi < 0 || mi < nn - 150) continue; let dead = false; for (let j = mi + 1; j < nn; j++) if (L4 ? cs[j].c < bot : cs[j].c > top) { dead = true; break; }
+              if (!dead && (L4 ? top <= l50 : bot >= l50)) br.push({ top, bot, t: cs[k].t }); }
+            const bk = br.filter((x) => (L4 ? lt.l <= x.top && lt.l >= x.bot - (x.top - x.bot) && lt.c > x.top : lt.h >= x.bot && lt.h <= x.top + (x.top - x.bot) && lt.c < x.bot)).sort((a, b) => (L4 ? b.top - a.top : a.bot - b.bot))[0];
+            if (bk && !seen('o2|' + sym + '|' + su0.name + '|' + bk.t + '|' + d4)) { const far = L4 ? bk.bot : bk.top;
+              const o = Object.assign({ g: 'ob', sl: far, far, tg: z.extreme }, base); txOpen(TX, sym, o, 'O2A', 'A', now); txOpen(TX, sym, o, 'O2B', 'B', now); } }
+        } } catch (e) {}
         // Q1: o RSI 14 do TF do Setup sai de baixo de 30 (Long) / de cima de 70 (Short) com o preço em zona
         const rs = rsiArr(cl), r1 = rs[n - 1], r0 = rs[n - 2], d1 = rsv.dir;
         if (r1 != null && r0 != null && (d1 === 1 ? r0 < 30 && r1 >= 30 : r0 > 70 && r1 <= 70) && !seen('q1|' + sym + '|' + su0.name + '|' + last.t + '|' + d1)) {
