@@ -1018,7 +1018,11 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
       for (const e of evs) { if (!isFinite(e.tt)) continue; add(at(e.tt), e.lv); } }
     // dia / semana / mês anteriores
     const per = [[dur <= D, (t) => Math.floor(t / D), 'dia anterior', 'pd'], [dur < 7 * D, (t) => Math.floor((t / D + 3) / 7), 'semana anterior', 'pw'], [dur <= 7 * D, (t) => { const d = new Date(t); return d.getUTCFullYear() * 12 + d.getUTCMonth(); }, 'mês anterior', 'pm']];   // no Diário, o dia anterior é a vela de ontem (sweep do máximo/mínimo de ontem)
-    for (const [on, key, nm, pk] of per) { if (!on || !(AU.per || AU[pk])) continue; let k0 = key(T[0].t), hi = -Infinity, lo = Infinity; for (let j = 0; j < n; j++) { const kk = key(T[j].t); if (kk !== k0) { if (isFinite(lo)) { add(j, { p: lo, side: 'L', ty: [nm] }); add(j, { p: hi, side: 'H', ty: [nm] }); } k0 = kk; hi = -Infinity; lo = Infinity; } hi = Math.max(hi, T[j].h); lo = Math.min(lo, T[j].l); } }
+    // só o período anterior conta (ICT clássico): os níveis do período P−1 entram no início de P e caducam no início de P+1; lab = de que dia/semana/mês é
+    const dmY = (t) => { const d = new Date(t); return [d.getUTCDate(), d.getUTCMonth() + 1, d.getUTCFullYear()]; }, MES = ['jan.', 'fev.', 'mar.', 'abr.', 'mai.', 'jun.', 'jul.', 'ago.', 'set.', 'out.', 'nov.', 'dez.'];
+    const labOf = (pk, t0, t1) => { const a = dmY(t0), b = dmY(t1), p2 = (x) => String(x).padStart(2, '0');
+      return pk === 'pd' ? `dia ${p2(a[0])}/${p2(a[1])}` : pk === 'pm' ? `mês de ${MES[a[1] - 1]} ${String(a[2]).slice(2)}` : a[1] === b[1] ? `semana de ${a[0]}–${b[0]}/${p2(b[1])}` : `semana de ${a[0]}/${p2(a[1])}–${b[0]}/${p2(b[1])}`; };
+    for (const [on, key, nm, pk] of per) { if (!on || !(AU.per || AU[pk])) continue; let k0 = key(T[0].t), hi = -Infinity, lo = Infinity, j0 = 0, prev = null; for (let j = 0; j < n; j++) { const kk = key(T[j].t); if (kk !== k0) { if (prev) prev.forEach((x) => { x.until = j; }); prev = null; if (isFinite(lo) && j0 > 0) { const lab = labOf(pk, T[j0].t, T[j - 1].t), a = { p: lo, side: 'L', ty: [nm], lab, i0: j0 }, b = { p: hi, side: 'H', ty: [nm], lab, i0: j0 }; add(j, a); add(j, b); prev = [a, b]; } k0 = kk; hi = -Infinity; lo = Infinity; j0 = j; } hi = Math.max(hi, T[j].h); lo = Math.min(lo, T[j].l); } }
     // killzones (só no 5m, 15m e 1H): máx./mín. da Ásia (20h–24h NY), Londres (2h–5h) e Nova Iorque (7h–10h); valem até às 16h (Ásia, Londres) / 20h (NY) do mesmo dia
     const asia = new Map();
     if (dur <= H && AU.kz) for (const [nm, h0, h1, ex] of [['Ásia', 20, 24, 16], ['Londres', 2, 5, 16], ['Nova Iorque', 7, 10, 20]]) { let cur = null;
@@ -1037,15 +1041,15 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
       // topos consumidos (o preço passou por cima)
       while (Hs.length && Hs[0].p < c.h) Hs.shift();
       // fundos passados pela sombra
-      const hit = []; while (Ls.length && Ls[Ls.length - 1].p > c.l) { const lv = Ls.pop(); if (!lv.dead) hit.push(lv); }
+      const hit = []; while (Ls.length && Ls[Ls.length - 1].p > c.l) { const lv = Ls.pop(); if (!lv.dead && !(lv.until <= j)) hit.push(lv); }
       // as tuas linhas (valor na vela): contam enquanto o preço fechou por cima delas na vela anterior
       for (const ul of ULN) { const v = ul.v(c.t), v0 = ul.v(T[j - 1].t); if (!(isFinite(v) && isFinite(v0))) continue; if (T[j - 1].c > v0 && c.l < v) hit.push({ p: v, ty: [ul.ty], user: 1 }); }
-      if (hit.length) { if (!pend) pend = { j0: j, top: -Infinity, ext: c.l, extI: j, ty: new Set() }; for (const lv of hit) { pend.top = Math.max(pend.top, lv.p); lv.ty.forEach((x) => pend.ty.add(x)); } }
+      if (hit.length) { if (!pend) pend = { j0: j, top: -Infinity, ext: c.l, extI: j, ty: new Set(), lab: new Set(), i0: null }; for (const lv of hit) { if (lv.i0 != null) pend.i0 = pend.i0 == null ? lv.i0 : Math.min(pend.i0, lv.i0); pend.top = Math.max(pend.top, lv.p); lv.ty.forEach((x) => pend.ty.add(x)); if (lv.lab) pend.lab.add(lv.lab); } }
       if (pend) { if (c.l <= pend.ext) { pend.ext = c.l; pend.extI = j; }
         if (c.c > pend.top) { // sweep confirmado: o último topo interno antes do extremo é a linha a quebrar
           let b = null; for (let q = ph - 1; q >= 0; q--) if (pv1.hi[q].i < pend.extI) { b = pv1.hi[q]; break; }
-          if (b && b.p > c.c) cands.push({ j0: pend.j0, js: j, ext: pend.ext, extI: pend.extI, top: pend.top, ty: [...pend.ty], brk: b.p, brkI: b.i, sess: sessOf(T[pend.extI].t) });
-          else if (b && b.p <= c.c) cands.push({ j0: pend.j0, js: j, ext: pend.ext, extI: pend.extI, top: pend.top, ty: [...pend.ty], brk: b.p, brkI: b.i, sess: sessOf(T[pend.extI].t), jb: j });
+          if (b && b.p > c.c) cands.push({ j0: pend.j0, js: j, ext: pend.ext, extI: pend.extI, top: pend.top, ty: [...pend.ty], lab: [...pend.lab], i0: pend.i0, brk: b.p, brkI: b.i, sess: sessOf(T[pend.extI].t) });
+          else if (b && b.p <= c.c) cands.push({ j0: pend.j0, js: j, ext: pend.ext, extI: pend.extI, top: pend.top, ty: [...pend.ty], lab: [...pend.lab], i0: pend.i0, brk: b.p, brkI: b.i, sess: sessOf(T[pend.extI].t), jb: j });
           pend = null; }
         else if (j - pend.j0 >= win.m - 1) pend = null; }
       // candidatos: quebra rápida (≤ 10 velas) e depois o FVG do deslocamento
@@ -1056,8 +1060,8 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
         const cand = F.up.filter((f) => f.mid > k2.extI && f.mid <= k2.jb).filter((f) => { for (let z = f.mid + 2; z <= j; z++) if (T[z].c < f.bot) return false; return true; });
         if (!cand.length) continue;
         const f = cand.reduce((a, b) => (b.top > a.top ? b : a)); if (out.some((o) => o.fvg.mid === f.mid)) continue;   // o mesmo FVG já veio de outro sweep da mesma perna
-        const tg = (() => { for (let z = 0; z < Hs.length; z++) if (!Hs[z].dead && Hs[z].p > c.c) return Hs[z]; return null; })();
-        out.push({ jc: j, jb: k2.jb, js: k2.js, brk: k2.brk, brkI: k2.brkI, ext: k2.ext, extI: k2.extI, j0: k2.j0, top: k2.top, ty: k2.ty, sess: k2.sess, fvg: f, tgt: tg ? tg.p : null, tgTy: tg ? tg.ty.join('+') : '' });
+        const tg = (() => { for (let z = 0; z < Hs.length; z++) if (!Hs[z].dead && !(Hs[z].until <= j) && Hs[z].p > c.c) return Hs[z]; return null; })();
+        out.push({ jc: j, jb: k2.jb, js: k2.js, brk: k2.brk, brkI: k2.brkI, ext: k2.ext, extI: k2.extI, j0: k2.j0, top: k2.top, ty: k2.ty, lab: k2.lab || [], i0: k2.i0, sess: k2.sess, fvg: f, tgt: tg ? tg.p : null, tgTy: tg ? tg.ty.join('+') : '' });
       }
     }
     return { pats: out, F, atr };
@@ -1114,6 +1118,8 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
     }
     return out;
   }
+  // texto do tipo de liquidez com a data: "semana anterior" → "semana de 1–5/12" (o "anterior" conta a partir da vela do sweep, não de hoje)
+  const tyTxt = (ty, lab) => ty.map((x) => { const k = x === 'dia anterior' ? 'dia ' : x === 'semana anterior' ? 'semana ' : x === 'mês anterior' ? 'mês ' : null; const l = k && (lab || []).find((z) => z.startsWith(k)); return l || x; }).join(' + ');
   // para o gráfico: padrões dos dois lados nas velas T (já fechadas), com o resultado (stop por fecho no FVG) e preços reais
   function detect(T, HT, id, k, W, O) {
     const out = [];
@@ -1126,7 +1132,7 @@ globalThis.MSS_DEFAULTS = {"confirm":1,"lockBars":2,"extAtr":3,"intAtr":2,"prevL
         const tr = trade(TT, F, p.jc + 1, p.fvg, p.tgt, 500, p.ext); let st = 'à espera', endI = null;
         if (tr.miss) { st = /fugiu/.test(tr.miss) ? 'fugiu sem voltar' : tr.miss === 'não voltou' && p.jc + 51 > TT.length ? 'à espera do toque' : tr.miss; }
         else { const r = (tr.res || []).find((x) => x.stp === 'c' && x.ex === '2b' && x.mg === 2); st = tr.held.c === true ? 'segurou' : tr.held.c === false ? 'falhou' : 'em curso'; if (r) endI = tr.jt + r.bars; }
-        out.push({ dir: d, j0: p.j0, js: p.js, jb: p.jb, jc: p.jc, extI: p.extI, brkI: p.brkI, ty: p.ty.join(' + '), sess: p.sess, lvl: P(p.top), ext: P(p.ext), brk: P(p.brk), tgt: P(p.tgt), fvgA: P(p.fvg.top), fvgB: P(p.fvg.bot), fvgI: p.fvg.mid, jt: tr.jt, endI, st, rr: p.tgt != null ? (p.tgt - p.fvg.top) / (p.fvg.top - p.fvg.bot) : null });
+        out.push({ dir: d, j0: p.j0, js: p.js, jb: p.jb, jc: p.jc, extI: p.extI, brkI: p.brkI, ty: tyTxt(p.ty, p.lab), tyA: p.ty.join(' + '), lvI: p.i0, sess: p.sess, lvl: P(p.top), ext: P(p.ext), brk: P(p.brk), tgt: P(p.tgt), fvgA: P(p.fvg.top), fvgB: P(p.fvg.bot), fvgI: p.fvg.mid, jt: tr.jt, endI, st, rr: p.tgt != null ? (p.tgt - p.fvg.top) / (p.fvg.top - p.fvg.bot) : null });
       }
     }
     return out.sort((a, b) => a.jc - b.jc);
