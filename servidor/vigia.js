@@ -10,6 +10,7 @@
 //   node vigia.js recomecar → apaga a memória local do vigia (a da conta fica)
 'use strict';
 const { Worker, isMainThread, workerData, MessageChannel, receiveMessageOnPort } = require('worker_threads');
+try { require('dns').setDefaultResultOrder('ipv4first'); } catch (e) {}   // IPv4 primeiro: as ligações por IPv6 deste servidor às vezes falham
 
 // ---------- ajudante: faz os pedidos à internet num fio à parte (para o motor os poder pedir "à espera", como no Google) ----------
 if (!isMainThread) {
@@ -83,11 +84,21 @@ global.Utilities = { sleep: (ms) => { Atomics.wait(sleepSab, 0, 0, Math.max(0, m
 global.Logger = { log: (...a) => log(...a) };
 
 // ---------- o motor: vem do site em cada volta (como no Google), por isso basta publicar o alertas-motor.js novo ----------
+// Se o site não responder (tenta 3 vezes), usa a última cópia boa guardada aqui no servidor: uma falha do site não pára o vigia.
+const MOTOR_F = path.join(DIR, 'motor-guardado.js');
+const compila = (txt) => new Function(txt + '\nreturn MSS_ALERTAS;')();
 function motor() {
-  const x = syncReq([{ url: cfg.motor + (cfg.motor.includes('?') ? '&' : '?') + 't=' + Date.now() }])[0];
-  if (x.err) throw new Error('não consegui ir buscar o motor: ' + x.err);
-  if (x.code !== 200) throw new Error('não encontrei o alertas-motor.js no site (' + x.code + ')');
-  return new Function(x.text + '\nreturn MSS_ALERTAS;')();
+  let erro = '';
+  for (let k = 0; k < 3; k++) {
+    if (k) Utilities.sleep(5000 * k);
+    const x = syncReq([{ url: cfg.motor + (cfg.motor.includes('?') ? '&' : '?') + 't=' + Date.now() }])[0];
+    if (x.err) { erro = 'não consegui ir buscar o motor: ' + x.err; continue; }
+    if (x.code !== 200) { erro = 'não encontrei o alertas-motor.js no site (' + x.code + ')'; continue; }
+    try { const m = compila(x.text); try { fs.writeFileSync(MOTOR_F + '.tmp', x.text); fs.renameSync(MOTOR_F + '.tmp', MOTOR_F); } catch (e) {} return m; }
+    catch (e) { erro = 'o alertas-motor.js do site tem um erro: ' + (e.message || e); break; }
+  }
+  try { const st = fs.statSync(MOTOR_F), m = compila(fs.readFileSync(MOTOR_F, 'utf8')); log('aviso: ' + erro + ' — usei o motor guardado de ' + new Date(st.mtimeMs).toISOString().slice(0, 16).replace('T', ' ')); return m; }
+  catch (e) { throw new Error(erro + ' (e não há motor guardado)'); }
 }
 const OPT = () => ({ chave: cfg.chave, host: 'server', lim: cfg.lim || undefined });
 
