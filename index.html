@@ -1214,7 +1214,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 31dez 15h10</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 1jan 15h15</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="prov">⚙ Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="lang" id="npLangLk" data-noi18n="1" title="Switch the app to English / Mudar a língua da app">🇬🇧 English</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Abrir o gráfico (Home)"><h1>Scanner de Estrutura</h1></a>
@@ -7002,21 +7002,21 @@ FR.push(
     const pos = (ev) => { const r = el.getBoundingClientRect(); return { x: ev.clientX - r.left, y: ev.clientY - r.top }; };
     // lápis: carrega e arrasta
     el.addEventListener('pointerdown', (ev) => {
-      if (lineMode !== 'pen' || ev.button !== 0 || !data[selectedTf]) return;
+      if (lineMode !== 'pen' || ev.button !== 0 || !data[selectedTf] || ev.target.closest('#axPlus')) return;
       const q = ptAt(pos(ev).x, pos(ev).y); if (!q) return; penPts = [[q.t, q.p]]; ev.stopPropagation(); ev.preventDefault();
     }, true);
     el.addEventListener('pointermove', (ev) => { if (!penPts) return; const q = ptAt(pos(ev).x, pos(ev).y); if (q) penPts.push([q.t, q.p]); });
     window.addEventListener('pointerup', () => {
       if (!penPts) return; const P = penPts; penPts = null;
       if (P.length > 2) { const id = 'd' + Date.now().toString(36); setDraws(userDraws().concat([{ id, type: 'pen', tf: lnSel(), at: Date.now(), aT: 1, pts: P.filter((q, k) => k % 2 === 0 || k === P.length - 1) }])); }
-    });
+    }, true);
     // régua rápida: Shift + arrastar
-    el.addEventListener('pointerdown', (ev) => { if (!ev.shiftKey || lineMode || ev.button !== 0 || !data[selectedTf]) return; const q = ptAt(pos(ev).x, pos(ev).y); if (!q) return; ruler = { a: q, drag: true }; ev.stopPropagation(); ev.preventDefault(); try { chart.applyOptions({ handleScroll: false, handleScale: false }); } catch (e) {} }, true);
+    el.addEventListener('pointerdown', (ev) => { if (!ev.shiftKey || lineMode || ev.button !== 0 || !data[selectedTf] || ev.target.closest('#axPlus')) return; const q = ptAt(pos(ev).x, pos(ev).y); if (!q) return; ruler = { a: q, drag: true }; ev.stopPropagation(); ev.preventDefault(); try { chart.applyOptions({ handleScroll: false, handleScale: false }); } catch (e) {} }, true);
     el.addEventListener('pointermove', (ev) => { if (ruler && !ruler.b) lineHover = ptAt(pos(ev).x, pos(ev).y); });
-    window.addEventListener('pointerup', (ev) => { if (ruler && ruler.drag && !ruler.b) { ruler.b = lineHover; ruler.drag = false; try { chart.applyOptions({ handleScroll: true, handleScale: true }); } catch (e) {} } });
+    window.addEventListener('pointerup', (ev) => { if (ruler && ruler.drag && !ruler.b) { ruler.b = lineHover; ruler.drag = false; try { chart.applyOptions({ handleScroll: true, handleScale: true }); } catch (e) {} } }, true);
     // selecionar / arrastar desenhos (as linhas com alerta têm prioridade)
     el.addEventListener('pointerdown', (ev) => {
-      if (lineMode || ev.shiftKey || !data[selectedTf] || ev.button > 0 || ev.target.closest('#lineMenu, #lineHint, #editMenu, #drawMenu')) return;
+      if (lineMode || ev.shiftKey || !data[selectedTf] || ev.button > 0 || ev.target.closest('#lineMenu, #lineHint, #editMenu, #drawMenu, #axPlus')) return;
       if (ruler && ruler.b) { ruler = null; }
       const p = pos(ev); if (lineHit(p.x, p.y)) { drawSel = null; return; }
       const h = drawHit(p.x, p.y);
@@ -7038,7 +7038,7 @@ FR.push(
     window.addEventListener('pointerup', () => {
       if (!dDrag) return; const D = dDrag; dDrag = null; try { chart.applyOptions({ handleScroll: true, handleScale: true }); } catch (e) {}
       const now = JSON.stringify(D.ds); settings.draws[symbol] = JSON.parse(D.before); if (now !== D.before) setDraws(D.ds);
-    });
+    }, true);
     el.addEventListener('dblclick', (ev) => { const p = pos(ev), h = drawHit(p.x, p.y); if (!h) return; if (h.d.type === 'fib') fibDlg(fibTpl(h.d.tpl).id); else if (h.d.type === 'text') { const t = prompt('Texto:', h.d.txt || ''); if (t != null) setDraws(userDraws().map((x) => (x.id === h.d.id ? Object.assign({}, x, { txt: t.trim().slice(0, 120) }) : x))); } });
   }
 
@@ -7095,7 +7095,7 @@ FR.push(
     let rPend = null;
     el.addEventListener('pointerdown', (ev) => {
       rPend = null;
-      if (ev.button !== 2 || lineMode || !data[selectedTf] || !linesOn() || ev.target.closest('#lineMenu, #lineHint, #editMenu')) return;
+      if (ev.button !== 2 || lineMode || !data[selectedTf] || !linesOn() || ev.target.closest('#lineMenu, #lineHint, #editMenu, #axPlus')) return;
       const p = pos(ev), h = lineHit(p.x, p.y), st = h && ptAt(p.x, p.y); if (!h || !st) return;
       rPend = { h, st, x: ev.clientX, y: ev.clientY };
     }, true);
@@ -7113,7 +7113,7 @@ FR.push(
       settings.lines[symbol] = ls;
     }, true);
     el.addEventListener('pointerdown', (ev) => {
-      if (lineMode || !data[selectedTf] || ev.button > 0 || ev.target.closest('#lineMenu, #lineHint, #editMenu')) return;
+      if (lineMode || !data[selectedTf] || ev.button > 0 || ev.target.closest('#lineMenu, #lineHint, #editMenu, #axPlus')) return;
       const p = pos(ev), h = lineHit(p.x, p.y);
       if (!h) { if (lineSel) { lineSel = null; lineHintUi(); } return; }
       lineSel = h.l.id; drawSel = null; lineHintUi();
@@ -7137,7 +7137,7 @@ FR.push(
       if (JSON.stringify(d.ls) !== d.before) { settings.lines[symbol] = JSON.parse(d.before); if (d.l.alert) d.l.alAt = Date.now(); else if (d.l.fdash) { d.l.alert = true; d.l.alAt = Date.now(); d.l.fdash = false; }   // mudou de sítio: o alerta volta a armar (também o que já tinha disparado e ficou só com o ICT)
         setLines(d.ls); suppressClick = true; setTimeout(() => { suppressClick = false; }, 300); }
       else settings.lines[symbol] = JSON.parse(d.before);
-    });
+    }, true);
     el.addEventListener('click', (ev) => {   // cliques ao desenhar (cada clique conta, mesmo rápidos)
       if (!lineMode) return; const p = pos(ev);
       let ph = el.clientHeight; try { ph = chart.panes()[0].getHeight(); } catch (e) {} if (p.y > ph || p.x > chart.timeScale().width()) return;
