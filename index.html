@@ -1214,7 +1214,7 @@ body[data-np="1"]:not([data-npv="asset"]) .tabbar { display:none; }
   <button id="gear">Definições</button>
 </header>
 <div id="np">
-  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 1jan 19h45</span><span id="npVigia" class="np-vig"></span>
+  <div class="np-top"><span id="npDate"></span><span class="np-ver" title="Versão da app — se aqui não aparecer a versão nova, o telemóvel ainda está com a antiga em memória" style="font-size:11px;color:var(--np-mu);margin-left:8px">v. 2jan 10h53</span><span id="npVigia" class="np-vig"></span>
     <span id="npCloud"></span>
     <nav class="np-links"><a href="#" data-npl="prov">⚙ Definições</a><a href="#" data-npl="help">Ajuda</a><a href="#" data-npl="theme" id="npThemeLk">Tema escuro</a><a href="#" data-npl="lang" id="npLangLk" data-noi18n="1" title="Switch the app to English / Mudar a língua da app">🇬🇧 English</a><a href="#" data-npl="logout" id="npLogout">Sair</a></nav></div>
   <a href="#" id="npHome" class="np-mast" title="Abrir o gráfico (Home)"><h1>Scanner de Estrutura</h1></a>
@@ -7854,12 +7854,19 @@ FR.push(
     box.innerHTML = opts.map((o) => o.err ? `<div class="muted small">${o.err}</div>` : `<button class="sugi" data-s="${o.symbol}"><b>${o.symbol}</b> <span class="muted">${o.name || ''} · ${o.exch || ''}</span></button>`).join('') || '<div class="muted small">sem resultados</div>';
     box.querySelectorAll('.sugi').forEach((b) => b.addEventListener('click', () => { addFavs([b.dataset.s]); $('#favIn').value = ''; box.innerHTML = ''; }));
   }
+  // limites: 200 ativos normais + 100 rácios (os rácios reaproveitam os dados das pernas, por isso contam à parte)
+  const FAV_MAX = 200, RAT_MAX = 100;
   function addFavs(list) {
-    const cur = new Set(settings.favs || []); let n = 0;
+    const cur = new Set(settings.favs || []); let n = 0; const refused = [];
+    let nA = 0, nR = 0; cur.forEach((x) => (isRatio(x) ? nR++ : nA++));
     const pn = (settings.alerts || {}).perNew;
-    for (const x of list) { const s = normSym(x); if (s && !cur.has(s) && cur.size < 150) { cur.add(s); n++; if (pn) { settings.alerts.per = settings.alerts.per || {}; settings.alerts.per[s] = Object.assign({}, pn); } } }
+    for (const x of list) { const s = normSym(x); if (!s || cur.has(s)) continue; const rt = isRatio(s);
+      if (rt ? nR >= RAT_MAX : nA >= FAV_MAX) { refused.push(s); continue; }
+      cur.add(s); n++; rt ? nR++ : nA++; if (pn) { settings.alerts.per = settings.alerts.per || {}; settings.alerts.per[s] = Object.assign({}, pn); } }
     settings.favs = [...cur];
-    { const L = lsAll().find((x) => x.id === curL()); if (L) for (const x of list) { const s = normSym(x); if (s && !(L.syms || []).includes(s)) { (L.syms = L.syms || []).push(s); lsInherit(s, L.id); } } }   // juntado com uma lista aberta: entra nessa lista
+    { const L = lsAll().find((x) => x.id === curL()); if (L) for (const x of list) { const s = normSym(x); if (s && cur.has(s) && !(L.syms || []).includes(s)) { (L.syms = L.syms || []).push(s); lsInherit(s, L.id); } } }   // juntado com uma lista aberta: entra nessa lista (só se entrou nos favoritos)
+    if (refused.length) { const rt = refused.filter(isRatio).length, msg = `Não juntei ${refused.slice(0, 3).map((x) => npEsc(nm(x))).join(', ')}${refused.length > 3 ? ` e mais ${refused.length - 3}` : ''}: já tens ${rt ? RAT_MAX + ' rácios' : FAV_MAX + ' ativos'} nos favoritos, o máximo${rt && rt < refused.length ? ` (e ${FAV_MAX} ativos)` : ''}. Tira algum para abrir lugar.`;
+      try { npToast(msg); } catch (e) { alert(msg.replace(/<[^>]+>/g, '')); } }
     save('mss_settings4', settings); renderFavs(); updateStar(); if (n) scanFavs(false);
   }
   // bolsa fechada e os dados já são de depois do fecho: não vale a pena pedir outra vez (ações; futuros e câmbios só ao fim de semana)
@@ -8908,7 +8915,7 @@ function motor_() {
   function lsToggle(s, id, on) {
     const L = lsAll().find((x) => x.id === id); if (!L) return;
     if (!on) return lsRemove(s, id);
-    L.syms = (L.syms || []).filter((x) => x !== s); if (on) { L.syms.push(s); if (!(settings.favs || []).includes(s)) addFavs([s]); lsInherit(s, L.id); }
+    L.syms = (L.syms || []).filter((x) => x !== s); if (on) { if (!(settings.favs || []).includes(s)) addFavs([s]); if (!(settings.favs || []).includes(s)) { save('mss_settings4', settings); npRender(); return; } L.syms.push(s); lsInherit(s, L.id); }   // não entrou (limite cheio): também não fica na lista
     save('mss_settings4', settings); npRender();
   }
   // um ativo que entra numa lista recebe os alertas e o ICT dessa lista (soma ao que já tinha: um ativo em duas listas recebe os das duas)
@@ -9013,7 +9020,7 @@ function motor_() {
     if (editMode && sel.includes(symbol)) { alert('Termina primeiro a edição do gráfico (✔ Terminar edição) e depois tenta outra vez.'); return; }
     if (!confirm(`Tirar ${sel.length} ativo${sel.length > 1 ? 's' : ''} dos favoritos?\n\n${sel.slice(0, 12).join(', ')}${sel.length > 12 ? '…' : ''}\n\nAs marcas destes ativos também são apagadas.`)) return;
     for (const x of sel) { try { wipeMarks(x, `antes de tirar ${x} dos favoritos`); } catch (e) {} delete favData[x]; }
-    settings.favs = (settings.favs || []).filter((y) => !npFavSel.has(y)); npFavSel.clear(); save('mss_settings4', settings); updateStar(); npRender();
+    settings.favs = (settings.favs || []).filter((y) => !npFavSel.has(y)); for (const L of lsAll()) L.syms = (L.syms || []).filter((y) => !npFavSel.has(y)); npFavSel.clear(); save('mss_settings4', settings); updateStar(); npRender();   // sai também das listas (não ficam ativos fantasma)
   }
   function npSaveOrder(list) {
     list = [...new Set(list)];   // se a tabela se redesenhou durante o arrasto, uma linha pode aparecer duas vezes
@@ -9603,7 +9610,7 @@ ${AI_DAY_FORMAT}`;
   function wMenuOpen(s, x, y) {
     wMenuClose();
     const m = document.createElement('div'); m.className = 'np-wmenu';
-    const body = () => `<div class="t">${npEsc(nm(s))} · listas</div>${lsAll().map((L) => `<label class="np-lsrow"><input type="checkbox" data-l="${L.id}"${(L.syms || []).includes(s) ? ' checked' : ''}> <b>${npEsc(L.ch)}</b> ${npEsc(L.name)}</label>`).join('') || '<div class="mu small" style="padding:4px 8px">Ainda não tens listas.</div>'}<hr><button type="button" data-ln="1">＋ Criar lista nova…</button>${npInL(s) && curL() ? `<button type="button" data-lrm="1">🗑 Tirar desta lista (${npEsc((lsAll().find((L) => L.id === curL()) || {}).ch || '')})</button>` : ''}<button type="button" data-lm="1">⚙ Gerir listas</button>`;
+    const body = () => `<div class="t">${npEsc(nm(s))} · listas</div>${lsAll().map((L) => `<label class="np-lsrow"><input type="checkbox" data-l="${L.id}"${(L.syms || []).includes(s) && (settings.favs || []).includes(s) ? ' checked' : ''}> <b>${npEsc(L.ch)}</b> ${npEsc(L.name)}</label>`).join('') || '<div class="mu small" style="padding:4px 8px">Ainda não tens listas.</div>'}<hr><button type="button" data-ln="1">＋ Criar lista nova…</button>${npInL(s) && curL() ? `<button type="button" data-lrm="1">🗑 Tirar desta lista (${npEsc((lsAll().find((L) => L.id === curL()) || {}).ch || '')})</button>` : ''}<button type="button" data-lm="1">⚙ Gerir listas</button>`;
     const wire = () => {
       m.querySelectorAll('[data-l]').forEach((i) => { i.addEventListener('click', (e) => e.stopPropagation()); i.addEventListener('change', () => { lsToggle(s, i.dataset.l, i.checked); m.innerHTML = body(); wire(); }); });
       m.querySelector('[data-ln]').addEventListener('click', (e) => { e.stopPropagation(); const L = lsNew(); if (L) { lsToggle(s, L.id, true); m.innerHTML = body(); wire(); } });
@@ -10404,7 +10411,7 @@ Ordena as oportunidades da mais forte para a mais fraca e diz porquê. Para cada
     { const ab = box.querySelector('[data-sadd]'), w = box.querySelector('.sp-addw');
       if (ab && w) { const q = w.querySelector('.sp-addq'), sg = w.querySelector('.sp-sug'); let tq = null;
         ab.addEventListener('click', () => { w.style.display = w.style.display === 'none' ? 'block' : 'none'; if (w.style.display === 'block') q.focus(); });
-        const pick = (sym) => { const L = lsAll().find((x) => x.id === curL()); addFavs([sym]); const s2 = normSym(sym); if (L && !(L.syms || []).includes(s2)) { (L.syms = L.syms || []).push(s2); lsInherit(s2, L.id); save('mss_settings4', settings); } q.value = ''; w.style.display = 'none'; sideRender(); npRender(); npToast(`${npEsc(nm(s2))} juntado à lista ${npEsc(L ? L.ch : '')}`); };
+        const pick = (sym) => { const L = lsAll().find((x) => x.id === curL()); addFavs([sym]); const s2 = normSym(sym); if (!(settings.favs || []).includes(s2)) { q.value = ''; w.style.display = 'none'; return; } if (L && !(L.syms || []).includes(s2)) { (L.syms = L.syms || []).push(s2); lsInherit(s2, L.id); save('mss_settings4', settings); } q.value = ''; w.style.display = 'none'; sideRender(); npRender(); npToast(`${npEsc(nm(s2))} juntado à lista ${npEsc(L ? L.ch : '')}`); };
         q.addEventListener('input', () => { clearTimeout(tq); const v = q.value.trim(); if (v.length < 2) { sg.style.display = 'none'; return; } tq = setTimeout(async () => showSug(sg, await searchAssets(v), pick), 250); });
         q.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') { w.style.display = 'none'; } }); } }
     box.querySelectorAll('[data-sclr]').forEach((b) => b.addEventListener('click', () => {
